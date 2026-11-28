@@ -1,0 +1,22 @@
+name: QA
+# Plays every mission with a bot in the 2D and first-person views, runs the touch/robustness and 3D hit tests,
+# and the static security scan (secrets, eval, unexpected origins, SRI, CSP). Fails the build on any regression.
+on:
+  push: { branches: [main] }
+  pull_request:
+  schedule: [ { cron: '37 0 * * *' } ]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install playwright==1.47.0 && python -m playwright install --with-deps chromium
+      - run: python dev/qa_kit.py --html index.html --assets assets --out qa_out --views top,fp
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: qa-report, path: qa_out/report.json }

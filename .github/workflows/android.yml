@@ -1,0 +1,77 @@
+name: Android build
+# Builds the Android app from the web build with Capacitor.
+# - With signing secrets: a signed release bundle (.aab) ready to upload to Google Play, plus a debug .apk.
+# - Without them: only a debug .apk you can install on a phone for testing.
+# Secrets (Settings -> Secrets and variables -> Actions): ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
+# ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD. The keystore is decoded to the runner's temp folder only for the build
+# and deleted right after; it is never written to the repository or to the uploaded artifacts.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: android-actions/setup-android@v3
+      - name: Install Capacitor
+        run: npm install --no-audit --no-fund
+      - name: Web build (game + bundled fonts, three.js, models)
+        run: python3 tools/build_web.py
+      - name: Android project
+        run: |
+          [ -d android ] || npx cap add android
+          npx cap sync android
+      - name: Icons and splash screens
+        run: npx @capacitor/assets generate --android --assetPath store/resources --iconBackgroundColor '#03111d' --iconBackgroundColorDark '#03111d' --splashBackgroundColor '#03111d' --splashBackgroundColorDark '#03111d'
+      - name: Full-screen game window
+        run: |
+          f=android/app/src/main/res/values/styles.xml
+          grep -q 'android:windowFullscreen' "$f" || sed -i '0,/<style name="AppTheme.NoActionBar"[^>]*>/s//&\n        <item name="android:windowFullscreen">true<\/item>/' "$f"
+      - name: Version
+        run: |
+          VC=$((100 + GITHUB_RUN_NUMBER))
+          VN=$(node -p "require('./package.json').version")
+          sed -i -E "s/versionCode [0-9]+/versionCode $VC/; s/versionName \"[^\"]*\"/versionName \"$VN\"/" android/app/build.gradle
+          echo "versionCode $VC, versionName $VN"
+      - name: Build
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          cd android
+          chmod +x gradlew
+          if [ -n "$KS_B64" ]; then
+            KS="$RUNNER_TEMP/upload.jks"
+            printf '%s' "$KS_B64" | base64 -d > "$KS"
+            ./gradlew --no-daemon bundleRelease \
+              -Pandroid.injected.signing.store.file="$KS" \
+              -Pandroid.injected.signing.store.password="$KS_PASS" \
+              -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+              -Pandroid.injected.signing.key.password="$KEY_PASS"
+            rm -f "$KS"
+          else
+            echo "::warning::No signing secrets set, so only a debug APK is built (for testing on a phone). Google Play needs the signed .aab."
+          fi
+          ./gradlew --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eraborn-android
+          path: |
+            android/app/build/outputs/bundle/release/*.aab
+            android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14

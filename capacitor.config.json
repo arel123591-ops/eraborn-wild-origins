@@ -1,0 +1,7 @@
+{
+  "appId": "com.eraborn.wildorigins",
+  "appName": "ERABORN",
+  "webDir": "dist",
+  "ios": { "contentInset": "never", "backgroundColor": "#03111d" },
+  "android": { "backgroundColor": "#03111d" }
+}

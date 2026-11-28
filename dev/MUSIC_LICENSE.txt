@@ -1,0 +1,24 @@
+ERABORN: Wild Origins — music provenance record
+Generated: 2026-11-16 22:00 UTC via Higgsfield (Plus plan), model elevenlabs_music_v2 (ElevenLabs Music), instrumental, 15s samples.
+Prompts are genre/mood only; no artist or song names referenced.
+
+1 Shark Drift (combat)     job d9db2dc3-c81a-42d6-860b-1bd229e07e91
+  "Instrumental drift phonk, 145 BPM, aggressive and high energy. Bright cowbell lead melody, heavily distorted 808 bass, punchy trap drums with fast hi-hats, sidechained pump. Video game combat loop, relentless forward drive, no vocals."
+2 Memphis Fog (menu)       job 406b31b8-c037-490d-bb3e-6a94c8ed36e5
+  "Instrumental dark Memphis phonk, 130 BPM, moody noir night-city atmosphere. Lo-fi tape saturation, vinyl crackle, detuned eerie synth pads, gritty 808 and slow-hitting drums, subtle cowbell. Game main menu theme for a detective character, no vocals."
+3 Thunderhead (boss)       job 0573af17-7343-42b6-ab91-9d798a573435
+  "Instrumental aggressive Brazilian-style phonk, 130 BPM, boss battle intensity. Short tense riser build-up then a heavy drop: booming distorted bass, hard percussive funk drums, metallic cowbell stabs, siren-like synth. Video game tank boss fight, no vocals."
+4 Night Patrol (explore)   job a98aa47d-7fcb-498f-a321-a30c4ecfbf75
+  "Instrumental atmospheric phonk, 120 BPM, restrained but driving. Warm deep 808, laid-back drum groove, soft cowbell melody, airy reverb pads, night patrol mood. Video game exploration loop that keeps energy without fatigue, no vocals."
+2b Home Screen (menu, replaces 2)  job 3f390e09-4e79-4d05-b60b-90ffd14f0ed7  (2026-11-16 22:10 UTC)
+  "Instrumental cinematic phonk for a video game home screen, 125 BPM. Energetic steady groove but calm and controlled: deep clean 808, crisp hi-hats, a memorable cowbell motif, wide dramatic synth strings and slow swelling pads. Confident, epic, anticipating action, polished modern mix, no vocals."
+2c Home Calm (menu, calmer)  job 0bf5e18f-926b-4914-bc4c-f52da0945614  (2026-11-16 22:11 UTC)
+  "Instrumental calm cinematic phonk for a video game home screen, 105 BPM. Relaxed but confident groove: soft warm 808, gentle laid-back drums, light hi-hats, a soft distant cowbell motif, slow dramatic string swells and lush reverb pads. Smooth, atmospheric, dramatic yet chill, easy to listen to on loop, no vocals."
+
+=== FULL TRACKS (60s, elevenlabs_music_v2, instrumental) — generated 2026-11-16 22:30 UTC, Higgsfield Plus plan ===
+combat  (1 Shark Drift)  job 6c241117-e7cb-4ae9-b248-61c1e8456365
+menu    (2c Home Calm)   job 3b98dc72-214c-4044-990f-b90b0695bf87
+boss    (3 Thunderhead)  job d37a9313-9aa0-462f-95fd-e95216bf8031
+explore (4 Night Patrol) job ddcd67ab-55f0-48ff-a65e-047094321435
+Prompts: same as the matching samples above, plus "steady/consistent from start to end so it loops seamlessly".
+Post-processing (human-directed): silence trim, loop crossfade, loudness normalization, MP3 re-encode for the game.

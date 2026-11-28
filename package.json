@@ -1,0 +1,27 @@
+{
+  "name": "eraborn-wild-origins",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ERABORN: Wild Origins - shark-commando action through history (web build wrapped with Capacitor for iOS and Android).",
+  "scripts": {
+    "build": "python3 tools/build_web.py",
+    "qa": "python3 dev/qa_kit.py --html index.html --assets assets --out qa_out --views top,fp",
+    "ios": "npm run build && npx cap sync ios && npx cap open ios",
+    "android": "npm run build && npx cap sync android && npx cap open android",
+    "icons": "npx @capacitor/assets generate --assetPath store/resources --iconBackgroundColor \"#03111d\" --splashBackgroundColor \"#03111d\""
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/preferences": "^8.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/ios": "^8.6.3",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/assets": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
