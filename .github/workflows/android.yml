@@ -72,7 +72,7 @@ jobs:
             echo "::warning::No signing secrets set, so only a debug APK is built (for testing on a phone). Google Play needs the signed .aab."
           fi
           ./gradlew --no-daemon assembleDebug
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: eraborn-android
           path: |

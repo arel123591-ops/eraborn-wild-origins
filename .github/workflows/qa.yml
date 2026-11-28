@@ -18,5 +18,5 @@ jobs:
       - run: pip install playwright==1.47.0 && python -m playwright install --with-deps chromium
       - run: python dev/qa_kit.py --html index.html --assets assets --out qa_out --views top,fp
       - if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with: { name: qa-report, path: qa_out/report.json }
