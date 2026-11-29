@@ -1425,7 +1425,7 @@ function bodyH(P){return(P.z||0)+(pStance(P)?22:40)}
 function pRockSurf(k,d,r){const dn=Math.max(0,d-r*.6);return dn<k.cr?k.top*Math.sqrt(1-(dn/k.cr)**2):0}
 function pHit(g,x,y,r,z){const L=g.L;if(!g.v3)return rockHit(L,x,y,r);z=z||0;for(const k of L.rocks){if(!k.mt)rockMeta(L,k);const R=k.tree?k.tr+r*.5:k.cr+r,d=hyp(x-k.x,y-k.y);if(d>=R)continue;if(k.top>=1e8)return k;if(pRockSurf(k,d,r)>z+12)return k}
  if(L.carve&&!carveOK(L,x,y,r)){CARVE_HIT.x=x;CARVE_HIT.y=y;return CARVE_HIT}return null}
-function pPush(g,P,r){const L=g.L;if(!g.v3)return pushOut(L,P,r);let hit=false;if(L.carve&&carveFix(L,P,r))hit=true;const z=P.z||0;
+function pPush(g,P,r){const L=g.L;if(!g.v3)return pushOut(L,P,r);let hit=false;if(L.carve&&carveFix(L,P,r))hit=true;const z=P.z||0;if(z<70&&cageFix(P,r))hit=true;
  for(const k of L.rocks){if(!k.mt)rockMeta(L,k);const R=k.tree?k.tr+r*.5:k.cr+r,dx=P.x-k.x,dy=P.y-k.y,d=hyp(dx,dy)||1;if(d>=R)continue;if(k.top<1e8&&pRockSurf(k,d,r)<=z+12)continue;
   hit=true;const nx=dx/d,ny=dy/d;P.x=k.x+nx*R;P.y=k.y+ny*R;const vn=P.vx*nx+P.vy*ny;if(vn<0){P.vx-=vn*nx*1.2;P.vy-=vn*ny*1.2}}
  if(P.x<r){P.x=r;P.vx=Math.abs(P.vx)*.3;hit=true}if(P.y<r){P.y=r;P.vy=Math.abs(P.vy)*.3;hit=true}
@@ -1462,10 +1462,26 @@ function guardian2D(c,e,t,fl){c.fillStyle='#1c140c';for(const s of[-1,1]){const 
  c.fillStyle='#2fb59a';c.beginPath();c.moveTo(4,-8);c.lineTo(10,-14);c.lineTo(16,-8);c.closePath();c.fill()}
 function doJump(){const g=G;if(!g||mode!=='play'||g.snipe||g.mini)return;const P=g.P;if(P.hp<=0)return;if(climbTry(g,P))return;P.jumpQ=.15}
 function toggleCrouch(){const g=G;if(!g||mode!=='play'||g.snipe||g.mini)return;const P=g.P;if(P.hp<=0)return;P.crouchOn=!P.crouchOn;A.sfx('ui');const b=document.getElementById('tHide');if(b){b.classList.toggle('on',P.crouchOn);b.setAttribute('aria-pressed',P.crouchOn?'true':'false')}}
+/* v66 solid cages: a cage is an 80x80 steel box (door on side c.dir); nothing walks through its bars */
+const CAGE_H=40;
+function cageHit(x,y,r,skip){const cs=G&&G.cages;if(!cs)return null;for(const c of cs){if(c===skip)continue;const qx=clamp(x,c.x-CAGE_H,c.x+CAGE_H),qy=clamp(y,c.y-CAGE_H,c.y+CAGE_H);if((x-qx)**2+(y-qy)**2<r*r)return c}return null}
+function cageFix(o,r,skip){const cs=G&&G.cages;if(!cs||!cs.length)return false;let hit=false;for(const c of cs){if(c===skip)continue;const lx=o.x-c.x,ly=o.y-c.y,R=CAGE_H+r;if(Math.abs(lx)>=R||Math.abs(ly)>=R)continue;
+ const qx=clamp(lx,-CAGE_H,CAGE_H),qy=clamp(ly,-CAGE_H,CAGE_H),ex=lx-qx,ey=ly-qy,ed=hyp(ex,ey);let nx,ny,pen;
+ if(ed>0){if(ed>=r)continue;nx=ex/ed;ny=ey/ed;pen=r-ed}else{const px=R-Math.abs(lx),py=R-Math.abs(ly);if(px<py){nx=lx<0?-1:1;ny=0;pen=px}else{nx=0;ny=ly<0?-1:1;pen=py}}
+ hit=true;o.x+=nx*pen;o.y+=ny*pen;const vn=(o.vx||0)*nx+(o.vy||0)*ny;if(vn<0){o.vx-=vn*nx;o.vy-=vn*ny}}return hit}
+/* anything a walker cannot stand in: rocks / walls / water circles, carved stone, cages, the map edge */
+function solidHit(L,x,y,r,skip){return x<r||y<r||x>L.w-r||y>L.h-r||!!rockHit(L,x,y,r)||!!cageHit(x,y,r,skip)}
+/* steer a walker around obstacles: probe ahead, and if blocked try fanned headings on a remembered side, so it slides round walls and finds gaps and gates */
+const AVOID={trooper:1,eel:1,koko:1};
+function avoidDir(L,o,tx,ty,r){const m=hyp(tx,ty);if(m<1e-4)return null;const a0=Math.atan2(ty,tx),look=r+34;
+ if((o.avT=(o.avT||0)-1/60)>0&&o.avA0!==undefined&&Math.abs(angDiff(o.avA0,a0))<.35){const a=a0+o.avO;return[Math.cos(a)*m,Math.sin(a)*m]}
+ o.avT=.12;o.avA0=a0;const free=a=>!solidHit(L,o.x+Math.cos(a)*look,o.y+Math.sin(a)*look,r*.8,o.cage)&&!solidHit(L,o.x+Math.cos(a)*look*.5,o.y+Math.sin(a)*look*.5,r*.8,o.cage);
+ let off=0;if(!free(a0)){off=null;const sd=o.avS||(Math.random()<.5?1:-1);for(const k of[.45,.9,1.35,1.8,2.3]){for(const s2 of[sd,-sd]){if(free(a0+k*s2)){off=k*s2;o.avS=s2;break}}if(off!==null)break}if(off===null)off=0}
+ o.avO=off;const a=a0+off;return[Math.cos(a)*m,Math.sin(a)*m]}
 function rockHit(L,x,y,r){for(const k of L.rocks){if(hyp(k.x-x,k.y-y)<k.cr+r)return k}if(L.carve&&!carveOK(L,x,y,r)){CARVE_HIT.x=x;CARVE_HIT.y=y;return CARVE_HIT}return null}
 function rockHitB(L,x,y,r){for(const k of L.rocks){if(!k.water&&hyp(k.x-x,k.y-y)<k.cr+r)return k}if(L.carve&&!carveOK(L,x,y,Math.min(r,4))){CARVE_HIT.x=x;CARVE_HIT.y=y;return CARVE_HIT}return null}
 function flyBounds(L,o,r){let hit=false;if(L.carve&&carveFix(L,o,r))hit=true;const x=clamp(o.x,r,L.w-r),y=clamp(o.y,r,L.h-r);if(x!==o.x||y!==o.y){o.x=x;o.y=y;hit=true}return hit}
-function pushOut(L,o,r){let hit=false;if(L.carve&&carveFix(L,o,r))hit=true;for(const k of L.rocks){const dx=o.x-k.x,dy=o.y-k.y,d=hyp(dx,dy)||1,mn=k.cr+r;if(d<mn){hit=true;const nx=dx/d,ny=dy/d;o.x=k.x+nx*mn;o.y=k.y+ny*mn;const vn=o.vx*nx+o.vy*ny;if(vn<0){o.vx-=vn*nx*1.2;o.vy-=vn*ny*1.2}}}
+function pushOut(L,o,r){let hit=false;if(L.carve&&carveFix(L,o,r))hit=true;if(cageFix(o,r))hit=true;for(const k of L.rocks){const dx=o.x-k.x,dy=o.y-k.y,d=hyp(dx,dy)||1,mn=k.cr+r;if(d<mn){hit=true;const nx=dx/d,ny=dy/d;o.x=k.x+nx*mn;o.y=k.y+ny*mn;const vn=o.vx*nx+o.vy*ny;if(vn<0){o.vx-=vn*nx*1.2;o.vy-=vn*ny*1.2}}}
  if(o.x<r){o.x=r;o.vx=Math.abs(o.vx)*.3;hit=true}if(o.y<r){o.y=r;o.vy=Math.abs(o.vy)*.3;hit=true}
  if(o.x>L.w-r){o.x=L.w-r;o.vx=-Math.abs(o.vx)*.3;hit=true}if(o.y>L.h-r){o.y=L.h-r;o.vy=-Math.abs(o.vy)*.3;hit=true}return hit}
 
@@ -1486,6 +1502,18 @@ function newWorld(m,demo){MKSKIN=m&&m.skin||null;
  return w;
 }
 
+/* the cage door goes on the side with the longest clear run-out (ties: towards the map centre) */
+function cageDoorDir(g,x,y){const L=g.L;let best=Math.PI/2,bs=-1;for(let i=0;i<4;i++){const a=i*Math.PI/2,c=Math.cos(a),s=Math.sin(a);let f=0;for(let d=CAGE_H+20;d<=CAGE_H+260;d+=20){if(solidHit(L,x+c*d,y+s*d,18))break;f++}
+ const sc=f+((L.w/2-x)*c+(L.h/2-y)*s)/(L.w+L.h)*.9;if(sc>bs){bs=sc;best=a}}return best}
+/* freed animal: turn to the door, walk out through the opening, then run off (away from the player), steering round
+   rocks, walls, water, carved stone and cages; it never passes through bars */
+function cageEscape(g,c,dt){const L=g.L,dir=c.dir??Math.PI/2,dx=Math.cos(dir),dy=Math.sin(dir);
+ if(c.ax===undefined){c.ax=c.x;c.ay=c.y;c.ra=dir;c.rs=0;c.ph2=0}
+ if(c.ph2===0){c.rs=Math.min(150,c.rs+dt*260);const ex=c.x+dx*(CAGE_H+30),ey=c.y+dy*(CAGE_H+30),tx=ex-c.ax,ty=ey-c.ay,tl=hyp(tx,ty);const st=Math.min(tl,c.rs*dt);
+  c.ra=dir;if(tl>1){c.ax+=tx/tl*st;c.ay+=ty/tl*st}if(tl<=st+.5){c.ph2=1;const aw=Math.atan2(c.ay-g.P.y,c.ax-g.P.x);c.want=Math.abs(angDiff(aw,dir))<1.6?aw:dir}return}
+ c.rs=Math.min(330,c.rs+dt*420);const o=c.mv||(c.mv={});o.x=c.ax;o.y=c.ay;const v=avoidDir(L,o,Math.cos(c.want),Math.sin(c.want),14)||[Math.cos(c.want),Math.sin(c.want)];
+ const wa=Math.atan2(v[1],v[0]);c.ra+=clamp(angDiff(c.ra,wa),-5*dt,5*dt);const nx=c.ax+Math.cos(c.ra)*c.rs*dt,ny=c.ay+Math.sin(c.ra)*c.rs*dt;
+ if(solidHit(L,nx,ny,14)){c.want+=(o.avS||1)*1.1;o.avT=0;c.rs*=.5}else{c.ax=nx;c.ay=ny}}
 function findSpot(g,minP,clr,tries){tries=tries||250;const L=g.L;
  for(let i=0;i<tries;i++){const x=rnd(90,L.w-90),y=rnd(90,L.h-90);
   if(hyp(x-g.P.x,y-g.P.y)<minP)continue;
@@ -1519,7 +1547,7 @@ function startMission(idx){resetInput();if(M[idx].kind==='Build'){startBuild(idx
 }
 function setupStage(i){const g=G,m=g.m;g.stage=i;g.objs=m.stages[i].map(o=>Object.assign({have:0,n:1},o));
  for(const o of g.objs){
-  if(o.t==='rescue'){for(let k=0;k<o.n;k++){const s=findSpot(g,480,46);g.cages.push({x:s.x,y:s.y,hp:6,open:false,rescued:false,sp:m.sp||SPECIES[m.id]||'fish',ph:rnd(0,TAU)})}}
+  if(o.t==='rescue'){for(let k=0;k<o.n;k++){const s=findSpot(g,480,62);g.cages.push({x:s.x,y:s.y,hp:6,open:false,rescued:false,sp:m.sp||SPECIES[m.id]||'fish',ph:rnd(0,TAU),dir:cageDoorDir(g,s.x,s.y)})}}
   if(o.t==='intel'){for(const[ii,id]of o.ids.entries()){const s=o.at&&o.at[ii]?{x:o.at[ii][0],y:o.at[ii][1]}:findSpot(g,450,32);g.pods.push({x:s.x,y:s.y,id,secret:false,got:false,ph:rnd(0,TAU)})}}
   if(o.t==='destroy'){if(o.at){for(const a of o.at)g.en.push(mkEnemy(o.kind,a[0],a[1],{seal:a[2]}))}else if(o.kind==='icewall'&&m.iceWall){const gap=g.L.h/o.n;for(let k=0;k<o.n;k++)g.en.push(mkEnemy('icewall',g.L.w*m.iceWall,gap*(k+.5),{half:gap/2+6}))}else for(let k=0;k<o.n;k++){const s=findSpot(g,560,90);g.en.push(mkEnemy(o.kind,s.x,s.y))}}
   if(o.t==='extract'){const s=o.at?{x:o.at[0],y:o.at[1]}:m.kokoAt?{x:g.L.w*m.kokoAt[0]-120,y:g.L.h*m.kokoAt[1]}:farSpot(g,90);g.ext={x:s.x,y:s.y,r:m.kokoAt?110:70}}
@@ -1685,7 +1713,7 @@ function droneFly(e,dt,ux,uy,d,pAlive){if(e.hd==null){e.hd=Math.atan2(e.vy||uy,e
  if(e.recoil>0){e.recoil-=dt;spd=-80*Math.min(1,e.recoil/.5)}
  let da=((want-e.hd+Math.PI)%TAU+TAU)%TAU-Math.PI;const tr=(e.aggro?2.3:1.2)*dt;e.turn=clamp(da,-tr,tr)/Math.max(dt,1e-3);e.hd+=clamp(da,-tr,tr);
  e.sp+=clamp(spd-e.sp,-520*dt,520*dt);e.vx=Math.cos(e.hd)*e.sp;e.vy=Math.sin(e.hd)*e.sp;e.ang=e.hd}
-function steer(e,tx,ty,spd,dt,k){k=k||3;e.vx+=(tx*spd-e.vx)*Math.min(1,dt*k);e.vy+=(ty*spd-e.vy)*Math.min(1,dt*k)}
+function steer(e,tx,ty,spd,dt,k){k=k||3;if(spd>0&&AVOID[e.type]&&G&&G.L&&!G.snipe){const v=avoidDir(G.L,e,tx,ty,e.r||16);if(v){tx=v[0];ty=v[1]}}e.vx+=(tx*spd-e.vx)*Math.min(1,dt*k);e.vy+=(ty*spd-e.vy)*Math.min(1,dt*k)}
 const FR=()=>DIFF[S.set.diff].fire;
 function updEnemy(e,dt){const g=G,P=g.P;e.t+=dt;e.flash=Math.max(0,e.flash-dt);
  const dx=P.x-e.x,dy=P.y-e.y,d=hyp(dx,dy)||1,ux=dx/d,uy=dy/d;
@@ -1808,8 +1836,8 @@ function update(dt){const g=G;if(g.mini){updMini(dt);return}if(g.snipe){updSnipe
  if(g.P.hp>0&&g.P.swim>.4&&Math.random()<dt*7)bubbles(g,g.P.x-Math.cos(g.P.ang)*34,g.P.y-Math.sin(g.P.ang)*34-8,1,3);
  g.en=g.en.filter(e=>!e.dead);
  guard('bullets',()=>updBullets(dt));
- for(const c of g.cages){c.ph+=dt;if(c.rescued){c.rt+=dt;if(c.ax===undefined){c.ax=c.x;c.ay=c.y;c.ra=Math.atan2(c.y-g.P.y,c.x-g.P.x)+rnd(-.6,.6);c.rs=0}c.rs=Math.min(330,c.rs+dt*(c.rt<.5?120:420));const nx=c.ax+Math.cos(c.ra)*c.rs*dt,ny=c.ay+Math.sin(c.ra)*c.rs*dt;if(rockHit(g.L,nx,ny,16)||nx<40||ny<40||nx>g.L.w-40||ny>g.L.h-40)c.ra+=1.3;else{c.ax=nx;c.ay=ny}}}
- g.cages=g.cages.filter(c=>!(c.rescued&&c.rt>4.6));
+ for(const c of g.cages){c.ph+=dt;if(c.rescued){c.rt+=dt;cageEscape(g,c,dt)}}
+  g.cages=g.cages.filter(c=>!(c.rescued&&c.rt>4.6));
  // stage logic
  for(const o of g.objs){if(o.t==='survive'&&o.have<o.n){g.survT-=dt;o.have=Math.min(o.n,o.n-Math.max(0,g.survT));if(g.survT<=0)o.have=o.n}}
  const surviving=g.objs.some(o=>o.t==='survive'&&o.have<o.n);
@@ -2596,10 +2624,12 @@ function render(g){
  for(const p of g.pods){if(p.got||!vis(p.x,p.y,30))continue;const col=p.secret?'#c77dff':'#ffd84a';const by=Math.sin(t*2+p.ph)*4;cx.save();cx.translate(p.x,p.y+by);cx.fillStyle='#efd9a6';cx.fillRect(-12,-10,24,20);cx.fillStyle='#7a5a30';cx.fillRect(-15,-12,5,24);cx.fillRect(10,-12,5,24);cx.strokeStyle='rgba(90,60,30,.85)';cx.lineWidth=1.2;for(let i=0;i<4;i++){cx.beginPath();cx.moveTo(-8,-6+i*4);cx.lineTo(7,-6+i*4);cx.stroke()}cx.fillStyle=col;cx.font='800 8px Oxanium,sans-serif';cx.textAlign='center';cx.fillText('HISTORY',0,22);cx.strokeStyle=col;cx.lineWidth=1.5;cx.globalAlpha=.5+.5*Math.sin(t*4+p.ph);cx.beginPath();cx.arc(0,0,22,0,TAU);cx.stroke();cx.restore()}
  if(g.fv)fvDraw2D(g,t);
  for(const c of g.cages){if(!vis(c.x,c.y,50))continue;
+  if(c.open){/* open cage stays a solid frame: three barred sides, door swung out on its hinge */cx.save();cx.translate(c.x,c.y);cx.rotate((c.dir??Math.PI/2)-Math.PI/2);cx.strokeStyle='#8a99ad';cx.lineWidth=3;cx.beginPath();cx.moveTo(-36,36);cx.lineTo(-36,-36);cx.lineTo(36,-36);cx.lineTo(36,36);cx.stroke();
+   cx.lineWidth=1.5;cx.beginPath();for(let i=-2;i<=2;i++){cx.moveTo(i*12,-36);cx.lineTo(i*12,-30)}cx.stroke();cx.lineWidth=3;cx.beginPath();cx.moveTo(-36,36);cx.lineTo(-36-27,36+66);cx.stroke();cx.restore()}
   if(c.rescued){const k=clamp((c.rt-3.6)/.9,0,1);cx.globalAlpha=1-k;drawCreature(cx,c.sp,c.ax??c.x,c.ay??c.y,.9,t,c.ra??-Math.PI/2);cx.globalAlpha=1;continue}
   shadowAt(cx,c.x,c.y,30,.35);drawCreature(cx,c.sp,c.x,c.y+Math.sin(t*2+c.ph)*3,.85,t,c.open?Math.sin(t*2+c.ph)*.3:0);
-  if(!c.open){cx.strokeStyle='#8a99ad';cx.lineWidth=3;rr(cx,-30+c.x,-26+c.y,60,52,6);cx.stroke();cx.beginPath();for(let i=-2;i<=2;i++){cx.moveTo(c.x+i*12,c.y-26);cx.lineTo(c.x+i*12,c.y+26)}cx.stroke();cx.strokeStyle='rgba(255,255,255,.25)';cx.lineWidth=1;cx.beginPath();cx.moveTo(c.x-27,c.y-25);cx.lineTo(c.x+27,c.y-25);cx.stroke();
-   cx.fillStyle='#ff3d6e';rr(cx,c.x-7,c.y+19,14,11,2);cx.fill();cx.fillStyle='#ffd84a';cx.fillRect(c.x-1.5,c.y+22,3,5);
+  if(!c.open){cx.save();cx.translate(c.x,c.y);cx.rotate((c.dir??Math.PI/2)-Math.PI/2);cx.translate(-c.x,-c.y);cx.strokeStyle='#8a99ad';cx.lineWidth=3;rr(cx,-30+c.x,-26+c.y,60,52,6);cx.stroke();cx.beginPath();for(let i=-2;i<=2;i++){cx.moveTo(c.x+i*12,c.y-26);cx.lineTo(c.x+i*12,c.y+26)}cx.stroke();cx.strokeStyle='rgba(255,255,255,.25)';cx.lineWidth=1;cx.beginPath();cx.moveTo(c.x-27,c.y-25);cx.lineTo(c.x+27,c.y-25);cx.stroke();
+   cx.fillStyle='#ff3d6e';rr(cx,c.x-7,c.y+19,14,11,2);cx.fill();cx.fillStyle='#ffd84a';cx.fillRect(c.x-1.5,c.y+22,3,5);cx.restore();
    cx.fillStyle='rgba(0,0,0,.5)';cx.fillRect(c.x-30,c.y-38,60,4);cx.fillStyle='#b9c8db';cx.fillRect(c.x-30,c.y-38,60*Math.max(0,c.hp/6),4)}
   else{cx.strokeStyle='rgba(92,242,160,.7)';cx.lineWidth=2;cx.beginPath();cx.arc(c.x,c.y,34+Math.sin(t*5)*4,0,TAU);cx.stroke()}}
  for(const p of g.pk){if(!vis(p.x,p.y,10))continue;cx.save();cx.translate(p.x,p.y);
@@ -2952,8 +2982,9 @@ function updPrey(p,dt){const g=G,d=p.def,L=g.L;p.ph+=dt;p.flash=Math.max(0,p.fla
  if(d.beh==='dart'){p.burst-=dt;if(p.burst<=0)p.burst=rnd(.8,2);sp*=p.burst>1.4?2.3:.45;wa=.6;wf=1.6}else if(d.beh==='pass')wa=.08;else if(d.beh==='glide'){wa=.3;wf=.5}else if(d.beh==='whale'){wa=.12;wf=.3}
  if(p.flee){sp*=d.beh==='whale'?1.5:1.9;p.base=p.x<L.w/2?Math.PI:0}
  let want=p.base+Math.sin(p.ph*wf)*wa;const ty=p.y<130?1:p.y>L.h-130?-1:0;if(ty)want=Math.atan2(Math.sin(want)+ty*.9,Math.cos(want));
- p.ang+=clamp(angDiff(p.ang,want),-2*dt,2*dt);p.vx=Math.cos(p.ang)*sp;p.vy=Math.sin(p.ang)*sp;p.x+=p.vx*dt;p.y+=p.vy*dt;
- if(d.beh!=='whale'&&d.hl<70)for(const k of L.rocks){const dx=p.x-k.x,dy=p.y-k.y,dd=hyp(dx,dy)||1,mn=k.cr+d.rr*.8;if(dd<mn){p.x=k.x+dx/dd*mn;p.y=k.y+dy/dd*mn}}
+ p.ang+=clamp(angDiff(p.ang,want+(p.avO||0)),-(p.avO?3:2)*dt,(p.avO?3:2)*dt);p.vx=Math.cos(p.ang)*sp;p.vy=Math.sin(p.ang)*sp;p.x+=p.vx*dt;p.y+=p.vy*dt;
+ if(d.beh!=='whale'){const pr=d.hl<70?d.rr*.8:Math.max(d.rr*.8,d.hl*.45);if((p.avT=(p.avT||0)-dt)<=0){p.avT=.15;const lk=pr+d.hl*.6+30;if(rockHit(L,p.x+Math.cos(p.ang)*lk,p.y+Math.sin(p.ang)*lk,pr)){p.avS=p.avS||(Math.random()<.5?1:-1);p.avO=clamp((p.avO||0)+p.avS*.7,-1.8,1.8)}else p.avO=(p.avO||0)*.6}
+  for(const k of L.rocks){const dx=p.x-k.x,dy=p.y-k.y,dd=hyp(dx,dy)||1,mn=k.cr+pr;if(dd<mn){p.x=k.x+dx/dd*mn;p.y=k.y+dy/dd*mn}}}
  p.bubT-=dt;if(p.bubT<=0){p.bubT=d.beh==='whale'?.25:.5;const c=Math.cos(p.ang),s=Math.sin(p.ang);bubbles(g,p.x-c*d.hl,p.y-s*d.hl,1,4)}
  if(!p.entered&&p.x>0&&p.x<L.w)p.entered=true;
  if(p.entered&&(p.x<-d.hl-60||p.x>L.w+d.hl+60)){p.gone=true;if(p.shots>0)txt(g,clamp(p.x,80,L.w-80),p.y,d.name+' escaped','#8eb1c7')}}
@@ -5907,7 +5938,7 @@ function v3Frame(g){const T=THREE,r=V3.r;{const nw=performance.now();const raw=V
   const dob=get(K.door,()=>{const o=new T.Group();const m=new T.Mesh(v3Geo('box'),v3S('#7a6a52',{rough:.9}));m.scale.set(Z.door[2],Z.door[3],18);m.position.y=Z.door[3]/2;m.castShadow=true;o.add(m);if(Z.door[4])o.rotation.y=Math.PI/2;return o});const op=!!C.open[Z.vault];if(op&&!K.ot)K.ot=g.t;dob.position.set(Z.door[0],op?-(Z.door[3]+6)*Math.min(1,(g.t-K.ot)/1.6):0,Z.door[1]);
   if(Z.relic&&!g.relicGot){const ro=get(K.relic,()=>{const o=new T.Group();const al=new T.Mesh(v3Geo('box'),v3S('#6e6452',{rough:.9}));al.scale.set(70,40,40);al.position.y=20;o.add(al);const md=relicModel(Z.relic.k);md.position.y=64;o.add(md);o.userData.md=md;const gl=new T.Sprite(new T.SpriteMaterial({map:V3.glowTex,color:0xffd27a,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));gl.scale.set(150,150,1);gl.position.y=64;o.add(gl);return o});ro.position.set(Z.relic.x,0,Z.relic.y);ro.userData.md.rotation.y=t*.8}}}
  for(const p of g.pods){if(p.got)continue;const o=get(p,()=>v3HistoryPiece(p.secret));o.position.set(p.x,Math.sin(t*2+p.ph)*2,p.y);if(o.userData.spin)o.userData.spin.rotation.y=t*1.1;if(o.userData.fx)hpFx(o,t)}
- for(const c of g.cages){const o=get(c,()=>v3Cage());o.position.set(c.x,0,c.y);const dr=o.userData.door;dr.rotation.y+=((c.open?-1.95:0)-dr.rotation.y)*Math.min(1,DT*4);
+ for(const c of g.cages){const o=get(c,()=>v3Cage());o.position.set(c.x,0,c.y);o.rotation.y=Math.PI/2-(c.dir??Math.PI/2);const dr=o.userData.door;dr.rotation.y+=((c.open?-1.95:0)-dr.rotation.y)*Math.min(1,DT*4);
   const ak=c.ak||(c.ak={});const an=get(ak,()=>{const cr=new T.Group();const a0=c.sp==='turtle'?v3Tortoise():v3Creature(c.sp||'fawn');cr.add(a0);cr.userData.a=a0;cr.scale.setScalar(.78);return cr});
   const ax=c.rescued&&c.ax!==undefined?c.ax:c.x,ay=c.rescued&&c.ay!==undefined?c.ay:c.y;an.position.set(ax,0,ay);const a0=an.userData.a;const mo=v3Track(an,ax,ay,DT);
   if(c.rescued)v3Face(an,mo,mo.spd>10?Math.atan2(mo.vz,mo.vx):(mo.yaw||0),DT,8);else an.rotation.y=Math.sin(t*.6+c.ph)*.6;
