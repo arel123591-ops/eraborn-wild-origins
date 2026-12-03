@@ -443,7 +443,7 @@ body.cine #cineName{opacity:1;transform:none}#cineName b{display:block;font-fami
 .wshop .wmrow{gap:10px;margin-top:8px;align-items:center}.wshop .wmn{flex:1;min-width:0;font-weight:600;font-size:.86rem}.wshop .wmn small{display:block;font-weight:400;color:var(--muted);font-size:.74rem}
 .wshop .btn.sm{min-width:74px}.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .skin{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(10,20,30,.55);color:inherit;font:inherit;text-align:left;cursor:pointer}
-.skin i{width:100%;height:26px;border-radius:7px;margin-bottom:6px}.skin b{font-size:.86rem}.skin small{color:var(--muted);font-size:.72rem}.skin.on{border-color:var(--foam,#3ff0ff);box-shadow:0 0 0 1px var(--foam,#3ff0ff) inset}.skin:disabled{opacity:.45;cursor:default}.skin:disabled i{filter:grayscale(1) brightness(.6)}
+.skin i{width:100%;height:26px;border-radius:7px;margin-bottom:6px}.skin b{font-size:.86rem}.skin small{color:var(--muted);font-size:.72rem}.skin.on{border-color:var(--foam,#3ff0ff);box-shadow:0 0 0 1px var(--foam,#3ff0ff) inset}.skin:disabled{opacity:.45;cursor:default}.hskin img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;margin-bottom:6px;background:#0f2a33}.skin:disabled img{filter:grayscale(1) brightness(.6)}.skin:disabled i{filter:grayscale(1) brightness(.6)}
 
 /* v25: sanctuary */
 .sbar{height:8px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px 0 4px}.sbar i{display:block;height:100%;background:linear-gradient(90deg,#3ff0ff,#5cf2a0)}
@@ -983,6 +983,12 @@ function vib(ms){if(!S.set.vib)return;try{navigator.vibrate&&navigator.vibrate(m
 /* ================= canvas ================= */
 const cv=$('#cv'),cx=cv.getContext('2d');
 let W=0,H=0,DPR=1,VS=1,FXLOW=false,RSMAX=4;
+/* v67: weak Android phones start in the light graphics mode instead of stuttering for 3 s until the frame-time check
+   switches it on. iOS gives no reliable memory/GPU hints, so iPhones keep relying on that check. */
+try{if(/Android/i.test(navigator.userAgent)&&!window.__noAutoFx){const m=navigator.deviceMemory,c=navigator.hardwareConcurrency;let weak=(m&&m<=3)||(c&&c<=4);
+ if(!weak){const gl=document.createElement('canvas').getContext('webgl'),ex=gl&&gl.getExtension('WEBGL_debug_renderer_info'),r=ex?String(gl.getParameter(ex.UNMASKED_RENDERER_WEBGL)):'';
+  weak=/Mali-(T\d|G5[0-2]|G7[0-2])\b|Adreno \(TM\) [1-5]\d\d\b|PowerVR/i.test(r);const lc=gl&&gl.getExtension('WEBGL_lose_context');lc&&lc.loseContext()}
+ if(weak)FXLOW=true}}catch(e){}
 let RES_Q=0;
 function resMode(){if(typeof S!=='undefined'&&S.set&&S.set.resV28==null){S.set.resV28=S.set.resV27=S.set.resV21=1;S.set.res=0}return (typeof S!=='undefined'&&S.set&&S.set.res!==undefined)?S.set.res:0}
 function resize(){W=window.innerWidth;H=window.innerHeight;const dp=window.devicePixelRatio||1,rm=resMode();let d=rm===2?Math.max(dp*1.5,2):dp;d=Math.min(d,4);if(rm===0)d=Math.min(d,FXLOW?1.25:RSMAX);d=Math.min(d,Math.sqrt((rm===2?26e6:20e6)/Math.max(1,W*H)));DPR=Math.max(1,d);
@@ -3848,11 +3854,12 @@ function endMission(win){if(!G||G.resultPosted)return;G.resultPosted=true;if(G.s
   S.cleared[m.id]=true;const tm=Math.round(g.t);if(!S.best[m.id]||tm<S.best[m.id])S.best[m.id]=tm;
   if(m.ally&&!S.allies.includes(m.ally)){S.allies.push(m.ally);if(!S.equip)S.equip=m.ally;const a=ALLIES.find(x=>x.id===m.ally);unl.push(`New ally: ${a.name} the ${a.species.toLowerCase()} · ${a.perk}`)}
   if(first&&m.unlock==='sonar')unl.push('New ability: Sonar Pulse');if(first&&m.unlock==='frenzy')unl.push('New ability: Frenzy Mode');
+  if(first)try{window.__askReview&&window.__askReview()}catch(_){}
   if(first&&idx+1<SN)unl.push(`Unlocked: Mission ${idx+2} · ${M[idx+1].name}`);
   if(first&&idx>=SN){const ms=contMissions(m.cont),k=ms.indexOf(idx);if(k+1<ms.length)unl.push(`Unlocked: ${M[ms[k+1]].name} · ${M[ms[k+1]].site}`)}
   for(const c of CORD)if(contOpen(c)&&!openBefore.includes(c))unl.push(`New continent unlocked: ${CONT[c].name}`);
   if(first&&m.secret===undefined&&false){}
-  try{for(const sk of skinsNew())unl.push('New weapon finish: '+sk.name+' · equip it in the Armory')}catch(_){}
+  try{for(const sk of skinsNew())unl.push('New weapon finish: '+sk.name+' · equip it in the Armory')}catch(_){}try{for(const sk of hskinsNew())unl.push('New hero skin: '+sk.name+' · equip it in the Armory')}catch(_){}
   try{const can=WMOD_W.some(k=>{const mm=wmS()[k]||{};return WMOD.some(u=>(mm[u.id]||0)<u.max&&S.scrap>=u.cost[mm[u.id]||0])});if(can)unl.push('Weapon mod affordable · visit the Armory workshop')}catch(_){}
  }else{S.scrap+=col;lines=[['Scrap recovered (half)',col]]}
  persist();
@@ -4712,9 +4719,15 @@ function soldRifleLoad(){if(SOLD.rifle!==undefined)return;SOLD.rifle=null;new TH
 function soldRifle(gun){if(!SOLD.rifle||!gun||gun.userData.scan)return;const T=THREE,bb=new T.Box3();gun.updateMatrixWorld(true);const inv=new T.Matrix4().copy(gun.matrixWorld).invert();gun.traverse(o=>{if(o.isMesh&&o.geometry){o.geometry.computeBoundingBox();bb.union(o.geometry.boundingBox.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(inv,o.matrixWorld)))}});if(bb.isEmpty())return;
  const L=(bb.max.x-bb.min.x)*1.08;gun.traverse(o=>{if(o.isMesh||o.isSprite||o.isLine||o.isPoints)o.visible=false});const r=new T.Mesh(SOLD.rifle.g,SOLD.rifle.m);r.scale.setScalar(L);r.position.set((bb.min.x+bb.max.x)/2,bb.max.y+L*.01,(bb.min.z+bb.max.z)/2);r.castShadow=true;gun.add(r);gun.userData.scan=r}
 /* scanned hero (Meshy, rigged) — rides the procedural hero rig exactly like the scanned soldiers */
-const HERO={src:null,loading:false,fail:false};
-function heroLoad(){if(HERO.src||HERO.loading||HERO.fail||S.set.photo===false||!THREE.GLTFLoader||!THREE.SkeletonUtils)return;HERO.loading=true;
- new THREE.GLTFLoader().load('assets/m_hero.json',gl=>{HERO.loading=false;let sk=null;gl.scene.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});if(!sk){HERO.fail=true;return}
+const HERO={src:null,loading:false,fail:false,f:null};
+/* v67 hero skins: the classic trench-coat MerfShark is the starting look; the bronze-armour MerfShark unlocks after every Africa mission is cleared */
+const HSKINS=[{id:'classic',name:'MerfShark Classic',f:'m_hero',img:'assets/hs_classic.jpg',hint:'Starting look'},
+ {id:'warlord',name:'Bronze Warlord',f:'m_hero2',img:'assets/hs_warlord.jpg',need:()=>contCleared('af')>=contTotal('af'),hint:'Clear every Africa mission'}];
+function hskinOf(){return HSKINS.find(s=>s.id===S.heroSkin&&(!s.need||s.need()))||HSKINS[0]}
+function hskinsNew(){const seen=S.hskinSeen||(S.hskinSeen=[]);const out=[];for(const s of HSKINS)if(s.need&&s.need()&&!seen.includes(s.id)){seen.push(s.id);out.push(s)}return out}
+function heroLoad(){const f=hskinOf().f;if(HERO.f!==f&&!HERO.loading){HERO.f=f;HERO.src=null;HERO.fail=false}
+ if(HERO.src||HERO.loading||HERO.fail||S.set.photo===false||!THREE.GLTFLoader||!THREE.SkeletonUtils)return;HERO.loading=true;
+ new THREE.GLTFLoader().load('assets/'+f+'.json',gl=>{HERO.loading=false;if(hskinOf().f!==f){HERO.f=null;HERO.src=null;heroLoad();return}let sk=null;gl.scene.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});if(!sk){HERO.fail=true;return}
   gl.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;const m=o.material;if(m){m.envMapIntensity=.55;if(m.map){m.map.encoding=THREE.sRGBEncoding;m.map.anisotropy=v3Aniso(8)}m.side=THREE.FrontSide;m.userData.keep=true}}});
   HERO.src=gl.scene;V3.heroDirty=1},undefined,e=>{HERO.loading=false;HERO.fail=true;console.warn('hero',e&&e.message||e)})}
 /* third-person weapons scanned from the first-person art: one model per weapon, normalised to length 1 along +x (muzzle), top at y=0 */
@@ -5167,8 +5180,10 @@ function workshopHTML(){const ws=wmS();
   ${WMOD.map(u=>{const l=m[u.id]||0,max=l>=u.max,c=max?0:u.cost[l];return`<div class="row wmrow"><span class="wmn">${u.name} <small>${u.desc}</small></span><span class="pips">${Array.from({length:u.max},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span><button class="btn sm ${!max&&S.scrap>=c?'primary':''}" data-wm="${k}:${u.id}" ${max||S.scrap<c?'disabled':''}>${max?'Max':'<span class="scrap"><i></i>'+c+'</span>'}</button></div>`}).join('')}</div>`}).join('');
  const cur=skinOf().id;const skins=VMSKINS.map(s=>{const ok=!s.need||s.need(),on=cur===s.id,c=s.col?`rgb(${s.col.map(v=>Math.round(Math.min(1,v)*255)).join(',')})`:'#f2c21b';
   return`<button class="skin ${on?'on':''}" data-skin="${s.id}" ${ok?'':'disabled'} title="${esc(s.hint)}"><i style="background:${c}${s.metal?';box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)':''}"></i><b>${esc(s.name)}</b><small>${ok?(on?'Equipped':'Tap to equip'):esc(s.hint)}</small></button>`}).join('');
- return`<div class="act"><h3><span>WORKSHOP</span>Weapon mods</h3><div class="grid2">${cards}</div></div><div class="act"><h3><span>FINISH</span>Weapon finishes</h3><div class="skins">${skins}</div></div>`}
+ const hcur=hskinOf().id;const hsk=HSKINS.map(s=>{const ok=!s.need||s.need(),on=hcur===s.id;return`<button class="skin hskin ${on?'on':''}" data-hskin="${s.id}" ${ok?'':'disabled'} title="${esc(s.hint)}"><img src="${s.img}" alt="" loading="lazy" decoding="async"><b>${esc(s.name)}</b><small>${ok?(on?'Equipped':'Tap to equip'):'🔒 '+esc(s.hint)}</small></button>`}).join('');
+ return`<div class="act"><h3><span>HERO</span>MerfShark skins</h3><div class="skins">${hsk}</div></div><div class="act"><h3><span>WORKSHOP</span>Weapon mods</h3><div class="grid2">${cards}</div></div><div class="act"><h3><span>FINISH</span>Weapon finishes</h3><div class="skins">${skins}</div></div>`}
 function wmClick(d){if(d.sclaim!==undefined){sancClaim(d.sclaim);renderHub();return true}if(d.wm){const[k,id]=d.wm.split(':');const u=WMOD.find(x=>x.id===id),ws=wmS(),m=ws[k]||(ws[k]={}),l=m[id]||0;if(u&&l<u.max&&S.scrap>=u.cost[l]){S.scrap-=u.cost[l];m[id]=l+1;persist();A.sfx('buy');if(G&&G.P)hudCache.wbar=null}renderHub();return true}
+ if(d.hskin){const s=HSKINS.find(x=>x.id===d.hskin);if(s&&(!s.need||s.need())){S.heroSkin=s.id;persist();A.sfx('ui')}renderHub();return true}
  if(d.skin){const s=VMSKINS.find(x=>x.id===d.skin);if(s&&(!s.need||s.need())){S.vmSkin=s.id;persist();A.sfx('ui');pvmSkinApply()}renderHub();return true}return false}
 function skinsNew(){const seen=S.skinSeen||(S.skinSeen=[]);const out=[];for(const s of VMSKINS)if(s.need&&s.need()&&!seen.includes(s.id)){seen.push(s.id);out.push(s)}return out}
 // recolor the yellow body panels of the photo viewmodels
@@ -6318,6 +6333,15 @@ if(NATIVE&&NATIVE.app){
  try{NATIVE.app.addListener('pause',()=>{try{if(mode==='play')pauseGame();persist()}catch(e){}})}catch(e){}
  if(window.__QA)window.__NATIVE_BACK=back;
 }
+/* v67 app shell: real haptics (iOS WebViews ignore navigator.vibrate) and the store's own rating prompt after a win.
+   Both go through the native bridge only; on the web nothing changes. */
+if(NATIVE){const C=window.Capacitor,np=typeof C.nativePromise==='function';
+ if(np){const _vib=vib;let last=0;vib=function(ms){if(!S.set.vib)return;const now=performance.now();if(now-last<45)return;last=now;const d=Array.isArray(ms)?ms.reduce((a,b)=>a+b,0):(+ms||20);
+  try{C.nativePromise('Haptics','impact',{style:d<30?'LIGHT':d<80?'MEDIUM':'HEAVY'}).catch(()=>{try{_vib(ms)}catch(e){}})}catch(e){try{_vib(ms)}catch(_){}}}}
+ // rating prompt: only after a first-time win, at 4, 12 and 30 missions cleared, never mid-mission. Apple and Google
+ // decide whether the sheet really appears and cap how often, so asking costs nothing when it is skipped.
+ window.__askReview=()=>{try{if(!np)return;const n=clearedN(),steps=[4,12,30],done=S.revAsk||0;const k=steps.filter(x=>n>=x).length;if(k<=done)return;S.revAsk=k;persist();
+  setTimeout(()=>{try{if(mode==='play')return;C.nativePromise('InAppReview','requestReview',{}).catch(()=>{})}catch(e){}},2200)}catch(e){}}}
 if(window.__QA){window.__NATIVE=NATIVE;window.__NATIVE_T={persist:()=>persist(),goHub:()=>goHub(),goTitle:()=>goTitle()}}
 /* ================= input ================= */
 window.addEventListener('keydown',e=>{if(mode==='cut'){if(['Space','Enter','ArrowRight','KeyF'].includes(e.code)){e.preventDefault();if(!e.repeat)cutAdvance()}if(e.code==='Escape')skipCut();return}if(mode==='play'&&['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();

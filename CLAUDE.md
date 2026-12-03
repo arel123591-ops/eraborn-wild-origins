@@ -7,18 +7,20 @@ This folder IS the game. Start here.
 | `index.html` | The whole game (single-file three.js r128 page). Edit the game here. |
 | `assets/` | Models, textures, music, bundled fonts and three.js (`assets/vendor/three/`). Loaded by relative path. |
 | `play.command` | Runs a local web server on 127.0.0.1:8765 and opens the game in the browser. |
+| `ios_setup.command` | Mac: double-click to check Xcode/Node, build the game, create/update `ios/` and open it in Xcode (uses `tools/ios_prepare.sh`). |
 | `qa_kit.py` | Automated QA: plays every mission with a bot + security scan. `python3 qa_kit.py --html index.html --assets assets --out qa_out` (needs `pip install playwright` + `playwright install chromium`). |
 | `privacy.html` | Privacy policy page (fill in `[DEVELOPER NAME]` and `[SUPPORT EMAIL]`). |
 | `store/` | App Store / Google Play images: icon, splash, feature graphic, screenshots. |
 | `tools/` | Build and history scripts. `tools/build_web.py` builds `dist/` for the app. |
 | `package.json`, `capacitor.config.json` | Capacitor wrapper for iOS/Android (app id `com.eraborn.wildorigins`). |
-| `.github/workflows/` | GitHub Actions: Android build (`android.yml`), Pages, QA. |
+| `.github/workflows/` | GitHub Actions: Android build (`android.yml`), iOS build + TestFlight upload (`ios.yml`), Pages, QA. |
 | `dev/` | Daily log, music licence record, helper tools. |
 
 Rules: hero is **MerfShark**; game name is **ERABORN: Wild Origins**; stay on three.js r128; never add API keys or secrets;
 never add a new external origin; keep the QA hook gated (`if(window.__QA)window.__NS=...`). The save key
 `nerfshark-deepstrike-v1` is intentionally unchanged (renaming it would wipe players' progress). In the app (Capacitor), the save is
 mirrored to native Preferences and restored if iOS purges localStorage; the Android back button pauses / resumes / goes back
-(module `v64 app shell` in index.html, plugins `@capacitor/preferences` and `@capacitor/app`).
+(module `v64 app shell` in index.html, plugins `@capacitor/preferences` and `@capacitor/app`; v67 adds `@capacitor/haptics` and `@capacitor-community/in-app-review`, called through the native bridge).
+Hero skins (`HSKINS`): `m_hero` (classic, default) and `m_hero2` (Bronze Warlord, unlocks when every Africa mission is cleared).
 
 Run the game: `./play.command`  ·  Build for the app: `npm install && npm run build` (Capacitor 8: Node 22+, Java 21, Android target API 36, iOS needs Xcode 26)  ·  Android: see `.github/workflows/android.yml`.

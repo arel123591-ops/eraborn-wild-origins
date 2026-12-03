@@ -8,3 +8,5 @@ android/.gradle/
 *.jks
 *.keystore
 keystore.b64.txt
+*.p8
+AuthKey_*

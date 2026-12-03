@@ -6,14 +6,16 @@
   "scripts": {
     "build": "python3 tools/build_web.py",
     "qa": "python3 dev/qa_kit.py --html index.html --assets assets --out qa_out --views top,fp",
-    "ios": "npm run build && npx cap sync ios && npx cap open ios",
+    "ios": "bash tools/ios_prepare.sh && npx cap open ios",
     "android": "npm run build && npx cap sync android && npx cap open android",
     "icons": "npx @capacitor/assets generate --assetPath store/resources --iconBackgroundColor \"#001e20\" --splashBackgroundColor \"#001e20\" --splashBackgroundColorDark \"#001012\""
   },
   "dependencies": {
     "@capacitor/core": "^8.6.3",
     "@capacitor/app": "^8.1.2",
-    "@capacitor/preferences": "^8.0.1"
+    "@capacitor/preferences": "^8.0.1",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor-community/in-app-review": "^8.0.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.3",
