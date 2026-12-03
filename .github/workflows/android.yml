@@ -39,7 +39,7 @@ jobs:
           [ -d android ] || npx cap add android
           npx cap sync android
       - name: Icons and splash screens
-        run: npx @capacitor/assets generate --android --assetPath store/resources --iconBackgroundColor '#03111d' --iconBackgroundColorDark '#03111d' --splashBackgroundColor '#03111d' --splashBackgroundColorDark '#03111d'
+        run: npx @capacitor/assets generate --android --assetPath store/resources --iconBackgroundColor '#001e20' --iconBackgroundColorDark '#001e20' --splashBackgroundColor '#001e20' --splashBackgroundColorDark '#001012'
       - name: Full-screen game window
         run: |
           f=android/app/src/main/res/values/styles.xml
