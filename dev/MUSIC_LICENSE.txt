@@ -22,3 +22,20 @@ boss    (3 Thunderhead)  job d37a9313-9aa0-462f-95fd-e95216bf8031
 explore (4 Night Patrol) job ddcd67ab-55f0-48ff-a65e-047094321435
 Prompts: same as the matching samples above, plus "steady/consistent from start to end so it loops seamlessly".
 Post-processing (human-directed): silence trim, loop crossfade, loudness normalization, MP3 re-encode for the game.
+
+=== 3D CHARACTER: Koko the Fox (2026-11-17) ===
+Source: user's own Higgsfield image (hf_20261008_211003_a4052a3f...). Clean reference: GPT Image 2.6 job 30bd54c5-b598-41c5-828b-3040f052a332.
+3D: Tripo H3.1 image-to-3D job 07f3f4d8-01cf-41ed-b9ab-ef3d343bdd29 (textured, PBR). Rig: auto-rigged in-house (tools/autorig_koko.py).
+
+=== v66 SOUNDTRACK (2026-11-30) — replaces explore / combat / boss; menu unchanged ===
+Generated 2026-11-30 19:29 UTC via Higgsfield (Plus plan), model elevenlabs_music_v2_5 (ElevenLabs Music v2.5), instrumental, 150 s,
+2 variations per track (6 jobs, 130.8 credits, user-approved). Prompts are genre/mood only; no artist or song names referenced.
+explore  (calm layer)   job c9845643-02ad-4f20-a24e-a416dcda514c   chosen   (alt 4a4023ba-5a9a-4128-b88b-e3e6726a280c)
+  "Instrumental cinematic adventure music for a video game exploration level, D minor, 100 BPM. Soft orchestral strings and warm horns, airy synth pads, gentle plucked harp and marimba textures, light hand percussion (shakers, soft frame drum). Calm, curious, hopeful, steady energy with no sudden drops or builds. Melody stays gentle and in the background, mid-range, no piercing high leads, no cowbell, no vocals. Consistent from start to end so it loops seamlessly."
+combat   (fight layer)  job ff8d20f4-fd39-494b-8848-d26220578f93   chosen   (alt 15c7d1ec-4f7e-4b37-a39a-f293f0d4668b)
+  "Instrumental cinematic adventure action music for video game combat, D minor, 100 BPM. Same orchestral palette as an exploration theme: strings, warm horns, synth pads, but with driving percussion added: tight orchestral drums, low toms, taiko hits, staccato string ostinato. Focused and energetic but not harsh, controlled mix that sits under sound effects. No distorted bass, no cowbell, no sirens, no vocals. Steady intensity from start to end so it loops seamlessly."
+boss                    job 67d2a5e7-ab60-437d-9b4f-e32ee4910496   chosen   (alt 7400a237-f615-4113-9434-893f65b6cd84)
+  "Instrumental epic hybrid orchestral boss battle music for a video game, C minor, 136 BPM. Pounding taiko drums, driving low string ostinato, powerful brass swells, choir-like synth pads, subtle modern bass pulse. Menacing and heroic, built in sections that rise and fall in intensity rather than one repeating hook, never shrill, mix leaves room for sound effects. No vocals, no cowbell, no sirens, no distorted 808. Ends at the same energy it starts so it loops seamlessly."
+Post-processing (tools: ffmpeg + numpy): fade-out trimmed; loop length chosen on whole bars where the following material best matches the
+start, 3 s equal-power crossfade at the seam (explore 130.9 s, combat 123.6 s, boss 123.5 s); two-pass loudness normalisation
+(explore -19, combat -18, boss -16 LUFS, true peak -1.5 dBTP); MP3 128k + AAC 112k. Previous phonk tracks kept in assets/music_old/.
