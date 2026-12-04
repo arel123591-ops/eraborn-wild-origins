@@ -4499,17 +4499,25 @@ const _pz=[[0,0,0,0,0,0],[0,0,0,0,0,0]];
 /* v48: keep the feet planted while the knees bend (the scanned hero follows the proxy legs, so the whole body drops) */
 function heroCrouchFit(H3,cv,bd){const u=H3.userData;if(u.sold)u.sold.cr=bd;if(!u.legs)return;const v=V3._fv||(V3._fv=new THREE.Vector3());H3.updateMatrixWorld(true);let mn=1e9;for(const L of u.legs){L[2].getWorldPosition(v);mn=Math.min(mn,v.y)}const loc=mn-H3.position.y;if(!Number.isFinite(loc))return;
  if(bd<.02){u.ft0=u.ft0===undefined?loc:lerp(u.ft0,loc,.1);return}if(u.ft0===undefined)return;if(cv>.01)H3.position.y-=(loc-u.ft0)*(cv/bd)}
+/* v70 natural gait: hip / knee / ankle angles over one stride (8 samples, foot contact at 0), from human walking and running
+   measurements, read with a periodic Catmull-Rom spline so every joint moves smoothly (no kinks). Walk and run blend by speed. */
+const GAIT={walk:{hip:[25,20,8,-4,-10,-2,18,27],knee:[4,16,8,4,22,55,50,15],ank:[0,-4,6,10,-12,-8,2,2]},
+ run:{hip:[28,12,-8,-22,-12,18,36,34],knee:[18,32,20,34,72,84,58,26],ank:[4,10,-12,-20,-8,6,8,6]}};
+function gaitS(a,p){const n=a.length,x=(((p%1)+1)%1)*n,i=Math.floor(x),f=x-i,p0=a[(i-1+n)%n],p1=a[i%n],p2=a[(i+1)%n],p3=a[(i+2)%n];
+ return .5*((2*p1)+(-p0+p2)*f+(2*p0-5*p1+4*p2-p3)*f*f+(-p0+3*p1-3*p2+p3)*f*f*f)*.017453}
 function v3AnimHuman2(o,m,dt,t,face,rk,s,st){const u=o.userData,B=u.bl;if(!B)return;st=st||{};s=s||1;const k=1-Math.exp(-dt*7);
  const spd=m.spd;B.mov+=((clamp(spd/(38*s),0,1))-B.mov)*k;B.run+=((clamp((spd-125*s)/(105*s),0,1))-B.run)*k;B.aim+=(((st.aim??1))-B.aim)*(1-Math.exp(-dt*5));B.hit=Math.max(0,B.hit-dt*3.2);if(st.hit)B.hit=1;
  const mov=B.mov,run=B.run;let yr=0;if(B.ly!=null){let d=face-B.ly;d=((d+Math.PI)%TAU+TAU)%TAU-Math.PI;yr=d/Math.max(dt,.001)}B.ly=face;B.turn+=(clamp(yr,-6,6)-B.turn)*k;
  let rel=0,dir=1;if(spd>8){rel=Math.atan2(m.vz,m.vx)-face;rel=((rel+Math.PI)%TAU+TAU)%TAU-Math.PI;if(Math.abs(rel)>Math.PI/2+.25){dir=-1;rel=rel>0?rel-Math.PI:rel+Math.PI}}
  m.hip=angLerp(m.hip||0,clamp(rel,-1.1,1.1)*mov,1-Math.exp(-dt*9));
- const stride=(44+40*run)*s;m.ph+=dir*m.d/stride+(mov<.2?Math.abs(B.turn)*dt*.18:0);const th=m.ph*TAU,stepAmt=Math.max(mov,mov<.2?clamp(Math.abs(B.turn)*.35,0,.5):0);
- const A=(.4+.42*run)*stepAmt,K=(.55+1.0*run)*stepAmt,kb=.05+.2*run*mov;
- u.legs.forEach(([up,kn,ft],i)=>{const p=th+i*Math.PI,sn=Math.sin(p),cs=Math.cos(p)*dir;const a=sn*A+.03*mov+run*.1,kk=-(kb+K*Math.max(0,cs)+.1*Math.max(0,-sn)*stepAmt);up.rotation.z=a;kn.rotation.z=kk;
-  const stance=Math.max(0,-cs);ft.rotation.z=-(a+kk)*(.85)+.35*stepAmt*Math.max(0,-sn)*stance-.25*stepAmt*Math.max(0,cs)*Math.max(0,sn);
-  const bn=st.bend||0;if(bn>0){up.rotation.z+=1.25*bn;kn.rotation.z-=2.2*bn;ft.rotation.z+=.95*bn}});
- const pel=u.pelvis,tor=u.torso,ch=u.chest;const bob=(1.0+2.3*run)*s*mov*(Math.abs(Math.cos(th))-.5),br=Math.sin(t*1.9+m.gr)*.3*s*(1-mov);
+ B.vs=(B.vs??spd)+(spd-(B.vs??spd))*k;const vn=B.vs/s,hz=.9+.0028*Math.min(vn,320);const stride=Math.max(34,vn/hz)*s;m.ph+=dir*m.d/stride+(mov<.2?Math.abs(B.turn)*dt*.18:0);const th=m.ph*TAU,stepAmt=Math.max(mov,mov<.2?clamp(Math.abs(B.turn)*.35,0,.5):0);
+ const W=GAIT.walk,R=GAIT.run,TL=13.5*s,SL=13*s;let hMax=0;
+ u.legs.forEach(([up,kn,ft],i)=>{const p=m.ph+i*.5,hip=lerp(gaitS(W.hip,p),gaitS(R.hip,p),run)*stepAmt,knee=lerp(gaitS(W.knee,p),gaitS(R.knee,p),run)*stepAmt+.04+.05*run*mov,ank=lerp(gaitS(W.ank,p),gaitS(R.ank,p),run)*stepAmt;
+  const a=hip+.06*run*mov;up.rotation.z=a;kn.rotation.z=-knee;ft.rotation.z=ank-a+knee;
+  const bn=st.bend||0;if(bn>0){up.rotation.z+=1.25*bn;kn.rotation.z-=2.2*bn;ft.rotation.z+=.95*bn}
+  hMax=Math.max(hMax,TL*Math.cos(up.rotation.z)+SL*Math.cos(up.rotation.z+kn.rotation.z))});
+ const fly=run*mov*.9*s*Math.max(0,Math.cos((m.ph-.37)*TAU*2)),drop=(TL+SL)-hMax;
+ const pel=u.pelvis,tor=u.torso,ch=u.chest;const bob=fly-drop,br=Math.sin(t*1.9+m.gr)*.3*s*(1-mov);
  pel.rotation.y=-m.hip+Math.sin(th)*.12*mov;pel.rotation.x=Math.sin(th)*.05*mov;pel.position.y=u.hy+bob;pel.position.z=Math.sin(th)*.7*s*mov*(1-run*.5);
  tor.position.y=u.ty+bob;tor.position.z=pel.position.z*.6;const accLean=clamp(B.turn*.04,-.18,.18);
  tor.rotation.z=-(.03+.2*run)*mov*Math.cos(rel)+rk*.14-B.hit*.18-(st.bend||0)*.32;tor.rotation.x=-.1*run*Math.sin(rel)*mov-accLean*mov+Math.sin(t*.6+m.gr)*.015*(1-mov);
@@ -4820,7 +4828,10 @@ function soldAttach(h,ent,opt){const SRC=opt?opt.src:SOLD.src,FAIL=()=>{if(opt)o
  const dirs=[[L.th,L.sn,legL[0],legL[1]],[L.sn,L.ft,legL[1],legL[2]],[R.th,R.sn,legR[0],legR[1]],[R.sn,R.ft,legR[1],legR[2]],[L.ua,L.fa,armL[0],armL[1]],[L.fa,L.ha,armL[1],armL[2]],[R.ua,R.fa,armR[0],armR[1]],[R.fa,R.ha,armR[1],armR[2]]].filter(c=>c[0]&&c[1]);
  // hide the proxy body (keep the rifle)
  h.traverse(o=>{if((o.isMesh||o.isSprite||o.isLine||o.isPoints)&&!soldInGun(o,u.gun)&&!soldInObj(o,wrap))o.visible=false});
- if(!opt)try{soldRifle(u.gun)}catch(e){console.warn('rifle',e)}u.sold={hero:!!opt,haR:R.ha,haL:L.ha,gun0:u.gun?u.gun.position.clone():null,gun:u.gun,e:ent,mats,root,wrap,B,spine,rest,pr,br,dirs,inv:new T.Quaternion(),P,CH:CH||TO,HD,legL,legR};SOLD.list.add(h);if(!opt)try{soldGear(h,u.sold,ent)}catch(e){console.warn('soldGear',e)}return true}
+ if(!opt)try{soldRifle(u.gun)}catch(e){console.warn('rifle',e)}const py0=u.hy!==undefined?u.hy:P.position.y,wy0=wrap.position.y;
+ if(opt)for(const[S1,lg]of[[L,legL],[R,legR]]){const toe=S1.ft&&S1.ft.children.find(c=>c.isBone);if(!toe)continue;S1.ft.getWorldPosition(_v1);toe.getWorldPosition(_v2);_v3.subVectors(_v2,_v1);
+  const vt=new T.Object3D();lg[2].add(vt);lg[2].updateMatrixWorld(true);lg[2].getWorldPosition(_v4);_v4.add(_v3);lg[2].worldToLocal(_v4);vt.position.copy(_v4);dirs.push([S1.ft,toe,lg[2],vt])}
+ u.sold={hero:!!opt,py0,wy0,haR:R.ha,haL:L.ha,gun0:u.gun?u.gun.position.clone():null,gun:u.gun,e:ent,mats,root,wrap,B,spine,rest,pr,br,dirs,inv:new T.Quaternion(),P,CH:CH||TO,HD,legL,legR};SOLD.list.add(h);if(!opt)try{soldGear(h,u.sold,ent)}catch(e){console.warn('soldGear',e)}return true}
 /* ---------- v61: soldier realism: body builds, field gear, faces, fabric wear ----------
    Every scanned trooper is the same mesh, so variety is layered on at attach time:
    a seeded "look" (height/build, gear loadout, face, colours) per enemy, kit pieces baked into one
@@ -5156,7 +5167,7 @@ function vil2D(c,e,t,fl){const V=e.villain,C=VIL_LOOK[V.look],R=e.r,k=R/40,W='#f
 
 function soldInGun(o,gun){while(o){if(o===gun)return true;o=o.parent}return false}
 function soldInObj(o,p){while(o){if(o===p)return true;o=o.parent}return false}
-function soldPose(h){const S0=h.userData.sold;if(!S0)return;soldFlash(S0);const T=THREE,{B,rest,pr,br,dirs}=S0;for(const[b,q]of rest)b.quaternion.copy(q);h.updateMatrixWorld(true);
+function soldPose(h){const S0=h.userData.sold;if(!S0)return;soldFlash(S0);const T=THREE,{B,rest,pr,br,dirs}=S0;for(const[b,q]of rest)b.quaternion.copy(q);if(S0.wy0!==undefined&&S0.P)S0.wrap.position.y=S0.wy0+(S0.P.position.y-S0.py0);h.updateMatrixWorld(true);
  const inv=h.getWorldQuaternion(S0.inv).invert();const hq=o=>soldHQ(o,inv,_q1);
  const setHQ=(b,q)=>{const par=b.parent;const pq=soldHQ(par,inv,_q2);b.quaternion.copy(pq.invert().multiply(q));b.updateMatrixWorld(true)};
  const dl=(o,r0)=>new T.Quaternion().copy(hq(o)).multiply(_q3.copy(r0).invert());// proxy delta in hum space
@@ -5165,8 +5176,8 @@ function soldPose(h){const S0=h.userData.sold;if(!S0)return;soldFlash(S0);const 
  if(S0.spine.length){const dC=dl(S0.CH,pr.ch);const n=S0.spine.length;S0.spine.forEach((b,i)=>{const w=(i+1)/n;const q=new T.Quaternion().copy(dP).slerp(dC,w);setHQ(b,q.multiply(br.sp[i]))})}
  if(B.head&&S0.HD){setHQ(B.head,dl(S0.HD,pr.hd).multiply(br.hd))}
  // limbs: swing each bone so its direction matches the proxy segment
- for(let di=0;di<dirs.length;di++){if(S0.keepArms&&di>=4)continue;const[b,c,pa,pb]=dirs[di];pa.getWorldPosition(_v1);pb.getWorldPosition(_v2);_v3.subVectors(_v2,_v1).normalize();
-  /* scanned hero: calmer, grounded stride (the proxy gait is tuned for small soldiers; on the long coat it kicked the heel up) */ if((S0.hero||S0.calm)&&di<4){const k=lerp(di%2?.42:.6,1,clamp(S0.cr||0,0,1));_v3.multiplyScalar(k);_v3.y-=1-k;_v3.normalize()}b.getWorldPosition(_v1);c.getWorldPosition(_v2);_v4.subVectors(_v2,_v1).normalize();if(_v4.lengthSq()<.5||_v3.lengthSq()<.5)continue;
+ for(let di=0;di<dirs.length;di++){if(S0.keepArms&&di>=4&&di<8)continue;const[b,c,pa,pb]=dirs[di];pa.getWorldPosition(_v1);pb.getWorldPosition(_v2);_v3.subVectors(_v2,_v1).normalize();
+  /* scanned hero: calmer, grounded stride (the proxy gait is tuned for small soldiers; on the long coat it kicked the heel up) */ if(S0.calm&&di<4){const k=lerp(di%2?.42:.6,1,clamp(S0.cr||0,0,1));_v3.multiplyScalar(k);_v3.y-=1-k;_v3.normalize()}b.getWorldPosition(_v1);c.getWorldPosition(_v2);_v4.subVectors(_v2,_v1).normalize();if(_v4.lengthSq()<.5||_v3.lengthSq()<.5)continue;
   const sw=_q1.setFromUnitVectors(_v4,_v3);const wq=b.getWorldQuaternion(_q2);const nw=new T.Quaternion().copy(sw).multiply(wq);const pw=b.parent.getWorldQuaternion(new T.Quaternion());b.quaternion.copy(pw.invert().multiply(nw));b.updateMatrixWorld(true)}
  // feet/hands keep the proxy's foot/hand delta for ground contact
  if(!S0.hero){if(!S0.keepArms)try{soldHands(S0)}catch(_){}try{soldMuzzle(S0)}catch(_){}}else try{heroGun(S0)}catch(_){}}
