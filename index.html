@@ -373,7 +373,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--visor);out
 #v3gate{position:absolute;inset:0;z-index:6;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:radial-gradient(ellipse at 50% 45%,rgba(8,22,34,.94),rgba(3,10,16,.98));color:#e6f5ff;font-family:var(--f-display);letter-spacing:.22em;font-size:.9rem;text-align:center}
 #v3gate i{width:140px}
 #v3gate i{display:block;height:3px;margin-top:8px;border-radius:2px;background:linear-gradient(90deg,transparent,#ffd84a,transparent);background-size:50% 100%;background-repeat:no-repeat;animation:gateBar 1.1s linear infinite}
-/* v70 disclosure rows (pause Messages / Performance log, privacy policy) are full 44 px touch targets with a visible keyboard focus ring */#kcov{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;transition:opacity .25s}#kcov.on{opacity:1}#kcov i{position:absolute;left:0;right:0;height:11vh;background:#000}#kcov i:first-child{top:0}#kcov i:nth-child(2){bottom:0}#kcov b{position:absolute;left:50%;bottom:13vh;transform:translateX(-50%);font:700 clamp(20px,4.4vw,42px)/1 'Rajdhani',sans-serif;letter-spacing:.14em;color:#ff5a4a;text-shadow:0 2px 14px rgba(0,0,0,.8)}
+/* v70 disclosure rows (pause Messages / Performance log, privacy policy) are full 44 px touch targets with a visible keyboard focus ring */body.kcon #cv,body.kcon #hud,body.kcon #touch{visibility:hidden}#kcov{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;transition:opacity .25s}#kcov.on{opacity:1}#kcov i{position:absolute;left:0;right:0;height:11vh;background:#000}#kcov i:first-child{top:0}#kcov i:nth-child(2){bottom:0}#kcov b{position:absolute;left:50%;bottom:13vh;transform:translateX(-50%);font:700 clamp(20px,4.4vw,42px)/1 'Rajdhani',sans-serif;letter-spacing:.14em;color:#ff5a4a;text-shadow:0 2px 14px rgba(0,0,0,.8)}
 details.plog summary{font-family:var(--f-mono);font-size:.78rem;line-height:16px;color:var(--muted);cursor:pointer;padding-block:14px;min-height:44px;box-sizing:border-box;touch-action:manipulation}details.plog summary:focus-visible{outline:2px solid var(--visor);outline-offset:2px;border-radius:3px}details.plog[open] summary{color:var(--foam)}details.plog pre{margin:6px 0 0;max-height:30vh;overflow:auto;font-size:.7rem;line-height:1.45;color:var(--foam);-webkit-user-select:text;user-select:text;white-space:pre-wrap}
 /* v35 open-world crime HUD: heat stars, mission passed / taken down cards */
 #wanted{position:absolute;top:calc(14px + var(--sat));right:calc(130px + var(--sar));display:flex;gap:3px;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
@@ -5365,64 +5365,76 @@ function gfFrame(g,dt){const T=THREE;if(!GF.sc)return;let n=0;const M=GF.m,q=GF.
    spreading from the entry point and bone chips flying out the far side, the camera swings round the head, then time ramps back. */
 const KC={on:false};
 function hsHeadPos(e,out){const o=V3.dyn&&V3.dyn.get(e);const h=o&&o.userData&&o.userData.hum;if(!h)return null;const S0=h.userData.sold;const hb=S0&&S0.B&&S0.B.head?S0.B.head:h.userData.head;if(!hb)return null;hb.getWorldPosition(out);return{o,h,s:h.userData.s||1}}
-function hsIsHead(e,hy){if(!G||!G.v3||hy===undefined)return false;const v=KC._v||(KC._v=new THREE.Vector3());const r=hsHeadPos(e,v);if(!r)return false;return hy>v.y-6.5*r.s&&hy<v.y+11*r.s}
-function kcScale(){if(!KC.on)return 1;const t=KC.t;return t<.8?.02:t<2.05?.07:lerp(.07,1,clamp((t-2.05)/.45,0,1))}
-function kcBuild(){if(KC.root)return;const T=THREE,R=new T.Group();KC.root=R;R.visible=false;
- // dark x-ray wash over the whole frame (drawn before the skull, after the world)
- const tq=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({uniforms:{uA:{value:0}},transparent:true,depthTest:false,depthWrite:false,fog:false,vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float uA;varying vec2 vU;void main(){float v=distance(vU,vec2(.5));gl_FragColor=vec4(.012,.035,.065,min(.92,uA*(.8+.7*v)));}'}));tq.frustumCulled=false;tq.renderOrder=900;KC.tint=tq;R.add(tq);
- // crack map: branching fractures from the entry point (uv .5,.5); red = crack, green = distance along the crack
- const cv=document.createElement('canvas');cv.width=512;cv.height=256;const x=cv.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,512,256);x.lineCap='round';const rr=mulberry(72);
- const br=(px,py,a,len,w,d0,dep)=>{let X=px,Y=py,d=d0;const n=Math.max(3,Math.round(len/7));for(let i=0;i<n;i++){a+=(rr()-.5)*.7;const nx=X+Math.cos(a)*len/n,ny=Y+Math.sin(a)*len/n*.5;const dd=d+len/n;x.strokeStyle=`rgb(255,${Math.min(255,Math.round(dd))},0)`;x.lineWidth=Math.max(1,w*(1-i/n));x.beginPath();x.moveTo(X,Y);x.lineTo(nx,ny);x.stroke();
-  if(dep<3&&rr()<.22)br(nx,ny,a+(rr()<.5?-1:1)*(.5+rr()*.6),len*(.35+rr()*.3),w*.7,dd,dep+1);X=nx;Y=ny;d=dd}};
- for(let i=0;i<6;i++)br(256,128,i/6*TAU+rr()*.5,130+rr()*80,2.3,0,0);x.fillStyle='rgb(255,0,0)';x.beginPath();x.arc(256,128,6,0,TAU);x.fill();
- const ct=new T.CanvasTexture(cv);
- const xm=(col,a0,crack)=>new T.ShaderMaterial({uniforms:{uC:{value:v3c(col)},uA:{value:0},uP:{value:0},uCr:{value:ct},uOn:{value:crack?1:0}},transparent:true,depthTest:false,depthWrite:false,blending:T.AdditiveBlending,side:T.FrontSide,
-  vertexShader:'varying vec3 vN;varying vec3 vV;varying vec2 vU;void main(){vU=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*mv;}',
-  fragmentShader:'uniform vec3 uC;uniform float uA,uP,uOn;uniform sampler2D uCr;varying vec3 vN;varying vec3 vV;varying vec2 vU;void main(){float f=pow(1.-abs(dot(vN,vV)),2.6);vec3 c=uC*('+a0.toFixed(2)+'+f*.95);if(uOn>.5){vec4 k=texture2D(uCr,vU);float cr=step(.35,k.r)*step(k.g,uP*1.05);c=vec3(1.,.95,.86)*1.25;if(cr<.5)discard;}gl_FragColor=vec4(c*uA,1.);}'});
- // skull: cranium, brow, cheekbones, jaw, eye sockets and nose cavity (x-ray bone)
- const S=new T.Group(),bone=xm('#86bff0',.07,false);KC.bone=bone;const P=(geo,px,py,pz,sx,sy,sz)=>{const m=new T.Mesh(geo,bone);m.position.set(px,py,pz);m.scale.set(sx,sy,sz);m.renderOrder=901;S.add(m);return m};
- const sp=new T.SphereGeometry(1,28,20);P(sp,0,.12,0,1.02,.98,.86);P(sp,.32,-.05,0,.62,.62,.74);P(sp,.52,-.38,0,.5,.34,.52);P(new T.BoxGeometry(1,1,1),.42,-.66,0,.5,.18,.62);
- const dark=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.85,depthTest:false,depthWrite:false});for(const z of[-.3,.3]){const e=new T.Mesh(sp,dark);e.position.set(.78,.0,z);e.scale.set(.16,.17,.17);e.renderOrder=902;S.add(e)}const ns=new T.Mesh(sp,dark);ns.position.set(.9,-.24,0);ns.scale.set(.08,.13,.07);ns.renderOrder=902;S.add(ns);
- for(let i=-2;i<=2;i++){const t=P(new T.BoxGeometry(1,1,1),.86,-.5,i*.09,.06,.1,.07)}
- KC.skull=S;R.add(S);
- // fracture shell (oriented so its +x faces the incoming round)
- const crm=xm('#ffffff',0,true);KC.crm=crm;const cr=new T.Mesh(new T.SphereGeometry(1.035,48,24),crm);cr.renderOrder=903;KC.crack=cr;R.add(cr);
+function hsIsHead(e,hy){if(!G||!G.v3||hy===undefined)return false;if(!KC.tx)try{kcTex()}catch(_){}const v=KC._v||(KC._v=new THREE.Vector3());const r=hsHeadPos(e,v);if(!r)return false;return hy>v.y-6.5*r.s&&hy<v.y+11*r.s}
+function kcScale(){if(!KC.on)return 1;const t=KC.t;return t<.8?.02:t<2.45?.06:lerp(.06,1,clamp((t-2.45)/.45,0,1))}
+/* textures made for the kill cam: x-ray skull (front and profile), fracture decals, bone-chip atlas (4x4) */
+function kcTex(){if(KC.tx)return KC.tx;const T=THREE,L=new T.TextureLoader(),ld=(f,c)=>{const t=L.load('assets/'+f);if(c)t.encoding=T.sRGBEncoding;t.anisotropy=4;return t};
+ KC.tx={front:ld('kc_skull_front.webp',1),side:ld('kc_skull_side.webp',1),crack:ld('kc_crack.webp'),crack2:ld('kc_crack2.webp'),chips:ld('kc_chips.webp',1)};return KC.tx}
+function kcBuild(){if(KC.root)return;const T=THREE,R=new T.Group(),X=kcTex();KC.root=R;R.visible=false;
+ const VS='varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+ // dark x-ray wash over the whole frame
+ const tq=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({uniforms:{uA:{value:0}},transparent:true,depthTest:false,depthWrite:false,fog:false,vertexShader:VS,fragmentShader:'uniform float uA;varying vec2 vU;void main(){float v=distance(vU,vec2(.5));gl_FragColor=vec4(.008,.03,.06,min(.93,uA*(.82+.75*v)));}'}));tq.frustumCulled=false;tq.renderOrder=900;KC.tint=tq;R.add(tq);
+ // x-ray skull: camera-facing card that cross-fades front / profile by view angle; a slow scan line sweeps it
+ const sk=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({uniforms:{tF:{value:X.front},tS:{value:X.side},uM:{value:0},uFl:{value:0},uFf:{value:0},uA:{value:0},uT:{value:0},uHot:{value:0},uE:{value:new T.Vector2(.5,.5)}},transparent:true,depthTest:false,depthWrite:false,blending:T.AdditiveBlending,fog:false,vertexShader:VS,
+  fragmentShader:'uniform sampler2D tF,tS;uniform float uM,uFl,uFf,uA,uT,uHot;uniform vec2 uE;varying vec2 vU;void main(){vec2 uf=vec2(mix(vU.x,1.-vU.x,uFf),vU.y),us=vec2(mix(vU.x,1.-vU.x,uFl),vU.y);vec3 c=mix(texture2D(tF,uf).rgb,texture2D(tS,us).rgb,uM);float sc=smoothstep(.06,0.,abs(fract(uT*.55)-vU.y));c*=1.+sc*.45;float h=exp(-distance(vU,uE)*9.)*uHot;c+=vec3(1.,.82,.55)*h*dot(c,vec3(.33))*2.2;gl_FragColor=vec4(c*uA*.62,1.);}'}));
+ sk.renderOrder=901;sk.frustumCulled=false;KC.skull=sk;R.add(sk);
+ // fracture decals: revealed outward from the entry (and later the exit) point, hot white at the advancing tips
+ const crk=(tex,ord)=>{const m=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({uniforms:{tC:{value:tex},uA:{value:0},uP:{value:0},uR:{value:0}},transparent:true,depthTest:false,depthWrite:false,blending:T.AdditiveBlending,fog:false,vertexShader:VS,
+  fragmentShader:'uniform sampler2D tC;uniform float uA,uP,uR;varying vec2 vU;void main(){vec2 d=(vU-.5)*2.;float r=length(d);float a=atan(d.y,d.x);float w=uP*(1.+.18*sin(a*7.)+.1*sin(a*13.+1.3));float k=texture2D(tC,vU).r;float m=smoothstep(w,w-.08,r)*smoothstep(1.,.82,r);float tip=smoothstep(.16,0.,abs(r-w))*step(r,w+.02);vec3 c=mix(vec3(.85,.95,1.),vec3(1.,.86,.62),tip)*k*(m*1.9+tip*3.);float ring=smoothstep(.05,0.,abs(r-uR*1.15))*(1.-uR)*.9;c+=vec3(.85,.95,1.)*ring;gl_FragColor=vec4(c*uA,1.);}'}));m.renderOrder=ord;m.frustumCulled=false;R.add(m);return m};
+ KC.crA=crk(X.crack,903);KC.crB=crk(X.crack2,903);
+ // impact flash: a soft hot core
+ const fc=document.createElement('canvas');fc.width=fc.height=128;const fx=fc.getContext('2d'),fg=fx.createRadialGradient(64,64,0,64,64,64);fg.addColorStop(0,'rgba(255,250,235,1)');fg.addColorStop(.18,'rgba(255,220,170,.75)');fg.addColorStop(.5,'rgba(140,200,255,.18)');fg.addColorStop(1,'rgba(0,0,0,0)');fx.fillStyle=fg;fx.fillRect(0,0,128,128);
+ KC.flash=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(fc),transparent:true,blending:T.AdditiveBlending,depthTest:false,depthWrite:false,fog:false,toneMapped:false}));KC.flash.renderOrder=906;R.add(KC.flash);
  // the round: copper jacket, rifling glint and an air-wake trail
  const B=new T.Group();const cu=new T.MeshStandardMaterial({color:v3c('#b8743f'),metalness:.95,roughness:.22,emissive:v3c('#3a1a08')});const body=new T.Mesh(new T.CylinderGeometry(.22,.22,.9,16),cu);body.rotation.z=-Math.PI/2;B.add(body);
  const tip=new T.Mesh(new T.ConeGeometry(.22,.55,16),cu);tip.rotation.z=-Math.PI/2;tip.position.x=.72;B.add(tip);for(const m of[body,tip])m.renderOrder=904;
  const tr=new T.Mesh(new T.CylinderGeometry(.05,.34,14,12,1,true),new T.MeshBasicMaterial({color:0xdfefff,transparent:true,opacity:.22,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));tr.rotation.z=-Math.PI/2;tr.position.x=-7.4;B.add(tr);KC.trail=tr;KC.bullet=B;R.add(B);
- // bone chips
- const cg=new T.TetrahedronGeometry(1);const cm=new T.MeshBasicMaterial({color:0xe8f4ff,transparent:true,depthTest:false,depthWrite:false,blending:T.AdditiveBlending});KC.chips=new T.InstancedMesh(cg,cm,40);KC.chips.renderOrder=905;KC.chips.frustumCulled=false;R.add(KC.chips);
+ // bone chips: instanced camera-facing cards from the 4x4 atlas, each spinning in screen space
+ const N=48,g=new T.InstancedBufferGeometry();const q=new T.PlaneGeometry(1,1);g.index=q.index;g.setAttribute('position',q.attributes.position);g.setAttribute('uv',q.attributes.uv);
+ KC.cP=new T.InstancedBufferAttribute(new Float32Array(N*3),3);KC.cS=new T.InstancedBufferAttribute(new Float32Array(N*4),4);KC.cP.setUsage(T.DynamicDrawUsage);KC.cS.setUsage(T.DynamicDrawUsage);g.setAttribute('aP',KC.cP);g.setAttribute('aS',KC.cS);g.instanceCount=0;
+ const cm=new T.ShaderMaterial({uniforms:{tA:{value:X.chips},uA:{value:0}},transparent:true,depthTest:false,depthWrite:false,fog:false,
+  vertexShader:'attribute vec3 aP;attribute vec4 aS;varying vec2 vU;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(aP,1.);float c=cos(aS.y),s=sin(aS.y);vec2 p=mat2(c,s,-s,c)*position.xy*aS.z;mv.xy+=p;float tx=mod(aS.x,4.),ty=floor(aS.x/4.);vU=(vec2(tx,3.-ty)+uv)/4.;vA=aS.w;gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'uniform sampler2D tA;uniform float uA;varying vec2 vU;varying float vA;void main(){vec4 c=texture2D(tA,vU);float a=c.a*vA*uA;if(a<.02)discard;gl_FragColor=vec4(c.rgb*vec3(.78,.9,1.)*.82,a);}'});
+ KC.chips=new T.Mesh(g,cm);KC.chips.renderOrder=905;KC.chips.frustumCulled=false;R.add(KC.chips);
  KC.ov=document.createElement('div');KC.ov.id='kcov';KC.ov.innerHTML='<i></i><i></i><b>HEADSHOT</b>';document.body.appendChild(KC.ov)}
 function kcStart(e){try{if(!G||!G.v3||!V3.scene||S.set.killcam===false||reduceMotion||(window.__QA&&!window.__KC))return;const g=G;if(KC.on||g.t-(KC.last||-99)<7||g.winT>0)return;
  const T=THREE,head=new T.Vector3(),r=hsHeadPos(e,head);if(!r)return;kcBuild();if(KC.root.parent!==V3.scene)V3.scene.add(KC.root);
  const S0=V3.hero&&V3.hero.userData.sold,fp=viewMode()==='fp';const from=new T.Vector3();if(!fp&&S0&&S0.muz)from.copy(S0.muz);else{from.copy(V3.cam.position);from.y-=4}
  const dir=new T.Vector3().subVectors(head,from);const dist=dir.length();if(dist<20)return;dir.multiplyScalar(1/dist);const run=Math.min(dist,190);from.copy(head).addScaledVector(dir,-run);
- const s=r.s,hs=4.3*s;KC.root.visible=true;KC.skull.scale.setScalar(hs);KC.crack.scale.setScalar(hs);
- // skull faces where the soldier faces; fractures face the round
- const face=r.o.rotation.y||0;KC.skull.rotation.set(0,face,0);KC.crack.quaternion.setFromUnitVectors(new T.Vector3(1,0,0),dir.clone().negate());
- KC.skull.position.copy(head);KC.crack.position.copy(head);
+ const s=r.s,hs=4.3*s,face=r.o.rotation.y||0;KC.root.visible=true;
  const side=new T.Vector3(-dir.z,0,dir.x).normalize();
- Object.assign(KC,{on:true,t:0,e,head,from,dir,dist:run,side,hs,last:g.t,cam0:V3.cam.position.clone(),q0:V3.cam.quaternion.clone(),chipL:Array.from({length:40},(_,i)=>({p:head.clone(),v:new T.Vector3().copy(dir).multiplyScalar(rnd(20,70)).add(new T.Vector3(rnd(-18,18),rnd(-8,26),rnd(-18,18))),s:rnd(.25,.8),rx:rnd(0,6),ry:rnd(0,6),w:rnd(3,9)}))});
- KC.ov.className='on';if(PVM&&PVM.g)PVM.g.visible=false;try{A.sfx('snipe')}catch(_){}vib(35)}catch(err){KC.on=false;console.warn('killcam',err)}}
-function kcFrame(dtReal){if(!KC.on)return false;const T=THREE,cam=V3.cam;KC.t+=Math.min(dtReal,.05);const t=KC.t,H0=KC.head,D=KC.dir,sd=KC.side;
+ const chipL=Array.from({length:48},(_,i)=>{const out=i<34;const v=new T.Vector3().copy(dir).multiplyScalar(out?rnd(16,60):-rnd(6,22)).add(new T.Vector3(rnd(-16,16),rnd(-6,22),rnd(-16,16)));return{v,o:out?1:-1,s:rnd(.5,1.5)*(i<6?1.6:1),tile:i%16,r0:rnd(0,6.28),w:rnd(-9,9),d:rnd(0,.12)}});
+ Object.assign(KC,{on:true,t:0,e,head,from,dir,dist:run,side,hs,face,fwd:new T.Vector3(Math.cos(face),0,-Math.sin(face)),last:g.t,cam0:V3.cam.position.clone(),q0:V3.cam.quaternion.clone(),fov0:V3.cam.fov,chipL});
+ KC.ov.className='on';document.body.classList.add('kcon');if(PVM&&PVM.g)PVM.g.visible=false;try{A.sfx('snipe')}catch(_){}vib(35)}catch(err){KC.on=false;console.warn('killcam',err)}}
+function kcFrame(dtReal){if(!KC.on)return false;const T=THREE,cam=V3.cam;KC.t+=Math.min(dtReal,.05);const t=KC.t,H0=KC.head,D=KC.dir,sd=KC.side,hs=KC.hs;
  if(!V3.scene||KC.root.parent!==V3.scene||!G||mode!=='play'){kcEnd();return false}
  const fly=clamp(t/.8,0,1),fe=1-Math.pow(1-fly,1.6),bp=new T.Vector3().copy(KC.from).addScaledVector(D,KC.dist*fe);
- // after impact the round keeps pushing slowly through
- if(t>.8)bp.copy(H0).addScaledVector(D,clamp((t-.8)/1.2,0,1)*KC.hs*1.4);
- KC.bullet.position.copy(bp);KC.bullet.quaternion.setFromUnitVectors(new T.Vector3(1,0,0),D);KC.bullet.children[0].rotation.x=t*40;KC.bullet.visible=t<1.9;KC.trail.material.opacity=t<.8?.22:Math.max(0,.22-(t-.8)*.6);
- const xr=t<.72?0:t<.86?(t-.72)/.14:t<1.95?1:Math.max(0,1-(t-1.95)/.35);KC.tint.material.uniforms.uA.value=xr*.8;KC.bone.uniforms.uA.value=xr*.95;KC.crm.uniforms.uA.value=xr;KC.crm.uniforms.uP.value=clamp((t-.8)/.6,0,1);
- // bone chips burst out of the far side
- const ch=KC.chips,o3=KC._o||(KC._o=new T.Object3D());let n=0;if(t>.82&&t<2.2){const k=(t-.82)*.55;for(const c of KC.chipL){o3.position.copy(c.p).addScaledVector(c.v,k).addScaledVector(D,KC.hs*.9);o3.position.y-=k*k*8;o3.rotation.set(c.rx+t*c.w,c.ry+t*c.w*.7,0);o3.scale.setScalar(c.s*(1-clamp((t-1.6)/.6,0,1)));o3.updateMatrix();ch.setMatrixAt(n++,o3.matrix)}}ch.count=n;ch.instanceMatrix.needsUpdate=true;ch.material.opacity=xr;
- // camera: chase the round, then swing round the head, then glide back to the player
+ if(t>.8)bp.copy(H0).addScaledVector(D,-hs*.5+clamp((t-.8)/1.5,0,1)*hs*1.9);
+ KC.bullet.position.copy(bp);KC.bullet.quaternion.setFromUnitVectors(new T.Vector3(1,0,0),D);KC.bullet.children[0].rotation.x=t*40;KC.bullet.visible=t<2.3;KC.trail.material.opacity=t<.8?.22:Math.max(0,.22-(t-.8)*.6);
+ const xr=t<.7?0:t<.84?(t-.7)/.14:t<2.35?1:Math.max(0,1-(t-2.35)/.35);KC.tint.material.uniforms.uA.value=xr*.95;
+ // camera: chase the round, punch in at impact, swing round the head, then glide back to the player
  const want=new T.Vector3(),look=new T.Vector3();
  if(t<.8){want.copy(bp).addScaledVector(D,-13).addScaledVector(sd,4.5);want.y+=2.2;look.copy(bp).addScaledVector(D,12)}
- else{const a=clamp((t-.8)/1.25,0,1),ang=lerp(-.35,1.2,a*a*(3-2*a)),R=lerp(15,34,a);want.copy(H0).addScaledVector(D,-Math.cos(ang)*R).addScaledVector(sd,Math.sin(ang)*R);want.y+=lerp(1.5,6,a);look.copy(H0)}
+ else{const a=clamp((t-.8)/1.6,0,1),ang=lerp(-.3,1.25,a*a*(3-2*a)),R=lerp(17,30,a);want.copy(H0).addScaledVector(D,-Math.cos(ang)*R).addScaledVector(sd,Math.sin(ang)*R);want.y+=lerp(1.2,5,a);look.copy(H0)}
+ if(t>.8&&t<1.05){const k=(1.05-t)/.25;want.x+=rnd(-1,1)*.5*k;want.y+=rnd(-1,1)*.5*k}
  cam.position.copy(want);cam.lookAt(look);
- if(t>2.05){const b=clamp((t-2.05)/.45,0,1),e=b*b*(3-2*b);cam.position.lerpVectors(want,KC.camN||KC.cam0,e);const q=cam.quaternion.clone();cam.quaternion.copy(q).slerp(KC.qN||KC.q0,e)}
- {const tq=KC.tint,fw=new T.Vector3(0,0,-1).applyQuaternion(cam.quaternion);tq.position.copy(cam.position).addScaledVector(fw,2);tq.quaternion.copy(cam.quaternion);tq.scale.set(12,12,1)}
- if(t>=2.5){kcEnd();return false}return true}
-function kcEnd(){KC.on=false;if(KC.root)KC.root.visible=false;if(KC.tint)KC.tint.material.uniforms.uA.value=0;if(KC.ov)KC.ov.className=''}
+ const pin=t<.78?0:t<.9?(t-.78)/.12:t<2.2?1:Math.max(0,1-(t-2.2)/.5);cam.fov=KC.fov0*(1-.26*pin*pin*(3-2*pin));cam.updateProjectionMatrix();
+ if(t>2.45){const b=clamp((t-2.45)/.45,0,1),e=b*b*(3-2*b);cam.position.lerpVectors(want,KC.camN||KC.cam0,e);const q=cam.quaternion.clone();cam.quaternion.copy(q).slerp(KC.qN||KC.q0,e)}
+ const cq=cam.quaternion,fw=new T.Vector3(0,0,-1).applyQuaternion(cq),rt=new T.Vector3(1,0,0).applyQuaternion(cq);
+ {const tq=KC.tint;tq.position.copy(cam.position).addScaledVector(fw,2);tq.quaternion.copy(cq);tq.scale.set(12,12,1)}
+ // skull card: profile when the head is side-on to the camera, front when facing it or away (x-ray reads through)
+ const toC=new T.Vector3().subVectors(cam.position,H0);toC.y=0;toC.normalize();const fr=KC.fwd.dot(rt),ff=Math.abs(KC.fwd.dot(toC));const sk=KC.skull,U=sk.material.uniforms;
+ sk.position.copy(H0);sk.position.y-=hs*.12;sk.quaternion.copy(cq);sk.scale.setScalar(hs*2.55);U.uM.value=1-THREE.MathUtils.smoothstep(ff,.45,.85);U.uFl.value=fr>0?1:0;U.uFf.value=fr>0?0:1;U.uA.value=xr;U.uT.value=t;
+ // entry point on the card (screen-space offset of the wound from the head centre)
+ const ent=new T.Vector3().copy(H0).addScaledVector(D,-hs*.62),ex=new T.Vector3().copy(H0).addScaledVector(D,hs*.62);const dv=new T.Vector3().subVectors(ent,sk.position);U.uE.value.set(.5+dv.dot(rt)/(hs*2.55),.5+dv.dot(new T.Vector3(0,1,0).applyQuaternion(cq))/(hs*2.55));U.uHot.value=t<.8?0:Math.max(0,1-(t-.8)/.9);
+ const pA=clamp((t-.8)/.55,0,1),pB=clamp((t-.95)/.6,0,1);
+ for(const[m,p,pt,sz,pr]of[[KC.crA,ent,pA,hs*1.9,clamp((t-.8)/.35,0,1)],[KC.crB,ex,pB,hs*1.5,clamp((t-.95)/.35,0,1)]]){m.position.copy(p).addScaledVector(fw,-hs*.3);m.quaternion.copy(cq);m.scale.setScalar(sz);const u=m.material.uniforms;u.uA.value=xr*(p===ent?1:.8);u.uP.value=1-Math.pow(1-pt,2.2);u.uR.value=pr}
+ KC.flash.position.copy(ent).addScaledVector(fw,-hs*.4);const fl=t<.8?0:Math.max(0,1-(t-.8)/.32);KC.flash.material.opacity=fl;KC.flash.scale.setScalar(hs*(1.2+3.2*(1-fl)));
+ // bone chips burst out of the exit wound (a few spit back from the entry), tumbling under gravity in slow time
+ let n=0;const P=KC.cP.array,Sa=KC.cS.array;if(t>.82&&t<2.6){for(const c of KC.chipL){const k=Math.max(0,t-.84-c.d)*.6;if(k<=0)continue;const o=c.o>0?ex:ent;const x=o.x+c.v.x*k,y=o.y+c.v.y*k-k*k*14,z=o.z+c.v.z*k;P[n*3]=x;P[n*3+1]=y;P[n*3+2]=z;Sa[n*4]=c.tile;Sa[n*4+1]=c.r0+c.w*k;Sa[n*4+2]=c.s*hs*.42;Sa[n*4+3]=1-clamp((t-2.1)/.5,0,1);n++}}
+ KC.chips.geometry.instanceCount=n;KC.cP.needsUpdate=true;KC.cS.needsUpdate=true;KC.chips.material.uniforms.uA.value=Math.min(1,xr*1.3);
+ if(t>=2.9){kcEnd();return false}return true}
+function kcEnd(){KC.on=false;if(KC.root)KC.root.visible=false;if(KC.tint)KC.tint.material.uniforms.uA.value=0;if(KC.ov)KC.ov.className='';document.body.classList.remove('kcon');if(KC.fov0&&V3.cam){V3.cam.fov=KC.fov0;V3.cam.updateProjectionMatrix()}}
 if(window.__QA)window.__KCT={start:e=>kcStart(e),kill:e=>killEnemy(e),KC};
 if(window.__QA)window.__FLQ={start:startFlight,get:()=>FLT,render:renderFlight};
 /* tracers (enemy rounds, rifle rounds) and foam darts (player) as real projectiles */
