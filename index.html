@@ -5291,27 +5291,30 @@ function v3WaterTex(){if(V3.wt)return V3.wt;const N=256,c=document.createElement
  x.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=v3Aniso(4);return V3.wt=t}
 function v3WaterMat(o){const T=THREE;o=o||{};const m=new T.MeshStandardMaterial({color:0xffffff,roughness:o.rough??.06,metalness:0,envMapIntensity:o.env??1,transparent:true,opacity:1,side:o.side||T.FrontSide});
  const U={uT:LIFE.u.uT,uWt:{value:v3WaterTex()},uDeep:{value:v3c(o.deep||'#1d5c7a')},uShal:{value:v3c(o.shal||'#3fa6b5')},uFoamC:{value:v3c(o.foamCol||'#e9e6dc')},
-  uP:{value:new T.Vector4(o.foam??.7,o.streak??0,o.alpha??.95,o.alphaEdge??.55)},uQ:{value:new T.Vector4(o.scale||1,o.speed??1,o.str??1,o.swell??1)},uHor:{value:new T.Vector4(...v3c(o.hor||'#000').toArray(),o.hor?1:0)}};
+  uP:{value:new T.Vector4(o.foam??.7,o.streak??0,o.alpha??.95,o.alphaEdge??.55)},uQ:{value:new T.Vector4(o.scale||1,o.speed??1,o.str??1,o.swell??1)},uHor:{value:new T.Vector4(...v3c(o.hor||'#000').toArray(),o.hor?1:0)},uR:{value:new T.Vector4(o.cau??.35,o.fres??.9,o.glint??1,o.edgePow||1)}};
  m.userData.water=U;
  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aFlow;attribute float aEdge;varying vec2 vWP;varying vec2 vFl;varying float vEdge;')
    .replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.)).xz;vFl=aFlow;vEdge=aEdge;');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT;uniform sampler2D uWt;uniform vec3 uDeep,uShal,uFoamC;uniform vec4 uP,uQ,uHor;varying vec2 vWP;varying vec2 vFl;varying float vEdge;')
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT;uniform sampler2D uWt;uniform vec3 uDeep,uShal,uFoamC;uniform vec4 uP,uQ,uHor,uR;varying vec2 vWP;varying vec2 vFl;varying float vEdge;')
    .replace('#include <color_fragment>',`#include <color_fragment>
  float wRun=length(vFl);vec2 wF=wRun>.01?vFl/wRun:vec2(.8,.6);vec2 wP=vec2(wF.y,-wF.x);float wSp=(wRun>.01?1.:.3)*uQ.y;
  vec2 wq=vec2(dot(vWP,wF),dot(vWP,wP))*uQ.x;
  vec4 w1=texture2D(uWt,wq*vec2(.0042,.0058)-vec2(uT*.050*wSp,uT*.004));
  vec4 w2=texture2D(uWt,wq.yx*vec2(.0105,.0083)+vec2(uT*.013,-uT*.086*wSp));
  vec4 w3=texture2D(uWt,vWP*uQ.x*.0011+vec2(uT*.0045,uT*.0031));
- vec2 wD=((w1.xy-.5)*.75+(w2.xy-.5)*.5)*uQ.z+(w3.xy-.5)*.55*uQ.w;
- float wE=clamp(vEdge,0.,1.);
+ vec4 w4=texture2D(uWt,wq*.031+vec2(uT*.11,-uT*.075));
+ vec2 wD=((w1.xy-.5)*.75+(w2.xy-.5)*.5)*uQ.z+(w3.xy-.5)*.55*uQ.w+(w4.xy-.5)*.32*uR.z;
+ float wE=pow(clamp(vEdge,0.,1.),uR.w);
  float wFoam=smoothstep(.86,.99,wE)*smoothstep(.56,.74,w1.z*.62+w2.z*.55-.04+(wE-.9)*.7)*uP.x;
  wFoam+=smoothstep(.72,.80,texture2D(uWt,vec2(wq.x*.0016-uT*.034*wSp,wq.y*.018)).z)*uP.y*(1.-wE);
  wFoam=clamp(wFoam,0.,1.);
  vec3 wC=mix(uShal,uDeep,smoothstep(.0,.8,1.-wE))*(.92+.16*w3.z);
+ float wCa=pow(1.-abs(w2.z*2.-1.),7.)+pow(1.-abs(w1.z*2.-1.),9.)*.7;wC+=uShal*wCa*uR.x*smoothstep(.35,.9,wE)*(1.-smoothstep(.97,1.04,wE));
  diffuseColor.rgb=mix(wC,uFoamC,wFoam);
  diffuseColor.a=mix(mix(uP.z,uP.w,smoothstep(.72,1.,wE)),.97,wFoam);`)
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.82,wFoam);')
+   .replace('#include <tonemapping_fragment>','{float wFr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);gl_FragColor.a=mix(gl_FragColor.a*(1.-uR.y*.35*(1.-wFr)),1.,wFr*uR.y);}\n#include <tonemapping_fragment>')
    .replace('#include <lights_fragment_maps>','#include <lights_fragment_maps>\n#if defined(RE_IndirectSpecular)\n{vec3 wR=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);radiance=mix(radiance,uHor.rgb*(.75+.5*w3.z),uHor.a*(1.-smoothstep(.05,.42,wR.y)));}\n#endif')
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  {vec2 wW=(wD.x*wF+wD.y*wP)*(1.-wFoam*.6);normal=normalize((viewMatrix*vec4(normalize(vec3(-wW.x,1.,-wW.y)),0.)).xyz);}`)};
@@ -5322,10 +5325,10 @@ function v3WaterGeo(w,h,shore,flow){const T=THREE,sx=shore==='all'?2:1,sz=shore=
   E[i]=shore==='top'?v:shore==='bottom'?1-v:shore==='z'?Math.abs(v-.5)*2:shore==='all'?Math.max(Math.abs(u-.5),Math.abs(v-.5))*2:0;if(flow){F[i*2]=flow[0];F[i*2+1]=flow[1]}}
  geo.setAttribute('aEdge',new T.BufferAttribute(E,1));geo.setAttribute('aFlow',new T.BufferAttribute(F,2));return geo}
 /* water presets per place: muddy Amazon, tropical sea, green temple moat, dim cistern */
-const WATER_LOOK={'#3a3420':{deep:'#2a1c0b',shal:'#5f4526',foamCol:'#a3957a',foam:.55,alpha:.98,alphaEdge:.78,rough:.09,env:.55,streak:.3,hor:'#26301a'},
- '#2a7d9c':{deep:'#0f4a66',shal:'#3cb4bd',foamCol:'#f4f6f2',alpha:.93,alphaEdge:.45,rough:.05,env:1,swell:1.6},
- '#2f6f7a':{deep:'#1f4a3c',shal:'#4f8a5c',foamCol:'#cfd8c2',alpha:.95,alphaEdge:.7,rough:.08,env:.8,hor:'#2e3d26',foam:.35,speed:.5},
- '#3c5a4c':{deep:'#1e2e26',shal:'#3c5a4c',foamCol:'#a8b4a8',alpha:.8,alphaEdge:.8,rough:.04,env:.6,foam:0,speed:.25,str:.55,swell:.3}};
+const WATER_LOOK={'#3a3420':{deep:'#10302c',shal:'#2e6e5c',foamCol:'#e4ece6',foam:.5,alpha:.92,alphaEdge:.36,rough:.045,env:.9,streak:.22,hor:'#22331e',cau:.32},
+ '#2a7d9c':{deep:'#053454',shal:'#1fb2ae',foamCol:'#f2f6f4',alpha:.93,alphaEdge:.26,rough:.035,env:1,swell:1.6,cau:.5,edgePow:22},
+ '#2f6f7a':{deep:'#113b39',shal:'#3e8b77',foamCol:'#dde8dc',alpha:.92,alphaEdge:.4,rough:.05,env:.85,hor:'#2b3c25',foam:.3,speed:.5,cau:.3,edgePow:5},
+ '#3c5a4c':{deep:'#0b2427',shal:'#2b5c58',foamCol:'#a8b8b4',alpha:.72,alphaEdge:.5,rough:.03,env:.7,foam:0,speed:.25,str:.55,swell:.3,cau:.45,glint:.6}};
 
 /* the Amazon (and any river): flowing water strip, wet-mud banks that fade into the forest floor, swaying reeds, photo bushes,
    giant water lilies, drifting logs, mist over the water and blue morpho butterflies */
