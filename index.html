@@ -58,6 +58,22 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--visor);out
 .ebRule{stroke-dasharray:860;stroke-dashoffset:860;animation:ebRule 1.4s .9s ease-out forwards}@keyframes ebRule{to{stroke-dashoffset:0}}
 .logo.ebWrap{line-height:0;font-size:1rem;letter-spacing:0;margin:0 0 -8px}
 #title .op{display:none}
+/* v76 dark key-art home: glass buttons with a cold edge glow, ember primary, staged reveal */
+body.keyart #title::before{background:none}
+body.keyart #title .eyebrow{color:rgba(120,232,246,.82);letter-spacing:.42em;text-shadow:0 0 14px rgba(40,220,255,.45);animation:kaIn 1.2s .2s both}
+body.keyart #title .logo.ebWrap{filter:drop-shadow(0 0 26px rgba(40,210,235,.28)) drop-shadow(0 10px 24px rgba(0,0,0,.9));animation:kaLogo 2.2s cubic-bezier(.2,.8,.2,1) both}
+body.keyart #title .tagline{color:#a7bac3;font-size:1.02rem;max-width:46ch;text-shadow:0 2px 12px #000,0 0 2px #000;animation:kaIn 1.2s .7s both}
+body.keyart #title .btn{background:linear-gradient(180deg,rgba(12,26,32,.74),rgba(3,9,12,.86));border:1px solid rgba(110,225,240,.26);color:#d2eaf0;letter-spacing:.16em;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 26px rgba(0,0,0,.5);transition:border-color .25s,box-shadow .25s,transform .25s,color .25s;animation:kaIn .9s both}
+body.keyart #title .btn:hover,body.keyart #title .btn:focus-visible{border-color:rgba(120,240,255,.85);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 22px rgba(50,220,255,.35),0 10px 26px rgba(0,0,0,.5);transform:translateY(-1px)}
+body.keyart #title .btn.primary{background:linear-gradient(180deg,#f0a040,#a24a0e 70%,#6e2d06);border-color:rgba(255,200,120,.75);color:#fff7ea;text-shadow:0 1px 2px rgba(60,20,0,.7);animation:kaIn .9s both,kaPulse 3.2s 2s ease-in-out infinite}
+body.keyart #title .btn.ghost{background:rgba(3,8,11,.5)}
+body.keyart #title .title-actions .btn:nth-child(1){animation-delay:1s,2s}body.keyart #title .title-actions .btn:nth-child(2){animation-delay:1.08s}body.keyart #title .title-actions .btn:nth-child(3){animation-delay:1.16s}body.keyart #title .title-actions .btn:nth-child(4){animation-delay:1.24s}body.keyart #title .title-actions .btn:nth-child(5){animation-delay:1.32s}body.keyart #title .title-actions .btn:nth-child(6){animation-delay:1.4s}body.keyart #title .title-actions .btn:nth-child(7){animation-delay:1.48s}
+body.keyart #title .title-foot{color:rgba(160,200,210,.55);letter-spacing:.12em;animation:kaIn 1s 1.7s both}
+@keyframes kaIn{from{opacity:0;transform:translateY(10px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes kaLogo{0%{opacity:0;transform:scale(1.05);filter:blur(16px) brightness(2.4)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes kaPulse{0%,100%{box-shadow:0 0 0 rgba(255,140,40,0),0 10px 26px rgba(0,0,0,.5)}50%{box-shadow:0 0 30px rgba(255,140,40,.5),0 10px 26px rgba(0,0,0,.5)}}
+@media (prefers-reduced-motion:reduce){body.keyart #title *{animation:none!important}}
+
 #title .eyebrow{letter-spacing:.32em;color:rgba(159,233,245,.75)}
 #title .tagline{color:#a9bcc8;text-shadow:0 1px 8px rgba(0,0,0,.8)}
 #introReveal{position:fixed;inset:0;z-index:60;background:#010407;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;cursor:pointer;overflow:hidden;animation:irOut .9s 6.3s ease-in forwards}
@@ -3836,7 +3852,52 @@ function introFramePhoto(c,L,w,h,d,t,dt,px,py){c.setTransform(d,0,0,d,0,0);const
  c.drawImage(L.fgr,-L.M-px*26,-L.M-py*13,L.fgr.width/d,L.fgr.height/d);
  c.save();c.globalCompositeOperation='lighter';for(const p of INTRO.parts){p.y-=p.v*dt;p.x+=Math.sin(t*.8+p.ph)*8*dt;if(p.y<h*.25){p.y=h+5;p.x=Math.random()*w}const a=(.35+.65*Math.abs(Math.sin(t*2+p.ph)))*Math.min(1,(h-p.y)/(h*.3)+.2);c.fillStyle='rgba('+p.c+','+(a*.75)+')';c.beginPath();c.arc(p.x-px*22,p.y,p.s,0,TAU);c.fill()}c.restore();
  c.drawImage(L.vg,0,0,w,h)}
-function introStart(){try{if(!document.getElementById('introCv'))return;introLoadPhotos();if(!INTRO.L||INTRO.w!==Math.max(320,innerWidth)||INTRO.h!==Math.max(320,innerHeight)){let ok=false;if(INTRO_PH.st===2){try{introBuildPhoto();ok=true}catch(e){console.warn('intro photo',e);INTRO_PH.st=3}}if(!ok)introBuild()}if(!INTRO.raf){INTRO.last=0;INTRO.raf=requestAnimationFrame(introFrame)}
+/* ================= v76 home screen: cinematic key art =================
+   Higgsfield key art (a wide plate for landscape screens, a tall one for phones) brought to life in canvas: slow push-in
+   and mouse parallax, a pulsing cyan beam on the temple, double-strike lightning, two layers of drifting ground fog,
+   wind-driven rain and rising embers, then a legibility grade under the menu. Falls back to the painted intro while
+   the image loads or if it fails. Reduced motion keeps the still plate and the fog only. */
+const KART={img:{},st:{},beam:{wide:[.759,.012,.19],tall:[.352,.36,.53]},focus:{wide:[.6,.5],tall:[.42,.55]},next:4,strike:-9,raf:0};
+function keyOri(){return innerHeight>innerWidth*1.1?'tall':'wide'}
+function keyLoad(o){if(KART.st[o])return;KART.st[o]=1;const im=new Image();im.decoding='async';im.onload=()=>{KART.img[o]=im;KART.st[o]=2;KART.L=null;const t=document.getElementById('title');if(t&&!t.hidden)introStart()};im.onerror=()=>{KART.st[o]=3};im.src='assets/home_'+o+'.webp'}
+function keyFogTex(seed){const c=document.createElement('canvas');c.width=1024;c.height=256;const x=c.getContext('2d'),r=introRand(seed);
+ for(let i=0;i<70;i++){const px=r()*1024,py=60+r()*170,rr=40+r()*120,a=.05+r()*.09;for(const dx of[-1024,0,1024]){const g=x.createRadialGradient(px+dx,py,0,px+dx,py,rr);g.addColorStop(0,`rgba(190,225,230,${a})`);g.addColorStop(1,'rgba(190,225,230,0)');x.fillStyle=g;x.fillRect(px+dx-rr,py-rr,rr*2,rr*2)}}
+ x.globalCompositeOperation='destination-in';const m=x.createLinearGradient(0,0,0,256);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(.35,'#000');m.addColorStop(.75,'#000');m.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=m;x.fillRect(0,0,1024,256);return c}
+function keyBuild(o){const cv=document.getElementById('introCv'),dpr=Math.min(1.75,window.devicePixelRatio||1),w=Math.max(320,innerWidth),h=Math.max(320,innerHeight);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+ const r=introRand(4242),rain=[],emb=[];const nR=Math.min(320,Math.round(w*h/5200));for(let i=0;i<nR;i++)rain.push({x:r()*w,y:r()*h,l:10+r()*22,v:620+r()*520,a:.06+r()*.14});
+ for(let i=0;i<Math.round(26+w*h/40000);i++)emb.push({x:r()*w,y:h*(.55+r()*.5),v:10+r()*26,s:.6+r()*1.5,p:r()*TAU});
+ KART.L={o,w,h,dpr,rain,emb,fogA:KART.fogA||(KART.fogA=keyFogTex(11)),fogB:KART.fogB||(KART.fogB=keyFogTex(29))};document.body.classList.add('keyart')}
+function keyStart(){const o=keyOri();keyLoad(o);if(KART.st[o]!==2)return false;const w=Math.max(320,innerWidth),h=Math.max(320,innerHeight);
+ if(!KART.L||KART.L.o!==o||KART.L.w!==w||KART.L.h!==h)keyBuild(o);if(INTRO.raf&&INTRO.rafK!=='key'){cancelAnimationFrame(INTRO.raf);INTRO.raf=0}
+ if(!INTRO.raf){INTRO.last=0;INTRO.rafK='key';INTRO.raf=requestAnimationFrame(keyFrame)}return true}
+function keyFrame(ts){const ttl=document.getElementById('title');if(!ttl||ttl.hidden||document.hidden){INTRO.raf=0;return}INTRO.raf=requestAnimationFrame(keyFrame);if(ts-INTRO.last<32)return;
+ const dt=Math.min(.1,(ts-(INTRO.last||ts))/1000);INTRO.last=ts;const L=KART.L,im=L&&KART.img[L.o];if(!im)return;const cv=document.getElementById('introCv'),c=cv.getContext('2d'),w=L.w,h=L.h,t=ts/1000,rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ INTRO.tx+=(INTRO.mx-INTRO.tx)*Math.min(1,dt*1.6);INTRO.ty+=(INTRO.my-INTRO.ty)*Math.min(1,dt*1.6);
+ c.setTransform(L.dpr,0,0,L.dpr,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;
+ // plate: cover-fit around the focus point, slow breathing push-in, parallax against the pointer
+ const iw=im.naturalWidth,ih=im.naturalHeight,[fx,fy]=KART.focus[L.o],zoom=rm?1.04:1.05+.018*Math.sin(t*.05),s=Math.max(w/iw,h/ih)*zoom;
+ let ox=w*.5-fx*iw*s-(rm?0:INTRO.tx*18),oy=h*.5-fy*ih*s-(rm?0:INTRO.ty*12);ox=Math.min(0,Math.max(w-iw*s,ox));oy=Math.min(0,Math.max(h-ih*s,oy));
+ c.drawImage(im,ox,oy,iw*s,ih*s);const P=(u,v)=>[ox+u*iw*s,oy+v*ih*s];
+ // lightning: a bright strike, a short gap, a weaker re-strike; the sky and the whole plate lift for a moment
+ if(!rm&&t>KART.next){KART.strike=t;KART.next=t+5+Math.random()*9}const ld=t-KART.strike,fl=ld<0?0:ld<.07?1:ld<.13?.15:ld<.22?.75:ld<.6?.75*Math.exp(-(ld-.22)*9):0;
+ c.globalCompositeOperation='lighter';
+ if(fl>.01){const g=c.createLinearGradient(0,0,0,h*.7);g.addColorStop(0,`rgba(150,190,255,${.30*fl})`);g.addColorStop(1,'rgba(150,190,255,0)');c.fillStyle=g;c.fillRect(0,0,w,h*.7);c.fillStyle=`rgba(90,120,150,${.10*fl})`;c.fillRect(0,0,w,h)}
+ // the temple beam: core, halo and a glow where it leaves the summit
+ {const[bu,b0,b1]=KART.beam[L.o],[bx,by0]=P(bu,b0),[,by1]=P(bu,b1),pu=.75+.2*Math.sin(t*2.1)+.08*Math.sin(t*13.7),bw=Math.max(10,w*.012);
+  let g=c.createLinearGradient(bx-bw*3,0,bx+bw*3,0);g.addColorStop(0,'rgba(40,230,255,0)');g.addColorStop(.5,`rgba(60,240,255,${.16*pu})`);g.addColorStop(1,'rgba(40,230,255,0)');c.fillStyle=g;c.fillRect(bx-bw*3,Math.min(by0,0),bw*6,by1-Math.min(by0,0));
+  g=c.createRadialGradient(bx,by1,0,bx,by1,bw*9);g.addColorStop(0,`rgba(120,250,255,${.42*pu})`);g.addColorStop(.35,`rgba(40,210,240,${.14*pu})`);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(bx-bw*9,by1-bw*9,bw*18,bw*18)}
+ // ground fog, two layers drifting in opposite directions
+ c.globalCompositeOperation='screen';for(const[tex,sp,y0,hh,a]of[[L.fogA,14,.52,.36,.55],[L.fogB,-9,.66,.4,.65]]){const th=h*hh,tw=th*4,off=((t*sp)%tw+tw)%tw;c.globalAlpha=a;for(let x=-off;x<w;x+=tw)c.drawImage(tex,x,h*y0,tw,th)}c.globalAlpha=1;
+ // rain and embers
+ c.globalCompositeOperation='source-over';if(!rm){c.lineWidth=1;c.strokeStyle='rgba(185,225,235,1)';const wx=-.18;for(const d of L.rain){d.y+=d.v*dt;d.x+=d.v*dt*wx;if(d.y>h){d.y=-d.l;d.x=Math.random()*w*1.2}if(d.x<-30)d.x+=w+30;c.globalAlpha=d.a*(1+fl*1.5);c.beginPath();c.moveTo(d.x,d.y);c.lineTo(d.x-d.l*wx,d.y-d.l);c.stroke()}
+  c.globalCompositeOperation='lighter';for(const e of L.emb){e.y-=e.v*dt;e.x+=Math.sin(t*.8+e.p)*.35;if(e.y<h*.35){e.y=h*(1+Math.random()*.1);e.x=Math.random()*w}const k=(.5+.5*Math.sin(t*3+e.p))*clamp((e.y-h*.35)/(h*.3),0,1);c.globalAlpha=.75*k;c.fillStyle='#ffab4a';c.beginPath();c.arc(e.x,e.y,e.s,0,TAU);c.fill()}}
+ // legibility grade under the menu + vignette
+ c.globalCompositeOperation='source-over';c.globalAlpha=1;
+ if(L.o==='wide'){const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(1,4,6,.82)');g.addColorStop(.38,'rgba(1,4,6,.5)');g.addColorStop(.62,'rgba(1,4,6,0)');c.fillStyle=g;c.fillRect(0,0,w,h)}
+ else{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(1,4,6,.5)');g.addColorStop(.3,'rgba(1,4,6,.5)');g.addColorStop(.58,'rgba(1,4,6,.12)');g.addColorStop(1,'rgba(1,4,6,.4)');c.fillStyle=g;c.fillRect(0,0,w,h)}
+ const v=c.createRadialGradient(w*.55,h*.5,Math.min(w,h)*.35,w*.55,h*.5,Math.max(w,h)*.78);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.6)');c.fillStyle=v;c.fillRect(0,0,w,h)}
+function introStart(){try{if(!document.getElementById('introCv'))return;let key=false;try{key=keyStart()}catch(e){console.warn('keyart',e);key=false}
+ if(!key){document.body.classList.remove('keyart');introLoadPhotos();if(!INTRO.L||INTRO.w!==Math.max(320,innerWidth)||INTRO.h!==Math.max(320,innerHeight)){let ok=false;if(INTRO_PH.st===2){try{introBuildPhoto();ok=true}catch(e){console.warn('intro photo',e);INTRO_PH.st=3}}if(!ok)introBuild()}if(INTRO.raf&&INTRO.rafK==='key'){cancelAnimationFrame(INTRO.raf);INTRO.raf=0}if(!INTRO.raf){INTRO.last=0;INTRO.rafK='old';INTRO.raf=requestAnimationFrame(introFrame)}}
   if(!INTRO.seen){INTRO.seen=true;const rv=document.getElementById('introReveal'),rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(rv&&!rm&&!window.__QA){rv.hidden=false;const iv=rv.querySelector('video');if(iv){try{iv.currentTime=0;const p=iv.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}const done=()=>{rv.hidden=true;if(iv)try{iv.pause()}catch(e){}};rv.addEventListener('pointerdown',done,{once:true});setTimeout(done,7300)}}}catch(e){console.warn('intro',e)}}
 addEventListener('resize',()=>{clearTimeout(INTRO.rz);INTRO.rz=setTimeout(()=>{INTRO.L=null;const t=document.getElementById('title');if(t&&!t.hidden)introStart()},200)});
 addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;INTRO.mx=(e.clientX/innerWidth-.5);INTRO.my=(e.clientY/innerHeight-.5)});
