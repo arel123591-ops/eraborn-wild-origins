@@ -5475,87 +5475,152 @@ function drawCity(g){const L=g.L,U=L.urb,st=U.st;cx.save();cx.fillStyle=st.paved
  cx.restore()}
 /* ---------- 3D city ---------- */
 const URBTX={};
-function urbTex(k,rep){const T=THREE;let t=URBTX[k];if(!t){t=URBTX[k]=new T.TextureLoader().load('assets/u_'+k+'.webp');t.encoding=T.sRGBEncoding;t.anisotropy=v3Aniso();t.wrapS=t.wrapT=T.RepeatWrapping}return t}
-function urbMats(st){const T=THREE,M={},S=o=>new T.MeshStandardMaterial(Object.assign({roughness:.93,metalness:0,envMapIntensity:.35},o));
- const tx=k=>urbTex(k);
- for(const f of['brick','plaster','concrete'])M['fac_'+f]=S({map:tx(f),bumpMap:tx(f),bumpScale:.9});
- M.trim=S({map:tx('concrete'),color:v3c('#c8c4bc')});M.roof=S({map:tx('ceiling'),color:v3c('#8a8680')});
- const lit=(k,c)=>S({map:tx(k),emissiveMap:tx(k),emissive:v3c(c||'#3a3a3a')});
- M.in_wall=lit('wallpaper');M.in_plaster=lit('plaster','#343434');M.floor_parq=lit('parquet','#242424');M.floor_tile=lit('tiles','#262626');M.ceil=lit('ceiling','#7a756c');M.ceil.color=v3c('#5a5852');M.wood=lit('parquet','#1c1c1c');
- M.road=S({map:tx('asphalt'),roughness:.97});M.sand=S({color:v3c('#cfa468'),bumpMap:tx('asphalt'),bumpScale:.5,roughness:1});M.walk=S({map:tx('sidewalk')});
- M.win=S({map:tx('windows'),roughness:.6,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});M.shop=S({map:tx('shopfront'),polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});M.sign=S({map:tx('signs'),roughness:.7,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
+function urbTex(k,rep){const T=THREE;let t=URBTX[k];if(!t){t=URBTX[k]=new T.TextureLoader().load('assets/u_'+k+'.webp');if(!/_n$/.test(k))t.encoding=T.sRGBEncoding;t.anisotropy=v3Aniso();t.wrapS=t.wrapT=T.RepeatWrapping}return t}
+function urbMats(st){const T=THREE,M={},S=o=>new T.MeshStandardMaterial(Object.assign({roughness:.93,metalness:0,envMapIntensity:.35,vertexColors:true},o));
+ const tx=k=>urbTex(k),nm=(k,s)=>({normalMap:tx(k+'_n'),normalScale:new T.Vector2(s,s)});
+ /* vertex colours carry baked AO and per-building tint; make the emissive "bounce light" respect them too */
+ const aoE=m=>{m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n#ifdef USE_COLOR\ntotalEmissiveRadiance*=vColor;\n#endif')};m.customProgramCacheKey=()=>'urbAO';return m};
+ M.fac_brick=S(Object.assign({map:tx('brick')},nm('brick',1.25)));M.fac_plaster=S(Object.assign({map:tx('plaster')},nm('plaster',1)));M.fac_concrete=S(Object.assign({map:tx('concrete')},nm('concrete',1)));
+ M.trim=S(Object.assign({map:tx('concrete'),color:v3c('#cfcac0')},nm('concrete',.7)));M.roof=S(Object.assign({map:tx('ceiling'),color:v3c('#8a8680')},nm('ceiling',1)));
+ M.frame=S({color:v3c('#d9d4c6'),roughness:.7});M.door=S({map:tx('plaster'),color:v3c('#7a5638'),roughness:.72});M.metal=S({color:v3c('#4a4c4e'),roughness:.55,metalness:.6});M.rust=S({map:tx('concrete'),color:v3c('#6a4a36'),roughness:.8,metalness:.3});
+ const lit=(k,c,ns)=>aoE(S(Object.assign({map:tx(k),emissiveMap:tx(k),emissive:v3c(c||'#3a3a3a')},nm(k,ns||1))));
+ M.in_wall=lit('wallpaper','#3a3a3a',.8);M.in_plaster=lit('plaster','#363636');M.floor_parq=lit('parquet','#262626');M.floor_tile=lit('tiles','#282828');M.ceil=lit('ceiling','#6e6a62');M.ceil.color=v3c('#5e5c56');M.wood=lit('plaster','#1c140c',.6);M.wood.color=v3c('#7a583a');M.wood.roughness=.7;
+ M.base=aoE(S({map:tx('parquet'),color:v3c('#6a5038'),emissive:v3c('#1a140e'),roughness:.6}));
+ M.road=new T.MeshStandardMaterial(Object.assign({map:tx('asphalt'),roughness:.97,envMapIntensity:.35},nm('asphalt',1.1)));M.sand=S({color:v3c('#cfa468'),bumpMap:tx('asphalt'),bumpScale:.5,roughness:1});M.walk=S(Object.assign({map:tx('sidewalk')},nm('sidewalk',1.1)));
+ const po=f=>({polygonOffset:true,polygonOffsetFactor:f,polygonOffsetUnits:f});
+ M.win=S(Object.assign({map:tx('windows'),roughness:.38,metalness:.15,envMapIntensity:.9},po(-2)));M.winIn=aoE(S(Object.assign({map:tx('windows'),emissiveMap:tx('windows'),emissive:v3c('#c8c0b0'),roughness:.5},po(-2))));
+ M.shop=S(Object.assign({map:tx('shopfront')},po(-2)));M.sign=S(Object.assign({map:tx('signs'),roughness:.7},po(-3)));
+ // balcony railing: vertical bars from a tiny canvas, cut out with alphaTest
+ {const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,64,64);x.fillStyle='#fff';x.fillRect(0,0,64,7);x.fillRect(0,57,64,7);for(let i=0;i<4;i++)x.fillRect(4+i*16,0,4,64);const t=new T.CanvasTexture(c);t.wrapS=T.RepeatWrapping;
+  M.rail=S({color:v3c('#3c3e40'),metalness:.6,roughness:.5,alphaMap:t,alphaTest:.5,side:T.DoubleSide})}
  return M}
 function v3City(g,sc){const T=THREE,L=g.L,U=L.urb,st=U.st,M=urbMats(st),G={};
- const geo=k=>G[k]||(G[k]={p:[],n:[],u:[],i:[]});
- const quad=(k,a,b,c,d,n,ua,ub,uc,ud)=>{const q=geo(k),o=q.p.length/3;q.p.push(...a,...b,...c,...d);for(let i=0;i<4;i++)q.n.push(...n);q.u.push(...ua,...ub,...uc,...ud);q.i.push(o,o+1,o+2,o,o+2,o+3)};
- /* vertical face: line centre (cx,cz) half-length l, outward normal (nx,nz); world-anchored uv unless a rect is given */
- const vf=(k,cx0,cz0,l,y0,y1,nx,nz,tu,tv,rect)=>{const rx=nz,rz=-nx,ax=cx0-rx*l,az=cz0-rz*l,bx=cx0+rx*l,bz=cz0+rz*l;let ua,ub,uc,ud;
-  if(rect){const[u0,v0,u1,v1]=rect;ua=[u0,v0];ub=[u1,v0];uc=[u1,v1];ud=[u0,v1]}else{const sa=(ax*rx+az*rz)/tu,sb=(bx*rx+bz*rz)/tu;ua=[sa,y0/tv];ub=[sb,y0/tv];uc=[sb,y1/tv];ud=[sa,y1/tv]}
-  quad(k,[ax,y0,az],[bx,y0,bz],[bx,y1,bz],[ax,y1,az],[nx,0,nz],ua,ub,uc,ud)};
+ let tint=[1,1,1],aoF=null;/* aoF(y) -> brightness for the vertex at height y (baked contact shadow) */
+ const geo=k=>G[k]||(G[k]={p:[],n:[],u:[],c:[],i:[]});
+ const quad=(k,a,b,c,d,n,ua,ub,uc,ud)=>{const q=geo(k),o=q.p.length/3;q.p.push(...a,...b,...c,...d);for(let i=0;i<4;i++)q.n.push(...n);q.u.push(...ua,...ub,...uc,...ud);
+  for(const v of[a,b,c,d]){const s=aoF?aoF(v[1],v):1;q.c.push(tint[0]*s,tint[1]*s,tint[2]*s)}q.i.push(o,o+1,o+2,o,o+2,o+3)};
+ /* vertical face: line centre (cx,cz) half-length l, outward normal (nx,nz); world-anchored uv unless a rect is given; bands split it horizontally so baked AO has vertices */
+ const vf=(k,cx0,cz0,l,y0,y1,nx,nz,tu,tv,rect,bands)=>{const rx=nz,rz=-nx,ax=cx0-rx*l,az=cz0-rz*l,bx=cx0+rx*l,bz=cz0+rz*l;
+  if(rect){const[u0,v0,u1,v1]=rect;quad(k,[ax,y0,az],[bx,y0,bz],[bx,y1,bz],[ax,y1,az],[nx,0,nz],[u0,v0],[u1,v0],[u1,v1],[u0,v1]);return}
+  const sa=(ax*rx+az*rz)/tu,sb=(bx*rx+bz*rz)/tu,ys=[y0,...(bands||[]).filter(y=>y>y0&&y<y1),y1];
+  for(let i=0;i<ys.length-1;i++){const p=ys[i],q=ys[i+1];quad(k,[ax,p,az],[bx,p,bz],[bx,q,bz],[ax,q,az],[nx,0,nz],[sa,p/tv],[sb,p/tv],[sb,q/tv],[sa,q/tv])}};
  const hf=(k,x0,z0,x1,z1,y,up,tu)=>{const uv=(x,z)=>[x/tu,-z/tu];if(up)quad(k,[x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],[0,1,0],uv(x0,z1),uv(x1,z1),uv(x1,z0),uv(x0,z0));else quad(k,[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],[0,-1,0],uv(x0,z0),uv(x1,z0),uv(x1,z1),uv(x0,z1))};
- const box=(k,x,z,w,d,y0,y1,tu)=>{vf(k,x,z-d/2,w/2,y0,y1,0,-1,tu,tu);vf(k,x,z+d/2,w/2,y0,y1,0,1,tu,tu);vf(k,x-w/2,z,d/2,y0,y1,-1,0,tu,tu);vf(k,x+w/2,z,d/2,y0,y1,1,0,tu,tu);hf(k,x-w/2,z-d/2,x+w/2,z+d/2,y1,true,tu)};
+ /* room floor / ceiling with a darker rim along the walls (3x3 patch, rim vertices shaded) */
+ const hfAO=(k,x0,z0,x1,z1,y,up,tu,rim,dark)=>{const xs=[x0,x0+rim,x1-rim,x1],zs=[z0,z0+rim,z1-rim,z1],sv=aoF;
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++){aoF=(yy,v)=>(v[0]<=x0+.01||v[0]>=x1-.01||v[2]<=z0+.01||v[2]>=z1-.01)?dark:1;hf(k,xs[i],zs[j],xs[i+1],zs[j+1],y,up,tu)}aoF=sv};
+ const box=(k,x,z,w,d,y0,y1,tu,noTop)=>{vf(k,x,z-d/2,w/2,y0,y1,0,-1,tu,tu);vf(k,x,z+d/2,w/2,y0,y1,0,1,tu,tu);vf(k,x-w/2,z,d/2,y0,y1,-1,0,tu,tu);vf(k,x+w/2,z,d/2,y0,y1,1,0,tu,tu);if(!noTop)hf(k,x-w/2,z-d/2,x+w/2,z+d/2,y1,true,tu)};
+ /* a box on a facade: centred at s along the face, sticking out by dep from the wall plane */
+ const fbox=(k,px,pz,nx,nz,s,w,y0,y1,dep,tu)=>{const vx=nx!==0,cx0=vx?px+nx*dep/2:px+s,cz0=vx?pz+s:pz+nz*dep/2;box(k,cx0,cz0,vx?dep:w,vx?w:dep,y0,y1,tu||60)};
  const TU={fac_brick:130,fac_plaster:280,fac_concrete:330};const wr=mulberry(g.m.seed*5+3);
  const WIN=[[.035,.52,.465,.995],[.535,.52,.965,.995],[.035,.02,.465,.5],[.535,.02,.965,.5]];/* atlas quadrants (u0,v0,u1,v1): shutters, broken, boarded, curtain */
  const SIGN=[[.005,.505,.495,.995],[.505,.505,.995,.995],[.005,.005,.495,.495],[.505,.005,.995,.495]];
- // ground: road + sidewalks (paved towns); dusty streets keep the desert ground
- if(st.paved){const RW=L.w+2*(U.BW+U.ST)*2+800,RH=L.h+2*(U.BH+U.ST)*2+800;const rd=new T.Mesh(new T.PlaneGeometry(RW,RH),M.road);const rt=M.road.map;rt.repeat.set(RW/520,RH/520);rd.rotation.x=-Math.PI/2;rd.position.set(L.w/2,.4,L.h/2);rd.receiveShadow=true;sc.add(rd);
-  for(const k of U.blocks){/* sidewalk = block minus building footprints */const bs=U.bld.filter(q=>q.x0>=k.x0&&q.x1<=k.x1&&q.y0>=k.y0&&q.y1<=k.y1),xs=[...new Set([k.x0,k.x1,...bs.flatMap(q=>[q.x0-U_T/2,q.x1+U_T/2])])].sort((p,q)=>p-q),ys=[...new Set([k.y0,k.y1,...bs.flatMap(q=>[q.y0-U_T/2,q.y1+U_T/2])])].sort((p,q)=>p-q);
-   for(let i=0;i<xs.length-1;i++)for(let j=0;j<ys.length-1;j++){const mx=(xs[i]+xs[i+1])/2,my=(ys[j]+ys[j+1])/2;if(bs.some(q=>mx>q.x0-U_T/2&&mx<q.x1+U_T/2&&my>q.y0-U_T/2&&my<q.y1+U_T/2))continue;hf('walk',xs[i],ys[j],xs[i+1],ys[j+1],4,true,150)}vf('trim',(k.x0+k.x1)/2,k.y0,(k.x1-k.x0)/2,0,4,0,-1,200,200);vf('trim',(k.x0+k.x1)/2,k.y1,(k.x1-k.x0)/2,0,4,0,1,200,200);vf('trim',k.x0,(k.y0+k.y1)/2,(k.y1-k.y0)/2,0,4,-1,0,200,200);vf('trim',k.x1,(k.y0+k.y1)/2,(k.y1-k.y0)/2,0,4,1,0,200,200)}
-  // faded lane lines
-  const lm=new T.MeshStandardMaterial({color:0xd8d2b0,roughness:.9,transparent:true,opacity:.55});const lg=new T.PlaneGeometry(36,6);const lines=[];
+ const facAO=y=>y<1?.62:y<30?.8:1, inAO=y=>y<1?.5:y>U_CEIL-1?.6:1;
+ // ground: road + raised sidewalks with kerbs (paved towns); dusty streets keep the desert ground
+ if(st.paved){const RW=L.w+2*(U.BW+U.ST)*2+800,RH=L.h+2*(U.BH+U.ST)*2+800;const rd=new T.Mesh(new T.PlaneGeometry(RW,RH),M.road);for(const t of[M.road.map,M.road.normalMap])t.repeat.set(RW/520,RH/520);rd.rotation.x=-Math.PI/2;rd.position.set(L.w/2,.4,L.h/2);rd.receiveShadow=true;sc.add(rd);
+  for(const k of U.blocks){const bs=U.bld.filter(q=>q.x0>=k.x0&&q.x1<=k.x1&&q.y0>=k.y0&&q.y1<=k.y1),xs=[...new Set([k.x0,k.x1,...bs.flatMap(q=>[q.x0-U_T/2,q.x1+U_T/2])])].sort((p,q)=>p-q),ys=[...new Set([k.y0,k.y1,...bs.flatMap(q=>[q.y0-U_T/2,q.y1+U_T/2])])].sort((p,q)=>p-q);
+   aoF=(y,v)=>bs.some(q=>Math.abs(v[0]-(q.x0-U_T/2))<1||Math.abs(v[0]-(q.x1+U_T/2))<1||Math.abs(v[2]-(q.y0-U_T/2))<1||Math.abs(v[2]-(q.y1+U_T/2))<1)?.72:1;
+   for(let i=0;i<xs.length-1;i++)for(let j=0;j<ys.length-1;j++){const mx=(xs[i]+xs[i+1])/2,my=(ys[j]+ys[j+1])/2;if(bs.some(q=>mx>q.x0-U_T/2&&mx<q.x1+U_T/2&&my>q.y0-U_T/2&&my<q.y1+U_T/2))continue;hf('walk',xs[i],ys[j],xs[i+1],ys[j+1],7,true,150)}aoF=null;
+   const kb=(x,z,l,nx,nz)=>{vf('trim',x,z,l,0,7,nx,nz,120,120);aoF=null};kb((k.x0+k.x1)/2,k.y0,(k.x1-k.x0)/2,0,-1);kb((k.x0+k.x1)/2,k.y1,(k.x1-k.x0)/2,0,1);kb(k.x0,(k.y0+k.y1)/2,(k.y1-k.y0)/2,-1,0);kb(k.x1,(k.y0+k.y1)/2,(k.y1-k.y0)/2,1,0);
+   // gutter: darker band of road along the kerb
+   const gm=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.22,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));
+   for(const[x,z,w,d]of[[(k.x0+k.x1)/2,k.y0-9,k.x1-k.x0+36,18],[(k.x0+k.x1)/2,k.y1+9,k.x1-k.x0+36,18],[k.x0-9,(k.y0+k.y1)/2,18,k.y1-k.y0],[k.x1+9,(k.y0+k.y1)/2,18,k.y1-k.y0]]){const m=gm.clone();m.scale.set(w,d,1);m.rotation.x=-Math.PI/2;m.position.set(x,.7,z);sc.add(m)}}
+  const lm=new T.MeshStandardMaterial({color:0xd8d2b0,roughness:.9,transparent:true,opacity:.5});const lg=new T.PlaneGeometry(36,6);const lines=[];
   for(let i=0;i<=U.nc;i++){const x=i===0?U.M0/2:i===U.nc?L.w-U.M0/2:U.M0+i*(U.BW+U.ST)-U.ST/2;for(let y=40;y<L.h;y+=90)lines.push([x,y,Math.PI/2])}
   for(let j=0;j<=U.nr;j++){const y=j===0?U.M0/2:j===U.nr?L.h-U.M0/2:U.M0+j*(U.BH+U.ST)-U.ST/2;for(let x=40;x<L.w;x+=90)lines.push([x,y,0])}
   const li=new T.InstancedMesh(lg,lm,lines.length),o3=new T.Object3D();lines.forEach(([x,y,a],i)=>{o3.position.set(x,.8,y);o3.rotation.set(-Math.PI/2,0,a);o3.updateMatrix();li.setMatrixAt(i,o3.matrix)});li.receiveShadow=true;sc.add(li)}
+ const resi=st.fl[1]>=4;/* apartment blocks get balconies and AC boxes */
+ /* window with real depth: reveal frame, sill, lintel; optional balcony */
+ const window3=(px,pz,nx,nz,s,wy,ww,wh,t,fk,upper)=>{const vx=nx!==0,ox=vx?px:px+s,oz=vx?pz+s:pz,half=ww/2;
+  vf('win',ox+nx*1.2,oz+nz*1.2,half,wy,wy+wh,nx,nz,1,1,WIN[t]);
+  // reveal frame pieces (stick out 4) and a deeper sill
+  fbox('frame',px,pz,nx,nz,s-half-2,5,wy-2,wy+wh+2,4);fbox('frame',px,pz,nx,nz,s+half+2,5,wy-2,wy+wh+2,4);fbox('frame',px,pz,nx,nz,s,ww+9,wy+wh,wy+wh+5,4);
+  fbox('trim',px,pz,nx,nz,s,ww+18,wy-7,wy-2,9);if(fk==='fac_brick')fbox('trim',px,pz,nx,nz,s,ww+16,wy+wh+5,wy+wh+15,2.5);
+  if(upper&&resi&&wr()<.22){/* balcony: slab, railing, a bit of clutter */const bw=ww+40,bd=44,y=wy-10;fbox('trim',px,pz,nx,nz,s,bw,y-7,y,bd);
+   const fx=vx?px+nx*bd:px+s,fz=vx?pz+s:pz+nz*bd;vf('rail',fx,fz,bw/2,y,y+40,nx,nz,16,40);
+   for(const sd of[-1,1]){const cx0=vx?px+nx*bd/2:px+s+sd*bw/2,cz0=vx?pz+s+sd*bw/2:pz+nz*bd/2;vf('rail',cx0,cz0,bd/2,y,y+40,vx?0:sd,vx?sd:0,16,40)}}
+  else if(upper&&resi&&wr()<.12)fbox('metal',px,pz,nx,nz,s+half+22,30,wy+10,wy+34,16)};
  const shell=(b,fk,tu,H,cxb,czb,Y0,F0)=>{const e=U_T/2;
   for(const[nx,nz]of[[0,-1],[0,1],[-1,0],[1,0]]){const vx=nx!==0,c=vx?(nx<0?b.x0-e:b.x1+e):(nz<0?b.y0-e:b.y1+e),hl=(vx?(b.y1-b.y0):(b.x1-b.x0))/2+e;const px=vx?c:cxb,pz=vx?czb:c;
-   vf(fk,px,pz,hl,Y0,H+22,nx,nz,tu,tu);vf('trim',px-nx*8,pz-nz*8,hl-8,H,H+22,-nx,-nz,200,200);
+   aoF=y=>y<Y0+1?(Y0>0?.9:.62):y<Y0+30?.86:1;vf(fk,px,pz,hl,Y0,H+22,nx,nz,tu,tu,null,[Y0+30]);aoF=null;
+   // parapet inner face and coping
+   vf('trim',px-nx*8,pz-nz*8,hl-8,H,H+22,-nx,-nz,200,200);fbox('trim',px,pz,nx,nz,0,hl*2+8,H+22,H+27,4);
+   // plinth on the street level for low towns
+   if(Y0===0&&!resi)fbox('trim',px,pz,nx,nz,0,hl*2+4,0,24,3);
    // cornices at every floor
-   for(let f=0;f<b.fl;f++){const y=U_CEIL+f*U_FL;vf('trim',px+nx*4,pz+nz*4,hl+4,y-2,y+9,nx,nz,200,200);hf('trim',vx?Math.min(c,c+nx*4):b.x0-e-4,vx?b.y0-e-4:Math.min(c,c+nz*4),vx?Math.max(c,c+nx*4):b.x1+e+4,vx?b.y1+e+4:Math.max(c,c+nz*4),y+9,true,200)}
-   // upper-floor windows
-   const n=Math.max(1,Math.floor(hl*2/150));for(let f=F0;f<b.fl;f++)for(let i=0;i<n;i++){const s=-hl+(i+.5)*hl*2/n,wy=f===0?40:U_CEIL+(f-1)*U_FL+38+10;const t=Math.floor(wr()*4);vf('win',px+(vx?0:s)+nx*1.2,pz+(vx?s:0)+nz*1.2,30,wy,wy+84,nx,nz,1,1,WIN[t])}}
- };
+   for(let f=0;f<b.fl;f++){const y=U_CEIL+f*U_FL;fbox('trim',px,pz,nx,nz,0,hl*2+8,y-2,y+9,5)}
+   // windows: evenly spaced bays on every upper floor (ground floor too for the outer ring)
+   const n=Math.max(1,Math.floor(hl*2/150));for(let f=F0;f<b.fl;f++)for(let i=0;i<n;i++){const s=-hl+(i+.5)*hl*2/n,wy=f===0?40:U_CEIL+(f-1)*U_FL+48;window3(px,pz,nx,nz,s,wy,60,84,Math.floor(wr()*4),fk,f>0)}}
+  // drainpipes on two corners, rooftop clutter
+  const H2=H+22;box('metal',b.x0-e-4,b.y0-e-4,6,6,0,H2,40,true);box('metal',b.x1+e+4,b.y1+e+4,6,6,0,H2,40,true);
+  const rr=mulberry(Math.floor(b.x0*7+b.y0*13));for(let i=0;i<2+Math.floor(rr()*3);i++){const x=b.x0+30+rr()*(b.x1-b.x0-60),z=b.y0+30+rr()*(b.y1-b.y0-60);if(rr()<.5){box('rust',x,z,44,44,H+16,H+56,60);for(const[a,c2]of[[-1,-1],[1,1],[-1,1],[1,-1]])box('metal',x+a*18,z+c2*18,4,4,H,H+16,30,true)}else box('trim',x,z,30+rr()*30,26,H,H+18+rr()*14,60)}
+  if(resi&&rr()<.6){const x=b.x0+40+rr()*(b.x1-b.x0-80),z=b.y0+40;box('metal',x,z,3,3,H,H+90,30,true);box('metal',x,z,40,3,H+70,H+73,30,true)}};
  {const orr=mulberry(g.m.seed*9+1);for(let i=-2;i<=U.nc+1;i++)for(let j=-2;j<=U.nr+1;j++){if(i>=0&&i<U.nc&&j>=0&&j<U.nr)continue;if(!st.paved&&orr()<.45)continue;
-   const x0=U.M0+i*(U.BW+U.ST)+(i<0?-U.M0*.0:0)+(i>=U.nc?0:0),y0=U.M0+j*(U.BH+U.ST);const pad=62;const ob={x0:x0+pad,y0:y0+pad,x1:x0+U.BW-pad,y1:y0+U.BH-pad,fl:st.fl[0]+Math.floor(orr()*(st.fl[1]-st.fl[0]+2)),fac:st.fac[Math.floor(orr()*st.fac.length)]};
-   if(st.paved)hf('walk',x0,y0,x0+U.BW,y0+U.BH,4,true,150);const fk='fac_'+ob.fac,H=U_CEIL+10+(ob.fl-1)*U_FL;shell(ob,fk,TU[fk],H,(ob.x0+ob.x1)/2,(ob.y0+ob.y1)/2,0,Math.abs(i-(U.nc-1)/2)>U.nc/2+.6||Math.abs(j-(U.nr-1)/2)>U.nr/2+.6?ob.fl:0);
-   hf('roof',ob.x0-7,ob.y0-7,ob.x1+7,ob.y1+7,H,true,300)}}
- for(const b of U.bld){const fk='fac_'+b.fac,tu=TU[fk],H=U_CEIL+10+(b.fl-1)*U_FL,cxb=(b.x0+b.x1)/2,czb=(b.y0+b.y1)/2;
-  // floors per room, ceiling, roof slab and parapet
-  for(const q of b.rooms){hf(q.shop?'floor_tile':'floor_parq',q.x0,q.y0,q.x1,q.y1,1.2,true,q.shop?180:160);hf('ceil',q.x0,q.y0,q.x1,q.y1,U_CEIL,false,260)}
-  if(st.sand)for(const q of b.rooms){/* Kolmanskop: desert sand drifts in through the doors and piles against a wall */const e2=U_T/2,d=60+wr()*70,h=18+wr()*22,sd=Math.floor(wr()*4);let A,B2,C,D;
+   const x0=U.M0+i*(U.BW+U.ST),y0=U.M0+j*(U.BH+U.ST);const pad=62;const ob={x0:x0+pad,y0:y0+pad,x1:x0+U.BW-pad,y1:y0+U.BH-pad,fl:st.fl[0]+Math.floor(orr()*(st.fl[1]-st.fl[0]+2)),fac:st.fac[Math.floor(orr()*st.fac.length)]};
+   const far=Math.abs(i-(U.nc-1)/2)>U.nc/2+.6||Math.abs(j-(U.nr-1)/2)>U.nr/2+.6;const tv=.86+orr()*.2;tint=[tv,tv*(.97+orr()*.05),tv*(.94+orr()*.06)];
+   if(st.paved)hf('walk',x0,y0,x0+U.BW,y0+U.BH,7,true,150);const fk='fac_'+ob.fac,H=U_CEIL+10+(ob.fl-1)*U_FL;
+   if(far){const e=U_T/2;for(const[nx,nz]of[[0,-1],[0,1],[-1,0],[1,0]]){const vx=nx!==0,c=vx?(nx<0?ob.x0-e:ob.x1+e):(nz<0?ob.y0-e:ob.y1+e),hl=(vx?(ob.y1-ob.y0):(ob.x1-ob.x0))/2+e;vf(fk,vx?c:(ob.x0+ob.x1)/2,vx?(ob.y0+ob.y1)/2:c,hl,0,H+22,nx,nz,TU[fk],TU[fk]);const n=Math.max(1,Math.floor(hl*2/150));for(let f=0;f<ob.fl;f++)for(let q=0;q<n;q++){const s=-hl+(q+.5)*hl*2/n,wy=f===0?40:U_CEIL+(f-1)*U_FL+48;vf('win',(vx?c:(ob.x0+ob.x1)/2+s)+nx*1.2,(vx?(ob.y0+ob.y1)/2+s:c)+nz*1.2,30,wy,wy+84,nx,nz,1,1,WIN[Math.floor(orr()*4)])}}}
+   else shell(ob,fk,TU[fk],H,(ob.x0+ob.x1)/2,(ob.y0+ob.y1)/2,0,0);
+   hf('roof',ob.x0-7,ob.y0-7,ob.x1+7,ob.y1+7,H,true,300)}tint=[1,1,1]}
+ for(const b of U.bld){const fk='fac_'+b.fac,tu=TU[fk],H=U_CEIL+10+(b.fl-1)*U_FL,cxb=(b.x0+b.x1)/2,czb=(b.y0+b.y1)/2;const br=mulberry(Math.floor(b.x0*3+b.y0*5));
+  const tv=.88+br()*.18;tint=[tv,tv*(.97+br()*.05),tv*(.93+br()*.07)];
+  const e=U_T/2;
+  // floors (darker along the walls), ceilings, roof
+  for(const q of b.rooms){const sv=tint;tint=[1,1,1];hfAO(q.shop?'floor_tile':'floor_parq',q.x0+e,q.y0+e,q.x1-e,q.y1-e,1.2,true,q.shop?180:160,22,.58);hfAO('ceil',q.x0+e,q.y0+e,q.x1-e,q.y1-e,U_CEIL,false,260,18,.62);
+   // ceiling lamp
+   box('metal',(q.x0+q.x1)/2,(q.y0+q.y1)/2,16,16,U_CEIL-6,U_CEIL,20,true);hf('winIn',(q.x0+q.x1)/2-7,(q.y0+q.y1)/2-7,(q.x0+q.x1)/2+7,(q.y0+q.y1)/2+7,U_CEIL-6.2,false,1000);tint=sv}
+  if(st.sand)for(const q of b.rooms){const e2=U_T/2,d=60+wr()*70,h=18+wr()*22,sd=Math.floor(wr()*4);let A,B2,C,D;
    if(sd===0){A=[q.x0+e2,1.3,q.y0+e2+d];B2=[q.x1-e2,1.3,q.y0+e2+d];C=[q.x1-e2,h,q.y0+e2];D=[q.x0+e2,h,q.y0+e2]}else if(sd===1){A=[q.x1-e2,1.3,q.y1-e2-d];B2=[q.x0+e2,1.3,q.y1-e2-d];C=[q.x0+e2,h,q.y1-e2];D=[q.x1-e2,h,q.y1-e2]}
    else if(sd===2){A=[q.x0+e2+d,1.3,q.y1-e2];B2=[q.x0+e2+d,1.3,q.y0+e2];C=[q.x0+e2,h,q.y0+e2];D=[q.x0+e2,h,q.y1-e2]}else{A=[q.x1-e2-d,1.3,q.y0+e2];B2=[q.x1-e2-d,1.3,q.y1-e2];C=[q.x1-e2,h,q.y1-e2];D=[q.x1-e2,h,q.y0+e2]}
    const nx=(C[0]-B2[0])||0,nz=(C[2]-B2[2])||0,nl=Math.hypot(nx,d)||1;quad('sand',A,B2,C,D,[-nx/nl*.3,1,-nz/nl*.3],[A[0]/120,A[2]/120],[B2[0]/120,B2[2]/120],[C[0]/120,C[2]/120],[D[0]/120,D[2]/120])}
-  const e=U_T/2;hf('roof',b.x0-e,b.y0-e,b.x1+e,b.y1+e,H,true,300);
+  hf('roof',b.x0-e,b.y0-e,b.x1+e,b.y1+e,H,true,300);
   shell(b,fk,tu,H,cxb,czb,U_CEIL,1);
-  // ground floor walls: exterior facade outside, wallpaper/plaster inside, jambs, lintels, ground-floor windows, shop
+  // ground floor walls: exterior facade outside, wallpaper/plaster inside (baked contact shadow at floor and ceiling), skirting boards, door frames and open doors
   const inK=b.shop&&U.st.shop>.5?'in_plaster':'in_wall';
   for(const w of b.walls){const ext=!!w.ext;
-   for(const[p0,p1]of w.pieces){const c=(p0+p1)/2,l=(p1-p0)/2+(ext?e:0);
-    if(w.v){vf(ext?fk:inK,w.c+(ext?w.nx:1)*e,c,l,0,U_CEIL,ext?w.nx:1,0,tu||150,tu||150);vf(inK,w.c-(ext?w.nx:1)*e,c,(p1-p0)/2-(ext?e:0),0,U_CEIL,ext?-w.nx:-1,0,150,150)}
-    else{vf(ext?fk:inK,c,w.c+(ext?w.ny:1)*e,l,0,U_CEIL,0,ext?w.ny:1,tu||150,tu||150);vf(inK,c,w.c-(ext?w.ny:1)*e,(p1-p0)/2-(ext?e:0),0,U_CEIL,0,ext?-w.ny:-1,150,150)}
-    // ground-floor windows on long outer stretches
-    if(ext&&p1-p0>170){const n=Math.floor((p1-p0-40)/170);for(let i=0;i<n;i++){const s=p0+20+(i+.5)*(p1-p0-40)/n,t=Math.floor(wr()*4);if(w.v)vf('win',w.c+w.nx*(e+1.2),s,28,40,118,w.nx,0,1,1,WIN[t]);else vf('win',s,w.c+w.ny*(e+1.2),28,40,118,0,w.ny,1,1,WIN[t])}}}
+   for(const[p0,p1]of w.pieces){const c=(p0+p1)/2,l=(p1-p0)/2+(ext?e:0),li=(p1-p0)/2-(ext?e:0)+(ext?0:0);
+    const sO=ext?(w.v?w.nx:w.ny):1;
+    aoF=ext?facAO:inAO;if(w.v)vf(ext?fk:inK,w.c+sO*e,c,l,0,U_CEIL,sO,0,ext?tu:150,ext?tu:150,null,ext?[30]:[14,U_CEIL-12]);else vf(ext?fk:inK,c,w.c+sO*e,l,0,U_CEIL,0,sO,ext?tu:150,ext?tu:150,null,ext?[30]:[14,U_CEIL-12]);
+    aoF=inAO;if(w.v)vf(inK,w.c-sO*e,c,li,0,U_CEIL,-sO,0,150,150,null,[14,U_CEIL-12]);else vf(inK,c,w.c-sO*e,li,0,U_CEIL,0,-sO,150,150,null,[14,U_CEIL-12]);aoF=null;
+    // skirting boards
+    for(const sd of ext?[-1]:[-1,1]){const s2=sd*sO,dx=w.v?s2:0,dz=w.v?0:s2;const L2=sd<0?li:(p1-p0)/2;if(w.v)box('base',w.c+dx*(e+1),c,2,L2*2,0,9,40,false);else box('base',c,w.c+dz*(e+1),L2*2,2,0,9,40,false)}
+    if(ext&&!resi&&w.pieces.length)fbox('trim',w.v?w.c+w.nx*e:c,w.v?c:w.c+w.ny*e,w.v?w.nx:0,w.v?0:w.ny,0,(p1-p0)+2*e+2,0,24,3);
+    // ground-floor windows on long outer stretches (lit from outside on the inner face)
+    if(ext&&p1-p0>170){const n=Math.floor((p1-p0-40)/170);for(let i=0;i<n;i++){const s=p0+20+(i+.5)*(p1-p0-40)/n,t=Math.floor(wr()*4);
+      if(w.v){window3(w.c+w.nx*e,0,w.nx,0,s,40,56,78,t,fk,false);vf('winIn',w.c-w.nx*(e+1),s,26,44,116,-w.nx,0,1,1,WIN[3])}
+      else{window3(0,w.c+w.ny*e,0,w.ny,s,40,56,78,t,fk,false);vf('winIn',s,w.c-w.ny*(e+1),26,44,116,0,-w.ny,1,1,WIN[3])}}}}
    for(const gp of w.gaps){const c=(gp[0]+gp[1])/2,l=(gp[1]-gp[0])/2,shopG=w.shopG===gp,top=shopG?U_DOOR+6:U_DOOR;
     const nx=w.v?(ext?w.nx:1):0,nz=w.v?0:(ext?w.ny:1),px=w.v?w.c:c,pz=w.v?c:w.c;
-    vf(ext?fk:inK,px+nx*e,pz+nz*e,l,top,U_CEIL,nx,nz,tu||150,tu||150);vf(inK,px-nx*e,pz-nz*e,l,top,U_CEIL,-nx,-nz,150,150);
+    vf(ext?fk:inK,px+nx*e,pz+nz*e,l,top,U_CEIL,nx,nz,tu||150,tu||150);aoF=inAO;vf(inK,px-nx*e,pz-nz*e,l,top,U_CEIL,-nx,-nz,150,150);aoF=null;
     if(w.v)hf('trim',w.c-e,gp[0],w.c+e,gp[1],top,false,100);else hf('trim',gp[0],w.c-e,gp[1],w.c+e,top,false,100);
-    // jambs
     for(const s of[-1,1]){const jc=c+s*l;if(w.v)vf('trim',w.c,jc,e,0,top,0,-s,100,100);else vf('trim',jc,w.c,e,0,top,-s,0,100,100)}
-    if(shopG){/* rolled-up shutter box and a sign above the opening */const sx=px+nx*(e+3),sz=pz+nz*(e+3);vf('trim',sx,sz,l,top-14,top,nx,nz,60,60);vf('sign',px+nx*(e+1.6),pz+nz*(e+1.6),Math.min(l,70),top+2,U_CEIL-3,nx,nz,1,1,SIGN[Math.floor(wr()*4)])}}}
-  // one closed-up shopfront facade on a blank outer stretch (decor)
+    if(shopG){const sx=px+nx*(e+3),sz=pz+nz*(e+3);vf('metal',sx,sz,l,top-16,top,nx,nz,60,60);vf('sign',px+nx*(e+1.6),pz+nz*(e+1.6),Math.min(l,70),top+2,U_CEIL-3,nx,nz,1,1,SIGN[Math.floor(wr()*4)]);continue}
+    // architraves on both faces and an open door leaf swung against the wall
+    for(const sd of[1,-1]){const fx=w.v?w.c+sd*nx*e:0,fz=w.v?0:w.c+sd*nz*e;const ax0=w.v?nx*sd:0,az0=w.v?0:nz*sd;
+     if(w.v){fbox('frame',fx,0,ax0,0,c-l-3,6,0,top+6,2.5);fbox('frame',fx,0,ax0,0,c+l+3,6,0,top+6,2.5);fbox('frame',fx,0,ax0,0,c,l*2+12,top,top+6,2.5)}
+     else{fbox('frame',0,fz,0,az0,c-l-3,6,0,top+6,2.5);fbox('frame',0,fz,0,az0,c+l+3,6,0,top+6,2.5);fbox('frame',0,fz,0,az0,c,l*2+12,top,top+6,2.5)}}
+    if(!ext||wr()<.7){const sd=ext?-(w.v?w.nx:w.ny):(wr()<.5?1:-1),hs=wr()<.5?-1:1,dw=l*2-4,hx=w.v?w.c+sd*(e+2):c+hs*(l-1),hz=w.v?c+hs*(l-1):w.c+sd*(e+2);
+     if(w.v)box('door',hx+sd*dw/2,hz,dw,3,1,top-2,90);else box('door',hx,hz+sd*dw/2,3,dw,1,top-2,90)}}}
   if(b.shop){for(const w of b.walls){if(!w.ext||w===b.shop.w)continue;const p=w.pieces.find(q=>q[1]-q[0]>230);if(!p)continue;const s=(p[0]+p[1])/2;if(w.v)vf('shop',w.c+w.nx*(e+1.4),s,72,0,U_CEIL-6,w.nx,0,1,1,[0,0,1,1]);else vf('shop',s,w.c+w.ny*(e+1.4),72,0,U_CEIL-6,0,w.ny,1,1,[0,0,1,1]);break}}
-  // furniture boxes (sofas are 3D models)
-  for(const f of b.furn){if(f.k==='sofa')continue;const vert=f.a!==undefined&&Math.abs(Math.sin(f.a))>.5;box('wood',f.x,f.y,vert?f.d:f.w,vert?f.w:f.d,0,f.h,90);if(f.k==='shelf'){for(const y of[36,72])hf('wood',f.x-(f.w/2),f.y-(f.d/2)-1,f.x+f.w/2,f.y+f.d/2+1,y,true,90)}}}
- // street lamps
- for(const[x,z]of U.lamps){box('trim',x,z,6,6,0,170,60);box('trim',x,z,30,8,166,172,60)}
+  tint=[1,1,1];
+  for(const f of b.furn){if(f.k==='sofa')continue;const vert=f.a!==undefined&&Math.abs(Math.sin(f.a))>.5;const fw=vert?f.d:f.w,fd=vert?f.w:f.d;
+   if(f.k==='table'){box('wood',f.x,f.y,fw,fd,f.h-4,f.h,90);for(const[a,c2]of[[-1,-1],[1,1],[-1,1],[1,-1]])box('wood',f.x+a*(fw/2-4),f.y+c2*(fd/2-4),4,4,0,f.h-4,30,true)}
+   else{box('wood',f.x,f.y,fw,fd,0,f.h,90);if(f.k==='shelf'){for(const y of[36,72])hf('wood',f.x-fw/2,f.y-fd/2-1,f.x+fw/2,f.y+fd/2+1,y,true,90)}}}}
+ // street lamps: pole, arm, lamp head
+ for(const[x,z]of U.lamps){box('metal',x,z,6,6,0,175,40,true);box('metal',x,z,8,8,0,14,40);box('metal',x+16,z,32,4,170,174,40);box('metal',x+30,z,14,10,162,170,40)}
  // emit merged meshes, one per material
- for(const k in G){const q=G[k],bg=new T.BufferGeometry();bg.setAttribute('position',new T.Float32BufferAttribute(q.p,3));bg.setAttribute('normal',new T.Float32BufferAttribute(q.n,3));bg.setAttribute('uv',new T.Float32BufferAttribute(q.u,2));bg.setIndex(q.i);bg.computeBoundingSphere();
-  const m=new T.Mesh(bg,M[k]);m.castShadow=!/^(win|sign|shop|walk|floor_|ceil)/.test(k);m.receiveShadow=true;sc.add(m)}
+ for(const k in G){const q=G[k],bg=new T.BufferGeometry();bg.setAttribute('position',new T.Float32BufferAttribute(q.p,3));bg.setAttribute('normal',new T.Float32BufferAttribute(q.n,3));bg.setAttribute('uv',new T.Float32BufferAttribute(q.u,2));bg.setAttribute('color',new T.Float32BufferAttribute(q.c,3));bg.setIndex(q.i);bg.computeBoundingSphere();
+  const m=new T.Mesh(bg,M[k]);m.castShadow=!/^(win|sign|shop|walk|floor_|ceil|base)/.test(k);m.receiveShadow=true;sc.add(m)}
+ // rubble and debris: broken concrete chunks along walls, in the street and in rooms
+ {const rr=mulberry(g.m.seed*13+7),n=st.paved?220:120,ge=new T.IcosahedronGeometry(1,0),mt=new T.MeshStandardMaterial({map:urbTex('concrete'),color:v3c(st.paved?'#9a958c':'#c8a878'),roughness:.95,flatShading:true});
+  const im=new T.InstancedMesh(ge,mt,n),o3=new T.Object3D();let k=0;
+  for(let i=0;i<n*3&&k<n;i++){let x,z;const b=U.bld[Math.floor(rr()*U.bld.length)];if(rr()<.55){const sd=Math.floor(rr()*4);x=sd<2?b.x0+rr()*(b.x1-b.x0):(sd===2?b.x0-U_T/2-6-rr()*20:b.x1+U_T/2+6+rr()*20);z=sd>=2?b.y0+rr()*(b.y1-b.y0):(sd===0?b.y0-U_T/2-6-rr()*20:b.y1+U_T/2+6+rr()*20)}
+   else{const q=b.rooms[Math.floor(rr()*b.rooms.length)];const sd=rr()<.5;x=sd?q.x0+U_T/2+8+rr()*14:q.x0+rr()*(q.x1-q.x0);z=sd?q.y0+rr()*(q.y1-q.y0):q.y0+U_T/2+8+rr()*14}
+   if(L.decks.some(d=>deckBlock(d,x,z,4,0)))continue;const s=2+rr()*rr()*9;o3.position.set(x,s*.3,z);o3.rotation.set(rr()*3,rr()*3,rr()*3);o3.scale.set(s*(1+rr()),s*.6,s*(1+rr()));o3.updateMatrix();im.setMatrixAt(k++,o3.matrix)}
+  im.count=k;im.castShadow=im.receiveShadow=true;sc.add(im)}
  // distant skyline (Pripyat): a ring backdrop that fades into the sky
  if(st.skyline){const R=Math.max(L.w,L.h)*.5+2600,Hs=R*.42,c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#000');gr.addColorStop(.42,'#000');gr.addColorStop(.62,'#fff');gr.addColorStop(1,'#fff');x.fillStyle=gr;x.fillRect(0,0,4,256);
   const tx=urbTex('skyline');const m=new T.MeshBasicMaterial({map:tx,alphaMap:new T.CanvasTexture(c),transparent:true,side:T.BackSide,fog:false,depthWrite:false,toneMapped:false,color:v3c('#b8b0a4')});tx.repeat.set(3,1);
   const cy=new T.Mesh(new T.CylinderGeometry(R,R,Hs,64,1,true),m);cy.position.set(L.w/2,Hs/2-60,L.h/2);cy.renderOrder=-4;sc.add(cy)}
- // 3D props from Higgsfield models
  urbProps(g,sc)}
 const UGLB={ucar:{L:200,y:0},ubags:{L:150,y:0},usofa:{L:95,y:0},ustall:{L:150,y:0}};const UGLBM={};
 function urbProps(g,sc){const T=THREE,L=g.L,U=L.urb,list={};for(const p of U.props)(list[p.k]||(list[p.k]=[])).push(p);
