@@ -8,7 +8,7 @@ This folder IS the game. Start here.
 | `assets/` | Models, textures, music, bundled fonts and three.js (`assets/vendor/three/`). Loaded by relative path. |
 | `play.command` | Runs a local web server on 127.0.0.1:8765 and opens the game in the browser. |
 | `ios_setup.command` | Mac: double-click to check Xcode/Node, build the game, create/update `ios/` and open it in Xcode (uses `tools/ios_prepare.sh`). |
-| `qa_kit.py` | Automated QA: plays every mission with a bot + security scan. `python3 qa_kit.py --html index.html --assets assets --out qa_out` (needs `pip install playwright` + `playwright install chromium`). |
+| `dev/qa_kit.py` | Automated QA: plays every mission with a bot + security scan. `python3 dev/qa_kit.py --html index.html --assets assets --out qa_out` (needs `pip install playwright` + `playwright install chromium`). |
 | `privacy.html` | Privacy policy page (fill in `[DEVELOPER NAME]` and `[SUPPORT EMAIL]`). |
 | `store/` | App Store / Google Play images: icon, splash, feature graphic, screenshots. |
 | `tools/` | Build and history scripts. `tools/build_web.py` builds `dist/` for the app. |
@@ -17,7 +17,7 @@ This folder IS the game. Start here.
 | `dev/` | Daily log, music licence record, helper tools. |
 
 Rules: hero is **MerfShark**; game name is **ERABORN: Wild Origins**; stay on three.js r128; never add API keys or secrets;
-never add a new external origin; keep the QA hook gated (`if(window.__QA)window.__NS=...`). The save key
+never add a new external origin; never push to `main` directly (open a pull request and let the QA check pass, see README "How changes ship"); keep the QA hook gated (`if(window.__QA)window.__NS=...`). The save key
 `nerfshark-deepstrike-v1` is intentionally unchanged (renaming it would wipe players' progress). In the app (Capacitor), the save is
 mirrored to native Preferences and restored if iOS purges localStorage; the Android back button pauses / resumes / goes back
 (module `v64 app shell` in index.html, plugins `@capacitor/preferences` and `@capacitor/app`; v67 adds `@capacitor/haptics` and `@capacitor-community/in-app-review`, called through the native bridge).
