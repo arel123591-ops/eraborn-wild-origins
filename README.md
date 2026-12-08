@@ -33,3 +33,11 @@ npm run android    # opens Android Studio
 - `dev/qa_kit.py` — the QA bot and security scan.
 - `tools/glb2json.py` — converts a GLB model into the game's asset format (glTF JSON + JPEG textures).
 - `dev/CHANGELOG.txt` — version history.
+
+## How changes ship
+
+1. Work on a branch, never directly on `main`: `git checkout -b v79-short-name`.
+2. Push the branch and open a pull request into `main`. The **QA** check runs on the PR automatically.
+3. Review the diff and wait for QA to go green. `main` is protected: a PR can only merge once QA passes.
+4. Merge the PR. QA runs again on `main`, and when it passes the web build deploys to GitHub Pages.
+5. For a new app build, push a `vNN` tag on `main`; that runs the Android and iOS / TestFlight workflows.
