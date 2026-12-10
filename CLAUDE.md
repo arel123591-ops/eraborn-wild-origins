@@ -23,5 +23,6 @@ mirrored to native Preferences and restored if iOS purges localStorage; the Andr
 (module `v64 app shell` in index.html, plugins `@capacitor/preferences` and `@capacitor/app`; v67 adds `@capacitor/haptics` and `@capacitor-community/in-app-review`, called through the native bridge).
 Hero skins (`HSKINS`): `m_hero` (classic, default), `m_hero2` (Bronze Warlord, unlocks when every Africa mission is cleared) and `m_hero3` (Midnight Tactical, unlocks when every Asia mission is cleared).
 Operation Midnight Rescue (`cont:'om'`, missions om1, om2, om3, om5; code under `v74`/`v75` in index.html) adds escort, scanner, checkpoint and time-shift systems; `__V75.bot(g)` (QA only) gives the QA bot its next target there.
+Time Fracture System (v80, `dev/TIME_FRACTURE.md`): the time watch (key T / clock button) switches a mission between eras of the same place; first site is the Colosseum (`eu2`: Koko's temporal boss stage + the Arch of Titus gate puzzle). Era solids are swapped in `L.decks`; add sites in `TF_SITES`.
 
 Run the game: `./play.command`  ·  Build for the app: `npm install && npm run build` (Capacitor 8: Node 22+, Java 21, Android target API 36, iOS needs Xcode 26)  ·  Android: see `.github/workflows/android.yml`.
