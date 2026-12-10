@@ -21,6 +21,7 @@ never add a new external origin; keep the QA hook gated (`if(window.__QA)window.
 `nerfshark-deepstrike-v1` is intentionally unchanged (renaming it would wipe players' progress). In the app (Capacitor), the save is
 mirrored to native Preferences and restored if iOS purges localStorage; the Android back button pauses / resumes / goes back
 (module `v64 app shell` in index.html, plugins `@capacitor/preferences` and `@capacitor/app`; v67 adds `@capacitor/haptics` and `@capacitor-community/in-app-review`, called through the native bridge).
-Hero skins (`HSKINS`): `m_hero` (classic, default) and `m_hero2` (Bronze Warlord, unlocks when every Africa mission is cleared).
+Hero skins (`HSKINS`): `m_hero` (classic, default), `m_hero2` (Bronze Warlord, unlocks when every Africa mission is cleared) and `m_hero3` (Midnight Tactical, unlocks when every Asia mission is cleared).
+Operation Midnight Rescue (`cont:'om'`, missions om1, om2, om3, om5; code under `v74`/`v75` in index.html) adds escort, scanner, checkpoint and time-shift systems; `__V75.bot(g)` (QA only) gives the QA bot its next target there.
 
 Run the game: `./play.command`  ·  Build for the app: `npm install && npm run build` (Capacitor 8: Node 22+, Java 21, Android target API 36, iOS needs Xcode 26)  ·  Android: see `.github/workflows/android.yml`.

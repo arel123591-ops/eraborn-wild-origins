@@ -11,7 +11,8 @@ BOT = """async (idx)=>{const N=__NS;N.S.set.resV21=1;N.S.set.res=0;const sleep=m
  for(;steps<T;steps++){const P=g.P;P.hp=P.max;P.inv=Math.max(P.inv||0,.5);
   if(steps%12===0&&g.winT<=0&&g.failT<=0){const pod=(g.pods||[]).find(p=>!p.got&&!p.secret);const cage=(g.cages||[]).find(c=>!c.rescued);const live=(g.en||[]).filter(e=>!e.dead&&!e.friend&&!e.ally);
    if(g.fv&&!g.fv.done)g.fv.us=5;
-   if(pod){P.x=pod.x;P.y=pod.y}else if(cage){cage.open=true;P.x=cage.x+20;P.y=cage.y}else if(live.length&&steps%24===0){N.kill(live[0])}else if(g.ext){P.x=g.ext.x;P.y=g.ext.y}}
+   const ob=window.__V75&&__V75.bot?__V75.bot(g):null;const go=(x,y)=>{P.x=x;P.y=y;if(g.omr)for(const v of g.omr.vips)if(v.free&&!v.held){v.x=x-30;v.y=y+20}};
+   if(pod)go(pod.x,pod.y);else if(cage){cage.open=true;go(cage.x+20,cage.y)}else if(ob)go(ob.x,ob.y);else if(live.length&&steps%24===0){N.kill(live[0])}else if(g.ext){go(g.ext.x,g.ext.y)}}
   try{N.update(1/60)}catch(e){issues.push('EXC '+e.message);break}
   if(N.G!==g)break;if(isNaN(g.P.x)||isNaN(g.P.y))issues.push('NaN player');if(g.en.some(e=>isNaN(e.x)||isNaN(e.y)))issues.push('NaN enemy');
   if(g.winT>0)won=true;if(steps%90===0)await sleep(16);if(won&&N.mode!=='play')break}
