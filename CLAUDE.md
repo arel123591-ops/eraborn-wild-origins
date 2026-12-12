@@ -25,4 +25,8 @@ Hero skins (`HSKINS`): `m_hero` (classic, default), `m_hero2` (Bronze Warlord, u
 Operation Midnight Rescue (`cont:'om'`, missions om1, om2, om3, om5; code under `v74`/`v75` in index.html) adds escort, scanner, checkpoint and time-shift systems; `__V75.bot(g)` (QA only) gives the QA bot its next target there.
 Time Fracture System (v80, `dev/TIME_FRACTURE.md`): the time watch (key T / clock button) switches a mission between eras of the same place; first site is the Colosseum (`eu2`: Koko's temporal boss stage + the Arch of Titus gate puzzle). Era solids are swapped in `L.decks`; add sites in `TF_SITES`.
 
+Sniper Ops (v81): 8 urban rank-sniping cities (`SM`, `RANKS`, `snSetup`/`snRankKill`/`v3SnipeCam` in index.html): over-the-shoulder intro pushing into the scope, bounty cash per rank, chain bonus for lowest-rank-first, 3D occlusion (`snBlocked`).
+Story vs World Map (v81): story missions are `STORY_M` (ids c1..c8, first `SN` entries of M); the original m1..m9 keep their ids and are World Map North America (`NA_CLASSIC`, cont:'na').
+Saves (v81): `persist()` stamps `S.ts`; inside Claude the save is mirrored to the viewer's private artifact db doc `data/users/<id>/save` (`csInit`/`csPush`, needs the db + user capabilities); absent elsewhere.
+
 Run the game: `./play.command`  ·  Build for the app: `npm install && npm run build` (Capacitor 8: Node 22+, Java 21, Android target API 36, iOS needs Xcode 26)  ·  Android: see `.github/workflows/android.yml`.
