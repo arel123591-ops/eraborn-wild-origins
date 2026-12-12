@@ -1086,8 +1086,8 @@ const ET={
  eel:{r:13,hp:4,spd:105,dmg:14,scrap:[2,4]},
  turret:{r:22,hp:12,spd:0,dmg:8,scrap:[3,5],stat:true},
  mine:{r:13,hp:1,spd:0,dmg:28,scrap:[0,0],stat:true},
- pylon:{r:30,hp:28,spd:0,dmg:0,scrap:[6,8],stat:true,obj:true},
- relay:{r:32,hp:38,spd:0,dmg:0,scrap:[6,8],stat:true,obj:true},
+ pylon:{r:30,hp:12,spd:0,dmg:0,scrap:[6,8],stat:true,obj:true},
+ relay:{r:32,hp:12,spd:0,dmg:0,scrap:[6,8],stat:true,obj:true},
  node:{r:20,hp:22,spd:0,dmg:8,scrap:[1,2],stat:true},
  torpedo:{r:10,hp:2,spd:165,dmg:16,scrap:[0,0]},
  sentinel:{r:26,hp:22,spd:0,dmg:9,scrap:[6,9],stat:true,obj:true,armored:true},
@@ -2962,7 +2962,7 @@ function fxBoom(g,x,y,size,col){g.parts.push({x,y,vx:0,vy:0,life:.24,max:.24,siz
 const snow=[];{const r=mulberry(7);for(let i=0;i<90;i++)snow.push({x:r()*900,y:r()*900,s:.6+r()*1.8,d:.3+r()*.7})}
 const fgDust=[];{const r=mulberry(11);for(let i=0;i<14;i++)fgDust.push({x:r(),y:r(),s:6+r()*12,d:1.35+r()*.4,ph:r()*TAU})}
 function render(g){
- if(g.v3&&!g.scopePass&&!g.demo){v3Frame(g);cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);wpnSpring(g,V3.dt||1/60);drawFPWeapon(g);drawADSScope(g,V3.ads||0);if(g.P.hurtFlash>0){cx.fillStyle=`rgba(255,40,80,${g.P.hurtFlash*.5})`;cx.fillRect(0,0,W,H)}if(g.failT<=0)drawRadar(g);return}
+ if(g.v3&&!g.scopePass&&!g.demo){v3Frame(g);cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);wpnSpring(g,V3.dt||1/60);drawFPWeapon(g);drawADSScope(g,V3.ads||0);if(g.P.hurtFlash>0){cx.fillStyle=`rgba(255,40,80,${g.P.hurtFlash*.5})`;cx.fillRect(0,0,W,H)}if(g.failT<=0){drawObjBars(g);drawRadar(g)}return}
  const act=ACTS[g.m.act],AB=act.base,L=g.L,t=g.t,fx=FX(),P=g.P;
  cx.setTransform(DPR,0,0,DPR,0,0);cx.globalCompositeOperation='source-over';cx.globalAlpha=1;
  const bg=cx.createLinearGradient(0,0,0,H);const dp=clamp(g.cam.y/L.h,0,1);bg.addColorStop(0,act.bg[0]);bg.addColorStop(.55,act.bg[1]);bg.addColorStop(1,act.bg[2]);cx.fillStyle=bg;cx.fillRect(0,0,W,H);
@@ -3054,8 +3054,18 @@ function render(g){
  if(!g.scopePass){const vg=cx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,act.fog+'0)');vg.addColorStop(1,act.fog+(.38+(AB===3||act.dark?.2:0))+')');cx.fillStyle=vg;cx.fillRect(0,0,W,H);
  if(!g.demo&&P.hurtFlash>0){cx.fillStyle=`rgba(255,40,80,${P.hurtFlash*.5})`;cx.fillRect(0,0,W,H)}
  if(!g.demo&&!g.snipe&&g.failT<=0&&P.weapon==='sniper')draw2DScope(g);
- if(!g.demo&&!g.snipe&&g.failT<=0){drawIndicators(g);if(fx||true)drawRadar(g)}}
+ if(!g.demo&&!g.snipe&&g.failT<=0){drawObjBars(g);drawIndicators(g);if(fx||true)drawRadar(g)}}
 }
+/* v83 health bars over objective targets (drills, pylons, relays, bunkers), so every hit visibly counts */
+function drawObjBars(g){const v=drawObjBars.v||(drawObjBars.v=typeof THREE!=='undefined'?new THREE.Vector3():null);cx.save();cx.setTransform(DPR,0,0,DPR,0,0);
+ for(const e of g.en){if(e.dead||!e.obj||!e.max)continue;let sx,sy,sc=1;
+  if(g.v3&&V3.cam&&v){const d=hyp(e.x-g.P.x,e.y-g.P.y);if(d>1400)continue;v.set(e.x,(e.h3||150)+40,e.y).project(V3.cam);if(v.z>1||v.z<-1)continue;sx=(v.x+1)/2*W;sy=(1-v.y)/2*H;sc=clamp(520/Math.max(200,d),.6,1.4)}
+  else{sx=(e.x-g.cam.x)*VS+W/2;sy=(e.y-g.cam.y)*VS+H/2-(e.r+18)*VS;}
+  if(sx<-60||sx>W+60||sy<-30||sy>H+30)continue;const f=clamp(e.hp/e.max,0,1),bw=70*sc,bh=7*sc;
+  cx.fillStyle='rgba(0,0,0,.65)';cx.fillRect(sx-bw/2-2,sy-2,bw+4,bh+4);cx.fillStyle=f>.5?'#ff3dd2':f>.25?'#ffb02e':'#ff3d4e';cx.fillRect(sx-bw/2,sy,bw*f,bh);
+  cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=1;cx.strokeRect(sx-bw/2-.5,sy-.5,bw+1,bh+1);
+  if(e.flash>0||f<1){cx.font=`700 ${Math.round(10*sc)}px "Oxanium",monospace`;cx.textAlign='center';cx.fillStyle='#fff';cx.fillText(Math.ceil(f*100)+'%',sx,sy-4)}}
+ cx.restore()}
 
 
 /* v82 radar: a real map under the sweep (terrain colour, rocks, walls, buildings), icons instead of dots,
