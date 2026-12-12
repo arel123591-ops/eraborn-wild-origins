@@ -29,4 +29,7 @@ Sniper Ops (v81): 8 urban rank-sniping cities (`SM`, `RANKS`, `snSetup`/`snRankK
 Story vs World Map (v81): story missions are `STORY_M` (ids c1..c8, first `SN` entries of M); the original m1..m9 keep their ids and are World Map North America (`NA_CLASSIC`, cont:'na').
 Saves (v81): `persist()` stamps `S.ts`; inside Claude the save is mirrored to the viewer's private artifact db doc `data/users/<id>/save` (`csInit`/`csPush`, needs the db + user capabilities); absent elsewhere.
 
+City looks (v82): `URB_ST.sn*` styles carry `pal`/`win`/`roof`/`trees`/`neon`/`lm`; `cityLandmark` (Capitolio, Notre-Dame de la Garde, mosque, Cairo minarets + pyramids, Mumbai clock tower + gateway, Hong Kong towers, Obelisco + Bombonera, Fernsehturm + Brandenburg Gate), `citySprawl`, `cityTrees`.
+Radar + tactical screen (v82): `drawRadar` draws a real minimap (`radarMap`) with icons (`rIcon`); `#radarBtn` / M / Tab opens `#tac` (`openTac`/`renderTac`: map, objectives, weapon mods via `workshopHTML`/`wmClick`, hero skins with live swap `heroSkinLive`). Objectives (#objs) are hidden on screen outside Sniper Ops (`body.tacOn`).
+
 Run the game: `./play.command`  ·  Build for the app: `npm install && npm run build` (Capacitor 8: Node 22+, Java 21, Android target API 36, iOS needs Xcode 26)  ·  Android: see `.github/workflows/android.yml`.
