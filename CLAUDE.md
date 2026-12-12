@@ -32,4 +32,6 @@ Saves (v81): `persist()` stamps `S.ts`; inside Claude the save is mirrored to th
 City looks (v82): `URB_ST.sn*` styles carry `pal`/`win`/`roof`/`trees`/`neon`/`lm`; `cityLandmark` (Capitolio, Notre-Dame de la Garde, mosque, Cairo minarets + pyramids, Mumbai clock tower + gateway, Hong Kong towers, Obelisco + Bombonera, Fernsehturm + Brandenburg Gate), `citySprawl`, `cityTrees`.
 Radar + tactical screen (v82): `drawRadar` draws a real minimap (`radarMap`) with icons (`rIcon`); `#radarBtn` / M / Tab opens `#tac` (`openTac`/`renderTac`: map, objectives, weapon mods via `workshopHTML`/`wmClick`, hero skins with live swap `heroSkinLive`). Objectives (#objs) are hidden on screen outside Sniper Ops (`body.tacOn`).
 
+Graphics manager (v84, `dev/GRAPHICS.md`): presets `GFX_P` (Low..Cinematic) over the existing knobs, `gfxRecommend`/`gfxLevel`/`gfxApply`, read by `v3Quality()`; frame-rate limit `S.set.fcap`, battery saver `S.set.batt`, performance monitor `S.set.pmon` (extends the FPS counter). Do not add a second quality system: extend this one.
+
 Run the game: `./play.command`  ·  Build for the app: `npm install && npm run build` (Capacitor 8: Node 22+, Java 21, Android target API 36, iOS needs Xcode 26)  ·  Android: see `.github/workflows/android.yml`.
