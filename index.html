@@ -311,6 +311,18 @@ body #title .title-actions .btn.btn:active{transform:translateY(0) scale(.98)}
 #sFire{width:104px;height:104px;right:calc(18px + var(--sar));bottom:calc(24px + var(--sab));border-color:var(--tide);color:var(--tide);font-size:1rem}
 #sSteady{width:74px;height:74px;right:calc(30px + var(--sar));bottom:calc(140px + var(--sab));color:var(--visor)}
 #tSnipe{width:56px;height:56px;right:calc(32px + var(--sar));bottom:calc(206px + var(--sab));color:var(--visor);font-size:.66rem}
+/* v85 manual reload button: ring = reload progress (--rp), label = magazine | reserve */
+#tReload{width:52px;height:52px;right:calc(130px + var(--sar));bottom:calc(178px + var(--sab));color:var(--visor);flex-direction:column;gap:2px;--rp:0;transition:opacity .2s,color .2s,border-color .2s,box-shadow .2s,background-color .2s}
+#tReload svg{position:relative;width:21px;height:21px;will-change:transform}
+#tReload b{position:relative;font-size:.56rem;font-weight:700;letter-spacing:.02em;line-height:1;font-variant-numeric:tabular-nums}
+#tReload::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--nerf) calc(var(--rp)*1turn),rgba(255,138,31,.18) 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3.5px));opacity:0;transition:opacity .2s}
+#tReload.busy{border-color:rgba(255,138,31,.6);color:var(--nerf)}#tReload.busy::after{opacity:1}#tReload.busy svg{animation:rlSpin .9s linear infinite}
+#tReload.full,#tReload.dry{opacity:.42}
+#tReload.low{border-color:var(--gold);color:var(--gold);box-shadow:0 0 12px rgba(255,216,74,.45)}#tReload.low svg{animation:rlNudge 1.1s ease-in-out infinite}
+#tReload.empty{border-color:#ff5a4a;color:#ff5a4a;background-color:rgba(255,61,110,.2);box-shadow:0 0 12px rgba(255,61,110,.4)}#tReload.empty svg{opacity:.55}#tReload.empty b{font-size:.6rem;letter-spacing:.06em}
+#tReload.done{animation:amFl .45s ease-out}
+@keyframes rlSpin{to{transform:rotate(360deg)}}@keyframes rlNudge{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(-40deg) scale(1.12)}}
+@media (prefers-reduced-motion:reduce){#tReload svg{animation:none!important}}
 #tSnipe.on{background:rgba(63,240,255,.3);border-color:var(--visor);color:var(--foam)}
 #ammoHud{color:var(--foam)}
 #wbar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + var(--sab));display:flex;gap:6px;pointer-events:auto}
@@ -508,8 +520,10 @@ details.plog summary{font-family:var(--f-mono);font-size:.78rem;line-height:16px
 #visor{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 58%,rgba(8,40,60,.28) 80%,rgba(3,17,29,.72) 100%)}
 #visor:before{content:'';position:absolute;left:8%;right:8%;top:5%;height:40%;border-top:1px solid rgba(63,240,255,.22);border-radius:50%/30%}
 #lookZone{position:absolute;right:0;top:0;width:50%;height:100%;pointer-events:auto;touch-action:none}
-body.lefty #stickZone{left:auto;right:0}body.lefty #lookZone{right:auto;left:0}body.lefty #tFire{right:auto;left:calc(18px + var(--sal))}body.lefty #tDash{right:auto;left:calc(128px + var(--sal))}body.lefty #tSonar{right:auto;left:calc(30px + var(--sal))}body.lefty #tFrenzy{right:auto;left:calc(112px + var(--sal))}body.lefty #tSnipe{right:auto;left:calc(32px + var(--sal))}body.lefty #tJump{right:auto;left:calc(202px + var(--sal))}body.lefty #tHide{right:auto;left:calc(186px + var(--sal))}
-@media (max-aspect-ratio:3/4){#stickZone{width:50%}#tJump{right:calc(128px + var(--sar));bottom:calc(94px + var(--sab))}#tHide{right:calc(128px + var(--sar));bottom:calc(166px + var(--sab))}#tFrenzy{right:calc(30px + var(--sar));bottom:calc(204px + var(--sab))}#tSnipe{right:calc(96px + var(--sar));bottom:calc(238px + var(--sab))}#hud.h3d.tch #h3am{display:none}#hud.tch #radio,#hud.tch.hasboss #radio{top:calc(198px + var(--sat));bottom:auto}body.lefty #tJump{left:calc(128px + var(--sal))}body.lefty #tHide{left:calc(128px + var(--sal))}body.lefty #tFrenzy{left:calc(30px + var(--sal))}body.lefty #tSnipe{left:calc(96px + var(--sal))}}
+body.lefty #stickZone{left:auto;right:0}body.lefty #lookZone{right:auto;left:0}body.lefty #tFire{right:auto;left:calc(18px + var(--sal))}body.lefty #tDash{right:auto;left:calc(128px + var(--sal))}body.lefty #tSonar{right:auto;left:calc(30px + var(--sal))}body.lefty #tFrenzy{right:auto;left:calc(112px + var(--sal))}body.lefty #tSnipe{right:auto;left:calc(32px + var(--sal))}body.lefty #tReload{right:auto;left:calc(130px + var(--sal))}body.lefty #tJump{right:auto;left:calc(202px + var(--sal))}body.lefty #tHide{right:auto;left:calc(186px + var(--sal))}
+@media (max-aspect-ratio:3/4){#stickZone{width:50%}#tJump{right:calc(128px + var(--sar));bottom:calc(94px + var(--sab))}#tHide{right:calc(128px + var(--sar));bottom:calc(166px + var(--sab))}#tFrenzy{right:calc(30px + var(--sar));bottom:calc(204px + var(--sab))}#tSnipe{right:calc(96px + var(--sar));bottom:calc(238px + var(--sab))}#tReload{right:calc(158px + var(--sar));bottom:calc(236px + var(--sab))}body.lefty #tReload{left:calc(158px + var(--sal))}#hud.h3d.tch #h3am{display:none}#hud.tch #radio,#hud.tch.hasboss #radio{top:calc(198px + var(--sat));bottom:auto}body.lefty #tJump{left:calc(128px + var(--sal))}body.lefty #tHide{left:calc(128px + var(--sal))}body.lefty #tFrenzy{left:calc(30px + var(--sal))}body.lefty #tSnipe{left:calc(96px + var(--sal))}}
+/* v85 short landscape phones: the radar reaches down into the right cluster, so the reload button joins the bottom row above SCOPE */
+@media (max-height:440px) and (min-aspect-ratio:4/3){#tReload{right:calc(266px + var(--sar));bottom:calc(88px + var(--sab))}body.lefty #tReload{right:auto;left:calc(266px + var(--sal))}}
 
 /* v21: cinematic subtitle-style radio, kept out of the play area */
 @media (min-width:641px){#radio,#hud.hasboss #radio{top:auto;bottom:calc(150px + var(--sab));width:min(600px,calc(100% - 300px));padding:7px 14px 8px;font-size:.9rem;text-align:center;align-items:center;background:linear-gradient(90deg,rgba(6,14,22,0),rgba(6,14,22,.72) 18%,rgba(6,14,22,.72) 82%,rgba(6,14,22,0));border:0;border-radius:0;backdrop-filter:none;text-shadow:0 1px 3px rgba(0,0,0,.8)}}
@@ -597,6 +611,7 @@ body.lefty #hud.h3d.tch #h3am{right:auto;left:calc(204px + var(--sal));text-alig
     <button class="tb" id="tDive" aria-label="Dive" hidden><span>DIVE</span></button>
     <button class="tb" id="tFrenzy" aria-label="Frenzy"><span>FRENZY</span></button>
     <button class="tb" id="tSnipe" aria-label="Toggle sniper rifle" hidden><span>SCOPE</span></button>
+    <button class="tb" id="tReload" aria-label="Reload" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M19.8 3.6v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b id="tReloadN"></b></button>
   </div>
   <div id="mg" hidden><div class="mgtop"><div class="mgtxt"><div class="eyebrow" id="mgStep"></div><div id="mgObj"></div><div id="mgMsg"></div><div id="mgBars" hidden><div class="mgbar"><span>HULL</span><div class="mgtrack"><i id="mgHull"></i></div><b id="mgHullN">100%</b></div><div class="mgbar"><span>SWING</span><div class="mgtrack sw"><i id="mgSwing"></i></div></div></div></div><button id="mgPause" aria-label="Pause">II</button></div>
     <div id="mgTray" hidden></div><div id="mgSys" hidden></div>
@@ -3998,6 +4013,7 @@ function updHUD(){{const on=!!(G&&G.fv&&!G.fv.done);if(document.body.classList.c
  const hp=Math.ceil(P.hp);setT('#hpNum',String(hp));
  const h3=!!g.v3&&!g.snipe;if(hudCache.h3!==h3){hudCache.h3=h3;$('#hud').classList.toggle('h3d',h3);$('#hud').classList.toggle('tch',!!I.touch);for(const id of['#h3mis','#h3hp','#h3am'])$(id).hidden=!h3;if(h3)$('#h3misN').textContent=(g.m&&g.m.name||'').toUpperCase()}
  {const wb=!g.snipe&&P.hp>0;if(hudCache.wbv!==wb){hudCache.wbv=wb;$('#wbar').hidden=!wb}const wk=P.weapon+'|'+hasRifle()+'|'+I.touch+'|'+(g.v3&&g.L.anchors?g.L.anchors.length:0)+'|'+WORDER.filter(wpnHave).map(k=>ammoTot(P,k)>0?1:0).join('');if(wb&&hudCache.wbar!==wk){hudCache.wbar=wk;hudCache.wam=null;$('#wbar').innerHTML=wbarHTML(P)}if(wb){const w=curW(P),mg=wpnMag(P);const at=P.reloadT>0?'RELOAD':w.mag?(P.frenzy>0?'∞':mg+' | '+wpnRes(P,P.weapon)):'∞';{const fl=P.ammoFlash>0;if(hudCache.afl!==fl){hudCache.afl=fl;const on=$('#wbar .ws.on');if(on)on.classList.toggle('flash',fl);$('#h3am').classList.toggle('flash',fl)}}if(hudCache.wam!==at){hudCache.wam=at;const el=$('#wbar .ws.on');if(el){let em=el.querySelector('em');if(!em){em=document.createElement('em');el.appendChild(em)}em.textContent=at}}}}
+ if(I.touch&&!g.snipe)guard('tReload',()=>tReloadHud(g,P));
  if(h3){setT('#h3hpN',String(hp));const hr=Math.max(0,P.hp/P.max).toFixed(3);if(hudCache.h3r!==hr){hudCache.h3r=hr;$('#h3hpF').style.transform=`scaleX(${hr})`;$('#h3hp').classList.toggle('low',P.hp/P.max<.3)}const w=curW(P),mg=wpnMag(P),rl=P.reloadT>0,inf=!w.mag||P.frenzy>0;setT('#h3amN',inf?'∞':rl?'—':String(mg));setT('#h3amM',inf?'':'/ '+wpnRes(P,P.weapon));setT('#h3amL',rl?'RELOADING…':P.frenzy>0?'FRENZY':w.name);}
  const r=(P.hp/P.max).toFixed(3);if(hudCache.hp!==r){hudCache.hp=r;$('#hpFill').style.transform=`scaleX(${r})`;$('#hpTrack').classList.toggle('low',P.hp/P.max<.3)}
  setT('#scrapHud',g.scrap+' SCRAP');
@@ -4791,6 +4807,16 @@ function ammoTot(P,k){return magOf(P,k)+wpnRes(P,k)}
 function allEmpty(P){return WORDER.filter(wpnHave).every(k=>ammoTot(P,k)<=0)}
 /* reload: move rounds from the reserve into the magazine */
 function doReloadFill(P){const k=P.weapon,w=curW(P);if(!P.mags)P.mags={};const cur=Math.max(0,P.mags[k]??0),need=w.mag-cur,take=Math.min(need,wpnRes(P,k));P.mags[k]=cur+take;P.res[k]-=take}
+/* v85 manual reload (touch button): starts the same timer as the automatic reload, so the fill, sound and reload animations are shared */
+function canReload(g,P){if(!g||!P||g.snipe||g.mini||mode!=='play'||P.hp<=0||g.winT>0||g.failT>0||P.frenzy>0||P.reloadT>0)return false;const w=curW(P);return !!w.mag&&wpnMag(P)<w.mag&&wpnRes(P,P.weapon)>0}
+function doReload(){const g=G;if(!g)return;const P=g.P;if(!canReload(g,P))return;P.reloadT=curW(P).rl;A.sfx('ui');vib(12)}
+/* button state, written only when something changed: busy (ring) / empty / full / dry (no reserve) / low */
+function tReloadHud(g,P){const b=$('#tReload'),w=curW(P),show=!!w.mag&&!(P.frenzy>0)&&P.hp>0&&!g.mini;if(hudCache.trv!==show){hudCache.trv=show;b.hidden=!show}if(!show)return;
+ const mg=wpnMag(P),rs=wpnRes(P,P.weapon),busy=P.reloadT>0;
+ const st=busy?'busy':mg<=0&&rs<=0?'empty':mg>=w.mag?'full':rs<=0?'dry':mg<=Math.max(1,w.mag*.25)?'low':'ok';
+ if(hudCache.trs!==st){const was=hudCache.trs;hudCache.trs=st;for(const c of['busy','empty','full','dry','low'])b.classList.toggle(c,c===st);b.setAttribute('aria-disabled',String(st!=='ok'&&st!=='low'));if(was==='busy'&&st!=='empty'&&!reduceMotion){b.classList.remove('done');void b.offsetWidth;b.classList.add('done')}}
+ const rp=busy&&w.rl>0?Math.round(clamp(1-P.reloadT/w.rl,0,1)*48)/48:0;if(hudCache.trp!==rp){hudCache.trp=rp;b.style.setProperty('--rp',rp)}
+ if(hudCache.trm!==mg||hudCache.trr!==rs||hudCache.tre!==st){hudCache.trm=mg;hudCache.trr=rs;hudCache.tre=st;$('#tReloadN').textContent=st==='empty'?'EMPTY':mg+'|'+rs;b.setAttribute('aria-label','Reload, '+mg+' in magazine, '+rs+' in reserve')}}
 /* nothing left in this weapon: switch to the best one that still has rounds */
 function autoSwitch(g,P){const list=WORDER.filter(k=>wpnHave(k)&&ammoTot(P,k)>0);if(!list.length)return;const k=list.includes('darts')&&P.weapon!=='darts'?'darts':list[0];if(k!==P.weapon){selectWeapon(k);g.banner='NO AMMO · '+WPN[k].name;g.bannerT=1}}
 /* ammo boxes: for the owned weapon that is emptiest (the one in hand counts a bit emptier) */
@@ -7865,7 +7891,7 @@ holdBtn('#tFire',()=>{I.fire=true},()=>{I.fire=false});
 holdBtn('#tDash',doDash);holdBtn('#tDive',doDive);holdBtn('#tJump',doJump);holdBtn('#tHook',doHook);holdBtn('#tHide',toggleCrouch);holdBtn('#tSonar',doSonar);holdBtn('#tFrenzy',doFrenzy);
 
 
-holdBtn('#tSnipe',toggleRifle);
+holdBtn('#tSnipe',toggleRifle);holdBtn('#tReload',doReload);$('#tReload').addEventListener('animationend',e=>{if(e.target===e.currentTarget)e.currentTarget.classList.remove('done')});
 holdBtn('#sFire',snipeFire);holdBtn('#sSteady',()=>{I.steady=true},()=>{I.steady=false});
 {const z=$('#sZone');let id=null,lx0=0,ly0=0;
  INPUT_RESET.push(()=>{id=null});z.addEventListener('pointerdown',e=>{if(mode!=='play'||!G||!G.snipe)return;e.preventDefault();A.resume();id=e.pointerId;lx0=e.clientX;ly0=e.clientY;try{z.setPointerCapture(id)}catch(_){}});
