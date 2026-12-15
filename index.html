@@ -6084,18 +6084,18 @@ function cityTrees(g,sc,st){if(!st.trees)return;const T=THREE,L=g.L,U=L.urb,r=mu
   pts.forEach(([x,y,s,a],i)=>{o.position.set(x,0,y);o.rotation.set(0,a,0);o.scale.set(1,150*s,1);o.updateMatrix();tr.setMatrixAt(i,o.matrix);
    for(const[dx,dy,dz,rr]of[[0,175,0,78],[22,215,-14,52]]){o.position.set(x+dx*s,dy*s,y+dz*s);o.scale.set(rr*s,rr*.78*s,rr*s);o.updateMatrix();cr.setMatrixAt(k++,o.matrix)}});
   for(const m of[tr,cr]){m.castShadow=true;m.receiveShadow=true;sc.add(m)}}}
-/* glyph atlas for the neon signs: 4 vertical boards */
+/* glyph atlas for the neon signs: 4 vertical boards (anisotropic, so the glyphs stay sharp on facades seen edge-on from the street) */
 function neonTex(){if(neonTex.t)return neonTex.t;const c=document.createElement('canvas');c.width=256;c.height=512;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,256,512);
  const cols=['#ff2d6f','#2df6ff','#ffd23f','#7dff5a'],words=['酒店','茶樓','金龍','夜市'];
  for(let i=0;i<4;i++){const x0=i*64;x.strokeStyle=cols[i];x.lineWidth=5;x.shadowColor=cols[i];x.shadowBlur=10;x.strokeRect(x0+6,8,52,496);x.fillStyle=cols[i];x.font='bold 46px sans-serif';x.textAlign='center';
   const w=words[i];for(let j=0;j<w.length;j++)x.fillText(w[j],x0+32,90+j*120);x.fillRect(x0+18,380,28,6);x.fillRect(x0+18,420,28,6)}
- const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return neonTex.t=t}
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=v3Aniso();return neonTex.t=t}
 /* v82 the rest of the city: low-detail blocks out to the horizon, so the playable streets sit inside a real city instead of open country */
 function citySprawl(g,sc,st){const T=THREE,L=g.L,U=L.urb,ex=2,cw=U.BW+U.ST,ch=U.BH+U.ST,r=mulberry(g.m.seed*23+11);
  const x0r=U.M0-(2+ex)*cw-60,x1r=U.M0+(U.nc+2+ex)*cw+60,z0r=U.M0-2*ch-60,z1r=U.M0+(U.nr+2+ex)*ch+60;
  const c=document.createElement('canvas');c.width=128;c.height=128;const x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,128,128);
  for(let j=0;j<4;j++){x.fillStyle='rgba(0,0,0,.08)';x.fillRect(0,j*32+29,128,3);for(let i=0;i<4;i++){x.fillStyle=st.neon&&r()<.2?'#ffe6a0':'#3e4a52';x.fillRect(i*32+8,j*32+8,16,15)}}
- const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(2,2);
+ const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(2,2);tx.anisotropy=v3Aniso();
  const mat=new T.MeshStandardMaterial({map:tx,roughness:.85}),geo=new T.BoxGeometry(1,1,1);geo.translate(0,.5,0);
  const cells=[],step=st.neon?360:420,ext=5200,tall=st.neon?[500,1700]:[st.fl[0]*U_FL+60,(st.fl[1]+1)*U_FL+60];
  for(let xx=-ext;xx<L.w+ext;xx+=step)for(let zz=-ext-1800;zz<L.h+ext;zz+=step){const cx0=xx+(r()-.5)*80,cz0=zz+(r()-.5)*80;if(cx0>x0r&&cx0<x1r&&cz0>z0r&&cz0<z1r)continue;
@@ -6158,7 +6158,7 @@ function urbMats(st){const T=THREE,M={},S=o=>new T.MeshStandardMaterial(Object.a
  M.win=S(Object.assign({map:tx('windows'),roughness:.38,metalness:.15,envMapIntensity:.9},po(-2)));M.winIn=aoE(S(Object.assign({map:tx('windows'),emissiveMap:tx('windows'),emissive:v3c('#c8c0b0'),roughness:.5},po(-2))));
  M.shop=S(Object.assign({map:tx('shopfront')},po(-2)));M.sign=S(Object.assign({map:tx('signs'),roughness:.7},po(-3)));
  // balcony railing: vertical bars from a tiny canvas, cut out with alphaTest
- {const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,64,64);x.fillStyle='#fff';x.fillRect(0,0,64,7);x.fillRect(0,57,64,7);for(let i=0;i<4;i++)x.fillRect(4+i*16,0,4,64);const t=new T.CanvasTexture(c);t.wrapS=T.RepeatWrapping;
+ {const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,64,64);x.fillStyle='#fff';x.fillRect(0,0,64,7);x.fillRect(0,57,64,7);for(let i=0;i<4;i++)x.fillRect(4+i*16,0,4,64);const t=new T.CanvasTexture(c);t.wrapS=T.RepeatWrapping;t.anisotropy=v3Aniso();
   M.rail=S({color:v3c('#3c3e40'),metalness:.6,roughness:.5,alphaMap:t,alphaTest:.5,side:T.DoubleSide})}
  return M}
 function v3City(g,sc){const T=THREE,L=g.L,U=L.urb,st=U.st,M=urbMats(st),G={};
@@ -7383,7 +7383,7 @@ if(ty==='greatwall'){const Wl=L.wall,gates=Wl.gates,gap=p=>gates.some(q=>hyp(q[0
    for(const[x,z,w,d]of[[0,-(M2-80),(M2-80)*2,14],[0,M2-80,(M2-80)*2,14],[M2-80,0,14,(M2-80)*2],[-(M2-80),-(M2-80)/2-30,14,M2-80-60],[-(M2-80),(M2-80)/2+30,14,M2-80-60]])B.box(w,26,d,X(x),4,Z(z),{col:'#8a8070'});
    B.box(460,40,460,lm.x,4,lm.y,{col:'#a29a86'});B.box(330,44,330,lm.x,44,lm.y,{col:'#b2aa96'});B.box(210,50,210,lm.x,88,lm.y,{col:'#c0b8a2'});
    const bud=(x,z,r0,h)=>{const pts=[];for(let i=0;i<=10;i++){const t=i/10;pts.push(new T.Vector2(r0*(1-Math.pow(t,1.6))*(i%2?.9:1),t*h))}const m=new T.Mesh(new T.LatheGeometry(pts,12),v3Mat('#b4ab94'));m.position.set(X(x),138,Z(z));m.castShadow=m.receiveShadow=true;sc.add(m)};for(const[x,z]of[[-80,-80],[80,-80],[-80,80],[80,80]])bud(x,z,30,120);bud(0,0,46,175);break}
-  case'uluru':{const s=lmSprite('uluru');const geo=new T.SphereGeometry(1,72,28);const p=geo.attributes.position,uv=geo.attributes.uv;const r=mulberry(3);for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const n=1+.04*Math.sin(x*9+z*5)+.03*Math.sin(z*14);x*=600*n;z*=250*n;y=Math.max(y,-.05)*190;p.setXYZ(i,x,y,z);uv.setXY(i,(x+s.w/2)/s.w,1-(z+s.h/2)/s.h)}geo.computeVertexNormals();const uc=document.createElement('canvas');uc.width=s.c.width;uc.height=s.c.height;const ux=uc.getContext('2d');ux.fillStyle='#b4542a';ux.fillRect(0,0,uc.width,uc.height);ux.drawImage(s.c,0,0);const tx=new T.CanvasTexture(uc);tx.encoding=T.sRGBEncoding;const m=new T.Mesh(geo,new T.MeshLambertMaterial({map:tx}));m.position.set(lm.x,-6,lm.y);m.castShadow=m.receiveShadow=true;sc.add(m);break}
+  case'uluru':{const s=lmSprite('uluru');const geo=new T.SphereGeometry(1,72,28);const p=geo.attributes.position,uv=geo.attributes.uv;const r=mulberry(3);for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const n=1+.04*Math.sin(x*9+z*5)+.03*Math.sin(z*14);x*=600*n;z*=250*n;y=Math.max(y,-.05)*190;p.setXYZ(i,x,y,z);uv.setXY(i,(x+s.w/2)/s.w,1-(z+s.h/2)/s.h)}geo.computeVertexNormals();const uc=document.createElement('canvas');uc.width=s.c.width;uc.height=s.c.height;const ux=uc.getContext('2d');ux.fillStyle='#b4542a';ux.fillRect(0,0,uc.width,uc.height);ux.drawImage(s.c,0,0);const tx=new T.CanvasTexture(uc);tx.encoding=T.sRGBEncoding;tx.anisotropy=v3Aniso();const m=new T.Mesh(geo,new T.MeshLambertMaterial({map:tx}));m.position.set(lm.x,-6,lm.y);m.castShadow=m.receiveShadow=true;sc.add(m);break}
   case'rapanui':{B.box(1020,20,86,X(0),0,Z(-17),{col:'#4e4844'});const H=[96,104,88,110,100,92,120,108,98,90,104,94,112,86,100];for(let i=0;i<15;i++){const px=-420+i*60,hh=H[i],w=hh*.36;B.box(w,hh*.42,hh*.24,X(px),20,Z(-12),{col:'#6e665e'});B.box(w*.92,hh*.6,hh*.27,X(px),20+hh*.4,Z(-12),{col:'#7a7268'});B.box(w*.9,hh*.07,hh*.08,X(px),20+hh*.72,Z(-12+hh*.15),{col:'#5e5850'});B.box(w*.24,hh*.22,hh*.07,X(px),20+hh*.5,Z(-12+hh*.16),{col:'#665e56'});if(i%3===1)B.cyl(w*.42,11,X(px),20+hh,Z(-12),{col:'#a8432e'})}break}
   case'ballarat':{for(let i=0;i<170;i++){const t=i/170,per=2*(840+380),d=t*per;let x,z;if(d<840){x=-420+d;z=-190}else if(d<1220){x=420;z=-190+(d-840)}else if(d<2060){x=420-(d-1220);z=190}else{x=-420;z=190-(d-2060)}B.cyl(3.5,40+(i%3)*4,X(x),0,Z(z),{col:'#6a4a2c'})}
    for(let i=0;i<9;i++){const x=-340+i*84,z=i%2?-100:110;B.box(60,24,36,X(x),0,Z(z),{col:'#ece2cc'});B.box(62,4,38,X(x),24,Z(z),{col:'#cfc2a6',rx:0})}
