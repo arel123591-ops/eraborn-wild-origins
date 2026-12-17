@@ -1,0 +1,3 @@
+# ERABORN 3.7 — UI polish
+Added src/styles/ui-3.7.css and included it in the source template. Unified home buttons, primary action hierarchy, menu cards and sheets, tab selection, keyboard focus, HUD contrast, touch feedback, narrow-screen grids, short landscape modal scrolling and reduced-motion preferences. Added English document language and menu labels. Existing gameplay JS and touch geometry unchanged. No new dependencies or assets.
+Checks: build reproducibility, inline JS syntax, CSS top-level parse and three existing physics regression tests passed. Chromium navigation to local server blocked by administrator; visual layout, gameplay and FPS not verified. This is a presentation-layer upgrade, not a complete UX redesign.

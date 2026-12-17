@@ -1,0 +1,2 @@
+# ERABORN 3.4 — AI refinement
+Based on 3.3. Trooper visibility sampling is staggered; a bounded search state visits the last observed position before resuming patrol, and reacquisition returns to fight. Occluded movement uses remembered position where available. Existing combat parameters and mission logic remain unchanged. Enemy damping and two particle probabilities are normalized to a 60 Hz reference; timer defaults preserve zero. No new assets or dependencies. Runtime gameplay, boss balance and device FPS remain unverified. The engine remains r128 by default.

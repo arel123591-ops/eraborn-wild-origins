@@ -1,0 +1,63 @@
+
+(()=>{
+'use strict';
+/* Security: the artifact host places our markup inside <body>, where a static <meta> CSP is ignored, so the
+   policy is inserted into <head> at startup; it governs every resource loaded after this point (the CDN
+   scripts, models, textures, fonts). Local file:// test pages are exempt. */
+(function installCSP(){try{if(location.protocol==='file:'||document.querySelector('meta[http-equiv="Content-Security-Policy"]'))return;
+ const own=/^https?:$/.test(location.protocol)?location.protocol+'//'+location.host:'',self="'self'"+(own?' '+own:'');
+ const policy=["default-src "+self+" https:",
+  "script-src "+self+" https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/ https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/",
+  "style-src "+self+" 'unsafe-inline' https:","font-src "+self+" https: data:",
+  "img-src "+self+" https: data: blob:","connect-src "+self+" https: data: blob:","media-src "+self+" https: data: blob:",
+  "worker-src 'none'","object-src 'none'","frame-src 'none'","base-uri 'none'","form-action 'none'","manifest-src 'none'"].join('; ');
+ const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';m.content=policy;document.head.appendChild(m);
+ addEventListener('securitypolicyviolation',e=>{console.warn('CSP blocked',e.violatedDirective,e.blockedURI)})}catch(e){}})();
+/* app icon (user artwork) for browser tabs and phone home screens; added to <head> like the CSP above */
+(function addIcons(){try{const h=document.head;if(!h||document.querySelector('link[rel="apple-touch-icon"]'))return;
+ for(const[r,sz,f]of[['icon','32x32','favicon-32.png'],['icon','192x192','icon-192.png'],['icon','512x512','icon-512.png'],['apple-touch-icon','180x180','apple-touch-icon.png']]){const l=document.createElement('link');l.rel=r;l.sizes=sz;l.type='image/png';l.href='assets/icons/'+f;h.appendChild(l)}
+ const t=document.createElement('meta');t.name='apple-mobile-web-app-title';t.content='ERABORN';h.appendChild(t)}catch(e){}})();
+/* @include sections/01-utilities.js */
+/* @include sections/02-data.js */
+/* @include sections/03-world-campaign-continents-history.js */
+/* @include sections/04-v71-economy-one-table-for-every-price-and-payout.js */
+/* @include sections/05-save.js */
+/* @include sections/06-audio.js */
+/* @include sections/07-canvas.js */
+/* @include sections/08-level-generation.js */
+/* @include sections/09-v45-enterable-landmarks-carved-interiors.js */
+/* @include sections/10-game-state.js */
+/* @include sections/11-combat-helpers.js */
+/* @include sections/12-player.js */
+/* @include sections/13-enemies.js */
+/* @include sections/14-main-update.js */
+/* @include sections/15-drawing.js */
+/* @include sections/16-land-world.js */
+/* @include sections/17-world-art-biomes.js */
+/* @include sections/18-landmarks.js */
+/* @include sections/19-sniper-ops.js */
+/* @include sections/20-hunting-grounds.js */
+/* @include sections/21-power-ups-combo-medals-arena.js */
+/* @include sections/22-story-mode.js */
+/* @include sections/23-land-missions.js */
+/* @include sections/24-hud.js */
+/* @include sections/25-screens.js */
+/* @include sections/26-world-map-ui.js */
+/* @include sections/27-v51-cinematic-title-scene-2d-canvas-painted-once-into-layers-anim.js */
+/* @include sections/28-v52-photo-real-title-scene.js */
+/* @include sections/29-v76-home-screen-cinematic-key-art.js */
+/* @include sections/30-3d-view-first-person-third-person.js */
+/* @include sections/31-v71-gunfire.js */
+/* @include sections/32-v75-screen-space-ambient-occlusion.js */
+/* @include sections/33-v73-urban-warfare-enterable-city-blocks.js */
+/* @include sections/34-v73-shootdodge-dive-slow-motion-sideways-leap-auto-targets-up-to-.js */
+/* @include sections/35-v72-headshot-kill-cam.js */
+/* @include sections/36-v68-living-water-and-the-amazon-riverbank.js */
+/* @include sections/37-v54-regional-uniforms-history-pieces-realistic-cages-mazes-with-c.js */
+/* @include sections/38-v57-pharaoh-s-guards-the-great-sphinx-christ-the-redeemer-over-co.js */
+/* @include sections/39-input.js */
+/* @include sections/40-menu-scene.js */
+/* @include sections/41-loop.js */
+/* @include sections/42-v74-operation-midnight-rescue-a-five-mission-campaign-in-present-.js */
+/* @include sections/43-v75-scanned-characters-for-operation-midnight-rescue-asia.js */
+/* @include sections/44-v80-time-fracture-system.js */

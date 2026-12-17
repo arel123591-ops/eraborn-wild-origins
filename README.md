@@ -33,3 +33,9 @@ npm run android    # opens Android Studio
 - `dev/qa_kit.py` — the QA bot and security scan.
 - `tools/glb2json.py` — converts a GLB model into the game's asset format (glTF JSON + JPEG textures).
 - `dev/CHANGELOG.txt` — version history.
+
+## 3.0 source workflow
+See [ARCHITECTURE_3.0.md](ARCHITECTURE_3.0.md). Run `python3 tools/build_web.py` to regenerate the root `index.html`, then use `./play.command` or serve the project root. The legacy dist/ and CI instructions above describe tooling not supplied in this archive.
+
+## 3.9 release preparation
+Use `python3 tools/package_web_39.py` to stage the web payload in `dist/`. See [RELEASE_3.9.md](RELEASE_3.9.md) for executed tests, blockers and native release checklist. Native wrappers and signing are not included.

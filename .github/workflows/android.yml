@@ -33,7 +33,7 @@ jobs:
       - name: Install Capacitor
         run: npm install --no-audit --no-fund
       - name: Web build (game + bundled fonts, three.js, models)
-        run: python3 tools/build_web.py
+        run: python3 tools/package_web_39.py
       - name: Android project
         run: |
           [ -d android ] || npx cap add android

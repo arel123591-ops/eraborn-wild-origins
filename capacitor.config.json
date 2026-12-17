@@ -1,7 +1,19 @@
 {
   "appId": "com.eraborn.wildorigins",
-  "appName": "ERABORN",
+  "appName": "ERABORN: Wild Origins",
   "webDir": "dist",
-  "ios": { "contentInset": "never", "backgroundColor": "#03111d" },
-  "android": { "backgroundColor": "#03111d" }
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "capacitor",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false,
+    "backgroundColor": "#03111d"
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#03111d"
+  }
 }

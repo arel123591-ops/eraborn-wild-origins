@@ -1,0 +1,20 @@
+/* ERABORN 3.7: presentation only; existing control geometry and handlers retained. */
+:root{--ui37-edge:#34515e;--ui37-panel:#101e28;--ui37-ink:#eaf5fa;--ui37-accent:#ffb45b}
+/* home buttons keep the vivid per-destination colours from v82 (the user asked for bright, glowing buttons); 3.7 only adds a 48px touch height */
+body #title .title-actions .btn.btn{min-height:48px}
+#app .screen button:focus-visible,#app .screen input:focus-visible,#app .screen select:focus-visible{outline:2px solid #a9f4ff;outline-offset:3px}
+#app .screen .sheet{background:linear-gradient(155deg,#182b37,#0b151e);border-color:var(--ui37-edge);border-radius:12px;box-shadow:0 12px 32px #0008;min-width:0;overflow-wrap:anywhere}
+#app .screen .card{border-color:var(--ui37-edge);border-radius:10px;background:var(--ui37-panel)}
+#app .screen .card p,#app .screen .sheet p{color:#c6d7e1}
+#app .screen .tab[aria-selected="true"]{background:#203641;color:#eafaff;border-bottom-color:var(--ui37-accent)}
+#app .screen .tabs{overscroll-behavior-x:contain}
+#app .screen .btn:not(:disabled):active{filter:brightness(.88)}
+#hud .hptrack,#bossTrack{border-color:#66808b;border-radius:4px;background:#08141c}
+#hud #hpNum,#hud #h3hpN,#hud #h3amN,#hud #h3amM{font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000,0 0 5px #000}
+#hud #viewBtn,#hud #pauseBtn,#mgPause{background:#10232ee8;border-color:#66808b;border-radius:9px;color:#f0f8ff}
+#touch .tb,#snipeTouch .tb{border-color:#9cb5c3;color:#f5fbff;text-shadow:0 1px 3px #000;box-shadow:0 2px 5px #0006}
+#touch .tb.held,#snipeTouch .tb.held{border-color:#ffd38a}
+@media(pointer:coarse){#app .screen .btn,#app .screen .tab,#app .screen .seg button{min-height:44px}#app .screen .sheet{padding:clamp(12px,3vw,22px)}}
+@media(max-width:480px){#app .screen .sheet{max-width:100%}#app .screen .skins,#app .screen .grid3.sanc{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))}#app .screen .actions .btn{min-width:0;white-space:normal}}
+@media(max-height:480px) and (orientation:landscape){#app .modal{align-items:flex-start}#app .modal .sheet{margin-block:0}#app .screen .sheet{gap:10px}}
+@media(prefers-reduced-motion:reduce){body #title .title-actions .btn.btn,body.keyart #title .logo.ebWrap{animation:none!important;transition:none!important}#app .screen .btn,#app .screen .tab{transition:none!important}}

@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>/* @include styles/style-1.css */</style>
+<title>ERABORN: Wild Origins</title><meta name="claude:search" content="ERABORN: Wild Origins is a 3D action shooter where a shark commando fights through missions at historic landmarks on every continent, freeing caged animals and recovering history files. Players switch between top-down, first- and third-person views, take on bosses, sniper ops, a survival arena and hunting grounds, and spend scrap and cash on upgrades. A run-and-gun adventure game in the spirit of arcade commando shooters."><link rel="artifact-thumbnail" href="assets/thumb.jpg">
+<style>/* @include styles/style-2.css */</style>
+<style>/* @include styles/style-3.css */</style>
+<style>/* @include styles/ui-3.7.css */</style></head><body>
+
+<div id="app"><div id="introReveal" hidden aria-hidden="true"><video class="irVid" muted playsinline preload="auto" poster="assets/intro_earth.webp" disablepictureinpicture><source src="assets/intro_earth_hd.mp4" type="video/mp4"></video><b>ERABORN</b></div>
+  <canvas id="v3" hidden></canvas>
+<canvas id="cv" aria-label="Game view"></canvas>
+  <div id="toast" hidden></div><div id="fpsc" hidden></div><div id="passed" hidden><b>MISSION PASSED</b><span id="passedSub"></span></div><div id="downed" hidden><b>TAKEN DOWN</b></div>
+
+  <div id="hud" hidden>
+    <div id="bossbar" hidden><div class="bname" id="bossName"></div><div class="btrack" id="bossTrack"><i id="bossFill"></i></div></div>
+    <div class="hudrow">
+      <div class="vitals">
+        <div class="hpline"><span>ARMOR</span><div class="hptrack" id="hpTrack"><i id="hpFill"></i></div><span id="hpNum">100</span></div>
+        <div class="subline"><span id="scrapHud">0 SCRAP</span><span id="shellPip" class="shellpip" hidden>SHELL</span><span id="frzHud" class="frz" hidden></span><span id="ammoHud" hidden></span><span id="wpnHud" hidden></span></div><div class="subline"><span id="pwHud" hidden></span></div>
+        <div id="h3mis" hidden><span>MISSION:</span> <b id="h3misN"></b></div><ul id="objs"></ul><button id="radarBtn" type="button" aria-label="Open the map: objectives, weapon upgrades and skins"></button>
+      </div>
+      <button id="viewBtn" aria-label="Change camera view">2D</button>
+      <button id="pauseBtn" aria-label="Pause">II</button>
+    </div>
+    <div id="combo" hidden><b id="comboN">×0</b><span id="comboM">STREAK</span><i id="comboBar"></i></div>
+    <div id="rail" aria-live="polite"><div id="radio" class="msg" hidden><b id="rSpk"></b><span id="rTxt"></span></div><div id="rToast" class="msg tst" hidden></div><div id="status" class="msg st" hidden></div><div id="hint" class="msg hn" hidden></div></div>
+    <div id="banner" hidden></div><div id="chip" hidden></div>
+    <div id="h3hp" hidden><div class="v"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.7 4.5c2.2 0 3.6 1.2 5.3 3.1 1.7-1.9 3.1-3.1 5.3-3.1 3.7 0 5.8 3.8 4.3 7.3C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg><b id="h3hpN">100</b></div><div class="t"><i id="h3hpF"></i></div></div><div id="h3am" hidden><div class="v"><b id="h3amN">24</b><span id="h3amM">/ 24</span></div><small id="h3amL">BLASTER</small></div><div id="wbar" hidden></div><div id="lowhp"></div><div id="dmgdir"></div><div id="wpt" hidden><i></i><b></b></div><ul id="kfeed" aria-live="off"></ul><div id="wanted" aria-label="Heat level"><i></i><i></i><i></i><i></i><i></i></div><div id="visor" hidden></div><div id="xhair" hidden><i></i><s class="xa xu"></s><s class="xa xd"></s><s class="xa xl"></s><s class="xa xr"></s></div><div id="xpop"></div><div id="medal" hidden></div><div id="kbanner" hidden></div><div id="reload" hidden></div><div id="hitm"></div><div id="stance" hidden></div>
+  </div>
+
+  <div id="touch" hidden>
+    <div id="lookZone" hidden></div>
+    <div id="stickZone"></div>
+    <div id="stick" class="idle"><i></i></div>
+    <button class="tb" id="tFire" aria-label="Fire"><span>FIRE</span></button>
+    <button class="tb" id="tDash" aria-label="Dash"><span>DASH</span></button>
+    <button class="tb" id="tJump" aria-label="Jump"><span>JUMP</span></button>
+    <button class="tb" id="tHide" aria-label="Crouch and hide" aria-pressed="false"><span>HIDE</span></button>
+    <button class="tb" id="tSonar" aria-label="Shock pulse"><span>PULSE</span></button>
+    <button class="tb" id="tHook" aria-label="Grapple hook" hidden><span>HOOK</span></button>
+    <button class="tb" id="tDive" aria-label="Dive" hidden><span>DIVE</span></button>
+    <button class="tb" id="tFrenzy" aria-label="Frenzy"><span>FRENZY</span></button>
+    <button class="tb" id="tSnipe" aria-label="Toggle sniper rifle" hidden><span>SCOPE</span></button>
+    <button class="tb" id="tReload" aria-label="Reload" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M19.8 3.6v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b id="tReloadN"></b></button>
+  </div>
+  <div id="mg" hidden><div class="mgtop"><div class="mgtxt"><div class="eyebrow" id="mgStep"></div><div id="mgObj"></div><div id="mgMsg"></div><div id="mgBars" hidden><div class="mgbar"><span>HULL</span><div class="mgtrack"><i id="mgHull"></i></div><b id="mgHullN">100%</b></div><div class="mgbar"><span>SWING</span><div class="mgtrack sw"><i id="mgSwing"></i></div></div></div></div><button id="mgPause" aria-label="Pause">II</button></div>
+    <div id="mgTray" hidden></div><div id="mgSys" hidden></div>
+    <div id="mgCtl" hidden><button class="tb" data-mk="left" aria-label="Move left">◀</button><button class="tb" data-mk="right" aria-label="Move right">▶</button><button class="tb" data-mk="up" aria-label="Raise cable">▲</button><button class="tb" data-mk="down" aria-label="Lower cable">▼</button></div></div>
+  <div id="snipeTouch" hidden>
+    <div id="sZone"></div>
+    <button class="tb" id="sSteady" aria-label="Steady aim"><span>STEADY</span></button>
+    <button class="tb" id="sFire" aria-label="Fire"><span>FIRE</span></button>
+  </div>
+
+  <section id="title" class="screen" aria-label="Main menu"><canvas id="introCv" aria-hidden="true"></canvas>
+    <div class="eyebrow">Iron Fang Valley · 2089</div>
+    <h1 class="logo ebWrap"><svg class="ebLogo" viewBox="0 0 1000 300" role="img" aria-label="ERABORN: Wild Origins"><defs><linearGradient id="ebMetalL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8f6"/><stop offset=".34" stop-color="#c9d3d2"/><stop offset=".5" stop-color="#7d8e92"/><stop offset=".53" stop-color="#4a5c62"/><stop offset=".8" stop-color="#2a383d"/><stop offset="1" stop-color="#7fa9ae"/></linearGradient><radialGradient id="ebSgBgL"><stop offset="0" stop-color="#0f2a33"/><stop offset=".7" stop-color="#06131a"/><stop offset="1" stop-color="#03090d"/></radialGradient><linearGradient id="ebEyeL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bffcff"/><stop offset=".5" stop-color="#3ff0ff"/><stop offset="1" stop-color="#ff9a3c"/></linearGradient><filter id="ebGlowL" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><linearGradient id="ebShineL" gradientUnits="userSpaceOnUse" x1="-400" y1="0" x2="-100" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/><animate attributeName="x1" values="-400;1400;1400" keyTimes="0;.35;1" dur="7s" begin="2.6s" repeatCount="indefinite"/><animate attributeName="x2" values="-100;1700;1700" keyTimes="0;.35;1" dur="7s" begin="2.6s" repeatCount="indefinite"/></linearGradient></defs><path class="ebRule" d="M70 248H930" stroke="url(#ebRuleG)" stroke-width="2"/><linearGradient id="ebRuleG" gradientUnits="userSpaceOnUse" x1="70" y1="0" x2="930" y2="0"><stop offset="0" stop-color="#ff8a1f" stop-opacity="0"/><stop offset=".25" stop-color="#ff8a1f" stop-opacity=".8"/><stop offset=".5" stop-color="#ffd27a"/><stop offset=".75" stop-color="#3ff0ff" stop-opacity=".8"/><stop offset="1" stop-color="#3ff0ff" stop-opacity="0"/></linearGradient><path d="M500 240l8 8-8 8-8-8z" fill="#ffd27a"/><g class="ebL" style="animation-delay:0.15s"><text x="70" y="205" class="ebT ebSh">E</text><text x="70" y="200" class="ebT" fill="url(#ebMetalL)" stroke="rgba(255,255,255,.22)" stroke-width="1">E</text></g><g class="ebL" style="animation-delay:0.27s"><text x="213" y="205" class="ebT ebSh">R</text><text x="213" y="200" class="ebT" fill="url(#ebMetalL)" stroke="rgba(255,255,255,.22)" stroke-width="1">R</text></g><g class="ebL" style="animation-delay:0.39s"><text x="356" y="205" class="ebT ebSh">A</text><text x="356" y="200" class="ebT" fill="url(#ebMetalL)" stroke="rgba(255,255,255,.22)" stroke-width="1">A</text></g><g class="ebL" style="animation-delay:0.51s"><text x="499" y="205" class="ebT ebSh">B</text><text x="499" y="200" class="ebT" fill="url(#ebMetalL)" stroke="rgba(255,255,255,.22)" stroke-width="1">B</text></g><g class="ebL" style="animation-delay:0.75s"><text x="785" y="205" class="ebT ebSh">R</text><text x="785" y="200" class="ebT" fill="url(#ebMetalL)" stroke="rgba(255,255,255,.22)" stroke-width="1">R</text></g><g class="ebL" style="animation-delay:0.87s"><text x="928" y="205" class="ebT ebSh">N</text><text x="928" y="200" class="ebT" fill="url(#ebMetalL)" stroke="rgba(255,255,255,.22)" stroke-width="1">N</text></g><g class="ebShine"><text x="70" y="200" class="ebT" fill="url(#ebShineL)">E</text><text x="213" y="200" class="ebT" fill="url(#ebShineL)">R</text><text x="356" y="200" class="ebT" fill="url(#ebShineL)">A</text><text x="499" y="200" class="ebT" fill="url(#ebShineL)">B</text><text x="785" y="200" class="ebT" fill="url(#ebShineL)">R</text><text x="928" y="200" class="ebT" fill="url(#ebShineL)">N</text></g><g class="ebL" style="animation-delay:.63s"><g class="sg"><circle cx="642" cy="146" r="60" fill="url(#ebSgBgL)"/><circle cx="642" cy="146" r="56.5" fill="none" stroke="url(#ebMetalL)" stroke-width="7"/><circle cx="642" cy="146" r="49" fill="none" stroke="rgba(120,214,255,.18)" stroke-width="1"/><g class="sgRing" style="transform-origin:642px 146px"><path d="M689.0 146.0L680.0 146.0M688.6 152.1L684.1 151.5M687.4 158.2L683.1 157.0M685.4 164.0L681.3 162.3M682.7 169.5L674.9 165.0M679.3 174.6L675.7 171.9M675.2 179.2L672.1 176.1M670.6 183.3L667.9 179.7M665.5 186.7L661.0 178.9M660.0 189.4L658.3 185.3M654.2 191.4L653.0 187.1M648.1 192.6L647.5 188.1M642.0 193.0L642.0 184.0M635.9 192.6L636.5 188.1M629.8 191.4L631.0 187.1M624.0 189.4L625.7 185.3M618.5 186.7L623.0 178.9M613.4 183.3L616.1 179.7M608.8 179.2L611.9 176.1M604.7 174.6L608.3 171.9M601.3 169.5L609.1 165.0M598.6 164.0L602.7 162.3M596.6 158.2L600.9 157.0M595.4 152.1L599.9 151.5M595.0 146.0L604.0 146.0M595.4 139.9L599.9 140.5M596.6 133.8L600.9 135.0M598.6 128.0L602.7 129.7M601.3 122.5L609.1 127.0M604.7 117.4L608.3 120.1M608.8 112.8L611.9 115.9M613.4 108.7L616.1 112.3M618.5 105.3L623.0 113.1M624.0 102.6L625.7 106.7M629.8 100.6L631.0 104.9M635.9 99.4L636.5 103.9M642.0 99.0L642.0 108.0M648.1 99.4L647.5 103.9M654.2 100.6L653.0 104.9M660.0 102.6L658.3 106.7M665.5 105.3L661.0 113.1M670.6 108.7L667.9 112.3M675.2 112.8L672.1 115.9M679.3 117.4L675.7 120.1M682.7 122.5L674.9 127.0M685.4 128.0L681.3 129.7M687.4 133.8L683.1 135.0M688.6 139.9L684.1 140.5" stroke="rgba(150,225,240,.55)" stroke-width="1.6" fill="none"/><path d="M668.8 154.1v6M665.8 157.1h6M650.9 170.6l4.4 4.4M655.3 170.6l-4.4 4.4M630.9 169.8v6M627.9 172.8h6M613.0 154.9l4.4 4.4M617.4 154.9l-4.4 4.4M615.2 131.9v6M612.2 134.9h6M628.7 117.0l4.4 4.4M633.1 117.0l-4.4 4.4M653.1 116.2v6M650.1 119.2h6M666.6 132.7l4.4 4.4M671.0 132.7l-4.4 4.4" stroke="rgba(255,196,120,.6)" stroke-width="1.4" fill="none" stroke-linecap="round"/></g><g fill="#0b161d" stroke="rgba(150,225,240,.25)" stroke-width=".8"><rect x="618.6" y="164.6" width="46.8" height="8.4"/><rect x="623.7" y="156.8" width="36.5" height="8.4"/><rect x="628.9" y="149.0" width="26.2" height="8.4"/><rect x="634.0" y="141.2" width="15.9" height="8.4"/></g><path class="sgEye" style="transform-origin:642px 141.2px" d="M642 118.4C652.2 136.4 652.2 152.0 642 164.0C631.8 152.0 631.8 136.4 642 118.4Z" fill="url(#ebEyeL)" filter="url(#ebGlowL)"/><path d="M642 123.2V158.0" stroke="#eaffff" stroke-width="1.6" stroke-linecap="round" opacity=".9"/></g></g><text x="500" y="290" class="ebSub" text-anchor="middle">WILD  ORIGINS</text></svg></h1>
+    <p class="op">WILD ORIGINS</p>
+    <p class="tagline">Built as a weapon in Koko the Fox's secret lab, MerfShark broke out with the help of the scientist who made him. Now the walking shark commando must stop Koko's storm machine before it drowns the valley.</p>
+    <div class="title-actions">
+      <button class="btn primary" id="playBtn">Start story</button>
+      <button class="btn" id="worldBtn">World Map</button>
+      <button class="btn" id="baseBtn">Base</button>
+      <button class="btn" id="sniperBtn">Sniper Ops</button>
+      <button class="btn" id="arenaBtn">Arena</button>
+      <button class="btn ghost" id="diffBtn">Difficulty</button>       <button class="btn ghost" id="howBtn">Controls</button>
+    </div>
+    <div class="title-foot" id="saveNote"></div>
+  </section>
+
+  <section id="hub" class="screen" aria-label="Mission hub" hidden></section>
+  <section id="tac" class="screen" hidden aria-label="Tactical map"></section>
+  <section id="cut" hidden><div id="cutCard" hidden><small id="cutChap"></small><h2 id="cutTitle"></h2></div><button class="btn sm ghost" id="cutSkip">Skip</button><div id="cutBox"><canvas id="cutPortrait" width="420" height="420" aria-hidden="true"></canvas><div class="ct"><b id="cutName"></b><p id="cutText" aria-live="polite"></p><div class="cutfoot"><span id="cutProg"></span><span class="cue">Tap to continue ▸</span></div></div></div></section>
+  <section id="brief" class="screen modal" hidden></section>
+  <section id="pause" class="screen modal" role="dialog" aria-modal="true" aria-labelledby="pauseTtl" hidden></section>
+  <section id="debrief" class="screen modal" hidden></section>
+</div>
+
+<script>/* @game */</script><div id="cineName" aria-live="polite"><b></b><span></span><i>TAP / PRESS ANY KEY TO SKIP</i></div>
+
+</body></html>

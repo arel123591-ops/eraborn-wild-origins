@@ -1,0 +1,19 @@
+const V3URL='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/';
+const SRI={"https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js":"sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu","https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js":"sha384-nhO9toQuMo5osCuA0l+YFpSqscZWxDu251Bnho2gD3kSPv1neEwHg0LyEmrA+mPj","https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js":"sha384-mY+ii969jnDCI2HjRHftH2NZVkIO5ZGUkcnGCg3oVJ3kVstWQXwerYWBg+nbUG4R","https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/GammaCorrectionShader.js":"sha384-oolHSqfhyZ93/WnHwbxKVk50Dzix102iutPlvXoWoxH7ZBXC8+fLQ8UnR9+gP9DA","https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/FXAAShader.js":"sha384-No2tT0gxxdbq/aRJ3g6hqHsfLzAiS1uKg3Wz3r69GU/XGctg4GGZ3FKH3RN0wXGs","https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js":"sha384-GkidzTYmQg24v13sa3xhBBbvOLbVLO1QxfyKLdOWweQqNqS/iWwUst2T1fER2Xrg","https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js":"sha384-2EpLreWSFuZsk4hcSplXLhlHd/wzvDNF907bTGIXSXM0SlhJNzy4YK0DhBFvkFEs","https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js":"sha384-I3lsvPeDJYFrEAzn/TA0yhc/SCYKwpyfyq8lKzHYKohu43H9f7xc/Q9ZWgSVUDl3","https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js":"sha384-aVQ2QnWkoxhOefDB0YZB64OPVzujvccydpcC7UqMDJUK0ChwA382zOHmrWHGDRRa","https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js":"sha384-fljlqkjWlmSFjkESkQvm77heIZpoWmXEOzlCA7kOpGUH+95Zk0yGfQieWM2q136E","https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js":"sha384-48sEMz1pIoO9ktrDus6dw7q9KVj242/vYNeNwDA4Lom38S7Sutog0tJLSqRBBZa6"};
+function v3Script1(src,sri){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;if(sri){s.integrity=sri;s.crossOrigin='anonymous'}s.referrerPolicy='no-referrer';s.onload=res;s.onerror=()=>{s.remove();rej()};document.head.appendChild(s)})}
+/* the app ships three.js r128 in assets/vendor (byte-identical to the CDN files, same SRI hash), so it runs offline; the CDN is only a fallback */
+function v3Local(src){const m=/^https:\/\/(?:cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/r128\/(three\.min\.js)|cdn\.jsdelivr\.net\/npm\/three@0\.128\.0\/examples\/js\/([a-zA-Z]+\/[A-Za-z]+\.js))$/.exec(src);return m?'assets/vendor/three/'+(m[1]||m[2]):null}
+function v3Script(src){const loc=v3Local(src);return loc&&SRI[src]?v3Script1(loc,window.__ERB?'':SRI[src]).catch(()=>v3Script1(src,SRI[src])):v3Script1(src,SRI[src])}
+
+/* 3.1: explicit, opt-in candidate; never mix releases or silently fetch mismatched addons. */
+const V3Candidate=new URLSearchParams(location.search).get('engine')==='r129';
+async function v3LoadCandidate(){
+ const base='assets/vendor/three-r129/';
+ if(window.THREE)throw new Error('Candidate requires a fresh engine context');
+ await v3Script1(base+'three.min.js');
+ if(String(window.THREE.REVISION)!=='129')throw new Error('Unexpected Three.js revision');
+ for(const f of ['shaders/CopyShader.js','shaders/LuminosityHighPassShader.js','shaders/GammaCorrectionShader.js','shaders/FXAAShader.js','postprocessing/EffectComposer.js','postprocessing/RenderPass.js','postprocessing/ShaderPass.js','postprocessing/UnrealBloomPass.js','loaders/GLTFLoader.js','utils/SkeletonUtils.js'])await v3Script1(base+f);
+ const T=window.THREE;
+ for(const k of ['WebGLRenderer','MeshStandardMaterial','GLTFLoader','EffectComposer','RenderPass','ShaderPass','UnrealBloomPass','SkeletonUtils','sRGBEncoding','ACESFilmicToneMapping'])if(T[k]==null)throw new Error('Missing candidate API: '+k);
+ if(!T.ShaderChunk.fog_fragment.includes('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );'))throw new Error('Sun fog shader requires migration');
+}

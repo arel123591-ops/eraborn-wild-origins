@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-python3 tools/build_web.py
+python3 tools/package_web_39.py
 [ -d ios ] || npx cap add ios
 npx @capacitor/assets generate --ios --assetPath store/resources \
   --iconBackgroundColor '#001e20' --iconBackgroundColorDark '#001e20' \

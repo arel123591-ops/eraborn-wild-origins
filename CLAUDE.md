@@ -4,14 +4,15 @@ This folder IS the game. Start here.
 
 | Path | What it is |
 |---|---|
-| `index.html` | The whole game (single-file three.js r128 page). Edit the game here. |
+| `index.html` | The whole game (single-file three.js r128 page). Since 4.0 it is **generated** from `src/`: edit `src/` and run `python3 tools/build_web.py`, then `python3 tools/build_web.py --check`. |
+| `src/` | Game source: `src/sections/*.js` (ordered fragments sharing one closure, not modules), `src/styles/*.css`, `src/index.template.html`, `src/graphics/`. See `ARCHITECTURE_3.0.md`. |
 | `assets/` | Models, textures, music, bundled fonts and three.js (`assets/vendor/three/`). Loaded by relative path. |
 | `play.command` | Runs a local web server on 127.0.0.1:8765 and opens the game in the browser. |
 | `ios_setup.command` | Mac: double-click to check Xcode/Node, build the game, create/update `ios/` and open it in Xcode (uses `tools/ios_prepare.sh`). |
 | `qa_kit.py` | Automated QA: plays every mission with a bot + security scan. `python3 qa_kit.py --html index.html --assets assets --out qa_out` (needs `pip install playwright` + `playwright install chromium`). |
 | `privacy.html` | Privacy policy page (fill in `[DEVELOPER NAME]` and `[SUPPORT EMAIL]`). |
 | `store/` | App Store / Google Play images: icon, splash, feature graphic, screenshots. |
-| `tools/` | Build and history scripts. `tools/build_web.py` builds `dist/` for the app. |
+| `tools/` | Build, test and history scripts. `tools/build_web.py` assembles `index.html` from `src/`; `tools/package_web_39.py` builds `dist/` for the app and Pages; `npm test` runs `tools/test_native_40.py` (build check, physics/audio/save regressions, payload integrity). |
 | `package.json`, `capacitor.config.json` | Capacitor wrapper for iOS/Android (app id `com.eraborn.wildorigins`). |
 | `.github/workflows/` | GitHub Actions: Android build (`android.yml`), iOS build + TestFlight upload (`ios.yml`), Pages, QA. |
 | `dev/` | Daily log, music licence record, helper tools. |
@@ -33,5 +34,8 @@ City looks (v82): `URB_ST.sn*` styles carry `pal`/`win`/`roof`/`trees`/`neon`/`l
 Radar + tactical screen (v82): `drawRadar` draws a real minimap (`radarMap`) with icons (`rIcon`); `#radarBtn` / M / Tab opens `#tac` (`openTac`/`renderTac`: map, objectives, weapon mods via `workshopHTML`/`wmClick`, hero skins with live swap `heroSkinLive`). Objectives (#objs) are hidden on screen outside Sniper Ops (`body.tacOn`).
 
 Graphics manager (v84, `dev/GRAPHICS.md`): presets `GFX_P` (Low..Cinematic) over the existing knobs, `gfxRecommend`/`gfxLevel`/`gfxApply`, read by `v3Quality()`; frame-rate limit `S.set.fcap`, battery saver `S.set.batt`, performance monitor `S.set.pmon` (extends the FPS counter). Do not add a second quality system: extend this one.
+
+ERABORN 4.0 (native beta, merged 2026-12-17): Graphics 2.0-2.5, engine staging 3.1 (r129 only with `?engine=r129`, files not shipped; r128 stays the default and promoting needs approval), models 3.2 (detail normal maps), animation 3.3, AI 3.4, time 3.5, physics 3.6, UI 3.7, audio 3.8, release 3.9, native 4.0. Notes are in the root `*_x.y.md` files.
+If the live artifact is edited directly, port the change into `src/` too, or the next build will drop it (`build_web.py --check` fails when index.html and src/ disagree).
 
 Run the game: `./play.command`  ·  Build for the app: `npm install && npm run build` (Capacitor 8: Node 22+, Java 21, Android target API 36, iOS needs Xcode 26)  ·  Android: see `.github/workflows/android.yml`.

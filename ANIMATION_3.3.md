@@ -1,0 +1,2 @@
+# Animation 3.3
+Based on 3.2. Changes: finite gait inputs and bounded phase (two cycles to preserve tail phase), persistent Koko motion state, smoothed pelvis height, acceleration/deceleration torso lean, eased head tracking, analytical damped yaw spring, invalid tracking timestep guard, eased cinematic cage descent (same 1.3s duration). No assets or gameplay rules changed. Build and Node syntax checked. No browser/device visual or FPS test. No new animation clips or full foot IK.
