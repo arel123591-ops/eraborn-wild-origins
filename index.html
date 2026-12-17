@@ -4796,19 +4796,25 @@ function drawFPWeapon(g){const P=g.P;if(PVM.on)return;if(viewMode()!=='fp'||P.hp
  const ads=V3.ads||0;if(ads>.4)return;const t=g.t,rc=clamp(WS.rc,-.35,1.4),port=W<H,ar=im.width/im.height,hm=V3.hero&&V3.hero.userData.mo,mv=hm?clamp(hm.spd/220,0,1):0,ph=hm?hm.ph*TAU:0;
  let h=w.wide?(port?W*.95/ar:Math.min(H*.66,W*.6/ar)):(port?Math.min(H*.42,W*.8/ar):H*.6);const ww=h*ar;
  const se=WS.sw*WS.sw*(3-2*WS.sw),bx=Math.sin(ph)*mv*9+WS.x+Math.sin(t*1.1)*1.5*(1-mv),by=Math.abs(Math.cos(ph))*mv*7+WS.y+Math.sin(t*1.7)*1.8*(1-mv)+(1-se)*h*.75+ads*h*1.2;cx.globalAlpha=1-ads/.4;
- const x=W-ww+(w.wide?ww*.04:ww*.1)+bx+rc*10,y=H-h+(w.wide?h*.24:h*.12)+by+rc*h*.06;
- cx.save();cx.translate(x+ww*w.mx,y+h*w.my);cx.rotate(-rc*.05);cx.translate(-(x+ww*w.mx),-(y+h*w.my));
+ const lt=WS.lt*(1-ads),x=W-ww+(w.wide?ww*.04:ww*.1)+bx+rc*10-lt*ww*.03,y=H-h+(w.wide?h*.24:h*.12)+by+rc*h*.06;
+ cx.save();cx.translate(x+ww*w.mx,y+h*w.my);cx.rotate(-rc*.05+lt*.07);cx.translate(-(x+ww*w.mx),-(y+h*w.my));
  cx.shadowColor='rgba(0,0,0,.35)';cx.shadowBlur=18;cx.drawImage(im,x,y,ww,h);cx.restore();
  cx.globalAlpha=1;if((V3.recoil||0)>.6){const mx=x+ww*w.mx,my=y+h*w.my,r=h*(k==='sniper'?.16:.2)*(.8+Math.random()*.4);const gg=cx.createRadialGradient(mx,my,0,mx,my,r);gg.addColorStop(0,'rgba(255,255,255,.95)');gg.addColorStop(.25,'rgba(120,240,255,.8)');gg.addColorStop(1,'rgba(40,160,255,0)');cx.globalCompositeOperation='lighter';cx.fillStyle=gg;cx.beginPath();cx.arc(mx,my,r,0,TAU);cx.fill();cx.globalCompositeOperation='source-over'}}
 /* ---------- v15: weapon spring, ADS scope, 2D scope lens ---------- */
-const WS={x:0,y:0,vx:0,vy:0,ly:null,lp:0,sw:1,wk:null,rc:0,rv:0};
+const WS={x:0,y:0,vx:0,vy:0,ly:null,lp:0,sw:1,wk:null,rc:0,rv:0,lt:0};
 function wpnSpring(g,dt){if(dt<=0)return;const P=g.P,yaw=g.yaw||0,pit=g.pitch||0;if(WS.ly==null){WS.ly=yaw;WS.lp=pit}
  let dy=yaw-WS.ly;dy=((dy+Math.PI)%TAU+TAU)%TAU-Math.PI;const dp=pit-WS.lp;WS.ly=yaw;WS.lp=pit;
  const tx=clamp(-dy/dt*16,-70,70),ty=clamp(dp/dt*12,-45,45);
  WS.vx+=((tx-WS.x)*110-WS.vx*16)*dt;WS.x+=WS.vx*dt;WS.vy+=((ty-WS.y)*110-WS.vy*16)*dt;WS.y+=WS.vy*dt;
  const wk=P.weapon;if(WS.wk!==wk){if(WS.wk)WS.sw=0;WS.wk=wk}WS.sw=Math.min(1,WS.sw+dt/.38);
  // recoil spring: kick on shot, settle back smoothly
- const tgt=V3.recoil||0;WS.rv+=((tgt-WS.rc)*260-WS.rv*24)*dt;WS.rc+=WS.rv*dt}
+ const tgt=V3.recoil||0;WS.rv+=((tgt-WS.rc)*260-WS.rv*24)*dt;WS.rc+=WS.rv*dt;
+ // strafe lean: the held weapon rolls into sideways movement and trails it slightly (eased in/out over ~0.15 s)
+ WS.lt=lerp(WS.lt,strafeLean(yaw),1-Math.exp(-dt*7))}
+/* Sideways share of the hero's velocity relative to where the camera faces: -1 moving left .. 1 moving right, 0 when
+   still. Camera right in world x/z is (-sin yaw, cos yaw). Zero with screen shake off or reduced motion. */
+function strafeLean(yaw){const hm=V3.hero&&V3.hero.userData.mo;if(!hm||S.set.shake===false||reduceMotion)return 0;
+ const lat=(-Math.sin(yaw)*hm.vx+Math.cos(yaw)*hm.vz)/220;return Number.isFinite(lat)?clamp(lat,-1,1):0}
 function adsSway(g){const t=g.t||0,st=!!(I.keys.ShiftLeft||I.keys.ShiftRight||I.rmouse||I.steady);const amp=(st?.00035:.0016)*(1-.25*gl('stab'));return{x:(Math.sin(t*.83)+.5*Math.sin(t*2.1+1.3))*amp,y:(Math.cos(t*.97)+.45*Math.sin(t*1.9))*amp*.8,st}}
 function drawADSScope(g,a){if(a<=.02)return;const k=clamp((a-.35)/.65,0,1);if(k<=0)return;const P=g.P,R=Math.min(W,H)*.44,cx0=W/2,cy0=H/2;cx.save();cx.globalAlpha=k;
  cx.fillStyle='rgba(2,6,10,.97)';cx.beginPath();cx.rect(0,0,W,H);cx.arc(cx0,cy0,R,0,TAU,true);cx.fill();
@@ -5184,9 +5190,9 @@ function pvmFrame(g,dt,ads){const P=g.P;const fp=viewMode()==='fp';PVM.on=false;
  const firing=(V3.recoil||0)>.05;if(firing)PVM.lastShot=t;const wantSprint=hm&&hm.spd>205&&t-PVM.lastShot>.35&&!(P.reloadT>0);PVM.sprint+=((wantSprint?1:0)-PVM.sprint)*(1-Math.exp(-dt*7));const sp=PVM.sprint*PVM.sprint*(3-2*PVM.sprint);
  const wr=curW(P),rl=P.reloadT>0&&wr.rl?clamp(1-P.reloadT/wr.rl,0,1):0,rlA=Math.sin(rl*Math.PI);const se=WS.sw*WS.sw*(3-2*WS.sw);
  const bx=Math.sin(ph)*mv*9+WS.x+Math.sin(t*1.1)*1.5*(1-mv),by=Math.abs(Math.cos(ph))*mv*7+WS.y+Math.sin(t*1.7)*1.8*(1-mv)+(1-se)*h*.75+ads*h*1.2+rlA*h*.32+sp*h*.16+(V3.fk?V3.fk.p*h*1.6:0)-(V3.fl?V3.fl.y*h*.02:0);
- const x=W-ww+(w.wide?ww*.04:ww*.1)+bx+rc*10+sp*ww*.06,y=H-h+(w.wide?h*.24:h*.12)+by+rc*h*.05;
+ const lt=(WS.lt||0)*(1-ads),x=W-ww+(w.wide?ww*.04:ww*.1)+bx+rc*10+sp*ww*.06-lt*ww*.03,y=H-h+(w.wide?h*.24:h*.12)+by+rc*h*.05;
  const cx0=x+ww/2,cy0=y+h/2;const m=pm.m;m.visible=true;m.scale.set(ww*kpx,h*kpx,1);m.position.set((cx0-W/2)*kpx,-(cy0-H/2)*kpx,-d+rc*.85);
- m.rotation.set(-WS.y*.0035-rc*.15+rlA*.25,WS.x*.0045+sp*.35+(WS.kx||0)*rc*.05,-rc*.05-(WS.kx||0)*rc*.06-rlA*.55-sp*.32+(P.dash>0?.12:0)+(V3.fk?V3.fk.r*.8:0));
+ m.rotation.set(-WS.y*.0035-rc*.15+rlA*.25,WS.x*.0045+sp*.35+(WS.kx||0)*rc*.05,-rc*.05-(WS.kx||0)*rc*.06-rlA*.55-sp*.32+(P.dash>0?.12:0)+(V3.fk?V3.fk.r*.8:0)-lt*.07);
  // muzzle in camera space
  m.updateMatrix();const anchor=(PVM.anc||(PVM.anc=new THREE.Vector3())).set(w.mx-.5,.5-w.my,0).applyMatrix4(m.matrix);const mux=anchor.x,muy=anchor.y;
  const fl=PVM.flash,rec=V3.recoil||0;fl.visible=rec>.62;if(fl.visible){fl.position.set(mux,muy,anchor.z+.2);const fs=h*kpx*(w.wide?.3:.36)*(.8+Math.random()*.5);fl.scale.set(fs,fs,1);fl.material.rotation=Math.random()*6}
@@ -7782,7 +7788,7 @@ function v3Frame(g){const T=THREE,r=V3.r;{const nw=performance.now();const raw=V
  if(window.__QA&&window.__camOv){const c=window.__camOv(P);cam.position.set(c[0],c[1],c[2]);cam.lookAt(c[3],c[4],c[5])}
  // hero / viewmodel
  if((V3.soldDirty||0)!==(V3.soldSeen||0)){V3.soldSeen=V3.soldDirty;for(const[k,o]of V3.dyn)if(o.userData.hum&&k&&k.type==='trooper'&&!o.userData.hum.userData.sold){V3.scene.remove(o);V3.dyn.delete(k)}}if(V3.glbDirty!==V3.glbSeen){V3.glbSeen=V3.glbDirty;for(const[k,o]of V3.dyn)if(o.userData.an||(o.userData.quad&&!o.userData.glb)){V3.scene.remove(o);V3.dyn.delete(k)}}lifeFrame(g,DT,t);try{bossFx(g,DT,t,cam)}catch(e){console.warn('bossFx',e)}pvmFrame(g,DT,ads);const H3=V3.hero;H3.visible=P.hp>0&&(g.snipe?snIntroK(g)<.6:(!fp&&ads<.5));H3.position.set(P.x,P.z||0,P.y);if(V3.clight){const cl=V3.clight;if(H3.visible){cl.intensity=1.1;cl.position.set(cam.position.x*.55+P.x*.45,75,cam.position.z*.55+P.y*.45)}else cl.intensity=0}{const c=P.climb,r=c&&c.rope&&c.t/c.T<.62?c.rope:null;if(r||V3.rope){if(!V3.rope){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));V3.rope=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0x3a2c1c}));V3.rope.frustumCulled=false;V3.scene.add(V3.rope)}V3.rope.visible=!!r;if(r){const q=V3.rope.geometry.attributes.position;q.setXYZ(0,P.x,(P.z||0)+46,P.y);q.setXYZ(1,r.x,r.z+6,r.y);q.needsUpdate=true}}}{const mo=v3Track(H3,P.x,P.y,DT);v3Face(H3,mo,g.fv&&!g.fv.done&&P.fvFace!=null?P.fvFace:P.ang,DT,18);const hf=P.hurtFlash>0&&!H3.userData.hf0;H3.userData.hf0=P.hurtFlash>0;const cv=P.crouch||0,air=(P.z||0)>2&&!(pGround(g,P)>=(P.z||0)-2)?clamp((P.vz>0?.35:.2)+(P.z||0)/90,0,.6):0,bd=Math.max(cv,air);const fvOn=!!(g.fv&&!g.fv.done);v3AnimHuman2(H3,mo,DT,t,mo.yaw,fvOn?0:V3.recoil||0,1,{aim:fvOn?0:1,reload:P.reloadT>0,hit:hf,lookP:fvOn?0:-(g.pitch||0),bend:bd});heroCrouchFit(H3,cv,bd);if(g.fv)try{fvHero(g,H3,DT,t)}catch(e){reportErr('fvHero',e)}else if(H3.rotation.z)H3.rotation.z=0}try{kokoFrame(g,DT,t)}catch(e){reportErr('koko',e)}try{carveLight(g,DT)}catch(e){reportErr('carveLight',e)}
- const vm=V3.vm;vm.visible=fp&&P.hp>0&&!g.snipe&&!fpwReady(P)&&ads<.3;const vd=vm.userData;vd.bl.visible=P.weapon!=='sniper';vd.rf.visible=P.weapon==='sniper';V3.recoil=Math.max(0,(V3.recoil||0)-DT*6);const pt=asp<1;vm.scale.setScalar(pt?.36:.5);vm.position.set((pt?2.3:4.6)+Math.sin(t*5.5)*P.swim*.25,(pt?-5.6:-4.8)+Math.abs(Math.cos(t*5.5))*P.swim*.22-V3.recoil*.3,-12+V3.recoil*1.4);vm.rotation.x=V3.recoil*.12;vd.fl.visible=V3.recoil>.65;vd.fl.position.z=P.weapon==='sniper'?-22:-12;
+ const vm=V3.vm;vm.visible=fp&&P.hp>0&&!g.snipe&&!fpwReady(P)&&ads<.3;const vd=vm.userData;vd.bl.visible=P.weapon!=='sniper';vd.rf.visible=P.weapon==='sniper';V3.recoil=Math.max(0,(V3.recoil||0)-DT*6);const pt=asp<1;vm.scale.setScalar(pt?.36:.5);vm.position.set((pt?2.3:4.6)+Math.sin(t*5.5)*P.swim*.25,(pt?-5.6:-4.8)+Math.abs(Math.cos(t*5.5))*P.swim*.22-V3.recoil*.3,-12+V3.recoil*1.4);vm.rotation.x=V3.recoil*.12;vm.rotation.z=-(WS.lt||0)*.07;vd.fl.visible=V3.recoil>.65;vd.fl.position.z=P.weapon==='sniper'?-22:-12;
  // sun follows
  {let fx=g.snipe?g.aim.x:P.x+Math.cos(yaw)*360,fz=g.snipe?g.aim.y:P.y+Math.sin(yaw)*360,fy=0;const sd=V3.sunDir;{const ss=V3.sun.shadow,cm=ss.camera,ts=(cm.right-cm.left)/Math.max(1,ss.mapSize.x),dl=Math.hypot(sd.x,sd.y,sd.z)||1,dx=sd.x/dl,dy=sd.y/dl,dz=sd.z/dl;let rx=dz,rz=-dx;const rl=Math.hypot(rx,rz);if(rl>1e-4&&ts>0){rx/=rl;rz/=rl;const ux=dy*rz,uy=dz*rx-dx*rz,uz=-dy*rx,a=fx*rx+fz*rz,b=fx*ux+fz*uz,w=fx*dx+fz*dz,a2=Math.round(a/ts)*ts,b2=Math.round(b/ts)*ts;fx=rx*a2+ux*b2+dx*w;fy=uy*b2+dy*w;fz=rz*a2+uz*b2+dz*w}}V3.sun.position.set(fx+sd.x*2400,fy+sd.y*2400,fz+sd.z*2400);V3.sun.target.position.set(fx,fy,fz)}V3.sky.position.copy(cam.position);if(V3.clouds){V3.clouds.material.map.offset.x=t*.0016;V3.clouds.material.map.offset.y=t*.0007}for(const w of V3.waters){w.offset.x=t*.012;w.offset.y=t*.006}if(V3.grass){const U=V3.grass.userData.U;if(g.snipe)U.uCam.value.set(g.aim.x,0,g.aim.y);else U.uCam.value.copy(cam.position);U.uT.value=t;v3GrassCull(V3.grass,cam)}
  if(ACTS[g.m.act].base===3){const lt=t%6.3;V3.hemi.intensity=lt<.14?1.6:.35}
