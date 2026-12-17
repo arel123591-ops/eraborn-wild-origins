@@ -423,8 +423,8 @@ function carveFix(L,o,r){if(carveOK(L,o.x,o.y,r))return false;if(L.ring&&!ringOK
  for(const q of C.rooms){if(q.sealed&&!C.open[q.sealed])continue;if(q.x1-q.x0<2*r+2||q.y1-q.y0<2*r+2)continue;const cx=clamp(o.x,q.x0+r+.5,q.x1-r-.5),cy=clamp(o.y,q.y0+r+.5,q.y1-r-.5),d=Math.hypot(cx-o.x,cy-o.y);if(d<bd){bd=d;bx=cx;by=cy}}
  const nx=bx-o.x,ny=by-o.y,nl=Math.hypot(nx,ny)||1;o.x=bx;o.y=by;if(o.vx!==undefined){const vn=o.vx*(-nx/nl)+o.vy*(-ny/nl);if(vn>0){o.vx+=nx/nl*vn;o.vy+=ny/nl*vn}}return true}
 const CARVE_HIT={x:0,y:0,r:0,cr:0,carve:true};
-function portalTick(g,dt){const L=g.L,P=g.P;if(!L.portals||P.hp<=0)return;if(g.placeHintT>0)g.placeHintT-=dt;{const rm=carveRoomAt(L,P.x,P.y,0);const r2=rm&&P.y>L.carve.z.y0?rm:null;if(r2!==g.lastRoom){g.lastRoom=r2;if(r2){g.placeHint=r2.n.toUpperCase();g.placeHintT=2.6}}}for(const q of L.portals){q.cd=Math.max(0,q.cd-dt);const d=hyp(P.x-q.x,P.y-q.y);if(d<q.r+90){g.placeHint=q.label;g.placeHintT=Math.max(g.placeHintT||0,.3)}
-  if(d<q.r&&q.cd<=0&&!(P.portalCd>0)){P.x=q.to[0];P.y=q.to[1];P.vx=P.vy=0;P.portalCd=1.2;for(const o of L.portals)o.cd=1.2;g.cam.x=P.x;g.cam.y=P.y;g.fadeT=.5;A.sfx('dash');if(V3.hero&&V3.hero.userData.mo)V3.hero.userData.mo.x=1e9;break}}
+function portalTick(g,dt){const L=g.L,P=g.P;if(!L.portals||P.hp<=0)return;if(g.placeHintT>0)g.placeHintT-=dt;{const rm=carveRoomAt(L,P.x,P.y,0);const r2=rm&&P.y>L.carve.z.y0?rm:null;if(r2!==g.lastRoom){g.lastRoom=r2;if(r2){g.placeHint=r2.n.toUpperCase();g.placeHintT=2.6}}}for(const q of L.portals){if(!worldPortal52(P,q)||!worldPortalSafe521(L,q))continue;q.cd=Math.max(0,(Number.isFinite(q.cd)?q.cd:0)-dt);const d=hyp(P.x-q.x,P.y-q.y);if(d<q.r+90){g.placeHint=q.label;g.placeHintT=Math.max(g.placeHintT||0,.3)}
+  if(d<q.r&&q.cd<=0&&!(P.portalCd>0)){P.x=q.to[0];P.y=q.to[1];P.vx=P.vy=0;P.portalCd=1.2;P.z=0;P.vz=0;for(const o of L.portals)if(o)o.cd=1.2;g.cam.x=P.x;g.cam.y=P.y;g.fadeT=.5;A.sfx('dash');if(V3.hero&&V3.hero.userData.mo)V3.hero.userData.mo.x=1e9;break}}
  if(P.portalCd>0)P.portalCd-=dt}
 /* third-person camera inside: pull in so it never leaves the room or pokes through the ceiling */
 function camClamp(L,P,yaw,back,sho,up){

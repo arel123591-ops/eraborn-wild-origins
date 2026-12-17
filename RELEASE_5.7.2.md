@@ -1,0 +1,2 @@
+# 5.7.2 Muzzle visual fix
+First-person cached camera-space muzzle transformed to world coordinates, validated by weapon, game and freshness. Third-person retains existing anchor. Tracer length capped by traveled distance; lifetime clipping keeps initial lifetime consistent. Collision and damage unchanged. Eight helper assertions and full npm test passed. No live rendering or per-model visual calibration performed; fallback remains when anchor unavailable.

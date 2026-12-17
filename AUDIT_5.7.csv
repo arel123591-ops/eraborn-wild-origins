@@ -1,0 +1,51 @@
+﻿ID,Severity,Status,Source section,Finding
+1,High,Fixed,30,"Primitive mesh scale and position reversed (armor, boots, hands)"
+2,High,Fixed,05,Cloud write failure drops dirty flag
+3,High,Fixed,05,Cloud import accepts nonfinite balances
+4,High,Fixed,privacy.html,Local-only claim conflicts with hosted cloud mirror
+5,High,Fixed,49,Nonfinite muzzle timestamp bypasses freshness check
+6,Medium,Fixed,05,Duplicate saved IDs retained
+7,Medium,Fixed,05,Unsafe integer IDs accepted
+8,Medium,Fixed,05,Arena best coercion accepts nonnumeric values
+9,Medium,Fixed,52,Non-array artifact input can throw
+10,Medium,Fixed,52,Invalid clock can poison period
+11,Medium,Fixed,52,Missing player state can throw in skill application
+12,Medium,Fixed,49,Invalid ammo capacity produces NaN
+13,Medium,Fixed,49,Fractional ammo capacity produces fractional ammo
+14,Medium,Fixed,51,Portal accepts extra destination coordinates
+15,Medium,Fixed,50,Nonfinite world clock propagates to weather
+16,Medium,Fixed,51,Nonfinite detail clock propagates to opacity
+17,Medium,Fixed,48,Beta report identifies obsolete version
+18,Medium,Fixed,46,Diagnostic snapshot identifies obsolete version
+19,Medium,Fixed,46,Diagnostic overlay identifies obsolete version
+20,Medium,Fixed,52,Survival goal display exceeds denominator
+21,High,Blocked / unverified,qa_57_browser.txt,Browser smoke test blocked by environment
+22,High,Blocked / unverified,privacy.html,Developer identity placeholder
+23,High,Blocked / unverified,privacy.html,Support contact placeholder
+24,High,Blocked / unverified,package.json,No dependency lockfile
+25,High,Blocked / unverified,native,Android project absent
+26,High,Blocked / unverified,native,iOS project absent
+27,High,Blocked / unverified,preflight,Signing not verified
+28,High,Blocked / unverified,preflight,Asset license inventory not verified
+29,High,Blocked / unverified,preflight,Store privacy disclosures not verified
+30,High,Blocked / unverified,preflight,Age rating not verified
+31,High,Blocked / unverified,preflight,Tester consent not verified
+32,High,Blocked / unverified,preflight,Support channel not verified
+33,Medium,Open risk / needs verification,47,Loader queue has no explicit maximum
+34,Medium,Open risk / needs verification,47,Loader has no explicit timeout for stalled request
+35,Medium,Open risk / needs verification,05,Cloud retry has no exponential backoff
+36,Medium,Open risk / needs verification,05,Save failure return not surfaced by persist
+37,Medium,Open risk / needs verification,05,Sanitizer exceptions silently swallowed
+38,Medium,Open risk / needs verification,05,Cloud adoption waits via polling while playing
+39,Medium,Open risk / needs verification,52,Offline clock manipulation can advance rewards
+40,Medium,Open risk / needs verification,52,Artifact IDs syntactically checked but not catalog checked in retClean
+41,Medium,Open risk / needs verification,52,Rotation objectives use only three patterns per period
+42,Medium,Open risk / needs verification,52,Rotation paid flag accepted without count consistency check
+43,Medium,Open risk / needs verification,52,XP cap can leave next-level display misleading
+44,Medium,Open risk / needs verification,41,Manual resolution branch still adapts DRS
+45,Medium,Open risk / needs verification,41,Auto branch adjusts both canvas DPR and 3D DRS; interaction needs profiling
+46,Medium,Open risk / needs verification,41,FXLOW recovery not demonstrated
+47,Medium,Open risk / needs verification,41,Per-frame HUD update needs profiling
+48,Medium,Open risk / needs verification,46,GPU object counts are not GPU byte usage
+49,Medium,Open risk / needs verification,45,Two native suspend events can cause repeated persistence
+50,Medium,Open risk / needs verification,device QA,Thermal throttling and long-session memory not measured

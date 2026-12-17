@@ -21,6 +21,7 @@
 /* @include sections/02-data.js */
 /* @include sections/03-world-campaign-continents-history.js */
 /* @include sections/04-v71-economy-one-table-for-every-price-and-payout.js */
+/* @include sections/52-retention.js */
 /* @include sections/05-save.js */
 /* @include sections/06-audio.js */
 /* @include sections/07-canvas.js */
@@ -46,6 +47,7 @@
 /* @include sections/27-v51-cinematic-title-scene-2d-canvas-painted-once-into-layers-anim.js */
 /* @include sections/28-v52-photo-real-title-scene.js */
 /* @include sections/29-v76-home-screen-cinematic-key-art.js */
+/* @include sections/47-assets.js */
 /* @include sections/30-3d-view-first-person-third-person.js */
 /* @include sections/31-v71-gunfire.js */
 /* @include sections/32-v75-screen-space-ambient-occlusion.js */
@@ -57,7 +59,20 @@
 /* @include sections/38-v57-pharaoh-s-guards-the-great-sphinx-christ-the-redeemer-over-co.js */
 /* @include sections/39-input.js */
 /* @include sections/40-menu-scene.js */
+/* @include sections/46-diagnostics.js */
 /* @include sections/41-loop.js */
 /* @include sections/42-v74-operation-midnight-rescue-a-five-mission-campaign-in-present-.js */
 /* @include sections/43-v75-scanned-characters-for-operation-midnight-rescue-asia.js */
 /* @include sections/44-v80-time-fracture-system.js */
+
+/* @include sections/45-native-lifecycle.js */
+
+/* @include sections/48-beta.js */
+
+/* @include sections/49-combat.js */
+
+/* @include sections/50-world.js */
+
+/* @include sections/51-world-detail.js */
+
+/* @include sections/53-iife-close.js */

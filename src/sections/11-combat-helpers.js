@@ -9,7 +9,7 @@ function nearestEnemy(x,y,range){let best=null,bd=range;for(const e of G.en){if(
 
 let curRifle=false;
 function hitMark(k){const el=document.getElementById('hitm');if(!el)return;if(el.animate){el.className=k?'kill':'';el.style.animation='none';el.animate(k?[{opacity:1,transform:'scale(.6)'},{opacity:1,offset:.6},{opacity:0,transform:'scale(1.35) rotate(8deg)'}]:[{opacity:1,transform:'scale(.7)'},{opacity:0,transform:'scale(1.15)'}],{duration:k?380:220,easing:'ease-out'})}else{el.className='';void el.offsetWidth;el.className=k?'kill':'on'}if(navigator.vibrate&&I.touch&&k)try{navigator.vibrate(18)}catch(_){}}
-function hitEnemy(e,dmg){const g=G;if(e.dead||e.hull||e.shieldUp)return;if(ET[e.type]&&ET[e.type].armored&&!curRifle&&!g.snipe){e.flash=.03;burst(g,e.x+rnd(-10,10),e.y+rnd(-10,10),3,'#5cf2d0',120,.3,2);if(!g.armorHintT||g.t>g.armorHintT){g.armorHintT=g.t+3;A.sfx('ric');txt(g,e.x,e.y-e.r-20,'ARMORED · USE THE RIFLE','#5cf2d0');if(g.P.weapon!=='sniper'&&hasRifle()){g.banner='SWITCH TO RIFLE · R / SCOPE';g.bannerT=1.6}}return}
+function hitEnemy(e,dmg){if(!Number.isFinite(dmg)||dmg<=0)return;const g=G;if(e.dead||e.hull||e.shieldUp)return;if(ET[e.type]&&ET[e.type].armored&&!curRifle&&!g.snipe){e.flash=.03;burst(g,e.x+rnd(-10,10),e.y+rnd(-10,10),3,'#5cf2d0',120,.3,2);if(!g.armorHintT||g.t>g.armorHintT){g.armorHintT=g.t+3;A.sfx('ric');txt(g,e.x,e.y-e.r-20,'ARMORED · USE THE RIFLE','#5cf2d0');if(g.P.weapon!=='sniper'&&hasRifle()){g.banner='SWITCH TO RIFLE · R / SCOPE';g.bannerT=1.6}}return}
  if(e.intro>0)return;
  if(e.type==='crown'&&e.st==='shielded'){burst(g,e.x+rnd(-20,20),e.y+rnd(-20,20),3,'#b9c8db',120,.3,3);return}
  if(e.type==='vex'&&e.cloak)return;
@@ -33,7 +33,7 @@ function explode(x,y,rad,dmg,mine){const g=G;fxBoom(g,x,y,rad*1.1,'#ffd27a');bur
  const P=g.P;if(hyp(P.x-x,P.y-y)<rad+P.r*.5)hurtPlayer(dmg*DIFF[S.set.diff].dmg);
  for(const e of g.en){if(e.dead||e.boss||e.type==='crown')continue;const dd=hyp(e.x-x,e.y-y);if(dd<rad+e.r&&dd>1){if(e.type==='mine'){if(e.st!=='arm'){e.st='arm';e.stT=.25}}else hitEnemy(e,mine?8:3)}}
  for(const e of g.en){if(e.boss&&!e.dead&&hyp(e.x-x,e.y-y)<rad+e.r)hitEnemy(e,mine?6:0)}}
-function hurtPlayer(d){const g=G,P=g.P;if(P.inv>0||P.dash>0||g.winT>0||P.hp<=0||g.failT>0)return;guard('dmgdir',()=>dmgDir(g,P));g.streak=0;if(P.pw&&P.pw.bubble){ring(g,P.x,P.y,50,'#5cf2a0',.3);P.inv=.25;A.sfx('shield');return}
+function hurtPlayer(d){if(!Number.isFinite(d)||d<=0)return;const g=G,P=g.P;if(P.inv>0||P.dash>0||g.winT>0||P.hp<=0||g.failT>0)return;guard('dmgdir',()=>dmgDir(g,P));g.streak=0;if(P.pw&&P.pw.bubble){ring(g,P.x,P.y,50,'#5cf2a0',.3);P.inv=.25;A.sfx('shield');return}
  if(P.shield>0){P.shield=0;P.shieldT=8;P.inv=.6;A.sfx('shield');ring(g,P.x,P.y,46,'#6fd18a',.4);return}
  const dd=d;P.hp-=dd;P.inv=.7;P.hurtFlash=.25;g.dmgTaken+=dd;shake(7);if(g.v3)guard('flinch',()=>fpFlinchKick(g.lastHitRel,dd));A.sfx('hurt');vib(35);
  if(P.hp<=0){P.hp=0;burst(g,P.x,P.y,40,'#3ff0ff',320,1,5);bubbles(g,P.x,P.y,24,30);A.sfx('fail');g.failT=1.8;g.radioQ=[];}}

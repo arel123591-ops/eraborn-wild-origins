@@ -1,0 +1,6 @@
+# 5.1 Combat 2.0 — incremental patch
+Base: 4.7 Commercial Beta. No asset replacements.
+- Third-person scanned weapon visual muzzle uses transformed forward geometry bound, with estimated vertical barrel position. Freshness, weapon and mission checks prevent stale tracer origins. Tracer height and horizontal offset converge to existing simulation path. First-person overlay and collision origin remain existing design; this is not a full physical muzzle simulation. Fallback and relic positions are approximate.
+- Final projectile step is clipped to remaining lifetime and collision checked before expiry. Invalid enemy damage and invalid firing angle rejected. Reload transfer clamps magazine and reserve to legal integer bounds.
+- Existing recoil, reload poses, crouch, dodge, cover, enemy squad AI and effects retained. No new melee system, animation assets, enemy hit-body animation or new surface-specific effects; these need further work. No measured performance claim. Geometry bound is not an authored barrel socket; visual verification required for each weapon.
+- npm test passed, including nine new helper assertions; no full integration test for projectile expiry or visual alignment. Browser attempt blocked by administrator; native builds and device tests not performed. Existing release blockers remain.

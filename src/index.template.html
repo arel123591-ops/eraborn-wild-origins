@@ -4,7 +4,7 @@
 <style>/* @include styles/style-3.css */</style>
 <style>/* @include styles/ui-3.7.css */</style></head><body>
 
-<div id="app"><div id="introReveal" hidden aria-hidden="true"><video class="irVid" muted playsinline preload="auto" poster="assets/intro_earth.webp" disablepictureinpicture><source src="assets/intro_earth_hd.mp4" type="video/mp4"></video><b>ERABORN</b></div>
+<div id="app"><div id="introReveal" hidden aria-hidden="true"><video class="irVid" muted playsinline preload="none" poster="assets/intro_earth.webp" disablepictureinpicture><source src="assets/intro_earth_hd.mp4" type="video/mp4"></video><b>ERABORN</b></div>
   <canvas id="v3" hidden></canvas>
 <canvas id="cv" aria-label="Game view"></canvas>
   <div id="toast" hidden></div><div id="fpsc" hidden></div><div id="passed" hidden><b>MISSION PASSED</b><span id="passedSub"></span></div><div id="downed" hidden><b>TAKEN DOWN</b></div>
@@ -63,6 +63,7 @@
       <button class="btn" id="arenaBtn">Arena</button>
       <button class="btn ghost" id="diffBtn">Difficulty</button>       <button class="btn ghost" id="howBtn">Controls</button>
     </div>
+    <button class="btn ghost" id="betaOpen47">Quick start / Beta feedback</button>
     <div class="title-foot" id="saveNote"></div>
   </section>
 
@@ -74,6 +75,13 @@
   <section id="debrief" class="screen modal" hidden></section>
 </div>
 
+<dialog id="beta47" aria-labelledby="betaHeading47" style="color:#eaf5fa;background:#14232e;border:1px solid #64899c;border-radius:12px;width:min(90vw,520px);max-height:85dvh;overflow:auto;padding:18px">
+<h2 id="betaHeading47">Welcome to ERABORN · Beta 4.7</h2><p>New player? Choose Recruit difficulty, review Controls, then Start story. Follow mission objectives and use cover. Your progress is saved locally.</p>
+<button class="btn" id="betaControls47">Review controls</button><hr><h3>Beta feedback</h3><p>Describe the issue and steps to reproduce it. Do not include personal information. Nothing is sent automatically; copy the generated report and share it with your beta coordinator.</p>
+<label for="betaCategory47">Category</label><select id="betaCategory47"><option>Gameplay</option><option>Performance</option><option>Controls</option><option>Visuals</option><option>Other</option></select><br>
+<label for="betaComment47">Feedback</label><textarea id="betaComment47" maxlength="2000" rows="3" style="width:100%;box-sizing:border-box"></textarea><br>
+<label><input type="checkbox" id="betaMetrics47"> Include local performance diagnostics</label><br>
+<button class="btn" id="betaCreate47">Generate report</button><textarea id="betaOutput47" aria-label="Copyable beta report" readonly hidden rows="5" style="width:100%;box-sizing:border-box"></textarea><button class="btn ghost" id="betaClose47">Close</button></dialog>
 <script>/* @game */</script><div id="cineName" aria-live="polite"><b></b><span></span><i>TAP / PRESS ANY KEY TO SKIP</i></div>
 
 </body></html>

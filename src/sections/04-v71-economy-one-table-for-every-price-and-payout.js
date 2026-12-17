@@ -4,6 +4,7 @@
    Pacing (Commando, measured with the QA bot): a story mission pays ~470-720 scrap incl. pickups, a world mission ~650.
    First Armory level ~2 missions in, mid levels ~2-3 missions of saving, final levels ~4-5; the whole tree ~2x a
    first campaign's income. A Green Meadow hunt pays ~$170k, Savanna ~$360k, Frozen North ~$400k. */
+function rewardAmount(value,mult=1){return Number.isFinite(value)&&value>=0&&Number.isFinite(mult)&&mult>=0?Math.min(1000000000,Math.round(value*mult)):0}
 const ECON={
  upg:{dmg:[450,800,1300,2000,3000],rate:[450,800,1300,2000,3000],armor:[400,700,1150,1800,2700],
   speed:[400,650,1000,1500],dash:[400,650,1000,1500],sonar:[600,1100,1800]},

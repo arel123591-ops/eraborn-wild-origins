@@ -1,0 +1,5 @@
+/* 5.2.1: bounded weather and distance-based decorative detail. */
+function worldDetailBudget521(q){return q<=0?240:q===1?600:1400}
+function worldDetailVisible521(x,z,px,pz,was){const r=was?2400:2100;return (x-px)**2+(z-pz)**2<=r*r}
+function worldDetailTick521(g,v,q){const t=Number.isFinite(g.t)?g.t:0;if(!v.scene)return;let s=v.detail521;if(!s||s.scene!==v.scene)s=v.detail521={scene:v.scene,next:-1};if(t<s.next)return;s.next=t+.25;const p=g.P;if(v.wx){const inside=!!(g.L.carve&&carveRoomAt(g.L,p.x,p.y,0))||!!(g.L.urb&&urbIn(g.L,p.x,p.y));v.wx.visible=!inside;const n=inside?0:Math.min(v.wx.geometry.attributes.position.count,worldDetailBudget521(q));v.wx.geometry.setDrawRange(0,n);v.wx.material.opacity=(v.wx.userData.snow?.9:.45)*(.75+.25*Math.sin(t/19)**2)}for(const o of v.detailChunks521||[]){o.visible=worldDetailVisible521(o.userData.cx,o.userData.cz,p.x,p.y,o.visible)}}
+function worldPortalSafe521(L,q){return !!q&&Array.isArray(q.to)&&q.to.length===2&&Number.isFinite(q.to[0])&&Number.isFinite(q.to[1])&&Number.isFinite(q.x)&&Number.isFinite(q.y)&&q.to[0]>=0&&q.to[1]>=0&&q.to[0]<=L.w&&q.to[1]<=L.h&&carveOK(L,q.to[0],q.to[1],0)}

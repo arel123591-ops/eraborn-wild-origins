@@ -242,16 +242,16 @@ function renderSnipe(g){if(g.v3){v3Frame(g);v3ScopeOverlay(g);return}const save=
  cx.fillText(`RANGE ${dist} m · ×${ZOOM.toFixed(1)}`,sx,sy+R+34);
  cx.fillStyle=g.ammo>0?'#ffd84a':'#ff3d6e';cx.fillText(g.reload>0?'CHAMBERING…':(g.ammo>0?'READY':'NO ROUNDS'),sx,sy-R-24);
  VS=save}
-function endSnipe(win){if(G.hunt)return endHunt();const g=G;mode='over';const m=SM[g.idx],first=!S.scleared[m.id],diff=DIFF[S.set.diff];
+function endSnipe(win){if(!G)return;if(G.hunt)return endHunt();const g=G;if(g.payoutPosted)return;g.payoutPosted=true;mode='over';const m=SM[g.idx],first=!S.scleared[m.id],diff=DIFF[S.set.diff];
  const acc=g.shots?Math.round(g.hits/g.shots*100):0,stars=win?(acc>=80&&!g.civHits&&!g.chainBroke?3:acc>=50?2:1):0;let lines=[],unl=[];
- const col=Math.round(g.scrap*diff.scrap*(win?(first?1:ECON.replayCollected):ECON.failCollected));
- const cash=Math.round((g.cashE||0)*diff.scrap*(win?1:.5));if(cash>0){S.cash=(S.cash||0)+cash;S.stats.cash=(S.stats.cash||0)+cash}
+ const col=rewardAmount(g.scrap,diff.scrap*(win?(first?1:ECON.replayCollected):ECON.failCollected));
+ const cash=rewardAmount(g.cashE||0,diff.scrap*(win?1:.5));if(cash>0){S.cash=(S.cash||0)+cash;S.stats.cash=(S.stats.cash||0)+cash}
  if(win){const rew=Math.round((first?m.reward:m.reward*ECON.replayReward)*diff.scrap),bonus=stars===3&&(S.sstars[m.id]||0)<3?Math.round(m.reward*ECON.marksman):0;lines=[['Mission reward'+(first?'':' (replay)'),rew],[first?'Scrap collected':'Scrap collected (replay, half)',col]];if(bonus)lines.push(['Marksman bonus',bonus]);const tot=rew+col+bonus;lines.push(['Total scrap',tot]);S.scrap+=tot;
   S.scleared[m.id]=true;S.sstars[m.id]=Math.max(S.sstars[m.id]||0,stars);
   if(first&&g.idx===0)unl.push('New weapon: Sniper rifle in every mission (R key or SCOPE button)');
   if(first&&g.idx+1<SM.length)unl.push(`Unlocked: Sniper ${g.idx+2} · ${SM[g.idx+1].name} · ${SM[g.idx+1].site}`)}
  else{S.scrap+=col;lines=[['Scrap recovered (half)',col]]}
- persist();$('#hud').hidden=true;$('#touch').hidden=true;$('#snipeTouch').hidden=true;showOnly('#debrief');
+ retResult(g,win,first);persist();$('#hud').hidden=true;$('#touch').hidden=true;$('#snipeTouch').hidden=true;showOnly('#debrief');
  const st='★'.repeat(stars)+'☆'.repeat(3-stars);
  const ranks=Object.keys(g.byRank||{}).map(Number).sort((a,b)=>b-a).map(r=>`${g.byRank[r]}× ${RANKS[r].n}`).join(', ');
  $('#debrief').innerHTML=`<div class="sheet"><div class="eyebrow">Sniper ${g.idx+1} · ${esc(m.site||m.name)} · ${fmtT(g.t)}</div><h2 class="${win?'good':'bad'}">${win?'Target zone clear':'Mission failed'}</h2>

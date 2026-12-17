@@ -1,16 +1,19 @@
 {
   "name": "eraborn-wild-origins",
-  "version": "4.0.0",
+  "version": "5.7.3",
   "private": true,
   "description": "ERABORN: Wild Origins - shark-commando action through history (web build wrapped with Capacitor for iOS and Android).",
   "scripts": {
     "build": "python3 tools/build_web.py && python3 tools/package_web_39.py",
-    "test": "python3 tools/test_native_40.py",
-    "qa": "python3 qa_kit.py --html index.html --assets assets --out qa_out",
+    "test": "python3 tools/test_perf_42.py && node tools/test_diag_43.js && node tools/test_assets_44.js && node tools/test_security_45.js && node tools/test_balance_46.js && node tools/test_beta_47.js && node tools/test_combat_51.js && node tools/test_world_52.js && node tools/test_world_521.js && node tools/test_time_53.js && node tools/test_time_531.js && node tools/test_character_54.js && node tools/test_character_541.js && node tools/test_retention_55.js && node tools/test_retention_551.js && node tools/test_integration_56.js && node tools/test_audit_57.js && node tools/test_stability_571.js && node tools/test_lifecycle_41.js && node tools/test_muzzle_572.js && python3 tools/test_native_40.py",
     "native:init": "node tools/native_40.cjs init",
     "native:sync": "node tools/native_40.cjs sync",
-    "ios": "bash tools/ios_prepare.sh && npx cap open ios",
     "android": "npm run build && npx cap sync android && npx cap open android",
+    "ios": "bash tools/ios_prepare.sh && npx cap open ios",
+    "native:assets": "capacitor-assets generate --assetPath native-assets",
+    "test:browser": "python3 tools/test_release_39.py",
+    "beta:preflight": "python3 tools/beta_preflight_47.py --strict",
+    "qa": "python3 qa_kit.py --html index.html --assets assets --out qa_out",
     "icons": "npx @capacitor/assets generate --assetPath store/resources --iconBackgroundColor \"#001e20\" --splashBackgroundColor \"#001e20\" --splashBackgroundColorDark \"#001012\""
   },
   "dependencies": {

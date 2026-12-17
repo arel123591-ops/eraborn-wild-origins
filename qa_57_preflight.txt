@@ -1,0 +1,10 @@
+
+> eraborn-wild-origins@5.7.0 beta:preflight
+> python3 tools/beta_preflight_47.py --strict
+
+BLOCKED: privacy identity/contact
+BLOCKED: dependency lock
+BLOCKED: Android project
+BLOCKED: iOS project
+Manual gates: device QA, asset licenses, store disclosures, signing, age rating, tester consent and support channel.
+exit=1

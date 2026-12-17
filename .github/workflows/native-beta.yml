@@ -10,6 +10,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: python3 -m pip install Pillow
       - run: npm test
   android-debug:
     needs: web-qa
@@ -31,3 +32,14 @@ jobs:
           name: android-debug
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+  ios-simulator:
+    needs: web-qa
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm run native:init -- ios
+      - run: xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug -derivedDataPath build-ios CODE_SIGNING_ALLOWED=NO build

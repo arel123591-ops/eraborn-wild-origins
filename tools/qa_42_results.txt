@@ -1,0 +1,13 @@
+Build reproducibility OK
+3 physics regression tests passed (mocked collision and real pushOut)
+5 audio spatial assertions passed
+14 save assertions passed
+Build reproducibility OK
+Web payload staged in dist; native signing and store submission not included.
+PASS: config, dependencies declaration, regression tests, JS syntax, web payload integrity
+PASS lifecycle: browser, active, background, duplicate pause, no auto-resume
+PASS: five native artwork files and lifecycle tests
+PASS hidden frame, single resume, fresh clocks
+Build reproducibility OK
+Web payload staged in dist; native signing and store submission not included.
+PASS: 11 local engine hashes, deferred video, clean staging, frame lifecycle

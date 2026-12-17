@@ -44,7 +44,7 @@ function keyFrame(ts){const ttl=document.getElementById('title');if(!ttl||ttl.hi
  const v=c.createRadialGradient(w*.55,h*.5,Math.min(w,h)*.35,w*.55,h*.5,Math.max(w,h)*.78);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.6)');c.fillStyle=v;c.fillRect(0,0,w,h)}
 function introStart(){try{if(!document.getElementById('introCv'))return;let key=false;try{key=keyStart()}catch(e){console.warn('keyart',e);key=false}
  if(!key){document.body.classList.remove('keyart');introLoadPhotos();if(!INTRO.L||INTRO.w!==Math.max(320,innerWidth)||INTRO.h!==Math.max(320,innerHeight)){let ok=false;if(INTRO_PH.st===2){try{introBuildPhoto();ok=true}catch(e){console.warn('intro photo',e);INTRO_PH.st=3}}if(!ok)introBuild()}if(INTRO.raf&&INTRO.rafK==='key'){cancelAnimationFrame(INTRO.raf);INTRO.raf=0}if(!INTRO.raf){INTRO.last=0;INTRO.rafK='old';INTRO.raf=requestAnimationFrame(introFrame)}}
-  if(!INTRO.seen){INTRO.seen=true;const rv=document.getElementById('introReveal'),rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(rv&&!rm&&!window.__QA){rv.hidden=false;const iv=rv.querySelector('video');if(iv){try{/* v77: 4K master on large, high-density screens; 1080p elsewhere */if(!iv.dataset.q){iv.dataset.q='1';const px=Math.max(screen.width,screen.height)*(window.devicePixelRatio||1);if(px>=2500&&!MOB){iv.src='assets/intro_earth_4k.mp4';iv.load()}}iv.currentTime=0;const p=iv.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}const done=()=>{rv.hidden=true;if(iv)try{iv.pause()}catch(e){}};rv.addEventListener('pointerdown',done,{once:true});setTimeout(done,7300)}}}catch(e){console.warn('intro',e)}}
+  if(!INTRO.seen){INTRO.seen=true;const rv=document.getElementById('introReveal'),rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(rv&&!rm&&!window.__QA){rv.hidden=false;const iv=rv.querySelector('video');if(iv){try{/* v77: 4K master on large, high-density screens; 1080p elsewhere */if(!iv.dataset.q){iv.dataset.q='1';const px=Math.max(screen.width,screen.height)*(window.devicePixelRatio||1);if(px>=2500&&!MOB&&!S.set.batt&&!(navigator.deviceMemory&&navigator.deviceMemory<=4)){iv.src='assets/intro_earth_4k.mp4';iv.load()}}iv.currentTime=0;const p=iv.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}const done=()=>{if(rv.hidden)return;rv.hidden=true;if(iv)try{iv.pause();iv.removeAttribute("src");for(const source of iv.querySelectorAll("source"))source.removeAttribute("src");iv.load()}catch(e){}};rv.addEventListener('pointerdown',done,{once:true});setTimeout(done,7300)}}}catch(e){console.warn('intro',e)}}
 addEventListener('resize',()=>{clearTimeout(INTRO.rz);INTRO.rz=setTimeout(()=>{INTRO.L=null;const t=document.getElementById('title');if(t&&!t.hidden)introStart()},200)});
 addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;INTRO.mx=(e.clientX/innerWidth-.5);INTRO.my=(e.clientY/innerHeight-.5)});
 document.addEventListener('visibilitychange',()=>{const t=document.getElementById('title');if(!document.hidden&&t&&!t.hidden)introStart()});
@@ -52,11 +52,12 @@ document.addEventListener('visibilitychange',()=>{const t=document.getElementByI
 function goTitle(){setTimeout(introStart,0);mode='menu';G=null;$('#hud').hidden=true;$('#touch').hidden=true;$('#snipeTouch').hidden=true;showOnly('#title');{const nx=nextIdx();$('#playBtn').textContent=nx===0?'Start story':nx===-1?'Story mode':'Continue story · Chapter '+(['1','1','2','2','3','3','4','4'][nx])}$('#saveNote').textContent=Object.keys(S.cleared).length?`Progress saved${CS.ref?'':' on this device'} · ${Object.keys(S.cleared).length} of ${M.length} missions cleared`:'Best with sound on · Plays on phone or desktop'}
 function goHub(tab){if(tab)hubTab=tab;mode='menu';G=null;$('#hud').hidden=true;$('#touch').hidden=true;$('#snipeTouch').hidden=true;$('#mg').hidden=true;showOnly('#hub');renderHub()}
 function renderHub(){const el=$('#hub');
- const tabs=[['world','World Map'],['story','Story'],['missions','Missions'],['sniper','Sniper Ops'],['hunt','Hunting'],['arena','Arena'],['armory','Armory'],['squad','Squad'],['sanc','Sanctuary'],['intel','Intel'],['medals','Medals'],['settings','Settings']];
+ const tabs=[['world','World Map'],['story','Story'],['missions','Missions'],['sniper','Sniper Ops'],['hunt','Hunting'],['arena','Arena'],['armory','Armory'],['squad','Squad'],['sanc','Sanctuary'],['intel','Intel'],['medals','Medals'],['chronicle','Chronicle'],['settings','Settings']];
  let body='';
  if(hubTab==='missions'){const nx=nextIdx();
   body=ACTS.slice(0,4).map((a,ai)=>`<div class="act"><h3><span>ACT ${['I','II','III','IV'][ai]}</span>${esc(a.name)}</h3><div class="mgrid">${M.map((m,i)=>(m.act!==ai||i>=SN)?'':`<button class="mcard ${m.kind==='Boss'?'boss':''} ${S.cleared[m.id]?'done':''} ${i===nx?'next':''}" data-m="${i}" ${unlocked(i)?'':'disabled'}><span class="num">${i+1}</span><span class="nm">${esc(m.name)}</span><span class="st">${!unlocked(i)?'Locked':S.cleared[m.id]?'Cleared · best '+fmtT(S.best[m.id]||0):(m.kind==='Boss'?'Boss · ':'')+'Ready'}</span></button>`).join('')}</div></div>`).join('');
   if(nx===-1)body=`<div class="card"><h4>Campaign complete</h4><p>The Thunderhead is silent. Open the World Map to take MerfShark across every continent, or replay missions for more scrap and missing intel.</p></div>`+body}
+ else if(hubTab==='chronicle'){body=retTab()}
  else if(hubTab==='world'){body=worldTab()}
  else if(hubTab==='sniper'){body=sniperTab()}
  else if(hubTab==='hunt'){body=huntTab()}
@@ -64,7 +65,7 @@ function renderHub(){const el=$('#hub');
  else if(hubTab==='arena'){body=arenaTab()}
  else if(hubTab==='medals'){body=medalsTab()}
  else if(hubTab==='armory'){
-  body=`<div class="grid2">${UPG.map(u=>{const l=S.up[u.id]||0,locked=u.req&&!S.cleared[u.req]&&!(u.req==='m2'&&hasSonar()),max=l>=u.max,c=upCost(u,l);return`<div class="card"><div class="row"><h4>${esc(u.name)}</h4><div class="pips">${Array.from({length:u.max},(_,k)=>`<i class="${k<l?'on':''}"></i>`).join('')}</div></div><p>${esc(u.desc)}</p><div class="row"><span class="scrap"><i></i>${max?'MAX':c}</span>${locked?'<span class="tagpill lock">Unlocks after Mission 2</span>':`<button class="btn sm ${!max&&S.scrap>=c?'primary':''}" data-up="${u.id}" ${max||S.scrap<c?'disabled':''}>${max?'Maxed':'Upgrade'}</button>`}</div></div>`}).join('')}</div>
+  body=`<div class="grid2">${UPG.map(u=>{const l=u?(S.up[u.id]||0):0,locked=u.req&&!S.cleared[u.req]&&!(u.req==='m2'&&hasSonar()),max=l>=u.max,c=upCost(u,l);return`<div class="card"><div class="row"><h4>${esc(u.name)}</h4><div class="pips">${Array.from({length:u.max},(_,k)=>`<i class="${k<l?'on':''}"></i>`).join('')}</div></div><p>${esc(u.desc)}</p><div class="row"><span class="scrap"><i></i>${max?'MAX':c}</span>${locked?'<span class="tagpill lock">Unlocks after Mission 2</span>':`<button class="btn sm ${!max&&S.scrap>=c?'primary':''}" data-up="${u.id}" ${max||S.scrap<c?'disabled':''}>${max?'Maxed':'Upgrade'}</button>`}</div></div>`}).join('')}</div>
   <div class="grid2" style="margin-top:4px"><div class="card"><div class="row"><h4>Shock Pulse</h4><span class="tagpill ${hasSonar()?'on':'lock'}">${hasSonar()?'Online':'Clear Mission 2'}</span></div><p>Stuns every enemy in range, deals damage, and wipes enemy shots out of the air.</p></div>
   <div class="card"><div class="row"><h4>Frenzy Mode</h4><span class="tagpill ${hasFrenzy()?'on':'lock'}">${hasFrenzy()?'Online':'Clear Mission 5'}</span></div><p>Land hits to charge the meter. Then fire 2.4× faster with piercing darts for six seconds.</p></div></div>`;body+=workshopHTML()}
  else if(hubTab==='sanc'){body=sanctuaryTab()}
@@ -122,9 +123,9 @@ function pauseGame(fq){if(mode!=='play')return;if(document.pointerLockElement)do
  <div class="row"><button class="btn sm ${S.set.sound?'':'ghost'}" data-qs="sound" aria-pressed="${!!S.set.sound}">Sound ${S.set.sound?'on':'off'}</button><button class="btn sm ${S.set.music?'':'ghost'}" data-qs="music" aria-pressed="${!!S.set.music}">Music ${S.set.music?'on':'off'}</button><button class="btn sm ${S.set.auto?'':'ghost'}" data-qs="auto" aria-pressed="${!!S.set.auto}">Auto-fire ${S.set.auto?'on':'off'}</button></div></div>`;
  setTimeout(()=>{if(mode!=='pause')return;const k=['sound','music','auto'].includes(fq)?fq:null;const b=$(k?'#pause [data-qs="'+k+'"]':'#pause [data-act="resume"]');b&&b.focus({preventScroll:true})},30)}
 function resume(){if(mode!=='pause')return;mode='play';showOnly(null);last=performance.now()}
-function endMission(win){if(!G||G.resultPosted)return;G.resultPosted=true;if(G.snipe)return endSnipe(win);if(G.arena)return endArena();const openBefore=CORD.filter(contOpen);if(win&&G&&!G.mini&&G.dmgTaken===0)S.stats.flawless=1;const g=G;mode='over';const m=g.m,idx=g.idx;const first=!S.cleared[m.id];
- const diff=DIFF[S.set.diff];let lines=[],unl=[];
- const col=Math.round(g.scrap*diff.scrap*(win?(first?1:ECON.replayCollected):ECON.failCollected));
+function endMission(win){if(!G||G.resultPosted)return;G.resultPosted=true;if(G.snipe)return endSnipe(win);if(G.arena)return endArena();G.payoutPosted=true;const openBefore=CORD.filter(contOpen);if(win&&G&&!G.mini&&G.dmgTaken===0)S.stats.flawless=1;const g=G;mode='over';const m=g.m,idx=g.idx;const first=!S.cleared[m.id];
+ retResult(g,win,first);const diff=DIFF[S.set.diff];let lines=[],unl=[];
+ const col=rewardAmount(g.scrap,diff.scrap*(win?(first?1:ECON.replayCollected):ECON.failCollected));
  if(win){const rew=Math.round((first?m.reward:m.reward*ECON.replayReward)*diff.scrap);lines=[['Mission reward'+(first?'':' (replay)'),rew],[first?'Scrap collected':'Scrap collected (replay, half)',col]];
   const tot=rew+col;S.scrap+=tot;lines.push(['Total',tot]);
   S.cleared[m.id]=true;const tm=Math.round(g.t);if(!S.best[m.id]||tm<S.best[m.id])S.best[m.id]=tm;
@@ -177,12 +178,14 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.id==='viewBtn'){cycleView();return}
  if(d.view){setView(d.view);A.sfx('ui');renderHub();return}
  if(b.id==='resetBtn'){if(!resetArmed){resetArmed=true;renderHub();return}S=JSON.parse(JSON.stringify(DEF));persist();resetArmed=false;A.setMusic();renderHub();return}
+ if(d.retskill){if(retSkill(S.retention,d.retskill))persist();renderHub();return}
+ if(d.retsecret!==undefined){const i=Number(d.retsecret);if(Number.isInteger(i)&&M[i]?.secret&&unlocked(i))flyThen(i,()=>startMission(i));return}
  if(d.tab){hubTab=d.tab;A.sfx('ui');renderHub();return}
  if(d.m!==undefined){A.sfx('ui');showBrief(+d.m);return}
  if(d.start!==undefined){const si=+d.start;flyThen(si,()=>startMission(si));return}
  if(d.next!==undefined){if(+d.next>=SN)showBrief(+d.next);else storyGo(+d.next);return}
  if(wmClick(d))return;
- if(d.up){const u=UPG.find(x=>x.id===d.up),l=S.up[u.id]||0,c=upCost(u,l);if(l<u.max&&S.scrap>=c){S.scrap-=c;S.up[u.id]=l+1;persist();A.sfx('buy')}renderHub();return}
+ if(d.up){const u=UPG.find(x=>x.id===d.up),l=u?(S.up[u.id]||0):0,c=u?upCost(u,l):Infinity;if(u&&l<u.max&&S.scrap>=c){S.scrap-=c;S.up[u.id]=l+1;persist();A.sfx('buy')}renderHub();return}
  if(d.eq){S.equip=S.equip===d.eq?null:d.eq;persist();A.sfx('ui');renderHub();return}
  if(d.diff!==undefined){S.set.diff=+d.diff;persist();renderHub();return}
  if(d.set){S.set[d.set]=!S.set[d.set];if(['hq','post','ao','grain'].includes(d.set))S.set.gq=9;if(d.set==='batt')gfxApply(S.set.gq);if(d.set==='hq'&&S.set.hq&&FXLOW){FXLOW=false;resize()}persist();if(d.set==='music')A.setMusic();A.sfx('ui');renderHub();return}
@@ -195,8 +198,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(d.arena){startArena();return}
  if(d.hz!==undefined){A.sfx('ui');showHuntBrief(+d.hz);return}
  if(d.hstart!==undefined){startHunt(+d.hstart);return}
- if(d.permit!==undefined){const z=HZ[+d.permit];if((S.cash||0)>=z.permit&&!S.permits[z.id]){S.cash-=z.permit;S.permits[z.id]=true;persist();A.sfx('buy')}renderHub();return}
- if(d.gun){const u=GUN.find(x=>x.id===d.gun),l=gl(u.id);if(l<u.cost.length&&(S.cash||0)>=u.cost[l]){S.cash-=u.cost[l];S.gun[u.id]=l+1;persist();A.sfx('buy')}renderHub();return}
+ if(d.permit!==undefined){const z=HZ[+d.permit];if(z&&(S.cash||0)>=z.permit&&!S.permits[z.id]){S.cash-=z.permit;S.permits[z.id]=true;persist();A.sfx('buy')}renderHub();return}
+ if(d.gun){const u=GUN.find(x=>x.id===d.gun),l=u?gl(u.id):0;if(u&&l<u.cost.length&&(S.cash||0)>=u.cost[l]){S.cash-=u.cost[l];S.gun[u.id]=l+1;persist();A.sfx('buy')}renderHub();return}
  if(d.exch){const X=ECON.exchange;if((S.cash||0)>=X.cash){S.cash-=X.cash;S.scrap+=X.scrap;persist();A.sfx('buy')}renderHub();return}
  if(d.sm!==undefined){A.sfx('ui');showSnipeBrief(+d.sm);return}
  if(d.sstart!==undefined){startSnipe(+d.sstart);return}

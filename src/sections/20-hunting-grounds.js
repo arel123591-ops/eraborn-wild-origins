@@ -53,7 +53,7 @@ function huntShot(p,a,bs){const g=G,si=segInfo(p);g.hits++;p.shots++;const crit=
   ring(g,p.x,p.y,p.def.rr*2.2,'#5cf2a0',.5);for(let i=0;i<14;i++){const an=rnd(0,TAU),s=rnd(60,200);g.parts.push({x:p.x,y:p.y,vx:Math.cos(an)*s,vy:Math.sin(an)*s-60,life:rnd(.6,1.1),max:1.1,size:rnd(3,5),col:'#ffd84a',k:'coin'})}
   A.sfx('cash');if(p.def.value>=90000)g.slowT=.7;else if(crit)g.slowT=.3}
  else{p.flee=true;txt(g,p.x,p.y-p.def.rr-14,crit?'CRITICAL · STILL GOING':'WOUNDED','#ff8aa0');A.sfx('hit')}}
-function endHunt(){const g=G;mode='over';const z=HZ[g.idx];const tot=Math.round(g.cash*DIFF[S.set.diff].scrap);S.cash=(S.cash||0)+tot;S.stats.cash=(S.stats.cash||0)+tot;
+function endHunt(){const g=G;if(!g||g.payoutPosted)return;g.payoutPosted=true;mode='over';const z=HZ[g.idx];const tot=rewardAmount(g.cash,DIFF[S.set.diff].scrap);S.cash=(S.cash||0)+tot;S.stats.cash=(S.stats.cash||0)+tot;
  for(const t of g.trophies)S.trophies[t.k]=(S.trophies[t.k]||0)+1;const rec=tot>(S.hbest[z.id]||0);if(rec)S.hbest[z.id]=tot;persist();
  $('#hud').hidden=true;$('#touch').hidden=true;$('#snipeTouch').hidden=true;showOnly('#debrief');
  const grp={};for(const t of g.trophies){const o=grp[t.k]||(grp[t.k]={n:0,v:0});o.n++;o.v+=t.val}

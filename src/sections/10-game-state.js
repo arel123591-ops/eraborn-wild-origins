@@ -11,7 +11,7 @@ function newWorld(m,demo){MKSKIN=m&&m.skin||null;
   P:{x:L.start.x,y:L.start.y,vx:0,vy:0,ang:0,r:20,hp:100,max:100,fireCd:0,dash:0,dashCd:0,sonarCd:0,inv:0,shield:0,shieldT:0,frenzy:0,meter:0,swim:0,st:stats(),hurtFlash:0},
   stage:0,objs:[],scrap:0,kills:0,intelFound:[],dmgTaken:0,radioQ:[],radioT:0,radioCur:null,boss:null,winT:0,failT:0,bannerT:0,banner:'',reinf:1.5,waveT:0,survT:0,bossPhase2:false,pingT:0,hintT:demo?0:7,
   echo:{x:L.start.x,y:L.start.y,cd:0,ang:0}};
- w.P.max=w.P.hp=w.P.st.max;
+ w.P.max=w.P.hp=w.P.st.max;retApply(w);
  return w;
 }
 
@@ -42,7 +42,7 @@ function cornerSpot(g,clr){const L=g.L;const cs=[[90,90],[L.w-90,90],[90,L.h-90]
  for(let i=0;i<200;i++){const x=clamp(c[0]+rnd(-260,260),60,L.w-60),y=clamp(c[1]+rnd(-200,200),60,L.h-60);if(!rockHit(L,x,y,clr))return{x,y}}return{x:c[0],y:c[1]}}
 
 let MKSKIN=null;
-function mkEnemy(type,x,y,extra){const d=ET[type],hm=DIFF[S.set.diff].hp*(d.boss?1:1);
+function mkEnemy(type,x,y,extra){const d=ET[type],hm=DIFF[S.set.diff].hp*(d.boss?(S.set.diff===0?.9:S.set.diff===2?.96:1):1);
  return Object.assign({type,x,y,vx:0,vy:0,r:d.r,hp:d.hp*hm,max:d.hp*hm,cd:rnd(.6,2.2),t:0,st:'idle',stT:0,stun:0,flash:0,ang:rnd(0,TAU),aggro:false,seed:rnd(0,10),stat:!!d.stat,obj:!!d.obj,boss:!!d.boss,dead:false,skin:(MKSKIN&&MKSKIN[type])||''},extra||{})}
 
 function startMission(idx){resetInput();if(M[idx].kind==='Build'){startBuild(idx);return}if(M[idx].kind==='Launch'){startLaunch(idx);return}$('#mg').hidden=true;

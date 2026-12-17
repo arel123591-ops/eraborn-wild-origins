@@ -1,8 +1,8 @@
 /* ================= data ================= */
 const DIFF=[
- {name:'Recruit',dmg:.55,hp:.8,fire:1.35,scrap:1,desc:'Gentler hits and slower enemy fire.'},
+ {name:'Recruit',dmg:.55,hp:.8,fire:1.45,scrap:1,desc:'Gentler hits and slower enemy fire.'},
  {name:'Commando',dmg:1,hp:1,fire:1,scrap:1,desc:'The intended challenge.'},
- {name:'Apex',dmg:1.5,hp:1.3,fire:.85,scrap:1.25,desc:'Hits hard. Earns 25% more scrap.'}];
+ {name:'Apex',dmg:1.4,hp:1.25,fire:.85,scrap:1.25,desc:'Hits hard. Earns 25% more scrap.'}];
 const ACTS=[
  {name:'The Forest',bg:['#4b6b34','#3d5a2a','#2c4520'],ray:0,rock:'#5a5a4e',rock2:'#8a8a78',coral:['#d43a4a','#ffd84a','#ffffff'],fog:'rgba(10,20,8,'},
  {name:'Red Canyon',bg:['#d4a464','#c08a4c','#a06e38'],ray:0,rock:'#8a4a2a',rock2:'#c47a4a',coral:['#ff6a3a','#ffd84a','#8a5a3a'],fog:'rgba(40,18,6,'},

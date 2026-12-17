@@ -3,7 +3,7 @@ const SRI={"https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js":"
 function v3Script1(src,sri){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;if(sri){s.integrity=sri;s.crossOrigin='anonymous'}s.referrerPolicy='no-referrer';s.onload=res;s.onerror=()=>{s.remove();rej()};document.head.appendChild(s)})}
 /* the app ships three.js r128 in assets/vendor (byte-identical to the CDN files, same SRI hash), so it runs offline; the CDN is only a fallback */
 function v3Local(src){const m=/^https:\/\/(?:cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/r128\/(three\.min\.js)|cdn\.jsdelivr\.net\/npm\/three@0\.128\.0\/examples\/js\/([a-zA-Z]+\/[A-Za-z]+\.js))$/.exec(src);return m?'assets/vendor/three/'+(m[1]||m[2]):null}
-function v3Script(src){const loc=v3Local(src);return loc&&SRI[src]?v3Script1(loc,window.__ERB?'':SRI[src]).catch(()=>v3Script1(src,SRI[src])):v3Script1(src,SRI[src])}
+function v3Script(src){const loc=v3Local(src);return loc&&SRI[src]?v3Script1(loc,window.__ERB?'':SRI[src]).catch(e=>{if((window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())||navigator.onLine===false)throw e;return v3Script1(src,SRI[src])}):v3Script1(src,SRI[src])}
 
 /* 3.1: explicit, opt-in candidate; never mix releases or silently fetch mismatched addons. */
 const V3Candidate=new URLSearchParams(location.search).get('engine')==='r129';
