@@ -20,7 +20,8 @@ function gfInit(sc){const T=THREE;if(GF.sc===sc)return GF;GF.sc=sc;
  sc.add(GF.gl,GF.sp,GF.gr,GF.br,GF.mf);GF.list=[];GF.pp=[];GF.prev=new Map();GF.m=new T.Matrix4();GF.q=new T.Quaternion();GF.p=new T.Vector3();GF.s=new T.Vector3();GF.d=new T.Vector3();GF.x=new T.Vector3(1,0,0);GF.c=new T.Color();GF.ng=0;GF.nl=0;return GF}
 /* one tracer: hot core in the projectile mesh (P.tr) plus an orange glow sheath here */
 function gfNear(pos){const c=V3.cam;return c?clamp(pos.distanceTo(c.position)/150,.3,1):1}
-function gfGlow(pos,q,len,rad,r,g,b){if(GF.nl>=320)return;rad*=gfNear(pos);GF.s.set(len*1.08,rad,rad);GF.m.compose(pos,q,GF.s);GF.gl.setMatrixAt(GF.nl,GF.m);GF.c.setRGB(r,g,b);GF.gl.setColorAt(GF.nl,GF.c);GF.nl++}
+/* 6.7.2: exact=true keeps the glow inside the tracer: the 8% overshoot ran past the tail, so with the tail at the barrel it poked out behind the gun (near the camera that read as a shot from the back of the weapon) */
+function gfGlow(pos,q,len,rad,r,g,b,exact){if(GF.nl>=320)return;rad*=gfNear(pos);GF.s.set(exact?len:len*1.08,rad,rad);GF.m.compose(pos,q,GF.s);GF.gl.setMatrixAt(GF.nl,GF.m);GF.c.setRGB(r,g,b);GF.gl.setColorAt(GF.nl,GF.c);GF.nl++}
 function gfGrenade(b,pos,spd){if(GF.ng>=24)return;const T=THREE;GF.d.set(b.vx,0,b.vy).normalize();GF.q.setFromUnitVectors(GF.x,GF.d);GF.s.set(1,1,1);GF.m.compose(pos,GF.q,GF.s);GF.gr.setMatrixAt(GF.ng++,GF.m);
  const now=performance.now();if(!b._smk||now-b._smk>45){b._smk=now;try{bfxEmit('smoke',pos.x-GF.d.x*5,pos.y,pos.z-GF.d.z*5,{vx:0,vy:rnd(3,8),vz:0,life:rnd(.7,1.1),s:rnd(4,6),s1:rnd(16,24),a:.5})}catch(e){}}}
 /* impact: sparks fly off with gravity, plus a puff of dust */

@@ -42,7 +42,8 @@ function bossCue59(b){
    and on the first frame the streak starts at the barrel so the shot never seems to come from behind the gun */
 function tracerSeg573(P,b,spd,ang,len){const tr=Number.isFinite(b.td)?b.td:Math.max(0,((b.l0||b.life)-b.life)*spd);prjPos(P.p,b,spd,tr);
  if(!b.visualStart){P.q.setFromAxisAngle(P.y,-ang);return len}
- const t0=b.vd?Math.max(0,tr-len):0;b.vd=1;const tl=P.tl||(P.tl=new THREE.Vector3()),dv=P.dv||(P.dv=new THREE.Vector3()),ax=P.ax||(P.ax=new THREE.Vector3(1,0,0));
+ /* 6.7.2: for the first ~50 ms the streak stays joined to the barrel (tail pinned at the muzzle), then it detaches smoothly and shrinks to its normal length, so the shot reads as leaving the gun on every frame rate */
+ const age=Math.max(0,(b.l0||b.life)-b.life),t0=Math.max(0,tr-len-spd*Math.max(0,.07-age));b.vd=1;const tl=P.tl||(P.tl=new THREE.Vector3()),dv=P.dv||(P.dv=new THREE.Vector3()),ax=P.ax||(P.ax=new THREE.Vector3(1,0,0));
  prjPos(tl,b,spd,t0);dv.subVectors(P.p,tl);const d=dv.length();
  if(!(d>.01)||!Number.isFinite(d)){P.q.setFromAxisAngle(P.y,-ang);return .01}
  P.q.setFromUnitVectors(ax,dv.multiplyScalar(1/d));return d}
