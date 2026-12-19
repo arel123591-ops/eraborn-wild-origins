@@ -10,7 +10,7 @@ const A={ctx:null,master:null,mus:null,last:{},
   let ext='.mp3';try{if(new Audio().canPlayType('audio/mp4; codecs="mp4a.40.2"')==='probably')ext='.mp4'}catch(e){}
   for(const n of ['menu','explore','combat','boss']){try{const el=new Audio();el.loop=true;el.preload=n==='menu'?'auto':'metadata';el.src='assets/mus_'+n+ext;
    const g=this.ctx.createGain();g.gain.value=0;this.ctx.createMediaElementSource(el).connect(g);g.connect(this.tmus);
-   const t={el,g,ok:true,vol:{menu:.95,explore:.85,combat:.85,boss:.75}[n],off:0};el.addEventListener('error',()=>{t.ok=false;try{t.g.gain.value=0;el.pause()}catch(e){}if(this.trkCur===n)this.trkCur=null;this.trkT=0});this.trk[n]=t}catch(e){}}
+   const t={el,g,ok:true,vol:{menu:.95,explore:.85,combat:.85,boss:.75}[n],off:0};el.addEventListener('error',()=>{/* the AAC copy can fail on some devices that still report support: retry once with the MP3 copy before falling back to the synth score */if(ext==='.mp4'&&!t.retried){t.retried=true;try{el.src='assets/mus_'+n+'.mp3';el.load()}catch(e){}if(this.trkCur===n)this.trkCur=null;this.trkT=0;return}t.ok=false;try{t.g.gain.value=0;el.pause()}catch(e){}if(this.trkCur===n)this.trkCur=null;this.trkT=0});this.trk[n]=t}catch(e){}}
   document.addEventListener('visibilitychange',()=>{const t=this.trkCur&&this.trk[this.trkCur];if(!t)return;if(document.hidden){for(const k in this.trk)try{this.trk[k].el.pause()}catch(e){}}else if(S.set.music){t.el.play().catch(()=>{})}});
   this.trkUnlock()},
  trkUnlock(){if(this.trkUnl||!this.trk)return;this.trkUnl=true;for(const n in this.trk){const t=this.trk[n];try{const pr=t.el.play();pr&&pr.then(()=>{if(this.trkCur!==n)t.el.pause()}).catch(()=>{this.trkUnl=false})}catch(e){this.trkUnl=false}}},
