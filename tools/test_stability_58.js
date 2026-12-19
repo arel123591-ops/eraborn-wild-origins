@@ -1,0 +1,41 @@
+const fs=require('node:fs'),vm=require('node:vm'),a=require('node:assert/strict');
+const read=n=>fs.readFileSync('src/sections/'+fs.readdirSync('src/sections').find(x=>x.startsWith(n+'-')),'utf8');
+let checks=0;const eq=(actual,expected)=>{a.equal(actual,expected);checks++};
+const store=new Map(),key='nerfshark-deepstrike-v1',backup=key+'-backup';
+let failKey=null,writes=0,notices=[];
+const c=vm.createContext({reduceMotion:false,ECON:{upg:{},gun:{}},DIFF:[{}, {}, {}],ALLIES:[],
+ console:{warn(){}},document:{addEventListener(){}},addEventListener(){},window:{},mode:'play',
+ localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>{if(k===failKey)throw Error('quota');writes++;store.set(k,v)}},
+ setTimeout:()=>1,clearTimeout(){},toast:(...v)=>notices.push(v),checkMedals(){}});
+vm.runInContext(read('52')+read('05'),c);
+const run=s=>vm.runInContext(s,c);
+const record=(cash,ts)=>JSON.stringify({v:3,cash,scrap:0,ts});
+store.set(key,record(100,100));store.set(backup,record(50,50));
+run('S=load();S.cash=200');failKey=key;
+eq(run('persist()'),false);eq(JSON.parse(store.get(key)).cash,100);eq(JSON.parse(store.get(backup)).cash,50);eq(run('S.ts'),100);
+failKey=null;eq(run('persist()'),true);eq(JSON.parse(store.get(key)).cash,200);eq(JSON.parse(store.get(backup)).cash,100);
+let before=writes;eq(run('persist()'),true);eq(writes,before);
+store.set(key,'{ broken');eq(run('load().cash'),100);
+store.set(key,record(200,200));run('S=load()');eq(run('cloudCandidate58({ts:"300",json:'+JSON.stringify(record(700,300))+'})'),null);
+eq(run('cloudCandidate58({ts:300,json:"[]"} )'),null);
+run('CS.pending=cloudCandidate58({ts:300,json:'+JSON.stringify(record(700,300))+'})');
+eq(run('csMaybeAdopt58()'),false);eq(run('S.cash'),200);eq(run('CS.pending.cash'),700);
+c.mode='menu';failKey=key;eq(run('csMaybeAdopt58()'),false);eq(run('S.cash'),200);eq(run('CS.pending.cash'),700);
+failKey=null;eq(run('csMaybeAdopt58()'),true);eq(run('S.cash'),700);eq(run('CS.pending'),null);eq(JSON.parse(store.get(key)).cash,700);eq(JSON.parse(store.get(backup)).cash,200);
+run('CS.pending=cloudCandidate58({ts:250,json:'+JSON.stringify(record(50,250))+'})');
+eq(run('csMaybeAdopt58()'),false);eq(run('S.cash'),700);
+let timers=new Map(),seq=0,jobs=[],fail=0,late=0,ok=0,progress=0;
+const q=vm.createContext({window:{},console:{warn(){}},setTimeout:(fn,ms)=>{timers.set(++seq,{fn,ms});return seq},clearTimeout:id=>timers.delete(id)});
+vm.runInContext(read('47')+';globalThis.queue=ASSET44',q);
+const fire=(ms)=>{const pair=[...timers].find(([id,v])=>v.ms===ms);a.ok(pair);timers.delete(pair[0]);pair[1].fn()};
+for(let i=0;i<8;i++)q.queue.enqueue((good,prog,bad)=>jobs.push({good,prog,bad}),()=>ok++,()=>progress++,()=>fail++,()=>late++);
+eq(jobs.length,2);fire(60000);fire(60000);fire(60000);fire(60000);eq(jobs.length,4);eq(q.queue.snapshot().detached,4);eq(q.queue.snapshot().active,0);eq(fail,4);
+jobs[0].prog(10);eq(progress,0);jobs[0].good({});eq(late,1);eq(jobs.length,5);jobs[0].good({});eq(late,1);
+jobs[4].good({});eq(ok,1);eq(jobs.length,6);fire(180000);eq(q.queue.snapshot().queueTimeouts,1);
+let disposed=0;const resource={dispose:()=>disposed++},tex={isTexture:true,dispose:()=>disposed++},mat={map:tex,dispose:()=>disposed++},scene={traverse:f=>{f({geometry:resource,material:mat});f({geometry:resource,material:mat})}};
+q.assetDiscard58({scene,scenes:[scene]});eq(disposed,3);
+const okVersion=v=>{a.ok(/^\d+\.\d+\.\d+$/.test(v));checks++};const pkg=JSON.parse(fs.readFileSync('package.json'));okVersion(pkg.version);a.ok(read('46').includes("version:'"+pkg.version+"'"));a.ok(read('48').includes("version:'"+pkg.version+"'"));
+const b=vm.createContext({window:{ERABORN_ASSETS:{snapshot:()=>({active:1,detached:2})}}});vm.runInContext(read('48').split('\n(()=>{')[0],b);
+eq(JSON.parse(b.betaReport47('Other','',false)).assets,undefined);
+eq(JSON.parse(b.betaReport47('Other','',true)).assets.detached,2);
+console.log('PASS 5.8: '+(checks+2)+' assertions (atomic save ordering, unchanged write, backup recovery, deferred cloud adoption, stale/invalid cloud data, late asset cleanup, queue pressure, version parity)');

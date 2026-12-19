@@ -1,7 +1,7 @@
 /* ================= game state ================= */
 let G=null,scene=null,mode='menu';
 const lookSens=()=>[.6,1,1.45,2][S.set.sens??1]||1;
-const INPUT_RESET=[];function resetInput(){try{I.keys={};I.mdown=false;I.rmouse=false;I.fire=false;I.steady=false;for(const f of INPUT_RESET)try{f()}catch(_){}}catch(_){}}
+const INPUT_RESET=[];function resetInput(){try{I.keys={};I.mdown=false;I.rmouse=false;I.fire=false;I.steady=false;if(G&&G.P)G.P.fireHeld59=false;for(const f of INPUT_RESET)try{f()}catch(_){}}catch(_){}}
 const MOB=matchMedia('(pointer: coarse)').matches||/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const I={keys:{},mx:0,my:0,mouseAim:false,mdown:false,fire:false,stick:{id:null,bx:0,by:0,x:0,y:0,on:false},touch:matchMedia('(pointer: coarse)').matches};
 
@@ -51,7 +51,7 @@ function startMission(idx){resetInput();if(M[idx].kind==='Build'){startBuild(idx
  const g=G;
  for(const [type,n] of Object.entries(m.spawn||{})){for(let i=0;i<n;i++){const s=findSpot(g,type==='mine'?350:520,40);g.en.push(mkEnemy(type,s.x,s.y))}}
  if(m.secret&&!S.intel.includes(m.secret)){const s=cornerSpot(g,30);g.pods.push({x:s.x,y:s.y,id:m.secret,secret:true,got:false,ph:rnd(0,TAU)})}
- setupStage(0);guard('caches',()=>cacheSetup(g));
+ setupStage(0);guard('caches',()=>cacheSetup(g));guard('physics65plan',()=>phys65Plan(g));
  queueRadio(m.radio.start);
  mode='play';showOnly(null);$('#hud').hidden=false;$('#touch').hidden=!I.touch;$('#snipeTouch').hidden=true;$('#hud').classList.remove('snipe');
  $('#hud').classList.toggle('hasboss',m.kind==='Boss');
@@ -66,7 +66,7 @@ function setupStage(i){const g=G,m=g.m;g.stage=i;g.objs=m.stages[i].map(o=>Objec
   if(o.t==='extract'){const s=o.at?{x:o.at[0],y:o.at[1]}:m.kokoAt?{x:g.L.w*m.kokoAt[0]-120,y:g.L.h*m.kokoAt[1]}:farSpot(g,90);g.ext={x:s.x,y:s.y,r:m.kokoAt?110:70}}
   if(o.t==='survive'){g.survT=o.n;g.waveT=1}
   if(o.t==='footvolley')fvSetup(g,o);
-  if(o.t==='boss'){const b=mkEnemy(o.boss,g.L.w*.62,g.L.h/2,{intro:1.6});if(o.boss==='crown'){b.x=g.L.w/2;b.y=g.L.h/2}if(g.m.bossAt){b.x=g.L.w*g.m.bossAt[0];b.y=g.L.h*g.m.bossAt[1]}if(g.m.bname)b.bname=g.m.bname;vilApply(b,g.m);g.en.push(b);g.boss=b;g.banner=b.bname||ET[o.boss].boss;g.bannerT=2.4}
+  if(o.t==='boss'){const b=mkEnemy(o.boss,g.L.w*.62,g.L.h/2,{intro:1.6});if(o.boss==='crown'){b.x=g.L.w/2;b.y=g.L.h/2}if(g.m.bossAt){b.x=g.L.w*g.m.bossAt[0];b.y=g.L.h*g.m.bossAt[1]}if(g.m.bname)b.bname=g.m.bname;vilApply(b,g.m);g.en.push(b);g.boss=b;g.bossPhase2=false;g.banner=b.bname||ET[o.boss].boss;g.bannerT=2.4}
  }
  if(i===0&&m.inSpawn)for(const[k,x,y]of m.inSpawn)g.en.push(mkEnemy(k,x,y));if(i>0&&m.radio['s'+i])queueRadio(m.radio['s'+i]);
 }

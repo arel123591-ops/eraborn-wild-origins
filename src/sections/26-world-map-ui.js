@@ -48,7 +48,7 @@ function drawLmPreview(cv){const kd=Math.min((devicePixelRatio||1)*(resMode()===
  else if(lm==='amazon'){const p=()=>{x.beginPath();for(let i=0;i<=40;i++){const t=i/40,a=W2*(-.05+t*1.1),b=H2*(.5+Math.sin(t*4.6+.5)*.2);i?x.lineTo(a,b):x.moveTo(a,b)}};x.lineCap='round';p();x.strokeStyle='#8a7a4a';x.lineWidth=86;x.stroke();p();x.strokeStyle='#5a4a28';x.lineWidth=66;x.stroke();x.save();x.translate(W2*.48,H2*.5+Math.sin(.48*4.6+.5)*H2*.2);x.rotate(Math.PI/2+.5);x.fillStyle='#7a5432';x.fillRect(-16,-60,32,120);x.fillStyle='#9a6e44';for(let i=0;i<12;i++)x.fillRect(-15,-58+i*10,30,7);x.restore()}
  const v=x.createRadialGradient(W2/2,H2/2,H2*.3,W2/2,H2/2,W2*.65);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=v;x.fillRect(0,0,W2,H2)}
 
-function showOnly(id){for(const s of screens)$(s).hidden=s!==id}
+function showOnly(id){for(const s of screens)$(s).hidden=s!==id;if(id)for(const k of ['tfw','tfFocus531']){const el=document.getElementById(k);if(el)el.hidden=true}}
 let hubTab='missions';
 function nextIdx(){for(let i=0;i<SN;i++)if(!S.cleared[M[i].id])return i;return -1}
 function unlocked(i){if(i<SN)return i===0||!!S.cleared[M[i-1].id];const m=M[i];if(!contOpen(m.cont))return false;const ms=contMissions(m.cont),k=ms.indexOf(i);return k===0||!!S.cleared[M[ms[k-1]].id]}

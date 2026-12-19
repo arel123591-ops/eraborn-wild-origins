@@ -1,0 +1,40 @@
+{
+  "version": "6.7.0",
+  "base_version": "6.6.0",
+  "base_archive_sha256": "e426faed7fa7df87330280e3e665c3e8da0d766e3f045a357bc54a8b4e5c3944",
+  "original_files": 537,
+  "unchanged_originals": 523,
+  "modified_originals": 14,
+  "missing_originals": 0,
+  "unchanged_assets": 291,
+  "modified_files": [
+    "ERABORN-Wild-Origins/README.md",
+    "ERABORN-Wild-Origins/index.html",
+    "ERABORN-Wild-Origins/package.json",
+    "ERABORN-Wild-Origins/src/game.js",
+    "ERABORN-Wild-Origins/src/sections/06-audio.js",
+    "ERABORN-Wild-Origins/src/sections/12-player.js",
+    "ERABORN-Wild-Origins/src/sections/16-land-world.js",
+    "ERABORN-Wild-Origins/src/sections/18-landmarks.js",
+    "ERABORN-Wild-Origins/src/sections/30-3d-view-first-person-third-person.js",
+    "ERABORN-Wild-Origins/src/sections/38-v57-pharaoh-s-guards-the-great-sphinx-christ-the-redeemer-over-co.js",
+    "ERABORN-Wild-Origins/src/sections/46-diagnostics.js",
+    "ERABORN-Wild-Origins/src/sections/48-beta.js",
+    "ERABORN-Wild-Origins/src/sections/59-story-operations.js",
+    "ERABORN-Wild-Origins/tools/test_bootstrap_61.js"
+  ],
+  "added_files": [
+    "ERABORN-Wild-Origins/PACKAGE_6.7.json",
+    "ERABORN-Wild-Origins/QA_6.7.md",
+    "ERABORN-Wild-Origins/RELEASE_6.7.md",
+    "ERABORN-Wild-Origins/qa_67_browser.txt",
+    "ERABORN-Wild-Origins/qa_67_build.txt",
+    "ERABORN-Wild-Origins/qa_67_preflight.txt",
+    "ERABORN-Wild-Origins/qa_67_repeated_runtime.txt",
+    "ERABORN-Wild-Origins/qa_67_results.txt",
+    "ERABORN-Wild-Origins/qa_67_shader_regression.txt",
+    "ERABORN-Wild-Origins/src/sections/60-character-motion.js",
+    "ERABORN-Wild-Origins/tools/test_motion_67.js"
+  ],
+  "update_note": "Extract full 6.6.0 first, then overlay Update Only ZIP onto parent containing ERABORN-Wild-Origins. Replace matching files, no deletions."
+}

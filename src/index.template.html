@@ -2,20 +2,23 @@
 <title>ERABORN: Wild Origins</title><meta name="claude:search" content="ERABORN: Wild Origins is a 3D action shooter where a shark commando fights through missions at historic landmarks on every continent, freeing caged animals and recovering history files. Players switch between top-down, first- and third-person views, take on bosses, sniper ops, a survival arena and hunting grounds, and spend scrap and cash on upgrades. A run-and-gun adventure game in the spirit of arcade commando shooters."><link rel="artifact-thumbnail" href="assets/thumb.jpg">
 <style>/* @include styles/style-2.css */</style>
 <style>/* @include styles/style-3.css */</style>
-<style>/* @include styles/ui-3.7.css */</style></head><body>
+<style>/* @include styles/ui-3.7.css */</style>
+<style>/* @include styles/cinematic-6.2.css */</style></head><body>
 
 <div id="app"><div id="introReveal" hidden aria-hidden="true"><video class="irVid" muted playsinline preload="none" poster="assets/intro_earth.webp" disablepictureinpicture><source src="assets/intro_earth_hd.mp4" type="video/mp4"></video><b>ERABORN</b></div>
   <canvas id="v3" hidden></canvas>
 <canvas id="cv" aria-label="Game view"></canvas>
   <div id="toast" hidden></div><div id="fpsc" hidden></div><div id="passed" hidden><b>MISSION PASSED</b><span id="passedSub"></span></div><div id="downed" hidden><b>TAKEN DOWN</b></div>
 
+  <div id="cine62FX" hidden aria-hidden="true"></div>
   <div id="hud" hidden>
-    <div id="bossbar" hidden><div class="bname" id="bossName"></div><div class="btrack" id="bossTrack"><i id="bossFill"></i></div></div>
+    <div id="cine62Card" hidden><b id="cine62Title"></b><span id="cine62Sub"></span></div>
+    <div id="bossbar" hidden><div class="bname" id="bossName"></div><div class="btrack" id="bossTrack"><i id="bossFill"></i></div><div id="bossCue59" hidden></div></div>
     <div class="hudrow">
       <div class="vitals">
         <div class="hpline"><span>ARMOR</span><div class="hptrack" id="hpTrack"><i id="hpFill"></i></div><span id="hpNum">100</span></div>
         <div class="subline"><span id="scrapHud">0 SCRAP</span><span id="shellPip" class="shellpip" hidden>SHELL</span><span id="frzHud" class="frz" hidden></span><span id="ammoHud" hidden></span><span id="wpnHud" hidden></span></div><div class="subline"><span id="pwHud" hidden></span></div>
-        <div id="h3mis" hidden><span>MISSION:</span> <b id="h3misN"></b></div><ul id="objs"></ul><button id="radarBtn" type="button" aria-label="Open the map: objectives, weapon upgrades and skins"></button>
+        <div id="h3mis" hidden><span>MISSION:</span> <b id="h3misN"></b></div><ul id="objs"></ul><div id="living60" hidden></div><div id="time61" hidden></div><div id="story66" hidden></div><button id="radarBtn" type="button" aria-label="Open the map: objectives, weapon upgrades and skins"></button>
       </div>
       <button id="viewBtn" aria-label="Change camera view">2D</button>
       <button id="pauseBtn" aria-label="Pause">II</button>

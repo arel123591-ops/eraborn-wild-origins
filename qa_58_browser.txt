@@ -1,0 +1,2 @@
+BLOCKED — npm run test:browser, exit 1.
+Playwright import succeeded; launch failed because the Chromium headless shell executable was missing. The system Chromium launcher was also tested on the 5.7.2 baseline and its binary was absent. No browser gameplay or FPS measurements were obtained.

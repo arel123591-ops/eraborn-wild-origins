@@ -1,0 +1,28 @@
+/* A small, pointer-transparent cinematic card; HUD and touchscreen stay visible. */
+#cine62Card,#cine62FX {pointer-events:none}
+#cine62Card[hidden],#cine62FX[hidden],#cine62Sub[hidden]{display:none!important}
+#cine62Card{
+ position:absolute;z-index:1;left:50%;top:29%;transform:translateX(-50%);
+ width:min(380px,calc(100% - 2 * max(24px,var(--sal,0px),var(--sar,0px))));
+ box-sizing:border-box;text-align:center;padding:8px 14px 10px;
+ background:linear-gradient(90deg,rgba(6,13,23,0),rgba(6,13,23,.91) 14%,rgba(6,13,23,.91) 86%,rgba(6,13,23,0));
+ color:#f5f2e8;text-shadow:0 2px 6px #000;--cine-accent:#ffe0a1;
+}
+#cine62Card::before{content:"";display:block;width:52px;height:2px;background:var(--cine-accent);margin:0 auto 6px}
+#cine62Title{display:block;font-family:var(--f-display);font-size:clamp(1rem,3.3vw,1.7rem);line-height:1.12;letter-spacing:.045em;overflow-wrap:anywhere}
+#cine62Sub{display:block;margin-top:4px;color:#e3eaf0;font-size:clamp(.69rem,1.6vw,.84rem);line-height:1.25;overflow-wrap:anywhere}
+#cine62Card[data-kind=shift],#cine62Card[data-kind=relay]{--cine-accent:#a4eafa}
+#cine62Card[data-kind=boss]{--cine-accent:#ffae96}
+#cine62Card[data-kind=complete]{--cine-accent:#b6e4b0}
+#cine62FX{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at center,transparent 52%,rgba(5,12,18,.24) 100%)}
+#cine62FX[data-kind=shift],#cine62FX[data-kind=relay]{background:radial-gradient(ellipse at center,transparent 58%,rgba(45,105,135,.22) 100%)}
+#cine62FX[data-kind=complete]{background:radial-gradient(ellipse at center,transparent 58%,rgba(113,145,84,.18) 100%)}
+body.cine #cine62Card,body.kcon #cine62Card,body.dive #cine62Card,body.downed #cine62Card,
+body.cine #cine62FX,body.kcon #cine62FX,body.dive #cine62FX,body.downed #cine62FX{display:none!important}
+@media (max-height:490px) and (min-aspect-ratio:4/3){#cine62Card{top:33%;width:min(300px,48vw);padding:5px 10px}#cine62Title{font-size:clamp(.85rem,2.4vw,1.15rem)}#cine62Sub{font-size:.65rem}#cine62Card::before{margin-bottom:3px}}
+@media (max-aspect-ratio:3/4){#cine62Card{top:30%;width:min(320px,calc(100% - 40px))}}
+@media (prefers-reduced-motion:reduce){#cine62FX{display:none!important}}
+
+#cine62Card[data-motion=on]:not([hidden]){animation:cine62Enter .26s ease-out both}
+@keyframes cine62Enter{from{opacity:0;transform:translate(-50%,4px)}to{opacity:1;transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){#cine62Card{animation:none!important}}

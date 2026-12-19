@@ -26,39 +26,44 @@ const TF_SITES={
    free:[{x:ax,y:ay-150,r:780}],
    prompts:[{x:ax,y:y0-60,r:320,era:0,k:'gate'},{x:ax,y:ay-260,r:260,era:1,k:'laser',inside:[x0,y0+20,x1,y1]}]}}};
 /* 5.3.1: optional regional temporal survey puzzles, mission-local state. */
-const TF_REGIONS531={nazca:{years:['500 BCE – 500 CE','2380 CE'],names:['NAZCA DESERT','NAZCA 2380'],clue:'Nazca artists exposed pale ground beneath dark stones.'},sphinx:{years:['c. 1400 BCE','2380 CE'],names:['GIZA PLATEAU','GIZA 2380'],clue:'Compare the ancient monument with a fictional future survey.'},greatwall:{years:['1368–1644','2380 CE'],names:['MING FRONTIER','BADALING 2380'],clue:'Watchtowers once relayed warnings along the wall.'}};
+const TF_REGIONS531={nazca:{years:['500 BCE – 500 CE','2380 CE'],names:['NAZCA DESERT','NAZCA 2380'],clue:'Nazca artists exposed pale ground beneath dark stones.'},sphinx:{years:['c. 1400 BCE','2380 CE'],names:['GIZA PLATEAU','GIZA 2380'],clue:'Compare the ancient monument with a fictional future survey.'},greatwall:{years:['1368–1644','2380 CE'],names:['MING FRONTIER','BADALING 2380'],clue:'Watchtowers once relayed warnings along the wall.'},
+ canyon:{years:['1869','2380 CE'],names:['RED CANYON','CANYON 2380'],clue:'Compare two fictional expedition signals.'},
+ stonehenge:{years:['c. 3000–2000 BCE','2380 CE'],names:['SALISBURY PLAIN','PLAIN 2380'],clue:'A fictional signal crosses the timeline.'},
+ rapanui:{years:['c. 1250–1500','2380 CE'],names:['RAPA NUI','RAPA NUI 2380'],clue:'Record a fictional expedition signal away from the monuments.'},
+ pole:{years:['1911–1912','2380 CE'],names:['POLAR EXPEDITION','POLAR STATION 2380'],clue:'Compare fictional expedition records.'}};
 function tfEra531(g,e){const r=TF_REGIONS531[g.tf.site];return r?{...TF_ERAS[e],name:r.names[e],yr:r.years[e]}:TF_ERAS[e]}
-function tfRegionalSite531(g){return {common:[],era:[[],[]],free:[],prompts:[],regional:true}}
+function tfRegionalSite531(g){return {common:[],era:[[],[]],free:[],prompts:[],regional:true,expansion61:!!(g&&g.m&&['canyon','stonehenge','rapanui','pole'].includes(g.m.tf))}}
 for(const k of Object.keys(TF_REGIONS531))TF_SITES[k]=tfRegionalSite531;
-function tfSurvey531(g){const T=g.tf;if(!T.s.regional)return;const P=g.P;if(!T.survey){T.survey={seen:[false,false],done:false,slow:0,used:false};tfMsg(g,'TEMPORAL SURVEY: visit both eras · '+TF_REGIONS531[T.site].clue,5)} }
-function tfSurveyShift531(g){const T=g.tf;if(!T.s.regional)return;tfSurvey531(g);const q=T.survey;q.seen[T.era]=true;if(q.seen.every(Boolean)&&!q.done){q.done=true;tfMsg(g,'SURVEY COMPLETE · time focus unlocked [Y]',4)}}
+function tfSurvey531(g){const T=g.tf;if(!T.s.regional||T.s.expansion61)return;const P=g.P;if(!T.survey){T.survey={seen:[false,false],done:false,slow:0,used:false};tfMsg(g,'TEMPORAL SURVEY: visit both eras · '+TF_REGIONS531[T.site].clue,5)} }
+function tfSurveyShift531(g){const T=g.tf;if(!T.s.regional||T.s.expansion61)return;tfSurvey531(g);const q=T.survey;q.seen[T.era]=true;if(q.seen.every(Boolean)&&!q.done){q.done=true;tfMsg(g,'SURVEY COMPLETE · time focus unlocked [Y]',4)}}
 function tfFocus531(g){const T=g&&g.tf,q=T&&T.survey;if(mode!=='play'||!q||!q.done||q.used||T.t>=0||T.energy<25||g.P.hp<=0||g.winT>0||g.failT>0)return false;T.energy-=25;q.used=true;q.slow=3;tfMsg(g,'TIME FOCUS · 3 seconds',2);return true}
 function tfEnemyScale531(g,dt){const q=g&&g.tf&&g.tf.survey;if(!q||q.slow<=0)return 1;q.slow=Math.max(0,q.slow-dt);return .5}
 function tfOn(g){return!!(g&&g.tf)}
 function tfInit(g){const st=TF_SITES[g.m.tf];if(!st)return;const s=st(g);g.tf={site:g.m.tf,s,era:0,energy:TF_CFG.max,cd:0,t:-1,dir:0,swapped:false,lock:0,forced:false,raise:0,
   wave:null,said:{},kera:0,warnT:0,desyncT:0,flipT:0,phase:0,hz:[],n:0,visits:[1,0],eraTime:[0,0],hazardsByEra:[[],[]],lastShift:null,successful:0};
- g.L.decks=(g.L.decks||[]).filter(d=>!d.tf).concat(s.common);tfApplyDecks(g);tfGrade(g,0);TF_DIRTY=1;tfSurvey531(g)}
+ g.L.decks=(g.L.decks||[]).filter(d=>!d.tf).concat(s.common);tf61Init(g);tfApplyDecks(g);tfGrade(g,0);TF_DIRTY=1;tfSurvey531(g)}
 function tfApplyDecks(g){const T=g.tf,L=g.L;L.decks=L.decks.filter(d=>!d.tfE).concat(T.s.era[T.era].map(d=>(d.tfE=1,d)));
  /* anything standing where solid ground just appeared is pushed clear (enemies, pickups stay where they are) */
  for(const e of g.en)if(!e.dead&&!e.fly)try{deckFix(L,e,e.r||14,0)}catch(_){}}
 /* is (x,y) free of solids in era e? */
-function tfFree(g,e,x,y,r){const T=g.tf,z=g.P.z||0;if(!Number.isFinite(x)||!Number.isFinite(y)||!T.s.era[e])return false;for(const d of g.L.decks||[])if(!d.tfE&&deckBlock(d,x,y,r,z))return false;
- if(g.L.carve&&!ringUp(g.L,{x,y,z})&&!carveOK(g.L,x,y,r))return false;for(const d of T.s.era[e])if(deckBlock(d,x,y,r,z))return false;
- if(x<r||y<r||x>g.L.w-r||y>g.L.h-r)return false;for(const k of g.L.rocks){if(k.water)continue;if(hyp(k.x-x,k.y-y)<(k.tree?k.tr||8:k.cr)+r)return false}return true}
-/* nearest free spot in era e, searching outward in rings; null if none within reach */
-function tfSafe(g,e,x,y){const r=TF_CFG.radius;if(tfFree(g,e,x,y,r))return{x,y,moved:false};for(let d=16;d<=260;d+=16){const n=Math.max(8,Math.round(d/6));for(let i=0;i<n;i++){const a=i/n*TAU,px=x+Math.cos(a)*d,py=y+Math.sin(a)*d;if(tfFree(g,e,px,py,r))return{x:px,y:py,moved:true}}}return null}
+function tfFree(g,e,x,y,r){const T=g.tf,z=g.v3?Math.max(0,Number.isFinite(g.P.z)?g.P.z:0):0;if(!T.s.era[e]||!tfCommonFree61(g,x,y,r))return false;
+ for(const d of T.s.era[e])if(deckBlock(d,x,y,r,z))return false;return true}
+ /* Bounded outward search, never tunnel across geometry shared by both eras. */
+function tfSafe(g,e,x,y){const r=tf61Radius(g);if(!tfCommonFree61(g,x,y,r))return null;if(tfFree(g,e,x,y,r))return{x,y,moved:false};
+ for(let d=16;d<=256;d+=16){const n=Math.min(48,Math.max(8,Math.round(d/6)));for(let i=0;i<n;i++){const a=i/n*TAU,px=x+Math.cos(a)*d,py=y+Math.sin(a)*d;
+  if(tfFree(g,e,px,py,r)&&tfCommonPath61(g,x,y,px,py,r))return{x:px,y:py,moved:true}}}return null}
 function tfInFree(g){const P=g.P;return g.tf.s.free.some(z=>hyp(z.x-P.x,z.y-P.y)<z.r)}
 function tfCost(g){const T=g.tf;if(tfInFree(g))return 0;return g.boss&&!g.boss.dead&&g.boss.type==='koko'?TF_CFG.bossCost:TF_CFG.cost}
 function tfMsg(g,s,t){g.banner=s;g.bannerT=t||1.6}
 /* the player presses the watch (button / T). Forced = Koko's device (no cost, no checks the player has to pass) */
-function tfActivate(g,forced){const T=g&&g.tf;if(!T||mode!=='play'||g.winT>0||g.P.hp<=0)return false;if(T.t>=0||!Number.isFinite(g.P.x)||!Number.isFinite(g.P.y))return false;T.energy=tfEnergy53(T.energy,0);
+function tfActivate(g,forced){const T=g&&g.tf;if(!T||mode!=='play'||g.winT>0||g.failT>0||g.P.hp<=0)return false;if(T.t>=0||!Number.isFinite(g.P.x)||!Number.isFinite(g.P.y))return false;T.energy=tfEnergy53(T.energy,0);
  if(!forced){if(T.lock>0){tfMsg(g,'KOKO IS HOLDING THE TIMELINE · WAIT');tfSnd('deny');return false}if(T.cd>0){tfSnd('deny');return false}
   const c=tfCost(g);if(T.energy<c){tfMsg(g,'WATCH RECHARGING · '+Math.floor(T.energy/c*100)+'%');tfSnd('deny');return false}T.energy-=c;T.paid=c}else T.paid=0;
- T.t=0;T.forced=!!forced;T.swapped=false;T.to=1-T.era;T.n++;T.ox=g.P.x;T.oy=g.P.y;tfSnd('charge');if(!forced)vib([12,30,12]);return true}
+ if(typeof tf61BeforeShift==='function')tf61BeforeShift(g);T.t=0;T.forced=!!forced;T.swapped=false;T.to=1-T.era;T.n++;T.ox=g.P.x;T.oy=g.P.y;tfSnd('charge');if(!forced)vib([12,30,12]);return true}
 function tfSwap(g){const T=g.tf,P=g.P,to=T.to;const sp=tfSafe(g,to,P.x,P.y);
- if(!sp){/* nowhere safe to stand in that era: refuse gracefully, refund */T.energy=Math.min(TF_CFG.max,T.energy+(T.paid||0));T.t=-1;T.paid=0;T.cd=.4;tfMsg(g,'NO SAFE GROUND IN '+tfEra531(g,to).yr+' · JUMP CANCELLED',2);tfSnd('deny');return false}
+ if(!sp){/* nowhere safe to stand in that era: refuse gracefully, refund */T.energy=Math.min(TF_CFG.max,T.energy+(T.paid||0));T.t=-1;T.paid=0;T.cd=.4;tf61Denied(g);tfMsg(g,'NO SAFE GROUND IN '+tfEra531(g,to).yr+' · JUMP CANCELLED',2);tfSnd('deny');return false}
  if(sp.moved){P.x=sp.x;P.y=sp.y;P.vx*=.3;P.vy*=.3}
- tfCommit53(T,to);T.swapped=true;T.paid=0;if(T.forced)T.kera=to;tfApplyDecks(g);tfGrade(g,1);T.wave={x:P.x,y:P.y,t:0};T.cd=TF_CFG.cd;
+ const from=T.era;tfCommit53(T,to);tf61AfterShift(g,from,sp);T.swapped=true;T.paid=0;if(T.forced)T.kera=to;tfApplyDecks(g);tfGrade(g,1);T.wave={x:P.x,y:P.y,t:0};T.cd=TF_CFG.cd;
  const E=tfEra531(g,to);tfMsg(g,E.name+' · '+E.yr,1.8);tfSnd('swap');if(!reduceMotion&&!FXLOW)shake(4);vib([30,20,60]);
  if(g.boss&&g.boss.type==='koko'&&!g.boss.dead)tfDesync(g);if(!T.forced)try{objEvent('timeshift')}catch(_){}tfSurveyShift531(g);return true}
 function tfTick(g,dt){if(!g.tf){if(g.m.tf)tfInit(g);if(!g.tf)return}const T=g.tf,P=g.P;
@@ -92,8 +97,8 @@ function tfHazards(g,dt){const T=g.tf,P=g.P;if(!T.hz.length)return;for(const h o
 function tfGrade(g,pulse){const T=g.tf;if(!T)return;const f=TF_ERAS[T.era].filt;for(const id of['cv','v3']){const el=document.getElementById(id);if(!el)continue;
  if(pulse&&!reduceMotion&&!FXLOW){el.style.transition='none';el.style.filter=f+' brightness(1.12) saturate(1.2)';requestAnimationFrame(()=>{if(G!==g||g.tf!==T||TF_ERAS[T.era].filt!==f||!TF_DIRTY)return;el.style.transition='filter .55s ease-out';el.style.filter=f})}else{el.style.transition='';el.style.filter=f}}}
 function tfClear(){for(const id of['cv','v3']){const el=document.getElementById(id);if(el&&/hue-rotate\(6deg\)|sepia\(\.1\)/.test(el.style.filter)){el.style.transition='';el.style.filter=''}}const w=document.getElementById('tfw');if(w)w.hidden=true}
-function tfSnd(k){try{const c=A.ctx;if(!c||!S.set.sound)return;const t0=c.currentTime,out=c.createGain();out.connect(A.master);
-  const tone=(f0,f1,dur,type,vol,at)=>{const o=c.createOscillator(),gn=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t0+at);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t0+at+dur);gn.gain.setValueAtTime(.0001,t0+at);gn.gain.exponentialRampToValueAtTime(vol,t0+at+.03);gn.gain.exponentialRampToValueAtTime(.0001,t0+at+dur);o.connect(gn);gn.connect(out);o.start(t0+at);o.stop(t0+at+dur+.05)};
+function tfSnd(k){try{const c=A.ctx;if(!c||!S.set.sound)return;const t0=c.currentTime,out=c.createGain();let pending=0;out.connect(A.master);
+  const tone=(f0,f1,dur,type,vol,at)=>{const o=c.createOscillator(),gn=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t0+at);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t0+at+dur);gn.gain.setValueAtTime(.0001,t0+at);gn.gain.exponentialRampToValueAtTime(vol,t0+at+.03);gn.gain.exponentialRampToValueAtTime(.0001,t0+at+dur);o.connect(gn);gn.connect(out);pending++;o.onended=()=>{try{o.disconnect();gn.disconnect();if(--pending===0)out.disconnect()}catch(_){}};o.start(t0+at);o.stop(t0+at+dur+.05)};
   if(k==='charge'){for(let i=0;i<6;i++)tone(1800+i*140,1700+i*140,.05,'square',.05,i*.09);tone(220,880,.62,'sawtooth',.06,0);tone(330,1320,.62,'sine',.08,.02)}
   else if(k==='swap'){tone(1400,90,.75,'sine',.22,0);tone(700,60,.6,'triangle',.12,.02);tone(2600,1800,.3,'sine',.05,.05)}
   else if(k==='warn'){for(let i=0;i<3;i++)tone(440,415,.22,'square',.07,i*.42)}
@@ -102,15 +107,15 @@ function tfHudMake(){let w=document.getElementById('tfw');if(w)return w;w=docume
  const R=[..."XII I II III IV V VI VII VIII IX X XI".split(' ')].map((n,i)=>{const a=i/12*TAU-Math.PI/2;return`<text x="${(50+Math.cos(a)*33).toFixed(1)}" y="${(52.5+Math.sin(a)*33).toFixed(1)}">${n}</text>`}).join('');
  w.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bz" cx="50" cy="50" r="47"/><circle class="en" cx="50" cy="50" r="47" pathLength="100"/><circle class="fc" cx="50" cy="50" r="40"/><g class="nm">${R}</g><g class="hd"><line x1="50" y1="50" x2="50" y2="22"/><line class="m" x1="50" y1="50" x2="68" y2="50"/></g><circle class="pv" cx="50" cy="50" r="3.2"/></svg><span class="lb"></span><kbd>T</kbd>`;
  w.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(G)tfActivate(G,false)});w.addEventListener('click',e=>{if(e.detail===0&&G)tfActivate(G,false)});(document.body).appendChild(w);return w}
-function tfHud(g){const T=g.tf,w=tfHudMake();if(w.hidden!==(mode!=='play'))w.hidden=mode!=='play';const c=tfCost(g),ok=T.energy>=c&&T.cd<=0&&T.lock<=0&&T.t<0;
+function tfHud(g){const T=g.tf,w=tfHudMake();const hidden=mode!=='play'||g.winT>0||g.failT>0||g.P.hp<=0;if(w.hidden!==hidden)w.hidden=hidden;const c=tfCost(g),ok=T.energy>=c&&T.cd<=0&&T.lock<=0&&T.t<0;
  const k=T.t>=0?'go':ok?'rdy':'chg';if(w.dataset.k!==k)w.dataset.k=k;w.dataset.era=TF_ERAS[T.era].id;const pct=Math.round(T.energy/TF_CFG.max*100);if(w.dataset.p!==String(pct)){w.dataset.p=pct;w.style.setProperty('--en',pct)}
  const lb=tfEra531(g,T.era).yr+' → '+tfEra531(g,1-T.era).yr+' · '+(T.t>=0?'SHIFTING':T.lock>0?'LOCKED':T.cd>0?'WAIT':c===0?'FREE':T.energy<c?'CHARGING':c+' ENERGY');if(w.dataset.lb!==lb){w.dataset.lb=lb;w.querySelector('.lb').textContent=lb;w.setAttribute('aria-label','Time watch: '+lb+' (T)')}
  const pu=(T.pulse||0)>0;w.classList.toggle('pulse',pu);w.classList.toggle('warn',T.warnT>0);
  const hd=w.querySelector('.hd');const ang=T.t>=0&&!reduceMotion?Math.round(T.t/TF_CFG.dur*720):0;if(w.dataset.ang!==String(ang)){w.dataset.ang=ang;hd.style.transform=`rotate(${ang}deg)`}}
 /* ---------------- 2D board ---------------- */
 function tfDraw2D(g){const T=g.tf;if(!T)return;cx.save();const dr=(d,fill,stroke)=>{cx.save();cx.translate(d.x,d.y);cx.rotate(Math.atan2(d.s,d.c));cx.fillStyle=fill;cx.fillRect(-d.hw,-d.hd,d.hw*2,d.hd*2);if(stroke){cx.strokeStyle=stroke;cx.lineWidth=2;cx.strokeRect(-d.hw,-d.hd,d.hw*2,d.hd*2)}cx.restore()};
- for(const d of T.s.common)dr(d,'#b9a98a','#6a5c48');for(const d of T.s.era[T.era])dr(d,d.k==='laser'?'rgba(255,60,90,.85)':d.k==='pylon'?'#3ff0ff':d.k==='gate'?'#5a4a3a':'#8a6a44',d.k==='gate'?'#2a1e14':null);
- for(const h of T.hz){cx.strokeStyle='#c77dff';cx.globalAlpha=.4+.4*Math.min(1,h.t/h.warn);cx.lineWidth=3;cx.beginPath();cx.arc(h.x,h.y,h.r*Math.min(1,h.t/h.warn),0,TAU);cx.stroke()}cx.restore()}
+ for(const d of T.s.common)dr(d,'#b9a98a','#6a5c48');for(const d of T.s.era[T.era])dr(d,d.k==='laser'?'rgba(255,60,90,.85)':d.k==='pylon'?'#3ff0ff':d.k==='gate'?'#5a4a3a':d.k==='relay61'?'#62e6ff':d.k==='stone61'?'#b5a18a':'#8a6a44',d.k==='gate'?'#2a1e14':null);
+ for(const h of T.hz){cx.strokeStyle='#c77dff';cx.globalAlpha=.4+.4*Math.min(1,h.t/h.warn);cx.lineWidth=3;cx.beginPath();cx.arc(h.x,h.y,h.r*Math.min(1,h.t/h.warn),0,TAU);cx.stroke()}cx.restore();tf61Draw2D(g)}
 /* ---------------- 3D ---------------- */
 function tfTex(k){const C=tfTex.c||(tfTex.c={});if(C[k])return C[k];const c=document.createElement('canvas');c.width=c.height=k==='ring'||k==='glow'?256:128;const x=c.getContext('2d'),W=c.width;
  if(k==='ring'){const gr=x.createRadialGradient(W/2,W/2,W*.3,W/2,W/2,W/2);gr.addColorStop(0,'rgba(63,240,255,0)');gr.addColorStop(.7,'rgba(63,240,255,.55)');gr.addColorStop(.86,'rgba(255,215,120,1)');gr.addColorStop(1,'rgba(255,200,90,0)');x.fillStyle=gr;x.fillRect(0,0,W,W)}
@@ -124,8 +129,8 @@ function tfFlag(m,t,ph){const f=m.userData.flag,p=m.geometry.attributes.position
 function tfBuild(g){const T3=THREE,s=g.tf.s,K={anc:new T3.Group(),fut:new T3.Group(),com:new T3.Group(),flags:[],holo:[],beams:[],items:[]},M=colMats();
  const iron=v3S('#3a3632',{rough:.55,metal:.7}),bronze=v3S('#8a6a3a',{rough:.45,metal:.8}),metal=v3S('#5d6670',{rough:.32,metal:.85}),wood=v3S('#6a4a2c',{rough:.9});
  const neon=c=>new T3.MeshBasicMaterial({color:v3c(c),toneMapped:false}),glass=new T3.MeshStandardMaterial({color:v3c('#9fe8ff'),roughness:.08,metalness:.2,transparent:true,opacity:.28,emissive:v3c('#0a3a48'),depthWrite:false});
- const stC=tfTex.stC||(tfTex.stC=[]),stoneTx=tfTex.st||(tfTex.st=(()=>{const t=new T3.TextureLoader().load('assets/tex_stonewall.jpg',()=>{/* clones made before the image arrived must be re-uploaded */for(const c of stC){c.image=t.image;c.needsUpdate=true}});t.wrapS=t.wrapT=T3.RepeatWrapping;t.encoding=T3.sRGBEncoding;t.anisotropy=v3Aniso(8);return t})());
- const stoneM=(w,h)=>{const t=stoneTx.clone();stC.push(t);if(stoneTx.image&&stoneTx.image.complete&&stoneTx.image.naturalWidth)t.needsUpdate=true;t.repeat.set(Math.max(1,w/260),Math.max(1,h/260));return new T3.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:.65,color:v3c('#efe2c8'),roughness:.91,envMapIntensity:.28})};
+ const stC=tfTex.stC||(tfTex.stC=[]),stoneTx=tfTex.st||(tfTex.st=(()=>{const t=new T3.TextureLoader().load('assets/tex_stonewall.jpg',()=>{/* clones made before the image arrived must be re-uploaded */for(const c of stC){c.image=t.image;c.needsUpdate=true}stC.length=0},undefined,()=>{stC.length=0;tfTex.stFail=true});t.wrapS=t.wrapT=T3.RepeatWrapping;t.encoding=T3.sRGBEncoding;t.anisotropy=v3Aniso(8);return t})());
+ const stoneM=(w,h)=>{if(tfTex.stFail)return new T3.MeshStandardMaterial({color:v3c('#efe2c8'),roughness:.91,envMapIntensity:.28});const t=stoneTx.clone();if(stoneTx.image&&stoneTx.image.complete&&stoneTx.image.naturalWidth)t.needsUpdate=true;else stC.push(t);t.repeat.set(Math.max(1,w/260),Math.max(1,h/260));return new T3.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:.65,color:v3c('#efe2c8'),roughness:.91,envMapIntensity:.28})};
  const box=(grp,mat,w,h,d,x,y,z,ry)=>{const m=new T3.Mesh(v3Geo('box'),mat);m.scale.set(w,h,d);m.position.set(x,y+h/2,z);if(ry)m.rotation.y=ry;m.castShadow=h>20;m.receiveShadow=true;grp.add(m);return m};
  /* many small parts of one material become ONE instanced draw (a few calls per era instead of a hundred) */
  const inst=(grp,mat,L,shadow)=>{if(!L.length)return null;const im=new T3.InstancedMesh(v3Geo('box'),mat,L.length),o=new T3.Object3D();let cx=0,cz=0;L.forEach((q,i)=>{const[w,h,d,x,y,z,ry]=q;o.position.set(x,y+h/2,z);o.rotation.set(0,ry||0,0);o.scale.set(w,h,d);o.updateMatrix();im.setMatrixAt(i,o.matrix);cx+=x;cz+=z});
@@ -179,7 +184,7 @@ function tfBuild(g){const T3=THREE,s=g.tf.s,K={anc:new T3.Group(),fut:new T3.Gro
  /* every era prop remembers where it stands, so the wave can reveal the new era as it sweeps past */
  for(const[grp,e]of[[K.anc,0],[K.fut,1]])for(const c of grp.children){let x,z;if(c.userData.at){[x,z]=c.userData.at}else{c.updateMatrixWorld(true);const p=new T3.Vector3();c.getWorldPosition(p);x=p.x;z=p.z}K.items.push({o:c,e,x,z})}
  const root=new T3.Group();root.add(K.com,K.anc,K.fut);root.userData.K=K;return root}
-function v3TfFrame(g,get,DT,t){const T=g.tf;if(!T)return;if(T.s.regional){tfWatch(g,t);return}const root=get(T,()=>tfBuild(g)),K=root.userData.K,P=g.P,low=reduceMotion||FXLOW;
+function v3TfFrame(g,get,DT,t){const T=g.tf;if(!T)return;if(T.s.regional){tf61Render3D(g,get,t);tfWatch(g,t);return}const root=get(T,()=>tfBuild(g)),K=root.userData.K,P=g.P,low=reduceMotion||FXLOW;
  /* era props: the wave reveals the new era as it passes (instant with reduced motion) */
  const W=T.wave,wr=W&&!low?Math.pow(Math.min(1,W.t/1.1),.8)*5200:1e9;const prev=1-T.era,collapse=T.phase>=3;
  for(const it of K.items){let vis;if(it.e===T.era)vis=!W||hyp(it.x-W.x,it.z-W.y)<wr;else vis=!!(W&&hyp(it.x-W.x,it.z-W.y)>=wr);
@@ -221,15 +226,14 @@ if(window.__QA)window.__V75={bot:g=>{try{return omrIs(g)?omrBot(g):null}catch(e)
 /* 5.3: bounded temporal resource and mission-local era state. */
 function tfEnergy53(value,delta){return Math.max(0,Math.min(TF_CFG.max,(Number.isFinite(value)?value:0)+(Number.isFinite(delta)?delta:0)))}
 function tfCommit53(T,to){const from=T.era;T.hazardsByEra[from]=T.hz;T.hz=T.hazardsByEra[to];T.era=to;T.visits[to]++;T.successful++;T.lastShift={from,to,forced:T.forced};}
-function tfSnapshot53(g){const T=g&&g.tf;if(!T)return null;return {site:T.site,era:T.era,energy:T.energy,visits:T.visits.slice(),eraTime:T.eraTime.slice(),successful:T.successful,lastShift:T.lastShift?{...T.lastShift}:null,survey:T.survey?{...T.survey,seen:T.survey.seen.slice()}:null};}
+function tfSnapshot53(g){const T=g&&g.tf;if(!T)return null;return {site:T.site,era:T.era,energy:T.energy,visits:T.visits.slice(),eraTime:T.eraTime.slice(),successful:T.successful,lastShift:T.lastShift?{...T.lastShift}:null,revolution:T.revolution?{phase:T.revolution.relay?.phase??null,complete:!!T.revolution.relay?.complete,preview:T.revolution.preview,denied:T.revolution.denied}:null,survey:T.survey?{...T.survey,seen:T.survey.seen.slice()}:null};}
 window.ERABORN_TIME={snapshot:()=>tfSnapshot53(G)};
 
 if(typeof document!=='undefined'){
  document.addEventListener('keydown',e=>{if(e.code==='KeyY'&&!e.repeat&&tfFocus531(G))e.preventDefault()});
- const oldHud531=tfHud;tfHud=function(g){oldHud531(g);const q=g.tf.survey,w=document.getElementById('tfw');if(!q||!w)return;let b=document.getElementById('tfFocus531');if(!b){b=document.createElement('button');b.id='tfFocus531';b.type='button';b.textContent='TIME FOCUS';b.style.cssText='position:fixed;right:12px;top:35%;z-index:1000;padding:10px';b.addEventListener('click',()=>tfFocus531(G));document.body.appendChild(b)}b.hidden=mode!=='play'||!q.done||q.used;b.disabled=g.tf.energy<25||g.tf.t>=0};
+ const oldHud531=tfHud;tfHud=function(g){oldHud531(g);const q=g.tf.survey,w=document.getElementById('tfw');if(!w)return;let b=document.getElementById('tfFocus531');if(!q){if(b)b.hidden=true;return}if(!b){b=document.createElement('button');b.id='tfFocus531';b.type='button';b.textContent='TIME FOCUS';b.addEventListener('click',()=>tfFocus531(G));document.body.appendChild(b)}b.hidden=mode!=='play'||g.winT>0||g.failT>0||g.P.hp<=0||!q.done||q.used;b.disabled=g.tf.energy<25||g.tf.t>=0};
  const oldClear531=tfClear;tfClear=function(){oldClear531();const b=document.getElementById('tfFocus531');if(b)b.hidden=true};
  const oldPause531=pauseGame;pauseGame=function(){const r=oldPause531.apply(this,arguments);const b=document.getElementById('tfFocus531');if(b)b.hidden=true;return r};
 }
-goTitle();requestAnimationFrame(frame);
-/* 5.7.3: the game closure now closes in 53-iife-close.js, so sections 45-52 can reach game functions */
+/* Bootstrap is owned by game.js, after every module is initialized. */
 

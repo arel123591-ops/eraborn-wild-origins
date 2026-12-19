@@ -1,0 +1,82 @@
+=== RUN 1 ===
+sa2 relay: placed
+af5 relay: placed
+as1 relay: placed
+m3 relay: placed
+eu1 relay: placed
+oc2 relay: placed
+an1 relay: placed
+PASS 6.1 assembled runtime: private module scope, actual level generation, 7 regional relays through both eras, persistent archive, prior-world tick and non-temporal reset; no recorded game errors
+PASS 6.2 assembled runtime: deploy, actual stage advancement, pause/resume, real time-watch shift, setting and hub cleanup; no recorded runtime errors
+PASS 6.2 story playback: actual intro cutscene and procedural camera fallback across 8 frames
+PASS 6.3 actual assembled perception: real rock LOS, activation, re-occlusion, bounded rays and no hidden player coordinate
+PASS 6.3 boss hammer: 6 states; peak support 6; phase 2; finite simulation
+PASS 6.3 boss crab: 5 states; peak support 4; phase 2; finite simulation
+PASS 6.3 boss vex: 4 states; peak support 3; phase 2; finite simulation
+PASS 6.3 boss koko: 4 states; peak support 2; phase 2; finite simulation
+PASS 6.3 boss crown: 3 states; peak support 6; phase 2; finite simulation
+PASS 6.3 assembled runtime: five boss types, original phase/temporal behavior, support bounds, perception and no recorded game errors
+PASS 6.5 actual generated missions: 38 cover props across 12 levels; 23 protected special/temporal levels unchanged
+PASS 6.5 actual assembled bullets: partial damage, solid cover, destruction/LOS invalidation, grenade, no rewards or objective mutation, fragment expiration, replay and 2D frame
+6.6 operation c1
+6.6 operation c3
+6.6 operation c5
+6.6 no safe route: m1 skipped
+6.6 operation m3 (temporal)
+6.6 operation m4
+6.6 operation m6
+6.6 operation sa2 (temporal)
+6.6 no safe route: af5 skipped
+6.6 no safe route: af2 skipped
+6.6 operation eu1 (temporal)
+6.6 operation as1 (temporal)
+6.6 operation oc1
+6.6 operation an1 (temporal)
+6.6 operation an2
+PASS 6.6 generated campaign: 12/15 eligible maps placed; 21 protected missions skipped; bounded probes and clear routes
+PASS 6.6 escort: actual tactical gate, route traversal, threat stop/resume, capped heal, unchanged objectives/economy, victory-only idempotent archive
+PASS 6.6 evidence: ordered hold interactions, leaving resets progress, transmission, at most two nonboss disruptions without damage, second outcome on replay
+PASS 6.6 actual time travel: active operation pauses across eras, hold resets, route returns, abandonment prevents archive
+PASS 6.6 failure path: firing resets hold, actual mission failure does not persist an outcome, impossible layout skips at 40 probes
+PASS 6.6 static radar cache invalidation after real cover destruction and no game errors
+=== RUN 2 ===
+sa2 relay: placed
+af5 relay: placed
+as1 relay: placed
+m3 relay: placed
+eu1 relay: placed
+oc2 relay: placed
+an1 relay: placed
+PASS 6.1 assembled runtime: private module scope, actual level generation, 7 regional relays through both eras, persistent archive, prior-world tick and non-temporal reset; no recorded game errors
+PASS 6.2 assembled runtime: deploy, actual stage advancement, pause/resume, real time-watch shift, setting and hub cleanup; no recorded runtime errors
+PASS 6.2 story playback: actual intro cutscene and procedural camera fallback across 8 frames
+PASS 6.3 actual assembled perception: real rock LOS, activation, re-occlusion, bounded rays and no hidden player coordinate
+PASS 6.3 boss hammer: 6 states; peak support 6; phase 2; finite simulation
+PASS 6.3 boss crab: 5 states; peak support 4; phase 2; finite simulation
+PASS 6.3 boss vex: 4 states; peak support 3; phase 2; finite simulation
+PASS 6.3 boss koko: 4 states; peak support 2; phase 2; finite simulation
+PASS 6.3 boss crown: 3 states; peak support 6; phase 2; finite simulation
+PASS 6.3 assembled runtime: five boss types, original phase/temporal behavior, support bounds, perception and no recorded game errors
+PASS 6.5 actual generated missions: 41 cover props across 12 levels; 23 protected special/temporal levels unchanged
+PASS 6.5 actual assembled bullets: partial damage, solid cover, destruction/LOS invalidation, grenade, no rewards or objective mutation, fragment expiration, replay and 2D frame
+6.6 operation c1
+6.6 operation c3
+6.6 operation c5
+6.6 no safe route: m1 skipped
+6.6 operation m3 (temporal)
+6.6 operation m4
+6.6 operation m6
+6.6 operation sa2 (temporal)
+6.6 no safe route: af5 skipped
+6.6 no safe route: af2 skipped
+6.6 operation eu1 (temporal)
+6.6 operation as1 (temporal)
+6.6 operation oc1
+6.6 operation an1 (temporal)
+6.6 operation an2
+PASS 6.6 generated campaign: 12/15 eligible maps placed; 21 protected missions skipped; bounded probes and clear routes
+PASS 6.6 escort: actual tactical gate, route traversal, threat stop/resume, capped heal, unchanged objectives/economy, victory-only idempotent archive
+PASS 6.6 evidence: ordered hold interactions, leaving resets progress, transmission, at most two nonboss disruptions without damage, second outcome on replay
+PASS 6.6 actual time travel: active operation pauses across eras, hold resets, route returns, abandonment prevents archive
+PASS 6.6 failure path: firing resets hold, actual mission failure does not persist an outcome, impossible layout skips at 40 probes
+PASS 6.6 static radar cache invalidation after real cover destruction and no game errors

@@ -12,13 +12,13 @@ function v3WaterTex(){if(V3.wt)return V3.wt;const N=256,c=document.createElement
  for(let k=0;k<N*N;k++){const o=k*4;im.data[o]=128+dx[k]/md*127;im.data[o+1]=128+dy[k]/md*127;im.data[o+2]=128+hx[k]/mh*127;im.data[o+3]=255}
  x.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=v3Aniso(4);return V3.wt=t}
 function v3WaterMat(o){const T=THREE;o=o||{};const m=new T.MeshStandardMaterial({color:0xffffff,roughness:o.rough??.06,metalness:0,envMapIntensity:o.env??1,transparent:true,opacity:1,side:o.side||T.FrontSide});
- const U={uT:LIFE.u.uT,uWt:{value:v3WaterTex()},uDeep:{value:v3c(o.deep||'#1d5c7a')},uShal:{value:v3c(o.shal||'#3fa6b5')},uFoamC:{value:v3c(o.foamCol||'#e9e6dc')},
+ const U={uT:LIFE.u.uT,uV64:VIS64.strength,uWt:{value:v3WaterTex()},uDeep:{value:v3c(o.deep||'#1d5c7a')},uShal:{value:v3c(o.shal||'#3fa6b5')},uFoamC:{value:v3c(o.foamCol||'#e9e6dc')},
   uP:{value:new T.Vector4(o.foam??.7,o.streak??0,o.alpha??.95,o.alphaEdge??.55)},uQ:{value:new T.Vector4(o.scale||1,o.speed??1,o.str??1,o.swell??1)},uHor:{value:new T.Vector4(...v3c(o.hor||'#000').toArray(),o.hor?1:0)},uR:{value:new T.Vector4(o.cau??.35,o.fres??.9,o.glint??1,o.edgePow||1)}};
  m.userData.water=U;
  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aFlow;attribute float aEdge;varying vec2 vWP;varying vec2 vFl;varying float vEdge;')
    .replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.)).xz;vFl=aFlow;vEdge=aEdge;');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT;uniform sampler2D uWt;uniform vec3 uDeep,uShal,uFoamC;uniform vec4 uP,uQ,uHor,uR;varying vec2 vWP;varying vec2 vFl;varying float vEdge;')
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT,uV64;uniform sampler2D uWt;uniform vec3 uDeep,uShal,uFoamC;uniform vec4 uP,uQ,uHor,uR;varying vec2 vWP;varying vec2 vFl;varying float vEdge;')
    .replace('#include <color_fragment>',`#include <color_fragment>
  float wRun=length(vFl);vec2 wF=wRun>.01?vFl/wRun:vec2(.8,.6);vec2 wP=vec2(wF.y,-wF.x);float wSp=(wRun>.01?1.:.3)*uQ.y;
  vec2 wq=vec2(dot(vWP,wF),dot(vWP,wP))*uQ.x;
@@ -26,21 +26,22 @@ function v3WaterMat(o){const T=THREE;o=o||{};const m=new T.MeshStandardMaterial(
  vec4 w2=texture2D(uWt,wq.yx*vec2(.0105,.0083)+vec2(uT*.013,-uT*.086*wSp));
  vec4 w3=texture2D(uWt,vWP*uQ.x*.0011+vec2(uT*.0045,uT*.0031));
  vec4 w4=texture2D(uWt,wq*.031+vec2(uT*.11,-uT*.075));
- vec2 wD=((w1.xy-.5)*.75+(w2.xy-.5)*.5)*uQ.z+(w3.xy-.5)*.55*uQ.w+(w4.xy-.5)*.32*uR.z;
+ float wFar64=0.;if(uV64>0.)wFar64=smoothstep(220.,1500.,length(vViewPosition))*uV64;
+ vec2 wD=((w1.xy-.5)*.75+(w2.xy-.5)*.5*(1.-wFar64*.6))*uQ.z+(w3.xy-.5)*.55*uQ.w+(w4.xy-.5)*.32*uR.z*(1.-wFar64*.92);
  float wE=pow(clamp(vEdge,0.,1.),uR.w);
  float wFoam=smoothstep(.86,.99,wE)*smoothstep(.56,.74,w1.z*.62+w2.z*.55-.04+(wE-.9)*.7)*uP.x;
  wFoam+=smoothstep(.72,.80,texture2D(uWt,vec2(wq.x*.0016-uT*.034*wSp,wq.y*.018)).z)*uP.y*(1.-wE);
  wFoam=clamp(wFoam,0.,1.);
  vec3 wC=mix(uShal,uDeep,smoothstep(.0,.8,1.-wE))*(.92+.16*w3.z);
- float wCa=pow(1.-abs(w2.z*2.-1.),7.)+pow(1.-abs(w1.z*2.-1.),9.)*.7;wC+=uShal*wCa*uR.x*smoothstep(.35,.9,wE)*(1.-smoothstep(.97,1.04,wE));
+ float wCa=pow(1.-abs(w2.z*2.-1.),7.)+pow(1.-abs(w1.z*2.-1.),9.)*.7;wC+=uShal*wCa*uR.x*(1.-wFar64*.7)*smoothstep(.35,.9,wE)*(1.-smoothstep(.97,1.04,wE));
  diffuseColor.rgb=mix(wC,uFoamC,wFoam);
  diffuseColor.a=mix(mix(uP.z,uP.w,smoothstep(.72,1.,wE)),.97,wFoam);`)
-   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.82,wFoam);')
-   .replace('#include <tonemapping_fragment>','{float wFr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);gl_FragColor.a=mix(gl_FragColor.a*(1.-uR.y*.35*(1.-wFr)),1.,wFr*uR.y);}\n#include <tonemapping_fragment>')
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,max(roughnessFactor,.19),wFar64),.82,wFoam);')
+   .replace('#include <tonemapping_fragment>','{float wFacing=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);float wFr=pow(wFacing,3.);if(uV64>0.)wFr=mix(wFr,.02+.98*pow(wFacing,5.),uV64);gl_FragColor.a=mix(gl_FragColor.a*(1.-uR.y*.35*(1.-wFr)),1.,wFr*uR.y);}\n#include <tonemapping_fragment>')
    .replace('#include <lights_fragment_maps>','#include <lights_fragment_maps>\n#if defined(RE_IndirectSpecular)\n{vec3 wR=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);radiance=mix(radiance,uHor.rgb*(.75+.5*w3.z),uHor.a*(1.-smoothstep(.05,.42,wR.y)));}\n#endif')
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  {vec2 wW=(wD.x*wF+wD.y*wP)*(1.-wFoam*.6);normal=normalize((viewMatrix*vec4(normalize(vec3(-wW.x,1.,-wW.y)),0.)).xyz);}`)};
- m.customProgramCacheKey=()=>'water68';return m}
+ m.customProgramCacheKey=()=>'water64';return m}
 /* rectangle of water; shore: which edges meet land ('top' = smaller z, 'bottom', 'z' = both z edges, 'all'); flow: [x,z] for a current */
 function v3WaterGeo(w,h,shore,flow){const T=THREE,sx=shore==='all'?2:1,sz=shore==='z'||shore==='all'?2:1,geo=new T.PlaneGeometry(w,h,sx,sz),n=geo.attributes.position.count,E=new Float32Array(n),F=new Float32Array(n*2);
  for(let i=0;i<n;i++){const u=geo.attributes.uv.getX(i),v=geo.attributes.uv.getY(i);/* uv.y = 1 at local +y = world top (smaller z) after the -90 deg tilt */

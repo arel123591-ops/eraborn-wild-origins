@@ -75,4 +75,22 @@
 
 /* @include sections/51-world-detail.js */
 
-/* @include sections/53-iife-close.js */
+/* @include sections/53-living-world.js */
+
+/* @include sections/54-time-revolution.js */
+
+/* @include sections/55-cinematic.js */
+
+/* @include sections/56-intelligence.js */
+
+/* @include sections/57-visual-realism.js */
+
+/* @include sections/58-physics-destruction.js */
+
+/* @include sections/59-story-operations.js */
+
+/* @include sections/60-character-motion.js */
+
+/* All modules must share this private engine scope. */
+goTitle();requestAnimationFrame(frame);
+})();

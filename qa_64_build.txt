@@ -1,0 +1,8 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> eraborn-wild-origins@6.4.0 build
+> python3 tools/build_web.py && python3 tools/package_web_39.py
+
+Build reproducibility OK
+Web payload staged in dist; native signing and store submission not included.
+Build reproducibility OK

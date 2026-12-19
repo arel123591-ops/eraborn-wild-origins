@@ -1,0 +1,17 @@
+# ERABORN 6.3.0 — Advanced Enemy & Boss Intelligence
+Base: 6.2.0 Cinematic Experience (verified SHA-256). Release date: 2026-12-19.
+
+## Implemented
+- New mission-local perception scheduler for troopers, drones, eels, turrets, sentinels and shield nodes. Existing line-of-sight geometry is sampled on a staggered schedule, with a maximum of 10 scheduled checks per update. Round-robin reservations prevent early roster entries from starving later entries under load. Positively cached visibility expires on long deferral; range, death, stun, active era, or replaced deck geometry invalidate awareness.
+- Robot notice, active, search and idle states. Short reaction time before directed projectile patterns, finite memory of last observation, no live hidden-player coordinates from mere alert. Existing collision damage is preserved. Static objective nodes and traps retain their base roles; direct shots from managed shield nodes now use the same awareness.
+- Troopers retain existing patrol/search/cover framework, but lose sight and return to search even without crouching, use the last sampled observation for their ordinary arcade shots, and do not propagate alert solely from an unverified squad alert. Old cover/search targets are cleared on timeline geometry changes. Stun clears stale visibility.
+- Boss phase-two transition is owned by each boss and resets for a new stage boss. Reward and phase thresholds unchanged. Phase support units are tagged in memory; concurrent support cap 5/6/7 according to existing difficulty, also respecting a 22-mobile-enemy population ceiling for new support. Unsafe or occupied positions are skipped rather than forcing spawn locations. Ordinary mission and wave reinforcement rules are unchanged.
+- Ram: existing wind/energy wave rotation, a stable final telegraph direction, existing lane adjustment before direction lock, blocked wind-up cancellation, and correct daze trigger based on pre-collision speed.
+- Siege Walker: complete, non-repeating cycles of the three existing animations, with distance-sensitive selection of a movement beat when available.
+- Vex: visible first-volley tell, one planned cloak destination, revalidation of the same destination against current world and player position; no untelegraphed substitute relocation.
+- Koko: separates ordinary wind/strafe from active temporal warning/shift, stable final wind-up, obstacle cancellation and a short recovery window; normal fire/ring suppressed during that window. Original forced transitions, energy, desync damage and time rifts remain owned by the 6.1 time system.
+- Thunderhead: original node count, shield cycle and 9.5-second exposure retained, with a brief readable opening beat.
+- Existing boss HUD gains context-aware wave/volley, reposition, temporal and recovery messages. Existing F8 diagnostics includes budget/peak/deferred perception counters. No external AI service, machine learning, new assets, added timers or persistent save fields.
+
+## Balance and compatibility
+This is rule-based arcade AI, not machine learning or a new campaign. Standard mission combat and arena bosses share the changed engine; sniper/hunt and mini-games use their existing separate systems. Weapon damage, HP definitions, XP and payout tables are unchanged; bounded support and reduced hidden-target tracking may change encounter difficulty and the frequency of support-derived rewards. Real device-level balance and performance still require playtesting. All 6.2 cinematic and 6.1 time-watch systems are retained.

@@ -1,0 +1,16 @@
+EGL 1.5 | OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1 | llvmpipe (LLVM 19.1.7, 256 bits)
+PASS 6.4: 7001 checks — quality/battery/DRS gates, biome/weather/interior, setting, mission isolation, real Three r128 material hooks, cache keys, shader composition and no extra texture reads
+PASS GLES compile+link: ground
+PASS GLES compile+link: rock
+PASS GLES compile+link: photographic_ground
+PASS GLES compile+link: photographic_instanced_architecture
+PASS GLES compile+link: city_masonry
+PASS GLES compile+link: interior
+PASS GLES compile+link: character
+PASS GLES compile+link: water
+PASS GLES compile+link: water_environment
+PASS GLES compile+link: fused_post
+PASS GLES compile+link: legacy_post
+PASS 11 representative shader pairs (not rendered gameplay)
+PASS actual GLES pixel readback: disabled grade matches legacy exactly; active grade changes RGB and preserves alpha
+Shader exit: 0

@@ -1,0 +1,38 @@
+{
+  "version": "6.3.0",
+  "base_version": "6.2.0",
+  "base_archive_sha256": "f8569a0fd3c7ab5263dd0d6ac7b71df5ceccbe4f10f8167944a0bcc30dec0151",
+  "original_files": 496,
+  "unchanged_originals": 482,
+  "modified_originals": 14,
+  "missing_originals": 0,
+  "unchanged_assets": 291,
+  "modified_files": [
+    "ERABORN-Wild-Origins/README.md",
+    "ERABORN-Wild-Origins/index.html",
+    "ERABORN-Wild-Origins/package.json",
+    "ERABORN-Wild-Origins/src/game.js",
+    "ERABORN-Wild-Origins/src/sections/10-game-state.js",
+    "ERABORN-Wild-Origins/src/sections/13-enemies.js",
+    "ERABORN-Wild-Origins/src/sections/14-main-update.js",
+    "ERABORN-Wild-Origins/src/sections/24-hud.js",
+    "ERABORN-Wild-Origins/src/sections/30-3d-view-first-person-third-person.js",
+    "ERABORN-Wild-Origins/src/sections/46-diagnostics.js",
+    "ERABORN-Wild-Origins/src/sections/48-beta.js",
+    "ERABORN-Wild-Origins/tools/test_bootstrap_61.js",
+    "ERABORN-Wild-Origins/tools/test_combat_59.js",
+    "ERABORN-Wild-Origins/tools/test_release_39.py"
+  ],
+  "added_files": [
+    "ERABORN-Wild-Origins/PACKAGE_6.3.json",
+    "ERABORN-Wild-Origins/QA_6.3.md",
+    "ERABORN-Wild-Origins/RELEASE_6.3.md",
+    "ERABORN-Wild-Origins/qa_63_browser.txt",
+    "ERABORN-Wild-Origins/qa_63_build.txt",
+    "ERABORN-Wild-Origins/qa_63_preflight.txt",
+    "ERABORN-Wild-Origins/qa_63_results.txt",
+    "ERABORN-Wild-Origins/src/sections/56-intelligence.js",
+    "ERABORN-Wild-Origins/tools/test_intelligence_63.js"
+  ],
+  "update_note": "Extract exact 6.2.0 full archive first, then overlay update onto parent holding ERABORN-Wild-Origins. Replace matching files, no deletions. Full archive contains complete project."
+}

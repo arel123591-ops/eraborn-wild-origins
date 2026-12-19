@@ -562,3 +562,14 @@ body.cine #cineName{opacity:1;transform:none}#cineName b{display:block;font-fami
 /* v50 fix: left-handed touch layout mirrors the 3D health/ammo readouts too, so the health block no longer sits under the HIDE button (portrait) */
 body.lefty #hud.h3d.tch #h3hp{left:auto;right:calc(22px + var(--sar));align-items:flex-end}
 body.lefty #hud.h3d.tch #h3am{right:auto;left:calc(204px + var(--sal));text-align:left}body.lefty #hud.h3d.tch #h3am .v{justify-content:flex-start}
+
+/* 5.9 combat state feedback: compact, in existing boss bar; no new render layer. */
+#bossCue59{align-self:center;text-align:center;max-width:100%;font-family:var(--f-display);font-size:clamp(.58rem,1.6vw,.74rem);letter-spacing:.08em;line-height:1.25;font-weight:700;color:#ffe5aa;background:rgba(9,15,21,.86);border:1px solid rgba(255,205,115,.38);padding:2px 7px;border-radius:3px;white-space:normal}
+#bossCue59[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){#hitm.on,#hitm.kill{animation:hitm59fade .24s linear}@keyframes hitm59fade{0%{opacity:1}100%{opacity:0}}}
+
+/* 6.0: one compact, non-interactive status line; wrap tactical tabs on small screens. */
+#living60{font-size:clamp(10px,1.6vw,13px);line-height:1.25;color:#adfce0;text-shadow:0 1px 3px #000;background:rgba(3,22,24,.76);border-left:2px solid #83f4ce;padding:3px 6px;align-self:flex-start;max-width:100%;overflow-wrap:anywhere;pointer-events:none}
+#living60[hidden]{display:none}
+#tac .tacTabs{flex-wrap:wrap}
+#tac .tacTab{min-width:0;letter-spacing:.03em}

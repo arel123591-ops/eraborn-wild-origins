@@ -88,13 +88,13 @@ const CPL_MV={lab:[.3,-.2],command:[-.4,.1],camp:[.25,.15],forest:[-.2,-.3],cany
 function cutPlate(o,t){const im=CPL.bg[o.bg];if(!cplOk(im))return false;if(!im._seen)im._seen=performance.now();
  cx.setTransform(DPR,0,0,DPR,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';cx.fillStyle='#000';cx.fillRect(0,0,W,H);
  const iw=im.naturalWidth,ih=im.naturalHeight,mv=CPL_MV[o.bg]||[0,0],port=H>W*1.1;
- const kb=Math.min(t,24),zoom=1.06+kb*.0045+(o.close?Math.min(t*.012,.16):0)+(o.alarm?Math.sin(t*14)*.002:0);
+ const shot=cine62Plate(o,t),kb=shot.travel,zoom=shot.zoom;
  const sc=Math.max(W/iw,H/ih)*zoom,dw=iw*sc,dh=ih*sc;
  /* on portrait phones keep the subject (left-centre of the frame) in view */
  const fx=port?({lab:.5,command:.32,camp:.3,forest:.76,canyon:.22,snow:.45,tfort:.3,core:.62,dawn:.4}[o.bg]??.45):.5;
  const ex=(dw-W),ey=(dh-H);let x=-ex*fx-mv[0]*kb*W*.0028,y=-ey*.5-mv[1]*kb*H*.0028;x=Math.min(0,Math.max(-ex,x));y=Math.min(0,Math.max(-ey,y));
  cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(im,x,y,dw,dh);
- cplFx(o,t);
+ if(!reduceMotion)cplFx(o,t);
  const fin=Math.min(1,(performance.now()-im._seen)/700,t*1.8);if(fin<1){cx.fillStyle=`rgba(0,0,0,${1-fin})`;cx.fillRect(0,0,W,H)}
  return true}
 function cplFx(o,t){const b=o.bg,m=Math.min(W,H)/900;cx.save();
@@ -117,7 +117,7 @@ function cplFx(o,t){const b=o.bg,m=Math.min(W,H)/900;cx.save();
  const gr=cx.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgba(0,0,0,.35)');gr.addColorStop(.35,'rgba(0,0,0,0)');gr.addColorStop(.6,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');cx.fillStyle=gr;cx.fillRect(0,0,W,H)}
 function drawScene(sh,t){const o=sh||{},bg=o.bg;cx.setTransform(DPR,0,0,DPR,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
  const plated=cutPlate(o,t);if(!plated){
-const port=H>W*1.1,s=(port?Math.max(W/1000,H/1750):Math.max(W/1600,H/900))*(1.02+Math.min(t,12)*.006);cx.translate(W/2,H/2-H*(port?.1:.07));cx.scale(s,s);cx.translate(Math.sin(t*.15)*14,0);
+const port=H>W*1.1,s=(port?Math.max(W/1000,H/1750):Math.max(W/1600,H/900))*(reduceMotion?1.02:mode==='cut'&&cine62Enabled()?cine62Plate(o,t).zoom:1.02+Math.min(t,12)*.006);cx.translate(W/2,H/2-H*(port?.1:.07));cx.scale(s,s);cx.translate(reduceMotion?0:Math.sin(t*.15)*14,0);
  if(landScene(bg,t,o)){}else switch(bg){
   case'lab':{cx.fillStyle='#0b1a20';cx.fillRect(-1200,-700,2400,1400);cx.fillStyle='#132a33';for(let i=-3;i<=3;i++)cx.fillRect(i*240-6,-700,12,1400);cx.fillStyle='#0f2028';cx.fillRect(-1200,-420,2400,40);cx.fillRect(-1200,250,2400,500);
    cx.fillStyle='#e8b52c';for(let x=-1200;x<1200;x+=60){cx.beginPath();cx.moveTo(x,250);cx.lineTo(x+30,250);cx.lineTo(x+10,270);cx.lineTo(x-20,270);cx.fill()}

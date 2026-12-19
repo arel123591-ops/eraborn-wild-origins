@@ -1,0 +1,1 @@
+BLOCKED: npm run test:browser exit 1. Playwright could not launch Chromium because its headless executable is not installed. No live gameplay or FPS data was obtained.

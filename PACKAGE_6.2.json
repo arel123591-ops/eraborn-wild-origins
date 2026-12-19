@@ -1,0 +1,41 @@
+{
+  "version": "6.2.0",
+  "base_version": "6.1.0",
+  "base_archive_sha256": "faaf60974551492b5f93eebce388ab05bc357bbaca31db4a0e1d591f22bbce17",
+  "original_files": 486,
+  "unchanged_originals": 470,
+  "modified_originals": 16,
+  "missing_originals": 0,
+  "unchanged_assets": 291,
+  "modified_files": [
+    "ERABORN-Wild-Origins/README.md",
+    "ERABORN-Wild-Origins/index.html",
+    "ERABORN-Wild-Origins/package.json",
+    "ERABORN-Wild-Origins/src/game.js",
+    "ERABORN-Wild-Origins/src/index.template.html",
+    "ERABORN-Wild-Origins/src/sections/05-save.js",
+    "ERABORN-Wild-Origins/src/sections/06-audio.js",
+    "ERABORN-Wild-Origins/src/sections/18-landmarks.js",
+    "ERABORN-Wild-Origins/src/sections/22-story-mode.js",
+    "ERABORN-Wild-Origins/src/sections/29-v76-home-screen-cinematic-key-art.js",
+    "ERABORN-Wild-Origins/src/sections/30-3d-view-first-person-third-person.js",
+    "ERABORN-Wild-Origins/src/sections/41-loop.js",
+    "ERABORN-Wild-Origins/src/sections/46-diagnostics.js",
+    "ERABORN-Wild-Origins/src/sections/48-beta.js",
+    "ERABORN-Wild-Origins/tools/test_bootstrap_61.js",
+    "ERABORN-Wild-Origins/tools/test_release_39.py"
+  ],
+  "added_files": [
+    "ERABORN-Wild-Origins/PACKAGE_6.2.json",
+    "ERABORN-Wild-Origins/QA_6.2.md",
+    "ERABORN-Wild-Origins/RELEASE_6.2.md",
+    "ERABORN-Wild-Origins/qa_62_browser.txt",
+    "ERABORN-Wild-Origins/qa_62_build.txt",
+    "ERABORN-Wild-Origins/qa_62_preflight.txt",
+    "ERABORN-Wild-Origins/qa_62_results.txt",
+    "ERABORN-Wild-Origins/src/sections/55-cinematic.js",
+    "ERABORN-Wild-Origins/src/styles/cinematic-6.2.css",
+    "ERABORN-Wild-Origins/tools/test_cinematic_62.js"
+  ],
+  "update_note": "Unzip the exact 6.1.0 full archive first, then overlay this update onto the parent holding ERABORN-Wild-Origins. Replace matching files; no deletions. Full archive contains the complete project."
+}
