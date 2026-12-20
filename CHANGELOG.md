@@ -2,6 +2,19 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 7.0.0 — Sniper Ops: enemy sniper teams and CAMO SCAN (2026-12-20)
+
+- **Enemy sniper teams.** Every Sniper Ops city now hides Iron Fang counter-snipers on the rooftops facing the perch: 1 in Havana and Marseille, 2 in Istanbul, Cairo and Mumbai, 3 in Hong Kong and Buenos Aires, 4 in Berlin.
+  - They wear ghillie camouflage and carry no rank tags.
+  - Each one waits, then aims. A scope glint flashes on his rooftop for 2–3.5 s; he then fires for 24 damage, scaled by difficulty.
+  - When a sniper outside the scope is aiming, a red arrow on the scope ring points to him.
+  - New objective: "Find and eliminate the enemy snipers". Each kill pays a $12,000 bounty and also counts as a marked target.
+- **CAMO SCAN (thermal).** Press C, or the SCAN button on touch screens.
+  - The scope turns cold blue and every enemy glows as a heat signature. Enemies behind walls show as a dashed, fainter signature.
+  - Snipers seen in thermal, or given away by their glint or muzzle flash, keep an "ENEMY SNIPER" tag.
+  - The battery lasts about 6 s, recharges in about 12 s and can be switched on again from 30%.
+- Rooftop hits use the target's real height for the scope ray and the wall check.
+
 ## 6.9.0 — temporal distortion (2026-12-20)
 
 - **Time jumps get a screen-space signature.** One extra post pass, `src/sections/61-temporal-fx.js`, is enabled only while a jump charges and its wave spreads:

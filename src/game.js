@@ -91,6 +91,7 @@
 
 /* @include sections/60-character-motion.js */
 /* @include sections/61-temporal-fx.js */
+/* @include sections/62-sniper-recon.js */
 
 /* All modules must share this private engine scope. */
 goTitle();requestAnimationFrame(frame);

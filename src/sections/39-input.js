@@ -1,7 +1,7 @@
 /* ================= input ================= */
 window.addEventListener('keydown',e=>{if(mode==='cut'){if(['Space','Enter','ArrowRight','KeyF'].includes(e.code)){e.preventDefault();if(!e.repeat)cutAdvance()}if(e.code==='Escape')skipCut();return}if(mode==='play'&&['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
  if(e.repeat){I.keys[e.code]=true;return}I.keys[e.code]=true;
- if(mode==='play'&&G&&G.snipe){if(e.code==='KeyF'||e.code==='KeyJ'||e.code==='Enter')snipeFire();if(e.code==='Escape'||e.code==='KeyP')pauseGame();if(e.code==='Space')e.preventDefault()}
+ if(mode==='play'&&G&&G.snipe){if(e.code==='KeyF'||e.code==='KeyJ'||e.code==='Enter')snipeFire();if(e.code==='KeyC')thermToggle();if(e.code==='Escape'||e.code==='KeyP')pauseGame();if(e.code==='Space')e.preventDefault()}
  else if(mode==='play'&&G&&G.mini){if(e.code==='Escape'||e.code==='KeyP')pauseGame()}
  else if(mode==='play'){if(e.code==='KeyV')cycleView();if(e.code==='KeyR')toggleRifle();{const dm=/^Digit([1-9])$/.exec(e.code);if(dm)selectWeapon(WORDER[+dm[1]-1])}if(e.code==='Space')doJump();if(e.code==='ShiftLeft'||e.code==='ShiftRight')doDash();if(e.code==='KeyC')toggleCrouch();if(e.code==='KeyE')doSonar();if(e.code==='KeyQ')doFrenzy();if(e.code==='KeyG')doHook();if(e.code==='KeyX')doDive();if(e.code==='KeyT'&&G&&G.tf)tfActivate(G,false);if(e.code==='KeyM'||e.code==='Tab'){e.preventDefault();openTac()}if(e.code==='Escape'||e.code==='KeyP')pauseGame()}
  else if(mode==='pause'&&(e.code==='Escape'||e.code==='KeyP'||((e.code==='KeyM'||e.code==='Tab')&&!$('#tac').hidden))){e.preventDefault();resume()}});
@@ -36,7 +36,7 @@ holdBtn('#tDash',doDash);holdBtn('#tDive',doDive);holdBtn('#tJump',doJump);holdB
 
 
 holdBtn('#tSnipe',toggleRifle);holdBtn('#tReload',doReload);$('#tReload').addEventListener('animationend',e=>{if(e.target===e.currentTarget)e.currentTarget.classList.remove('done')});
-holdBtn('#sFire',snipeFire);holdBtn('#sSteady',()=>{I.steady=true},()=>{I.steady=false});
+holdBtn('#sFire',snipeFire);holdBtn('#sScan',thermToggle);holdBtn('#sSteady',()=>{I.steady=true},()=>{I.steady=false});
 {const z=$('#sZone');let id=null,lx0=0,ly0=0;
  INPUT_RESET.push(()=>{id=null});z.addEventListener('pointerdown',e=>{if(mode!=='play'||!G||!G.snipe)return;e.preventDefault();A.resume();id=e.pointerId;lx0=e.clientX;ly0=e.clientY;try{z.setPointerCapture(id)}catch(_){}});
  z.addEventListener('pointermove',e=>{if(e.pointerId!==id||!G||!G.snipe)return;G.scope.x+=(e.clientX-lx0)*1.25;G.scope.y+=(e.clientY-ly0)*1.25;lx0=e.clientX;ly0=e.clientY});

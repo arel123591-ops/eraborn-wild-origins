@@ -49,7 +49,7 @@ function snSetup(g,m){const dm=DIFF[S.set.diff].hp,st=snStreets(g),{xs,ys}=st;
  const left=cx0>g.L.w/2;g.ext={x:left?70:g.L.w-70,y:cy0,r:70,label:'ESCAPE JEEP'};
  Object.assign(g,{perchY:Math.max(...g.L.urb.bld.map(b=>b.fl))*U_FL+760,perchZ:260,cashE:0,chain:0,bestChain:0,lastRank:-1,byRank:{},introD:3.4,introT:reduceMotion?.01:3.4});
  {const nx=xs.reduce((a,b)=>Math.abs(b-g.L.w/2)<Math.abs(a-g.L.w/2)?b:a);g.cam.x=nx;g.cam.y=ys[Math.min(1,ys.length-1)];clampSnipeCam(g);g.aim={x:g.cam.x,y:g.cam.y}}
- g.P.weapon='sniper';g.banner='TAKE POSITION · '+m.site.toUpperCase();g.bannerT=2.4}
+ g.P.weapon='sniper';g.banner='TAKE POSITION · '+m.site.toUpperCase();g.bannerT=2.4;guard('snp',()=>snpSetup(g,m))}
 /* bounty for a kill: rank cash, x1.25 per step of an unbroken chain (each kill the same rank or higher than the last) */
 function snRankKill(g,e){const r=e.rank;if(r>=g.lastRank){g.chain++}else{g.chain=1;g.chainBroke=true}g.lastRank=r;g.bestChain=Math.max(g.bestChain,g.chain);
  const mult=1+.25*Math.min(4,g.chain-1),val=Math.round(RANKS[r].cash*mult);g.cashE+=val;g.byRank[r]=(g.byRank[r]||0)+1;
@@ -60,7 +60,7 @@ function snBlocked(g,x,y,h){if(!g.v3||!g.L.urb||!V3.cam)return false;const c=V3.
   for(let k=0;k<3;k++){if(Math.abs(d[k])<1e-6){if(o[k]<lo[k]||o[k]>hi[k]){ok=false;break}continue}let ta=(lo[k]-o[k])/d[k],tb=(hi[k]-o[k])/d[k];if(ta>tb){const q=ta;ta=tb;tb=q}t0=Math.max(t0,ta);t1=Math.min(t1,tb);if(t0>t1){ok=false;break}}
   if(ok)return true}return false}
 /* 3D: the centre ray of the scope crosses each body height at a different ground point; test chest and head */
-function snRayHit(g,e){const c=V3.cam.position,a=g.aim;let best=1e9,crit=false;for(const[h,cr]of[[24,0],[44,0],[64,1]]){const t=(c.y-h)/(c.y-16);if(!(t>0))continue;const px=c.x+(a.x-c.x)*t,pz=c.z+(a.y-c.z)*t,q=hyp(px-e.x,pz-e.y)/(e.r+(cr?-3:3));if(q<best){best=q;crit=!!cr&&q<.9}}return{q:best,crit}}
+function snRayHit(g,e){const c=V3.cam.position,a=g.aim,z0=e.zH||0;let best=1e9,crit=false;for(const[h0,cr]of[[24,0],[44,0],[64,1]]){const h=h0+z0,t=(c.y-h)/(c.y-16);if(!(t>0))continue;const px=c.x+(a.x-c.x)*t,pz=c.z+(a.y-c.z)*t,q=hyp(px-e.x,pz-e.y)/(e.r+(cr?-3:3));if(q<best){best=q;crit=!!cr&&q<.9}}return{q:best,crit}}
 function snIntroK(g){if(!(g.introT>0))return 1;const k=1-g.introT/g.introD;return k}
 /* 3D rooftop nest under the perch (seen during the over-the-shoulder intro) */
 function v3SnipeFrame(g,get){if(g.m.setup!=='city'||!g.perchY)return;const L=g.L,y0=g.perchY-80,z0=L.h+g.perchZ;
@@ -106,7 +106,7 @@ function snipeFire(){const g=G;if(!g||!g.snipe||mode!=='play'||g.winT>0||g.failT
  const a=g.aim;let best=null,bs=1e9;
  const ray3=g.m.setup==='city'&&g.v3&&V3.cam;let rcrit=false;
  for(const e of g.en){if(e.dead)continue;let q;if(ray3){const h=snRayHit(g,e);q=h.q;if(q<1&&q<bs)rcrit=h.crit}else q=hyp(e.x-a.x,e.y-a.y)/(e.r+3);if(q<1&&q<bs){bs=q;best=e}}
- if(ray3&&best&&snBlocked(g,best.x,best.y,44)){best=null;burst(g,a.x,a.y,8,'#d8cbb4',140,.35,2);A.sfx('ric');txt(g,a.x,a.y-20,'WALL','#b9c8db');for(const e of g.en){if(!e.dead&&hyp(e.x-a.x,e.y-a.y)<240){e.alert=true;if(e.hvt)g.hvtRun=true}}return}
+ if(ray3&&best&&snBlocked(g,best.x,best.y,44+(best.zH||0))){best=null;burst(g,a.x,a.y,8,'#d8cbb4',140,.35,2);A.sfx('ric');txt(g,a.x,a.y-20,'WALL','#b9c8db');for(const e of g.en){if(!e.dead&&hyp(e.x-a.x,e.y-a.y)<240){e.alert=true;if(e.hvt)g.hvtRun=true}}return}
  for(const p of (g.prey||[])){if(p.dead)continue;const si=segInfo(p),q=segDist(a.x,a.y,si.hx,si.hy,si.tx,si.ty)/p.def.rr;if(q<1&&q<bs){bs=q;best=p}}
  for(const c of g.civs){if(c.safe)continue;const d=hyp(c.x-a.x,c.y-a.y),q=d/(c.r+2);if(q<1&&q<bs){bs=q;best=c}}
  const v=snipeVS(g),nx=(W/2-W/2)/v+g.cam.x,ny=(H-H/2)/v+g.cam.y+40;
@@ -126,6 +126,7 @@ function snipeFire(){const g=G;if(!g||!g.snipe||mode!=='play'||g.winT>0||g.failT
  if(crit){txt(g,e.x,e.y-e.r-14,'CRITICAL','#ffd84a')}
  hitEnemy(e,dmg);burst(g,a.x,a.y,8,'#ffb25c',200,.4,3);
  if(was&&e.dead&&e.rank!==undefined)snRankKill(g,e);
+ if(was&&e.dead&&e.snp)snpKill(g,e);
  if(was&&e.dead){if(e.hvt){objEvent('hvt');g.slowT=.9;txt(g,e.x,e.y-40,'TARGET DOWN','#ffd84a')}if(e.type==='node'){objEvent('engines');if(g.sub&&!g.en.some(n=>n.type==='node'&&!n.dead&&n.owner===g.sub)){const s=g.sub;s.hull=false;fxBoom(g,s.x,s.y,160,'#ffd27a');explode(s.x,s.y,140,0,false);s.dead=true}}if(crit)g.slowT=Math.max(g.slowT,.35)}
  alertR(e.dead?230:300);
  if(!e.hvt&&!g.hvtRun&&g.m.setup==='hvt'){g.hvtRun=true}
@@ -150,7 +151,7 @@ function updSnipe(dt){const g=G;
  if(want&&g.breath>0&&!g.breathLock){g.breathing=true;g.breath=Math.max(0,g.breath-dt/3.2);if(g.breath<=0){g.breathLock=true}}else{g.breathing=false;g.breath=Math.min(1,g.breath+dt/4.5);if(g.breath>.35)g.breathLock=false}
  const amp=(g.breathing?.6:6.2)*(g.breathLock?1.6:1)*DIFF[S.set.diff].dmg**.4*(1-.25*gl('stab')),t=g.t;
  g.sway.x=(Math.sin(t*.78)+.42*Math.sin(t*1.9+1))*amp;g.sway.y=(Math.cos(t*.95)+.38*Math.sin(t*2.2))*amp*.8;
- g.kick=Math.max(0,g.kick-dt*3);g.reload=Math.max(0,g.reload-dt);
+ g.kick=Math.max(0,g.kick-dt*3);g.reload=Math.max(0,g.reload-dt);if(g.snpT)thermTick(g,dt);
  g.aim=snipeAimWorld(g);
  if(!(g.introT>0))g.P.x=clamp(g.cam.x,60,g.L.w-60);
  if(ally('kip')&&g.P.shield<=0){g.P.shieldT-=dt;if(g.P.shieldT<=0){g.P.shield=1;A.sfx('shield')}}
@@ -174,7 +175,7 @@ function updCiv(c,dt){const g=G;c.ph+=dt;if(c.stun>0){c.stun-=dt;c.vx*=.9;c.vy*=
  else if(c.escort){let tx=1,ty=Math.sin(c.ph*.5)*.35;const l=hyp(tx,ty);steer(c,tx/l,ty/l,c.spd,dt,2);if(c.x>g.L.w-110){c.safe=true;c.st=0;objEvent('escort');A.sfx('rescue');ring(g,c.x,c.y,50,'#5cf2a0',.5);txt(g,c.x,c.y-30,'SAFE','#5cf2a0')}}
  else{const w=c.wp[c.wpi],dx=w.x-c.x,dy=w.y-c.y,d=hyp(dx,dy);if(d<20)c.wpi=(c.wpi+1)%c.wp.length;else steer(c,dx/d,dy/d,45,dt,2)}
  c.x+=c.vx*dt;c.y+=c.vy*dt;if(!c.safe)pushOut(g.L,c,c.r);if(hyp(c.vx,c.vy)>3)c.ang=Math.atan2(c.vy,c.vx)}
-function updSnipeEnemy(e,dt){const g=G,P=g.P;e.t+=dt;e.flash=Math.max(0,e.flash-dt);
+function updSnipeEnemy(e,dt){if(e.snp){snpTick(e,dt);return}const g=G,P=g.P;e.t+=dt;e.flash=Math.max(0,e.flash-dt);
  if(e.owner){e.x=e.owner.x+e.ox;e.y=e.owner.y+e.oy;if(e.owner.dead){killEnemy(e)}return}
  if(e.stun>0){e.stun-=dt;e.vx*=.9;e.vy*=.9;e.x+=e.vx*dt;e.y+=e.vy*dt;return}
  const fr=FR(),alert=e.alert;
@@ -251,7 +252,7 @@ function endSnipe(win){if(!G)return;if(G.hunt)return endHunt();const g=G;if(g.pa
   if(first&&g.idx===0)unl.push('New weapon: Sniper rifle in every mission (R key or SCOPE button)');
   if(first&&g.idx+1<SM.length)unl.push(`Unlocked: Sniper ${g.idx+2} · ${SM[g.idx+1].name} · ${SM[g.idx+1].site}`)}
  else{S.scrap+=col;lines=[['Scrap recovered (half)',col]]}
- retResult(g,win,first);persist();$('#hud').hidden=true;$('#touch').hidden=true;$('#snipeTouch').hidden=true;showOnly('#debrief');
+ try{thermClear()}catch(_){}retResult(g,win,first);persist();$('#hud').hidden=true;$('#touch').hidden=true;$('#snipeTouch').hidden=true;showOnly('#debrief');
  const st='★'.repeat(stars)+'☆'.repeat(3-stars);
  const ranks=Object.keys(g.byRank||{}).map(Number).sort((a,b)=>b-a).map(r=>`${g.byRank[r]}× ${RANKS[r].n}`).join(', ');
  $('#debrief').innerHTML=`<div class="sheet"><div class="eyebrow">Sniper ${g.idx+1} · ${esc(m.site||m.name)} · ${fmtT(g.t)}</div><h2 class="${win?'good':'bad'}">${win?'Target zone clear':'Mission failed'}</h2>

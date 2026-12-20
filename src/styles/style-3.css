@@ -298,6 +298,7 @@ body #title .title-actions .btn.btn:active{transform:translateY(0) scale(.98)}
 #sZone{position:absolute;inset:0;pointer-events:auto;touch-action:none}
 #sFire{width:104px;height:104px;right:calc(18px + var(--sar));bottom:calc(24px + var(--sab));border-color:var(--tide);color:var(--tide);font-size:1rem}
 #sSteady{width:74px;height:74px;right:calc(30px + var(--sar));bottom:calc(140px + var(--sab));color:var(--visor)}
+#sScan{width:64px;height:64px;right:calc(128px + var(--sar));bottom:calc(30px + var(--sab));color:#7ff6ff;border-color:rgba(127,246,255,.6);font-size:.72rem}
 #tSnipe{width:56px;height:56px;right:calc(32px + var(--sar));bottom:calc(206px + var(--sab));color:var(--visor);font-size:.66rem}
 /* v85 manual reload button: ring = reload progress (--rp), label = magazine | reserve */
 #tReload{width:52px;height:52px;right:calc(130px + var(--sar));bottom:calc(178px + var(--sab));color:var(--visor);flex-direction:column;gap:2px;--rp:0;transition:opacity .2s,color .2s,border-color .2s,box-shadow .2s,background-color .2s}
