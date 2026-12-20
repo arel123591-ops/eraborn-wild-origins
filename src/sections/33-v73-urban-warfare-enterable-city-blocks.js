@@ -187,7 +187,15 @@ function cityLandmark(g,sc,st){if(!st.lm)return;const T=THREE,L=g.L,cx0=L.w/2,zN
   const qx=cx0-1950,qz=zN-2900;bx(wh,1500,230,380,qx,0,qz);for(const sx of[-1,1])bx(wh,360,260,300,qx+sx*620,0,qz);cyl(wh,180,190,210,qx,230,qz,32);
   const rc=[];for(let i=0;i<28;i++){const a=i/28*TAU;rc.push([qx+Math.cos(a)*205,230,qz+Math.sin(a)*205])}const rcG=new T.CylinderGeometry(9,10,180,10);rcG.translate(0,90,0);inst(rcG,wh,rc,false);
   bx(wh2,440,16,440,qx,410,qz);dome(wh,185,qx,426,qz,1.28);cyl(wh,30,34,76,qx,660,qz,16);dome(wh,30,qx,736,qz,1.3);cone(mat('#7d8a8f',{metalness:.5,roughness:.4}),9,40,qx,770,qz,8)}
- sc.add(grp)}
+ guard('lmMerge',()=>lmMergeStatic(grp,0));sc.add(grp)}
+/* 6.8: merge the plain (non-instanced) meshes a landmark added into one mesh per material: same image, far fewer draw calls in the colour, shadow and AO passes */
+function lmMergeStatic(grp,from){const T=THREE,by=new Map(),kids=grp.children.slice(from);grp.updateMatrixWorld(true);
+ for(const o of kids){if(!o.isMesh||o.isInstancedMesh||Array.isArray(o.material))continue;const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();
+  if(!g.attributes.normal||!g.attributes.uv)continue;o.updateMatrix();g.applyMatrix4(o.matrix);const k=o.material;if(!by.has(k))by.set(k,{gs:[],cast:false,ds:false});const e=by.get(k);e.gs.push(g);e.cast=e.cast||o.castShadow;grp.remove(o);o.geometry.dispose()}
+ for(const[m,e]of by){let n=0;for(const g of e.gs)n+=g.attributes.position.count;const pos=new Float32Array(n*3),nor=new Float32Array(n*3),uv=new Float32Array(n*2);let i=0;
+  for(const g of e.gs){pos.set(g.attributes.position.array,i*3);nor.set(g.attributes.normal.array,i*3);uv.set(g.attributes.uv.array,i*2);i+=g.attributes.position.count;g.dispose()}
+  const mg=new T.BufferGeometry();mg.setAttribute('position',new T.BufferAttribute(pos,3));mg.setAttribute('normal',new T.BufferAttribute(nor,3));mg.setAttribute('uv',new T.BufferAttribute(uv,2));mg.computeBoundingSphere();mg.computeBoundingBox();
+  const me=new T.Mesh(mg,m);me.castShadow=e.cast;me.receiveShadow=true;grp.add(me)}}
 function urbMats(st){const T=THREE,M={},S=o=>new T.MeshStandardMaterial(Object.assign({roughness:.93,metalness:0,envMapIntensity:.35,vertexColors:true},o));
  const tx=k=>urbTex(k),nm=(k,s)=>({normalMap:tx(k+'_n'),normalScale:new T.Vector2(s,s)});
  /* vertex colours carry baked AO and per-building tint; make the emissive "bounce light" respect them too */

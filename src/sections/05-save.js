@@ -32,7 +32,7 @@ function normalizeSave58(s){
   const st=s.set&&typeof s.set==='object'?s.set:{};d.set=Object.assign({},DEF.set);for(const k in st){if(Object.prototype.hasOwnProperty.call(st,k)&&k!=='__proto__'&&k!=='constructor'&&k!=='prototype'&&['number','boolean','string'].includes(typeof st[k]))d.set[k]=st[k]}
   d.scrap=Math.max(0,Math.min(1e7,Math.floor(+d.scrap||0)));d.cash=Math.max(0,Math.min(1e9,+d.cash||0))}
  sanitizeSave(d);d.heroSkin=typeof d.heroSkin==='string'?d.heroSkin.slice(0,24):'classic';d.hskinSeen=Array.isArray(d.hskinSeen)?d.hskinSeen.filter(x=>typeof x==='string').slice(0,16):[];/* v75 */
- if(!Number.isInteger(d.set.diff)||!DIFF[d.set.diff])d.set.diff=DEF.set.diff;if(!Number.isInteger(d.set.sens)||d.set.sens<0||d.set.sens>3)d.set.sens=1;if(!Number.isInteger(d.set.mvol)||d.set.mvol<0||d.set.mvol>3)d.set.mvol=2;d.set.lefty=d.set.lefty===true;d.set.fps=d.set.fps===true;if(d.set.view!==undefined&&!['top','fp','tp'].includes(d.set.view))delete d.set.view;
+ if(!Number.isInteger(d.set.diff)||!DIFF[d.set.diff])d.set.diff=DEF.set.diff;if(!Number.isInteger(d.set.sens)||d.set.sens<0||d.set.sens>3)d.set.sens=1;if(!Number.isInteger(d.set.mvol)||d.set.mvol<0||d.set.mvol>3)d.set.mvol=2;d.set.lefty=d.set.lefty===true;d.set.flashLo=d.set.flashLo===true;d.set.fps=d.set.fps===true;if(d.set.view!==undefined&&!['top','fp','tp'].includes(d.set.view))delete d.set.view;
  if(d.equip!==null&&!ALLIES.some(a=>a.id===d.equip))d.equip=null;
  if(!Number.isSafeInteger(d.ts)||d.ts<0)d.ts=0;
  return d}

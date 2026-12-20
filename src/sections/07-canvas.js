@@ -19,6 +19,8 @@ const GFX_P=[{n:'Low',hq:false,post:false,ao:false,grain:false,res:0,ceil:.75,sh
  {n:'Cinematic',hq:true,post:true,ao:true,grain:true,res:2,ceil:1,shadow:4096,rsmax:4,d:'Supersampled edges and film grain, for screenshots and fast computers.'},
  /* 6.8 AAAAA: experimental, never picked by Auto. Same pipeline as Cinematic plus denser grass (gd) and world detail (wd), 16x texture filtering and a wider dynamic-resolution range */
  {n:'AAAAA',hq:true,post:true,ao:true,grain:true,res:2,ceil:1,shadow:4096,rsmax:4,gd:1.45,wd:1.6,x:true,d:'Experimental maximum fidelity: supersampling, about 45% more grass and 60% more world detail. For very strong computers; phones keep their safety limits.'}];
+/* 6.8 accessibility: 'Reduce flashing' dims muzzle flashes and explosion light */
+function flashK(){return S.set.flashLo===true?.4:1}
 let GFX_REC=null,REFRESH=60,FCAP_T=0,FCOUNT=0;
 function gfxRecommend(){if(GFX_REC!==null)return GFX_REC;let r=2;try{const m=navigator.deviceMemory,c=navigator.hardwareConcurrency||4,mob=typeof MOB!=='undefined'&&MOB;
  if(FXLOW)r=0;else if(mob)r=(m&&m<=3)||c<=4?0:1;else r=c>=8&&(!m||m>=8)?3:2}catch(e){}return GFX_REC=r}

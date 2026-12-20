@@ -18,3 +18,5 @@ body #title .title-actions .btn.btn{min-height:48px}
 @media(max-width:480px){#app .screen .sheet{max-width:100%}#app .screen .skins,#app .screen .grid3.sanc{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))}#app .screen .actions .btn{min-width:0;white-space:normal}}
 @media(max-height:480px) and (orientation:landscape){#app .modal{align-items:flex-start}#app .modal .sheet{margin-block:0}#app .screen .sheet{gap:10px}}
 @media(prefers-reduced-motion:reduce){body #title .title-actions .btn.btn,body.keyart #title .logo.ebWrap{animation:none!important;transition:none!important}#app .screen .btn,#app .screen .tab{transition:none!important}}
+/* 6.8: seven graphics choices (Auto + six presets) wrap into rows on narrow phones instead of being clipped */
+@media (max-width:620px){.gfxcard .seg{flex-wrap:wrap}.gfxcard .seg button{flex:1 1 25%;min-width:0;padding:10px 4px;font-size:.72rem;letter-spacing:.03em}}

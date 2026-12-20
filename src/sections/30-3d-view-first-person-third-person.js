@@ -682,8 +682,8 @@ function pvmFrame(g,dt,ads){const P=g.P;const fp=viewMode()==='fp';PVM.on=false;
  m.rotation.set(-WS.y*.0035-rc*.15+rlA*.25,WS.x*.0045+sp*.35+(WS.kx||0)*rc*.05,-rc*.05-(WS.kx||0)*rc*.06-rlA*.55-sp*.32+(P.dash>0?.12:0)+(V3.fk?V3.fk.r*.8:0)-lt*.07);
  // muzzle in camera space
  m.updateMatrix();const anchor=(PVM.anc||(PVM.anc=new THREE.Vector3())).set(w.mx-.5,.5-w.my,0).applyMatrix4(m.matrix);const mux=anchor.x,muy=anchor.y;cam.updateWorldMatrix(true,false);V3.fpMuzzle={point:anchor.clone().applyMatrix4(cam.matrixWorld),game:g,key:P.weapon,t:g.t};
- const fl=PVM.flash,rec=V3.recoil||0;fl.visible=rec>.62;if(fl.visible){fl.position.set(mux,muy,anchor.z+.2);const fs=h*kpx*(w.wide?.3:.36)*(.8+Math.random()*.5);fl.scale.set(fs,fs,1);fl.material.rotation=Math.random()*6}
- if(V3.mlight){V3.mlight.intensity=rec>.62?2.6:Math.max(0,V3.mlight.intensity-dt*40);if(rec>.62){const v=anchor.clone().applyMatrix4(cam.matrixWorld);V3.mlight.position.copy(v)}}
+ const fl=PVM.flash,rec=V3.recoil||0;fl.visible=rec>.62;if(fl.visible){fl.position.set(mux,muy,anchor.z+.2);const fs=h*kpx*(w.wide?.3:.36)*(.8+Math.random()*.5)*(flashK()<1?.6:1);fl.scale.set(fs,fs,1);fl.material.rotation=Math.random()*6}
+ if(V3.mlight){V3.mlight.intensity=rec>.62?2.6*flashK():Math.max(0,V3.mlight.intensity-dt*40);if(rec>.62){const v=anchor.clone().applyMatrix4(cam.matrixWorld);V3.mlight.position.copy(v)}}
  // shell ejection + smoke on each new shot
  if(rec>.95&&PVM.ejT<=0&&wr.fp!=='launcher'){pvmEject(mux+ww*kpx*.12,muy-h*kpx*.06,wr.pel);const s0=PVM.smoke.find(s=>s.t>1.2);if(s0){s0.t=0;s0.sp.position.set(mux,muy,-d+.1);s0.vx=rnd(-.1,.1);s0.vy=rnd(.25,.45)}PVM.ejT=.05}PVM.ejT-=dt;
  const SL=PVM.shells.list,sm=PVM.shells.mesh,o3=V3._o3||(V3._o3=new THREE.Object3D());let n=0;for(let i=SL.length-1;i>=0;i--){const s=SL[i];s.t+=dt;if(s.t>.9){SL.splice(i,1);continue}s.vy-=9*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;s.rx+=dt*14;s.rz+=dt*9;o3.position.set(s.x,s.y,s.z);o3.rotation.set(s.rx,0,s.rz);o3.scale.setScalar(s.big?1.6:1);o3.updateMatrix();sm.setMatrixAt(n++,o3.matrix)}sm.count=n;sm.instanceMatrix.needsUpdate=true;
@@ -764,7 +764,7 @@ function bfxWeak(k){if(k.weak)return k.weak;const T=THREE,R=k.R,mat=new T.MeshSt
 function bfxSkip(){const b=G&&G.boss;if(b&&b.intro>.1){b.intro=.1}}
 function bossBoom(e){if(!V3.scene)return;bfxClearFlash();const T=THREE,x=e.x,z=e.y;
  const fb=new T.Sprite(new T.SpriteMaterial({map:bfxTex('fire'),transparent:true,opacity:1,depthWrite:false,blending:T.AdditiveBlending}));fb.position.set(x,30,z);V3.scene.add(fb);
- let L=V3.blight;if(!L||L.parent!==V3.scene){L=new T.PointLight(0xffa040,0,900,2);V3.scene.add(L);V3.blight=L}L.intensity=6;L.position.set(x,60,z);BFX.flash={fb,L,t:0,x,z};
+ let L=V3.blight;if(!L||L.parent!==V3.scene){L=new T.PointLight(0xffa040,0,900,2);V3.scene.add(L);V3.blight=L}L.intensity=6*flashK();L.position.set(x,60,z);BFX.flash={fb,L,t:0,x,z};
  for(let i=0;i<26;i++)bfxEmit('fire',x+rnd(-30,30),rnd(10,50),z+rnd(-30,30),{vx:rnd(-90,90),vy:rnd(40,120),vz:rnd(-90,90),life:rnd(.5,1),s:rnd(20,40),s1:rnd(50,90),a:1,g:-60});
  for(let i=0;i<18;i++)bfxEmit('smoke',x+rnd(-40,40),rnd(20,60),z+rnd(-40,40),{vy:rnd(20,45),life:rnd(2.5,4),s:rnd(30,50),s1:rnd(110,170),a:.75});
  const deb=new T.MeshStandardMaterial({color:0x3a3f36,roughness:.7,metalness:.5});for(let i=0;i<12;i++){const d=new T.Mesh(new T.BoxGeometry(rnd(4,12),rnd(3,8),rnd(4,14)),deb.clone());d.position.set(x,30,z);d.castShadow=true;V3.scene.add(d);BFX.parts.push({d,vx:rnd(-140,140),vy:rnd(90,200),vz:rnd(-140,140),rx:rnd(-8,8),ry:rnd(-8,8),life:2.6})}deb.dispose();
