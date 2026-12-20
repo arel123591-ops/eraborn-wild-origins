@@ -132,7 +132,7 @@ function v3Water(sc,x0,z0,w,h,col,o){const T=THREE;o=o||{};const look=Object.ass
 /* anisotropic filtering level for 3D textures: the device maximum, capped at 16 (4 on phones to save fill rate); fb before the renderer exists.
    three.js clamps to the GPU limit again when the texture is uploaded. */
 /* anisotropic filtering level for a texture: the device maximum, capped at 16 on desktop and 4 on phones (fill-rate); lo = a floor for textures that were tuned at a fixed level, so phones never get less than before. fb = level before the renderer exists */
-function v3Aniso(fb,lo){return V3.r?Math.min(V3.r.capabilities.getMaxAnisotropy(),Math.max(lo||0,MOB?[2,4,8,8,8][gfxLevel()]:[4,8,16,16,16][gfxLevel()])):(fb||8)}
+function v3Aniso(fb,lo){return V3.r?Math.min(V3.r.capabilities.getMaxAnisotropy(),Math.max(lo||0,MOB?[2,4,8,8,8,8][gfxLevel()]:[4,8,16,16,16,16][gfxLevel()])):(fb||8)}
 function v3TexCanvas(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=v3Aniso();return t}
 
 /* v46 glacier ice wall: a faceted, displaced slab with deep-blue crevasses, pale compressed-snow strata, a wind-carved snow cap,

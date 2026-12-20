@@ -11,7 +11,8 @@
 const ACT_OMR=ACTS.length;
 ACTS.push(Object.assign({},ACTS[ACT_URB],{name:'Washington, D.C.',tree:'none',treeP:0}),Object.assign({},ACTS[ACT_URB],{name:'Midnight Complex',tree:'none',treeP:0}));
 ACT_SKY[ACT_OMR]='med';ACT_SKY[ACT_OMR+1]='storm';ACT_GTX[ACT_OMR]='sand';ACT_GTX[ACT_OMR+1]='sand';ACT_KIT[ACT_OMR]='woodland';ACT_KIT[ACT_OMR+1]='woodland';
-URB_ST.capital={fac:['marble','marble','plaster'],fl:[2,3],paved:1,shop:.25,skyline:1,cars:1};
+/* 6.8 Washington: clean limestone/marble blocks (no boarded or broken windows), street trees and the skyline landmark set (cityLandmark 'washington') */
+URB_ST.capital={fac:['marble','marble','plaster'],fl:[2,3],paved:1,shop:.22,skyline:1,cars:1,clean:1,roof:.4,trees:'plane',lm:'washington',win:[0,3,3],pal:['#f1ede4','#e8e1d2','#ddd5c4','#f6f3ec','#d2c9b7','#ebe4d6']};
 /* exhibition hall, galleries, ceremonial room and the private library (om2) */
 INTERIORS.omgal={zone:[900,600,2700,2300],start:[1800,2700],
  rooms:[

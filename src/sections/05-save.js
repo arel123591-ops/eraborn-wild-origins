@@ -24,7 +24,7 @@ function sanitizeSave(d){d.retention=retClean(d.retention);const MAPS=['relics',
  for(const k of ['batt','fps','pmon','photo','flight'])if(d.set[k]!==undefined&&typeof d.set[k]!=='boolean')delete d.set[k];
  if(![0,1,2].includes(d.set.res))d.set.res=DEF.set.res;
  if(d.set.fcap!==undefined&&![0,30,60,90,120].includes(d.set.fcap))d.set.fcap=0;
- if(d.set.gq!==undefined&&![ -1,0,1,2,3,4,9].includes(d.set.gq))delete d.set.gq;
+ if(d.set.gq!==undefined&&![ -1,0,1,2,3,4,5,9].includes(d.set.gq))delete d.set.gq;
  return d}
 function normalizeSave58(s){
  const d=JSON.parse(JSON.stringify(DEF));

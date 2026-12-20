@@ -156,6 +156,37 @@ function cityLandmark(g,sc,st){if(!st.lm)return;const T=THREE,L=g.L,cx0=L.w/2,zN
  else if(k==='berlin'){const sil=mat('#c9cdd2',{metalness:.5,roughness:.35}),cc=mat('#bfbcb4'),z=zN-1700;cyl(cc,46,70,2000,cx0+600,0,z,20);add(new T.SphereGeometry(190,28,18),sil,cx0+600,2050,z);
   cyl(cc,30,40,260,cx0+600,2200,z,16);const rw=[mat('#d8d8d8'),mat('#c0392b')];for(let i=0;i<6;i++)cyl(rw[i%2],10,12,90,cx0+600,2460+i*90,z,8);
   const sg=mat('#d6ccb2'),gz=zN-150;bx(sg,980,40,240,cx0-500,0,gz);for(let i=0;i<6;i++)cyl(sg,22,24,380,cx0-500-450+i*180,40,gz,12);bx(sg,1000,120,250,cx0-500,420,gz);bx(sg,300,60,200,cx0-500,540,gz);bx(mat('#3d6b5a',{metalness:.5}),180,90,80,cx0-500,600,gz)}
+ else if(k==='washington'){/* 6.8: Washington skyline built from public exteriors only: a fictionalised neoclassical executive mansion with lawn and fountain, the obelisk with its ring of flags and a domed capitol far behind. No interiors, grounds layout or security features are modelled. Repeated parts are instanced to keep draw calls low. */
+  const wh=mat('#f4f2ec',{roughness:.6}),wh2=mat('#e4dfd2',{roughness:.72}),glass=mat('#22303f',{roughness:.18,metalness:.35,emissive:v3c('#5a4320'),emissiveIntensity:.45}),lawn=mat('#5d8c43',{roughness:1}),gravel=mat('#cfc6b2',{roughness:1}),wat=mat('#9cc3d6',{roughness:.06,metalness:.35}),iron=mat('#1a1c1f',{metalness:.65,roughness:.42}),leaf=mat('#3f6b32',{roughness:.95}),bark=mat('#4a3a2c');
+  const O=new T.Object3D(),inst=(geo,m,list,cast)=>{const im=new T.InstancedMesh(geo,m,list.length);list.forEach((q,i)=>{O.position.set(q[0],q[1],q[2]);O.rotation.set(0,q[3]||0,0);O.scale.set(q[4]||1,q[5]||1,q[6]||1);O.updateMatrix();im.setMatrixAt(i,O.matrix)});im.castShadow=cast!==false;im.receiveShadow=true;grp.add(im);return im};
+  const plane=(m,w,d,x,y,z)=>{const o=add(new T.PlaneGeometry(w,d),m,x,y,z);o.rotation.x=-Math.PI/2;o.castShadow=false;return o};
+  const mz=zN-280,fz=mz+130;/* everything sits in the open strip the outer ring leaves north of the map (z < -860) */
+  plane(lawn,2400,760,cx0,1.2,mz+280);plane(gravel,180,520,cx0,1.6,mz+400);plane(gravel,900,70,cx0,1.7,fz+70);
+  // mansion: rusticated base, central block, two wings, attic balustrade
+  bx(wh2,1380,26,300,cx0,0,mz);bx(wh,560,170,260,cx0,26,mz);for(const sx of[-1,1])bx(wh,400,132,210,cx0+sx*480,26,mz);
+  bx(wh2,580,12,272,cx0,196,mz);for(const sx of[-1,1])bx(wh2,410,10,220,cx0+sx*480,158,mz);
+  const bal=[];for(let x=-280;x<=280;x+=14)bal.push([cx0+x,214,fz+2]);for(const sx of[-1,1])for(let x=-200;x<=200;x+=16)bal.push([cx0+sx*480+x,174,mz+107]);inst(new T.CylinderGeometry(2.2,2.2,14,6),wh2,bal,false);
+  // north portico: four giant columns, entablature and pediment
+  const colG=new T.CylinderGeometry(11,12.5,160,14);colG.translate(0,80,0);inst(colG,wh,[-120,-42,42,120].map(x=>[cx0+x,26,fz+78]));
+  bx(wh,300,24,120,cx0,186,fz+62);const pg=new T.CylinderGeometry(1,1,1,3);pg.rotateX(-Math.PI/2);add(pg,wh,cx0,230,fz+62,186,30,118);bx(wh2,320,8,126,cx0,208,fz+62);
+  // tall windows with pediment caps on every facade facing the lawn
+  const wins=[],caps=[];const row=(x0,n,step,y,z)=>{for(let i=0;i<n;i++){const x=x0+i*step;wins.push([x,y,z]);caps.push([x,y+30,z+2])}};
+  for(const y of[62,132]){row(cx0-240,3,48,y,fz+1);row(cx0+144,3,48,y,fz+1)}for(const sx of[-1,1])for(const y of[60,118])row(cx0+sx*480-160,5,80,y,mz+106);
+  inst(new T.BoxGeometry(24,44,2),glass,wins,false);inst(new T.BoxGeometry(32,6,5),wh2,caps,false);
+  cyl(iron,2,2,96,cx0,208,mz);add(new T.PlaneGeometry(64,38),mat('#b8323c',{side:T.DoubleSide,roughness:.9}),cx0+33,282,mz);
+  // fountain on the axis
+  cyl(wh2,96,104,16,cx0,0,mz+390,36);cyl(wat,88,88,2,cx0,16,mz+390,36);cone(mat('#e6f4ff',{transparent:true,opacity:.7,roughness:.1}),9,96,cx0,18,mz+390,10);
+  // iron railings along the front edge and street trees either side of the lawn
+  const bars=[];for(let x=-1180;x<=1180;x+=16)bars.push([cx0+x,0,mz+640]);const barG=new T.CylinderGeometry(1.3,1.3,58,5);barG.translate(0,29,0);inst(barG,iron,bars,false);bx(iron,2360,4,3,cx0,52,mz+640);
+  const tr=[],cr=[];for(const sx of[-1,1])for(let i=0;i<7;i++){const x=cx0+sx*(760+(i%2)*120),z=mz+60+i*80;tr.push([x,0,z]);cr.push([x,92,z,0,1+(i%3)*.12,.9+(i%2)*.15,1+(i%3)*.1])}
+  const trG=new T.CylinderGeometry(5,8,80,7);trG.translate(0,40,0);inst(trG,bark,tr);inst(new T.IcosahedronGeometry(62,1),leaf,cr);
+  // the obelisk and its ring of flags
+  const ox=cx0+1700,oz=zN-1900;bx(wh2,260,18,260,ox,0,oz);add(new T.CylinderGeometry(40,62,1150,4),wh,ox,18+575,oz,1,1,1,Math.PI/4);cone(wh,40,80,ox,18+1150,oz,4);
+  const fl=[];for(let i=0;i<40;i++){const a=i/40*TAU;fl.push([ox+Math.cos(a)*240,0,oz+Math.sin(a)*240])}const flG=new T.CylinderGeometry(1.6,1.6,74,5);flG.translate(0,37,0);inst(flG,mat('#d9d9d9',{metalness:.6,roughness:.35}),fl,false);
+  // domed capitol on the far skyline
+  const qx=cx0-1950,qz=zN-2900;bx(wh,1500,230,380,qx,0,qz);for(const sx of[-1,1])bx(wh,360,260,300,qx+sx*620,0,qz);cyl(wh,180,190,210,qx,230,qz,32);
+  const rc=[];for(let i=0;i<28;i++){const a=i/28*TAU;rc.push([qx+Math.cos(a)*205,230,qz+Math.sin(a)*205])}const rcG=new T.CylinderGeometry(9,10,180,10);rcG.translate(0,90,0);inst(rcG,wh,rc,false);
+  bx(wh2,440,16,440,qx,410,qz);dome(wh,185,qx,426,qz,1.28);cyl(wh,30,34,76,qx,660,qz,16);dome(wh,30,qx,736,qz,1.3);cone(mat('#7d8a8f',{metalness:.5,roughness:.4}),9,40,qx,770,qz,8)}
  sc.add(grp)}
 function urbMats(st){const T=THREE,M={},S=o=>new T.MeshStandardMaterial(Object.assign({roughness:.93,metalness:0,envMapIntensity:.35,vertexColors:true},o));
  const tx=k=>urbTex(k),nm=(k,s)=>({normalMap:tx(k+'_n'),normalScale:new T.Vector2(s,s)});
