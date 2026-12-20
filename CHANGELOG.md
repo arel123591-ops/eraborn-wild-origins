@@ -2,6 +2,17 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 6.9.0 — temporal distortion (2026-12-20)
+
+- **Time jumps get a screen-space signature.** One extra post pass, `src/sections/61-temporal-fx.js`, is enabled only while a jump charges and its wave spreads:
+  - a ripple rings out from the hero;
+  - colour splits along the ripple;
+  - thin horizontal slices tear for a few frames at the swap;
+  - the screen edges glow in the destination era's colour (the era's accent for the past, cyan for 2380 CE).
+- It works for the Colosseum watch, the 6.1 regional relays and Koko's forced shifts.
+- It is off with reduced motion, and toned down by Reduce flashing, by turning screen shake off and by the light-effects fallback.
+- **Cost:** none outside a jump. During a jump it is one full-screen pass with three texture reads.
+
 ## 6.8.0 — graphics pass (2026-12-20)
 
 - **Presets.** New experimental **AAAAA** preset, the sixth entry in the existing `GFX_P` quality system.

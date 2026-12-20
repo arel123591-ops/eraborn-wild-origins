@@ -90,6 +90,7 @@
 /* @include sections/59-story-operations.js */
 
 /* @include sections/60-character-motion.js */
+/* @include sections/61-temporal-fx.js */
 
 /* All modules must share this private engine scope. */
 goTitle();requestAnimationFrame(frame);
