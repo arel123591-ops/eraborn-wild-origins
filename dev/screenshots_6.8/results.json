@@ -1,0 +1,65 @@
+[
+ {
+  "shot": "m1_tp_high",
+  "mission": "m1",
+  "view": "tp",
+  "preset": 2,
+  "mean_abs_diff": 2.77,
+  "errors_before": 0,
+  "errors_after": 0
+ },
+ {
+  "shot": "m1_fp_high",
+  "mission": "m1",
+  "view": "fp",
+  "preset": 2,
+  "mean_abs_diff": 4.98,
+  "errors_before": 0,
+  "errors_after": 0
+ },
+ {
+  "shot": "om1_street_high",
+  "mission": "om1",
+  "view": "tp",
+  "preset": 2,
+  "mean_abs_diff": 17.9,
+  "errors_before": 0,
+  "errors_after": 0
+ },
+ {
+  "shot": "om1_north_high",
+  "mission": "om1",
+  "view": "tp",
+  "preset": 2,
+  "mean_abs_diff": 45.16,
+  "errors_before": 0,
+  "errors_after": 0
+ },
+ {
+  "shot": "om1_roof_high",
+  "mission": "om1",
+  "view": "tp",
+  "preset": 2,
+  "mean_abs_diff": 47.47,
+  "errors_before": 0,
+  "errors_after": 0
+ },
+ {
+  "shot": "eu2_tp_high",
+  "mission": "eu2",
+  "view": "tp",
+  "preset": 2,
+  "mean_abs_diff": 0.99,
+  "errors_before": 0,
+  "errors_after": 0
+ },
+ {
+  "shot": "m1_tp_cinematic",
+  "mission": "m1",
+  "view": "tp",
+  "preset": 4,
+  "mean_abs_diff": 4.81,
+  "errors_before": 0,
+  "errors_after": 0
+ }
+]
