@@ -123,11 +123,11 @@ function phys65FragmentStep(g,p,dt){
  p.life-=dt;if(p.life<=0||p.settled)return;
  const L=g.L,k=PHYS65_KINDS[p.kind],r=p.size*.3,h=Math.max(p.z,1),ox=p.x,oy=p.y,nx=ox+p.vx*dt,ny=oy+p.vy*dt;
  // Horizontal collision against actual map geometry at the fragment's height.
- if(nx<r||nx>L.w-r||coverAt(L,nx,oy,r,h))p.vx*=-k.bounce;else p.x=nx;
- if(ny<r||ny>L.h-r||coverAt(L,p.x,ny,r,h))p.vy*=-k.bounce;else p.y=ny;
+ if(nx<r||nx>L.w-r||coverAt(L,nx,oy,r,h)){p.vx*=-k.bounce;p.vy*=.86;p.vr*=-.66}else p.x=nx;
+ if(ny<r||ny>L.h-r||coverAt(L,p.x,ny,r,h)){p.vy*=-k.bounce;p.vx*=.86;p.vr*=-.66}else p.y=ny;
  const prev=p.vz;p.vz-=640*dt;const z=p.z+(prev+p.vz)*.5*dt;
  const floor=deckFloor(L,p.x,p.y,p.z-r-DSTEP,0)+r;
- if(z<=floor&&p.vz<=0){p.z=floor;p.vz=-p.vz*k.bounce;p.vx*=.62;p.vy*=.62;p.vr*=.6;if(p.vz<18&&Math.hypot(p.vx,p.vy)<20){p.vz=p.vx=p.vy=p.vr=0;p.settled=true}}
+ if(z<=floor&&p.vz<=0){p.z=floor;p.vz=-p.vz*k.bounce;const friction=p.kind===0?.59:.69;p.vx*=friction;p.vy*=friction;p.vr*=.6;if(p.vz<18&&Math.hypot(p.vx,p.vy)<20){p.vz=p.vx=p.vy=p.vr=0;p.settled=true}}
  else p.z=Math.max(r,z);
  p.rot+=p.vr*dt;const drag=Math.exp(-.5*dt);p.vx*=drag;p.vy*=drag;
 }
@@ -157,23 +157,26 @@ function phys65Build3D(g,sc){
  const s=g.physics65;if(!s)return null;
  const T=THREE,geo=new T.BoxGeometry(1,1,1),mat=new T.MeshStandardMaterial({roughness:.87,metalness:0,envMapIntensity:.38});
  if(typeof visual64WrapMaterial==='function')visual64WrapMaterial(mat,.16,.65);
- const blocks=new T.InstancedMesh(geo,mat,PHYS65_MAX*5),debris=new T.InstancedMesh(geo,mat,PHYS65_FRAG);
+ const blocks=new T.InstancedMesh(geo,mat,PHYS65_MAX*18),debris=new T.InstancedMesh(geo,mat,PHYS65_FRAG);
  blocks.count=debris.count=0;blocks.castShadow=blocks.receiveShadow=true;debris.castShadow=false;debris.receiveShadow=true;
  blocks.frustumCulled=debris.frustumCulled=false;blocks.instanceMatrix.setUsage(T.DynamicDrawUsage);debris.instanceMatrix.setUsage(T.DynamicDrawUsage);
  /* 6.7.1: both meshes share one material, so both need an instance colour buffer from the start (r128 compiles one program per material: a mesh without instanceColor then crashed the render) */
- for(const im of[blocks,debris]){im.instanceColor=new T.InstancedBufferAttribute(new Float32Array(im.instanceMatrix.count*3).fill(1),3);im.instanceColor.setUsage(T.DynamicDrawUsage)}
+ for(const im of[blocks,debris]){if(!im.instanceColor){im.instanceColor=new T.InstancedBufferAttribute(new Float32Array(im.instanceMatrix.count*3).fill(1),3);im.instanceColor.setUsage(T.DynamicDrawUsage)}}
  sc.add(blocks,debris);return {blocks,debris,obj:new T.Object3D(),color:new T.Color(),revision:-1,broken:-1};
 }
 function phys65Frame3D(g,sc){
  const s=g.physics65;if(!s)return;let v=V3.physics65;if(!v){v=V3.physics65=phys65Build3D(g,sc);if(!v)return}
  const o=v.obj,c=v.color;
  const place=(mesh,i,x,y,z,w,h,d,rx,ry,rz,col,shade=1)=>{o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.scale.set(w,h,d);o.updateMatrix();mesh.setMatrixAt(i,o.matrix);c.set(col).convertSRGBToLinear().multiplyScalar(shade);mesh.setColorAt(i,c)};
- if(v.revision!==s.revision){
+ const market=typeof market94==='function'&&gfxLevel()>=2&&!S.set.batt&&!!g.m?.site;
+ if(v.revision!==s.revision||v.market!==market){
+  v.market=market;
   let n=0;
   for(const d of s.props){if(d.dead65)continue;const k=PHYS65_KINDS[d.kind65],angle=Math.atan2(d.s,d.c),shade=.68+.32*d.hp65/d.max65;
    place(v.blocks,n++,d.x,k.h/2,d.y,k.w,k.h,k.d,0,-angle,0,k.col,shade);
    for(const off of[-(k.w/2-6),k.w/2-6])place(v.blocks,n++,d.x+off*d.c,k.h+.7,d.y+off*d.s,5,1.4,k.d,0,-angle,0,k.trim);
    for(const off of[-(k.d/2-3),k.d/2-3])place(v.blocks,n++,d.x-off*d.s,k.h*.55,d.y+off*d.c,k.w,5,2,0,-angle,0,k.trim,shade);
+   if(market&&d.kind65===0)n=market94(place,v.blocks,n,d,k,angle,shade,g.m.act);
   }
   v.blocks.count=n;v.blocks.instanceMatrix.needsUpdate=true;if(v.blocks.instanceColor)v.blocks.instanceColor.needsUpdate=true;v.revision=s.revision;if(v.broken!==s.broken){v.broken=s.broken;if(V3.r&&V3.r.shadowMap)V3.r.shadowMap.needsUpdate=true;}
  }

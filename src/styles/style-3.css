@@ -574,3 +574,7 @@ body.lefty #hud.h3d.tch #h3am{right:auto;left:calc(204px + var(--sal));text-alig
 #living60[hidden]{display:none}
 #tac .tacTabs{flex-wrap:wrap}
 #tac .tacTab{min-width:0;letter-spacing:.03em}
+
+/* 6.8: quiet, non-animated status colors; labels carry the same meaning without color. */
+#reload.blocked68{color:#82d9ff}#reload.hit68{color:#ecf8e9}
+@media(prefers-reduced-motion:reduce){#reload.empty{animation:none}}

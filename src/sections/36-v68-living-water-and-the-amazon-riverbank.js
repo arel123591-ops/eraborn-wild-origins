@@ -14,11 +14,12 @@ function v3WaterTex(){if(V3.wt)return V3.wt;const N=256,c=document.createElement
 function v3WaterMat(o){const T=THREE;o=o||{};const m=new T.MeshStandardMaterial({color:0xffffff,roughness:o.rough??.06,metalness:0,envMapIntensity:o.env??1,transparent:true,opacity:1,side:o.side||T.FrontSide});
  const U={uT:LIFE.u.uT,uV64:VIS64.strength,uWt:{value:v3WaterTex()},uDeep:{value:v3c(o.deep||'#1d5c7a')},uShal:{value:v3c(o.shal||'#3fa6b5')},uFoamC:{value:v3c(o.foamCol||'#e9e6dc')},
   uP:{value:new T.Vector4(o.foam??.7,o.streak??0,o.alpha??.95,o.alphaEdge??.55)},uQ:{value:new T.Vector4(o.scale||1,o.speed??1,o.str??1,o.swell??1)},uHor:{value:new T.Vector4(...v3c(o.hor||'#000').toArray(),o.hor?1:0)},uR:{value:new T.Vector4(o.cau??.35,o.fres??.9,o.glint??1,o.edgePow||1)}};
+ U.gust95=typeof SHOW77==='undefined'?{value:0}:SHOW77.wind;
  m.userData.water=U;
  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aFlow;attribute float aEdge;varying vec2 vWP;varying vec2 vFl;varying float vEdge;')
    .replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.)).xz;vFl=aFlow;vEdge=aEdge;');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT,uV64;uniform sampler2D uWt;uniform vec3 uDeep,uShal,uFoamC;uniform vec4 uP,uQ,uHor,uR;varying vec2 vWP;varying vec2 vFl;varying float vEdge;')
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT,uV64,gust95;uniform sampler2D uWt;uniform vec3 uDeep,uShal,uFoamC;uniform vec4 uP,uQ,uHor,uR;varying vec2 vWP;varying vec2 vFl;varying float vEdge;')
    .replace('#include <color_fragment>',`#include <color_fragment>
  float wRun=length(vFl);vec2 wF=wRun>.01?vFl/wRun:vec2(.8,.6);vec2 wP=vec2(wF.y,-wF.x);float wSp=(wRun>.01?1.:.3)*uQ.y;
  vec2 wq=vec2(dot(vWP,wF),dot(vWP,wP))*uQ.x;
@@ -28,16 +29,23 @@ function v3WaterMat(o){const T=THREE;o=o||{};const m=new T.MeshStandardMaterial(
  vec4 w4=texture2D(uWt,wq*.031+vec2(uT*.11,-uT*.075));
  float wFar64=0.;if(uV64>0.)wFar64=smoothstep(220.,1500.,length(vViewPosition))*uV64;
  vec2 wD=((w1.xy-.5)*.75+(w2.xy-.5)*.5*(1.-wFar64*.6))*uQ.z+(w3.xy-.5)*.55*uQ.w+(w4.xy-.5)*.32*uR.z*(1.-wFar64*.92);
+ wD+=(w4.xy-.5)*(.18*gust95*uV64*(1.-wFar64));
  float wE=pow(clamp(vEdge,0.,1.),uR.w);
  float wFoam=smoothstep(.86,.99,wE)*smoothstep(.56,.74,w1.z*.62+w2.z*.55-.04+(wE-.9)*.7)*uP.x;
  wFoam+=smoothstep(.72,.80,texture2D(uWt,vec2(wq.x*.0016-uT*.034*wSp,wq.y*.018)).z)*uP.y*(1.-wE);
  wFoam=clamp(wFoam,0.,1.);
  vec3 wC=mix(uShal,uDeep,smoothstep(.0,.8,1.-wE))*(.92+.16*w3.z);
  float wCa=pow(1.-abs(w2.z*2.-1.),7.)+pow(1.-abs(w1.z*2.-1.),9.)*.7;wC+=uShal*wCa*uR.x*(1.-wFar64*.7)*smoothstep(.35,.9,wE)*(1.-smoothstep(.97,1.04,wE));
+ if(uV64>0.){
+  float wash71=1.-smoothstep(.012,.075,abs(wE-.77-(w3.z-.5)*.24-(w1.z-.5)*.11));
+  float bank71=uV64*(1.-wFar64)*uP.x;
+  wFoam=clamp(wFoam+wash71*bank71*smoothstep(.27,.75,w2.z)*.67,0.,1.);
+  wC+=vec3(.018,.094,.092)*uV64*wE*(1.-wFoam)*(.45+wCa*.36);
+ }
  diffuseColor.rgb=mix(wC,uFoamC,wFoam);
  diffuseColor.a=mix(mix(uP.z,uP.w,smoothstep(.72,1.,wE)),.97,wFoam);`)
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,max(roughnessFactor,.19),wFar64),.82,wFoam);')
-   .replace('#include <tonemapping_fragment>','{float wFacing=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);float wFr=pow(wFacing,3.);if(uV64>0.)wFr=mix(wFr,.02+.98*pow(wFacing,5.),uV64);gl_FragColor.a=mix(gl_FragColor.a*(1.-uR.y*.35*(1.-wFr)),1.,wFr*uR.y);}\n#include <tonemapping_fragment>')
+   .replace('#include <tonemapping_fragment>','{float wFacing=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);float wFr=pow(wFacing,3.);if(uV64>0.)wFr=mix(wFr,.02+.98*pow(wFacing,5.),uV64);gl_FragColor.rgb=mix(gl_FragColor.rgb,uHor.rgb*(.91+.18*w2.z),.24*uHor.a*uV64*wFr*(1.-wFoam));gl_FragColor.a=mix(gl_FragColor.a*(1.-uR.y*.35*(1.-wFr)),1.,wFr*uR.y);}\n#include <tonemapping_fragment>')
    .replace('#include <lights_fragment_maps>','#include <lights_fragment_maps>\n#if defined(RE_IndirectSpecular)\n{vec3 wR=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);radiance=mix(radiance,uHor.rgb*(.75+.5*w3.z),uHor.a*(1.-smoothstep(.05,.42,wR.y)));}\n#endif')
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  {vec2 wW=(wD.x*wF+wD.y*wP)*(1.-wFoam*.6);normal=normalize((viewMatrix*vec4(normalize(vec3(-wW.x,1.,-wW.y)),0.)).xyz);}`)};
@@ -176,13 +184,22 @@ function v3PyrShell(cx,cz,S,H,N,cut,col){const T=THREE,pos=[],nor=[],step=S/2/N,
  // winding: make every triangle face its normal
  for(let i=0;i<pos.length;i+=9){const ax=pos[i+3]-pos[i],ay=pos[i+4]-pos[i+1],az=pos[i+5]-pos[i+2],bx=pos[i+6]-pos[i],by=pos[i+7]-pos[i+1],bz=pos[i+8]-pos[i+2];const nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;const j=i;if(nx*nor[j]+ny*nor[j+1]+nz*nor[j+2]<0){for(let c=0;c<3;c++){const t=pos[i+3+c];pos[i+3+c]=pos[i+6+c];pos[i+6+c]=t}}}
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new T.Float32BufferAttribute(nor,3));
- const mat=new T.MeshStandardMaterial({color:v3c(col),roughness:.92,metalness:0,envMapIntensity:.4});const m=new T.Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;
+ // Consistent tone across each triangle, sun-bleached treads and darker base.
+ const tint=new Float32Array(pos.length);
+ for(let i=0;i<pos.length;i+=9){
+  const k=Math.round(Math.min(pos[i+1],pos[i+4],pos[i+7])/th);
+  const v=.85+.07*Math.sin(k*4.13)+.10*k/N+.06*nor[i+1];
+  for(let j=i;j<i+9;j+=3){tint[j]=v;tint[j+1]=v*.97;tint[j+2]=v*(.87+.1*k/N)}
+ }
+ geo.setAttribute('color',new T.BufferAttribute(tint,3));
+ const mat=new T.MeshStandardMaterial({vertexColors:true,color:v3c(col),roughness:.92,metalness:0,envMapIntensity:.4});const m=new T.Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;
  v3Hold(phTex('tex','sandstone').then(t=>{try{phTriplanar(mat,t,1/260,phMean(t._img),true);V3.needCompile=true}catch(e){}}).catch(()=>{}));return m}
 /* 3D for carved interiors: true-size stepped pyramid shell (hollow courses, real tunnel opening) + every room as floor, walls with
    doorways where rooms meet, lintels, ceilings, corbelled Grand Gallery, granite King's Chamber, torches */
 function v3Carve(g,sc,B){const L=g.L,C=L.carve,d=C.def,z=C.z;
  if(g.m.interior==='khufu'){const S=10350,H=6570,N=41,cxp=1500,czp=z.y0+S/2;
   sc.add(v3PyrShell(cxp,czp,S,H,N,[1290,1410,150],'#c9b083'));
+  if(gfxLevel()>=2)lintel104(B,1350,z.y0);
   // Khafre on the skyline (215 m base, 136 m tall), south-west of Khufu; it keeps a bit of its smooth casing at the top
   sc.add(v3PyrShell(-9200,z.y0+S/2+9800,9675,6120,30,null,'#c2a878'))}
  const open=(q,ax,ay,bx,by,horiz)=>{ // intervals along a wall edge that other rooms cross
@@ -196,6 +213,14 @@ function v3Carve(g,sc,B){const L=g.L,C=L.carve,d=C.def,z=C.z;
    const ops=open(q,ax,ay,bx,by,hz);let cur=hz?ax:ay;const end=hz?bx:by;
    const seg=(a,b,y0,hh)=>{if(b-a<2||hh<2)return;if(q.deco){domeSeg(sc,hz,a,b,y0,hh,hz?ay+(ay===q.y0?-T/2:T/2):ax+(ax===q.x0?-T/2:T/2),q.c);return}if(hz)B.box(b-a,hh,T,(a+b)/2,y0,ay+(ay===q.y0?-T/2:T/2),{col:wall});else B.box(T,hh,b-a,ax+(ax===q.x0?-T/2:T/2),y0,(a+b)/2,{col:wall})};
    for(const[a,b,o]of ops){seg(cur,a,0,q.c);const lo=Math.min(q.c,o.c);if(q.c>lo)seg(a,b,lo,q.c-lo);cur=Math.max(cur,b)}seg(cur,end,0,q.c)}
+  if(gfxLevel()>=2&&q.corbel){
+   // Gallery ceiling insets stay above the navigable volume.
+   for(let j=1;j<=Math.min(12,Math.floor(h/115));j++){
+    const at=q.y0+j*h/(1+Math.min(12,Math.floor(h/115)));
+    B.box(w,8,12,(q.x0+q.x1)/2,q.c-10,at,{col:'#8f6749'});
+    B.box(w*.52,3,7,(q.x0+q.x1)/2,q.c-13,at,{col:'#c39654'})
+   }
+  }
   if(q.corbel){for(let k=0;k<7;k++){const y=150+k*34,inset=6+k*6;B.box(inset,34,h,q.x0+inset/2,y,czr,{col:'#d6be92'});B.box(inset,34,h,q.x1-inset/2,y,czr,{col:'#d6be92'})}B.box(26,22,h,q.x0+13,0,czr,{col:'#bba275'});B.box(26,22,h,q.x1-13,0,czr,{col:'#bba275'})}
   if(q.id==='sub'){B.box(160,4,160,2560,1,4490,{col:'#3a2e22'});for(let i=0;i<9;i++)B.box(60+(i*37)%90,30+(i*53)%60,60+(i*29)%80,2300+(i*71)%480,0,4340+(i*47)%300,{col:'#8f7a58'})}}
  for(const q of C.rooms)if(q.water){const wm=v3Water(sc,q.x0,q.y0,q.x1-q.x0,q.y1-q.y0,'#3c5a4c');wm.position.y=6;wm.material.opacity=.78}

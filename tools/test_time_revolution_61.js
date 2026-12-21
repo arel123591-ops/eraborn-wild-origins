@@ -2,14 +2,14 @@
 'use strict';
 const fs=require('fs'),vm=require('vm'),a=require('node:assert/strict');let checks=0;
 const ok=(v,msg)=>{a.ok(v,msg);checks++},eq=(x,y,msg)=>{a.deepEqual(x,y,msg);checks++};
-let cage=false,saves=0,toasts=0,blocked=false,buttonCount=0,probe=0;const S={seen:{},scrap:12,cash:5,intel:[],retention:{}};
+let cage=false,saves=0,toasts=0,blocked=false,buttonCount=0,probe=0;const S={set:{batt:false},seen:{},scrap:12,cash:5,intel:[],retention:{}};
 const deck=(x,y,w,d,top=0,angle=0,o={})=>({x,y,hw:w/2,hd:d/2,c:Math.cos(angle),s:Math.sin(angle),br:Math.hypot(w,d)/2,top,bot:0,...o});
 function deckBlock(d,x,y,r,z){probe++;const dx=x-d.x,dy=y-d.y,lx=dx*d.c+dy*d.s,ly=-dx*d.s+dy*d.c;return (Math.max(0,Math.abs(lx)-d.hw)**2+Math.max(0,Math.abs(ly)-d.hd)**2<r*r&&(d.solid||d.top>z+30))?true:null}
 const c=vm.createContext({window:{},S,M:[],mode:'play',TAU:Math.PI*2,Math,hitEnemy:()=>{},pauseGame:()=>{},goHub:()=>{},goTitle:()=>{},
   mkDeck:deck,deckBlock,deckFix:()=>{},hyp:Math.hypot,carveOK:()=>!blocked,ringUp:()=>false,cageHit:()=>cage,
   rockMeta:()=>{},pRockSurf:k=>k.top,reduceMotion:true,FXLOW:false,tfSnd:()=>{},shake:()=>{},vib:()=>{},objEvent:()=>{},
   persist:()=>{saves++;return true},toast:()=>toasts++,esc:s=>String(s).replaceAll('<','&lt;'),A:{ctx:null},
-  THREE:{Mesh:class{constructor(){this.scale={set:()=>{}};this.rotation={};this.position={set:()=>{}}}}},v3Geo:()=>({}),v3Mat:()=>({})});
+  THREE:require('../assets/vendor/three/three.min.js'),v3Geo:()=>new c.THREE.BoxGeometry(),v3Mat:()=>new c.THREE.MeshBasicMaterial()});
 const read=n=>fs.readFileSync('src/sections/'+fs.readdirSync('src/sections').find(f=>f.startsWith(n+'-')),'utf8');
 vm.runInContext(read('44')+read('54'),c);
 c.tfGrade=()=>{};const make=(site='nazca')=>({m:{id:'m-'+site,kind:'Mission',seed:420,tf:site},P:{x:300,y:450,r:25,hp:100,vx:0,vy:0,z:0},L:{w:1500,h:1300,start:{x:300,y:450},rocks:[],decks:[]},en:[],pods:[],cages:[],objs:[],t:0,tf:{site,s:{regional:true,common:[],era:[[],[]],free:[],prompts:[]},era:0,t:-1,energy:100,cd:0,lock:0,hz:[],hazardsByEra:[[],[]],visits:[1,0],eraTime:[0,0],successful:0}});
@@ -43,11 +43,11 @@ T.s.era[1]=[];T.cd=0;g.L.decks=[deck(400,450,16,600,0,0,{solid:true})];ok(!c.tfC
  // Optional puzzle absent for ineligible modes or wholly obstructed maps.
  for(const site of ['colosseum','unknown']){const r=make(site);c.tf61Init(r);eq(r.tf.revolution.relay,null)}
  const no=make();no.L.rocks=[{x:750,y:650,cr:5000}];c.tf61Init(no);eq(no.tf.revolution.relay,null);
- // 3D uses active-era keys and no new geometry buffers. The scene's get() manages culling and removal.
+ // 3D uses active-era keys and shared runtime geometry. The scene's get() manages culling and removal.
  const v=make();c.tf61Init(v);const q=v.tf.revolution.relay;let keys=[];c.tf61Render3D(v,(k,make)=>{keys.push(k);return make()},0);ok(keys.includes(q.stone));ok(keys.includes(q.A));eq(keys.length,2);
  c.tf61Advance(v,q);v.tf.era=1;keys=[];c.tf61Render3D(v,(k,make)=>{keys.push(k);return make()},0);ok(!keys.includes(q.gate));ok(keys.includes(q.B));eq(keys.length,1);
  // Saved archive and UI are distinct from the reward system.
  c.M.push({id:'m-nazca',tf:'nazca',site:'Nazca'});ok(c.tf61ArchiveHTML().includes('Temporal chronicle'));
  ok(read('18').includes('tf61MapWalls(g,q,ox,oy,s)'));ok(read('24').includes('tf61HudText(g)'));ok(read('14').includes('tf61Tick(g,dt)'));
- ok(read('44').includes('o.onended=()=>'));ok(fs.readFileSync('src/game.js','utf8').trimEnd().endsWith('})();'));
+ ok(read('44').includes('A.sfx(cue)')&&read('06').includes('audio69TrackVoice(this,o,[o,g])')&&read('62').includes('source.onended=entry.cleanup'));ok(fs.readFileSync('src/game.js','utf8').trimEnd().endsWith('})();'));
  console.log('PASS 6.1: '+checks+' assertions (7 causal sequences, cancellation, energy/refund, collision/path safety, archive, replay, 3D ownership, UI integration)');

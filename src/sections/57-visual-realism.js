@@ -20,8 +20,9 @@ function visual64Look(act,weather,inside){
  return {warm:warm*(1-shelter)+.13*shelter,sat:sat-.055*haze,exposure:exp+(1.10-exp)*shelter,wet, haze};
 }
 function visual64GradeShader(source){
- return source.replace('varying vec2 vUv;vec3 gr(', 'uniform vec3 uLook64;varying vec2 vUv;vec3 gr(')
- .replace('float dn=fract(', `if(uLook64.z>0.){float l64=dot(o,vec3(.299,.587,.114));vec3 oc64=mix(vec3(l64),o,1.+uLook64.y*uLook64.z);float mid64=4.*l64*(1.-l64);oc64+=vec3(.035,.004,-.036)*uLook64.x*mid64*uLook64.z;oc64+=vec3(-.012,.001,.016)*(1.-smoothstep(0.,.45,l64))*uLook64.z;o=clamp(oc64,0.,1.);}float dn=fract(`);
+ return source.replace('vec3 wt=a*(-1./mix(10.,7.,amt));','float contrast79=max(mx.r-mn.r,max(mx.g-mn.g,mx.b-mn.b));vec3 wt=a*(-1./mix(10.,7.,amt))*(1.-motion79*(.24+.54*smoothstep(.09,.55,contrast79)));')
+ .replace('varying vec2 vUv;vec3 gr(', 'uniform float motion79;uniform vec3 uLook64;varying vec2 vUv;vec3 gr(')
+ .replace('float dn=fract(', `if(uLook64.z>0.){float l64=dot(o,vec3(.299,.587,.114));vec3 oc64=mix(vec3(l64),o,1.+uLook64.y*uLook64.z);float mid64=4.*l64*(1.-l64);oc64+=vec3(.035,.004,-.036)*uLook64.x*mid64*uLook64.z;oc64+=vec3(-.012,.001,.016)*(1.-smoothstep(0.,.45,l64))*uLook64.z;oc64+=(oc64-.5)*.14*max(mid64,0.)*uLook64.z;oc64-=vec3(.015,.025,.045)*smoothstep(.67,1.,l64)*uLook64.z;o=clamp(oc64,0.,1.);}float dn=fract(`);
 }
 /* PBR variation from colour already sampled by each existing material. The
    subtle range avoids inventing metalness or replacing authored normal/PBR maps.
@@ -35,7 +36,12 @@ function visual64SurfaceShader(sh,variation,wet){
  float close64=1.-smoothstep(350.,1850.,length(vViewPosition));
  float damp64=uWet64*uV64*${w}*(.42+.58*(1.-l64));
  roughnessFactor=clamp(roughnessFactor+((.45-l64)*${v}*close64)*uV64-damp64*.30,.12,1.);
- diffuseColor.rgb*=1.-damp64*.17;}`);
+ diffuseColor.rgb*=1.-damp64*.21;
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(l64)*(1.-damp64*.21),.12*damp64);
+ // Local texture contrast with a soft highlight shoulder. No extra samples.
+ float relief91=(l64-.42)*close64*uV64;
+ diffuseColor.rgb*=1.+relief91*(.19-.10*smoothstep(.56,1.,l64));
+ roughnessFactor=clamp(roughnessFactor-.08*relief91*(1.-damp64),.14,1.);}`);
 }
 function visual64WrapMaterial(m,variation,wet){
  if(!m||!m.isMeshStandardMaterial||m.transparent||m.roughnessMap)return m;
@@ -47,6 +53,7 @@ function visual64WrapMaterial(m,variation,wet){
  VIS64.wrapped.set(m,hook);m.needsUpdate=true;return m;
 }
 function visual64Strength(){
+ if(typeof lab78!=='undefined'&&lab78&&lab78.choice===0)return 0;
  return visual64Budget(gfxLevel(),MOB||I.touch,FXLOW,!!S.set.batt,S.set.visual64!==false,S.set.hq!==false,V3.drs||1);
 }
 // Reduce the receiver's world-space normal offset only when a higher-resolution

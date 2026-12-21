@@ -1,0 +1,48 @@
+FILE assets/mus_boss.mp3
+codec_name=mp3
+sample_rate=44100
+channels=2
+duration=123.533061
+PASS decoded assets/mus_boss.mp3
+FILE assets/mus_combat.mp3
+codec_name=mp3
+sample_rate=44100
+channels=2
+duration=123.637551
+PASS decoded assets/mus_combat.mp3
+FILE assets/mus_explore.mp3
+codec_name=mp3
+sample_rate=44100
+channels=2
+duration=130.977959
+PASS decoded assets/mus_explore.mp3
+FILE assets/mus_menu.mp3
+codec_name=mp3
+sample_rate=44100
+channels=2
+duration=53.786122
+PASS decoded assets/mus_menu.mp3
+FILE assets/mus_boss.mp4
+codec_name=aac
+sample_rate=44100
+channels=2
+duration=123.499002
+PASS decoded assets/mus_boss.mp4
+FILE assets/mus_combat.mp4
+codec_name=aac
+sample_rate=44100
+channels=2
+duration=123.606009
+PASS decoded assets/mus_combat.mp4
+FILE assets/mus_explore.mp4
+codec_name=aac
+sample_rate=44100
+channels=2
+duration=130.939002
+PASS decoded assets/mus_explore.mp4
+FILE assets/mus_menu.mp4
+codec_name=aac
+sample_rate=44100
+channels=2
+duration=53.800000
+PASS decoded assets/mus_menu.mp4

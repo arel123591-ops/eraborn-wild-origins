@@ -2,6 +2,19 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 11.0.1 — sync with the owner's 11.0.0 (2026-12-21)
+
+- **Merged the owner's 6.8–11.0 releases:** weapon presentation, audio director, engine and archive 7.0, landscape 7.1, presentation 7.7, visual lab 8.0, world 9.0, integration 10.0, guidance 10.1 and expedition 11.0.
+- **That line started from 6.7.0, so all of Claude's work since then was re-applied on top:**
+  - bullets leave the barrel, and the tracer glow ends at the gun;
+  - strafe lean, vivid home buttons, and instance colours for destruction pieces;
+  - the AAAAA preset, the Washington skyline and landmark merging;
+  - AO cull, Reduce flashing and the third-person shoulder stance;
+  - the SRI guard and the camo turret bustle on the tank boss;
+  - temporal distortion (now `72-temporal-fx.js`);
+  - Sniper Ops enemy snipers and CAMO SCAN (now `73-sniper-recon.js`).
+- **Calls from older sections into the new helpers are guarded**, so the isolated unit tests still load each section on its own.
+
 ## 7.0.0 — Sniper Ops: enemy sniper teams and CAMO SCAN (2026-12-20)
 
 - **Enemy sniper teams.** Every Sniper Ops city now hides Iron Fang counter-snipers on the rooftops facing the perch: 1 in Havana and Marseille, 2 in Istanbul, Cairo and Mumbai, 3 in Hong Kong and Buenos Aires, 4 in Berlin.

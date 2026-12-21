@@ -42,6 +42,53 @@ function add(name,m,defines=[]){
  cases.push({name,vertex:sh.vertexShader,fragment:sh.fragmentShader,defines});
  return sh;
 }
+vm.runInContext(read('66')+'\n'+read('65')+'\n'+slice(view,'function grassClumpGeo','function v3Horizon'),c);
+c.TAU=Math.PI*2;c.mulberry=()=>()=>.54;
+const grass=c.v3Grass(new T.Scene(),{L:{}},{bg:['#776655','#779966']},.04);
+const blade=add('grass71',grass.children[0].material,['USE_INSTANCING','USE_COLOR','DOUBLE_SIDED']);
+ok(blade.vertexShader.includes('vWind71'));ok(blade.fragmentShader.includes('vWind71'));
+const pane={vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader,uniforms:{}};
+c.glass71(mat()).onBeforeCompile(pane);eq(pane.uniforms.uGlass71,uniform);ok(pane.fragmentShader.includes('recess71'));
+cases.push({name:'windows71',vertex:pane.vertexShader,fragment:pane.fragmentShader,defines:['USE_MAP','USE_UV','USE_COLOR']});
+for(const compact of [false,true])for(const biome of ['alpine','med','canyon','arctic','dunes','jungle','country','savanna','aurora']){
+ for(const [w,h] of [[12400,10600],[2600,9500],[8000,1700]]){
+  const m=c.ridge71(T,{w,h},biome,5202,compact),geo=m.geometry;
+  eq(geo.index.count/3,compact?2880:11520);
+  const p=geo.attributes.position;
+  for(const attr of Object.values(geo.attributes))a.ok(attr.array.every(Number.isFinite));
+  for(let i=0;i<p.count;i++)a.ok(p.getX(i)<0||p.getZ(i)<0||p.getX(i)>w||p.getZ(i)>h);
+  a.ok(geo.index.array.every(id=>id<p.count));geo.dispose();m.material.dispose()
+ }
+}
+const rim=c.archBand71(T,85.288);eq(rim.attributes.position.count,390);
+console.log('PASS 7.1 ridge bounds, indices and finite attributes across 54 configurations, arch detail, grass and window hooks')
+
+// Compile the 7.3/7.4 layers on the real r128 lighting path.
+for(const kind of ['fur','skin','shark','gun']){
+ const material=mat();
+ const defs=['USE_UV','USE_MAP','USE_NORMALMAP'];
+ if(kind==='gun'){
+  c.pvmSkinU=()=>({});vm.runInContext(slice(view,'function pvmSkinMat',"return surface73(mat,'gun')}")+"return surface73(mat,'gun')}",c);
+  c.pvmSkinMat(material);
+ }else if(kind==='fur'){
+  c.furU=()=>({});c.v3FurMask=()=>new T.Texture();
+  vm.runInContext(slice(view,'const FUR_GLSL=','function furLegMat')+slice(read('38'),'function v3FurMat','const V3CR='),c);
+  const fur=c.v3FurMat('fox',{col:'#ab5235'});material.onBeforeCompile=fur.onBeforeCompile;defs.push('USE_COLOR')
+ }else c.surface73(material,kind);
+ const sh={vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader,uniforms:{}};
+ material.onBeforeCompile(sh);eq(sh.uniforms.weight73,uniform);ok(sh.fragmentShader.includes('rim73'));
+ if(kind==='gun')ok(sh.fragmentShader.includes('uSkinOn'));
+ cases.push({name:'material77_'+kind,vertex:sh.vertexShader,fragment:sh.fragmentShader,defines:defs})
+}
+
+for(const id of ['m_hero','m_hero2','m_hero3','m_koko']){
+ const m=c.surface73(mat(),id==='m_koko'?'fur':'shark');c.face73Material(m,id);
+ const sh={vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader,uniforms:{}};
+ m.onBeforeCompile(sh);ok(sh.vertexShader.includes('lid73'));c.reduceMotion=false;c.char54Blink=()=>.25;
+ c.drive73({mats:[m]},{hit:1,run:1},.2,0);ok(sh.uniforms.face73.value.x>.3&&sh.uniforms.face73.value.y>.5);
+ c.reduceMotion=true;c.drive73({mats:[m]},{hit:1,run:1},.2,0);eq(sh.uniforms.face73.value.length(),0);
+ cases.push({name:id+'_face73',vertex:sh.vertexShader,fragment:sh.fragmentShader,defines:['USE_UV','USE_MAP','USE_NORMALMAP','USE_ROUGHNESSMAP','USE_METALNESSMAP']})
+}
 const orig=mat(),old=orig.onBeforeCompile;orig.roughnessMap=new T.Texture();
 eq(c.visual64WrapMaterial(orig,.12,0),orig);eq(orig.onBeforeCompile,old);
 const transparent=mat();transparent.transparent=true;const transparentHook=transparent.onBeforeCompile;eq(c.visual64WrapMaterial(transparent,.12,0).onBeforeCompile,transparentHook);

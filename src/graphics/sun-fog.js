@@ -9,7 +9,7 @@ function v3InstallSunFog(T){try{const C=T.ShaderChunk,mixLine='gl_FragColor.rgb 
  C.fog_pars_vertex+='\n#ifdef USE_FOG\nvarying vec3 vFogDir;\n#endif\n';
  C.fog_vertex+='\n#ifdef USE_FOG\nvFogDir=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;\n#endif\n';
  C.fog_pars_fragment+='\n#ifdef USE_FOG\nvarying vec3 vFogDir;uniform vec3 fogSunDir;uniform vec3 fogSunCol;\n#endif\n';
- C.fog_fragment=C.fog_fragment.replace(mixLine,'float fogSun=pow(max(dot(normalize(vFogDir),fogSunDir),0.),6.);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor+fogSunCol*fogSun,fogFactor);');
+ C.fog_fragment=C.fog_fragment.replace(mixLine,'vec3 ray70=normalize(vFogDir);float fogSun=pow(max(dot(ray70,fogSunDir),0.),6.);float haze70=(1.-smoothstep(.0,.35,abs(ray70.y)))*fogFactor;gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor+fogSunCol*(fogSun+.18*haze70),fogFactor);');
  for(const k in T.ShaderLib){const u=T.ShaderLib[k].uniforms;if(u&&u.fogColor){u.fogSunDir={value:SUNFOG.dir};u.fogSunCol={value:SUNFOG.col}}}}catch(e){console.warn('sun fog disabled',e)}}
 /* per scene: point the scatter at the sun and tint it; night and storm skies get little or none */
 function v3SetSunFog(dir,sunHex,gain){const c=v3c(sunHex);SUNFOG.dir.x=dir.x;SUNFOG.dir.y=dir.y;SUNFOG.dir.z=dir.z;SUNFOG.col.x=c.r*gain;SUNFOG.col.y=c.g*gain;SUNFOG.col.z=c.b*gain}

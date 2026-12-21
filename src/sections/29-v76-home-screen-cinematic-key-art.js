@@ -78,6 +78,8 @@ function renderHub(){const el=$('#hub');
  else{const st=S.set;const tg=(k,t,d)=>`<button class="toggle" role="switch" aria-checked="${!!st[k]}" data-set="${k}"><span><b>${t}</b><small>${d}</small></span><span class="sw"></span></button>`;
   const gl0=gfxLevel(),caps=[0,30,60,...(REFRESH>=85?[90]:[]),...(REFRESH>=115?[120]:[])];
   body=`<div class="setgrid"><div class="card gfxcard"><h4>Graphics quality</h4><div class="seg"><button aria-pressed="${gfxAuto()}" data-gq="-1">Auto</button>${GFX_P.map((p,i)=>`<button aria-pressed="${!gfxAuto()&&S.set.gq===i}" data-gq="${i}">${p.n}</button>`).join('')}</div><p>${gfxAuto()?'Auto picked <b>'+GFX_P[gfxRecommend()].n+'</b> for this device. ':''}${esc(GFX_P[gl0].d)} The game still lowers and restores 3D resolution on its own to keep play smooth.</p>
+   ${profileCards80()}
+   ${tg('stable79','Steady detail','Reduce edge shimmer and grain during turns and running.')}
    <h4 style="margin-top:10px">Frame-rate limit</h4><div class="seg">${caps.map(c=>`<button aria-pressed="${(+S.set.fcap||0)===c}" data-fcap="${c}">${c?c+' FPS':'Screen max'}</button>`).join('')}</div><p>This screen refreshes at about ${REFRESH} Hz. A lower limit saves battery and keeps the device cooler.</p>
    <div class="row"><button class="btn sm" data-gfxreset="1">Restore recommended settings</button></div></div>
    ${tg('batt','Battery saver','Caps play at 30 FPS and uses Medium graphics or lower.')}${tg('pmon','Performance monitor','For testing: frame-time graph, 1% low FPS, draw calls, triangles and memory in the corner.')}
@@ -119,10 +121,11 @@ function pauseGame(fq){if(mode!=='play')return;if(document.pointerLockElement)do
  $('#pause').innerHTML=`<div class="sheet"><div class="eyebrow">Paused · ${esc(G.m.name)}</div><h2 id="pauseTtl">Holding position</h2><ul class="objlist">${G.objs.map(o=>`<li>${esc(o.label)}${o.have>=o.n?' · done':''}</li>`).join('')}</ul>
  ${G.mlog&&G.mlog.length?`<details class="plog mlog"><summary>Messages · ${G.mlog.length}</summary><ol class="mlogl">${G.mlog.slice().reverse().map(m=>`<li>${m[0]?`<b style="color:${m[0]==='HINT'?'#8eb1c7':m[0]==='WARNING'?'#ff3d6e':spkCol(m[0])}">${esc(m[0])}</b>`:''}${esc(m[1])}</li>`).join('')}</ol></details>`:''}
  ${PLOG.length?`<details class="plog"><summary>Performance log · ${PLOG.length} slow frames</summary><pre>${esc(PLOG.slice(-20).join('\n'))}</pre></details>`:''}
+ ${labAllowed78()?(visual64Strength()>0?'<button class="btn sm" data-lab="open">Compare graphics</button>':'<p>Use Balanced or Detail in Settings to compare graphics.</p>'):''}
  <div class="actions"><button class="btn primary" data-act="resume">Resume</button><button class="btn" data-act="restart">Restart</button><button class="btn ghost" data-act="abort">Abort to base</button></div>
  <div class="row"><button class="btn sm ${S.set.sound?'':'ghost'}" data-qs="sound" aria-pressed="${!!S.set.sound}">Sound ${S.set.sound?'on':'off'}</button><button class="btn sm ${S.set.music?'':'ghost'}" data-qs="music" aria-pressed="${!!S.set.music}">Music ${S.set.music?'on':'off'}</button><button class="btn sm ${S.set.auto?'':'ghost'}" data-qs="auto" aria-pressed="${!!S.set.auto}">Auto-fire ${S.set.auto?'on':'off'}</button></div></div>`;
  setTimeout(()=>{if(mode!=='pause')return;const k=['sound','music','auto'].includes(fq)?fq:null;const b=$(k?'#pause [data-qs="'+k+'"]':'#pause [data-act="resume"]');b&&b.focus({preventScroll:true})},30)}
-function resume(){if(mode!=='pause')return;mode='play';showOnly(null);last=performance.now()}
+function resume(){if(mode!=='pause')return;labClose78();mode='play';showOnly(null);last=performance.now();A.resume();if(A.applySettings69)A.applySettings69()}
 function endMission(win){if(!G||G.resultPosted)return;G.resultPosted=true;if(G.snipe)return endSnipe(win);if(G.arena)return endArena();G.payoutPosted=true;const openBefore=CORD.filter(contOpen);if(win&&G&&!G.mini&&G.dmgTaken===0)S.stats.flawless=1;const g=G;mode='over';const m=g.m,idx=g.idx;const first=!S.cleared[m.id];
  retResult(g,win,first);const diff=DIFF[S.set.diff];let lines=[],unl=[];
  const col=rewardAmount(g.scrap,diff.scrap*(win?(first?1:ECON.replayCollected):ECON.failCollected));
@@ -161,10 +164,12 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(d.story){storyStart();return}
  if(d.cut){playCut([d.cut],()=>goHub('story'));return}
  if(d.ending){storyGo(SN);return}
- if(d.sens!==undefined){S.set.sens=clamp(+d.sens||0,0,3);persist();A.sfx('ui');renderHub();return}if(d.mvol!==undefined){S.set.mvol=clamp(Math.round(+d.mvol||0),0,3);persist();A.trkT=0;A.setMusic();A.sfx('ui');renderHub();return}
+ if(d.sens!==undefined){S.set.sens=clamp(+d.sens||0,0,3);persist();A.sfx('ui');renderHub();return}if(d.mvol!==undefined){S.set.mvol=clamp(Math.round(+d.mvol||0),0,3);persist();A.trkT=0;A.applySettings69();A.sfx('ui');renderHub();return}
+ if(d.profile80!==undefined){profile80(+d.profile80);A.sfx('ui');renderHub();return}
+ if(d.lab){if(d.lab==='open')labOpen78();else if(d.lab==='back')labClose78();else labSelect78(+d.lab);return}
  if(d.gq!==undefined){gfxApply(+d.gq<0?-1:+d.gq);A.sfx('ui');renderHub();return}
  if(d.fcap!==undefined){S.set.fcap=+d.fcap||0;FCAP_T=0;persist();A.sfx('ui');renderHub();return}
- if(d.gfxreset){S.set.fcap=0;S.set.batt=false;gfxApply(-1);A.sfx('ui');renderHub();return}
+ if(d.gfxreset){S.set.stable79=true;S.set.visual64=true;S.set.fcap=0;S.set.batt=false;gfxApply(-1);A.sfx('ui');renderHub();return}
  if(d.res!==undefined){S.set.gq=9;S.set.res=+d.res;RSMAX=4;FXLOW=false;perfHi=perfLo=perfT=0;resize();persist();A.sfx('ui');renderHub();return}
  if(d.cont){wSel=d.cont;A.sfx('ui');renderHub();return}
  if(d.act==='world'){A.sfx('ui');goHub('world');return}
@@ -188,8 +193,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(d.up){const u=UPG.find(x=>x.id===d.up),l=u?(S.up[u.id]||0):0,c=u?upCost(u,l):Infinity;if(u&&l<u.max&&S.scrap>=c){S.scrap-=c;S.up[u.id]=l+1;persist();A.sfx('buy')}renderHub();return}
  if(d.eq){S.equip=S.equip===d.eq?null:d.eq;persist();A.sfx('ui');renderHub();return}
  if(d.diff!==undefined){S.set.diff=+d.diff;persist();renderHub();return}
- if(d.set){S.set[d.set]=!S.set[d.set];if(['hq','post','ao','grain'].includes(d.set))S.set.gq=9;if(d.set==='batt')gfxApply(S.set.gq);if(d.set==='hq'&&S.set.hq&&FXLOW){FXLOW=false;resize()}persist();if(d.set==='music')A.setMusic();A.sfx('ui');renderHub();return}
- if(d.qs){S.set[d.qs]=!S.set[d.qs];persist();A.setMusic();mode='play';pauseGame(d.qs);return}
+ if(d.set){S.set[d.set]=!S.set[d.set];if(['hq','post','ao','grain'].includes(d.set))S.set.gq=9;if(d.set==='batt')gfxApply(S.set.gq);if(d.set==='hq'&&S.set.hq&&FXLOW){FXLOW=false;resize()}persist();if(d.set==='music'||d.set==='sound')A.applySettings69();A.sfx('ui');renderHub();return}
+ if(d.qs){S.set[d.qs]=!S.set[d.qs];persist();A.applySettings69();mode='play';pauseGame(d.qs);return}
  if(d.act==='title'){goTitle();return}
  if(d.act==='hub'){goHub('missions');return}
  if(d.act==='hub-sniper'){goHub('sniper');return}

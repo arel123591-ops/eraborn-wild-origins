@@ -1,0 +1,30 @@
+{
+  "version": "9.0.0",
+  "base": "8.0.0",
+  "base_sha256": "fb26d1207b8782ac469681bc3ebe26b2afc74edb886aaeeb0cde03008dd450c7",
+  "unchanged_assets": 291,
+  "update_files": [
+    "ERABORN-Wild-Origins/PACKAGE_9.0.json",
+    "ERABORN-Wild-Origins/QA_9.0.md",
+    "ERABORN-Wild-Origins/README.md",
+    "ERABORN-Wild-Origins/index.html",
+    "ERABORN-Wild-Origins/package.json",
+    "ERABORN-Wild-Origins/qa_90_results.txt",
+    "ERABORN-Wild-Origins/src/game.js",
+    "ERABORN-Wild-Origins/src/sections/09-v45-enterable-landmarks-carved-interiors.js",
+    "ERABORN-Wild-Origins/src/sections/13-enemies.js",
+    "ERABORN-Wild-Origins/src/sections/14-main-update.js",
+    "ERABORN-Wild-Origins/src/sections/18-landmarks.js",
+    "ERABORN-Wild-Origins/src/sections/30-3d-view-first-person-third-person.js",
+    "ERABORN-Wild-Origins/src/sections/36-v68-living-water-and-the-amazon-riverbank.js",
+    "ERABORN-Wild-Origins/src/sections/38-v57-pharaoh-s-guards-the-great-sphinx-christ-the-redeemer-over-co.js",
+    "ERABORN-Wild-Origins/src/sections/42-v74-operation-midnight-rescue-a-five-mission-campaign-in-present-.js",
+    "ERABORN-Wild-Origins/src/sections/46-diagnostics.js",
+    "ERABORN-Wild-Origins/src/sections/48-beta.js",
+    "ERABORN-Wild-Origins/src/sections/56-intelligence.js",
+    "ERABORN-Wild-Origins/src/sections/66-presentation77.js",
+    "ERABORN-Wild-Origins/src/sections/68-world90.js",
+    "ERABORN-Wild-Origins/tools/test_bootstrap_61.js",
+    "ERABORN-Wild-Origins/tools/test_world90.js"
+  ]
+}

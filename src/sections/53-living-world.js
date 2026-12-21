@@ -85,7 +85,10 @@ function lw60HerdTick(g,dt){
  if(!g.L.herd||g.demo||!Number.isFinite(dt)||dt<=0)return;
  dt=Math.min(dt,.1);const P=g.P;for(const h of g.L.herd){
   const a=h.lw60||(h.lw60={extra:0,alert:0}),v=lw60HerdPos(g.L,h,g.t),d=Math.hypot(v.x-P.x,v.y-P.y);
-  a.alert+=(Number(d<210)-a.alert)*Math.min(1,dt*(d<210?4:1.2));
+  const shot=P.handling68?.shot;
+  if(d<520&&shot>=0&&g.t-shot<.35)a.fleeUntil=g.t+1.75;
+  const flee=d<210||a.fleeUntil>g.t;
+  a.alert+=(Number(flee)-a.alert)*Math.min(1,dt*(flee?4:1.2));
   a.extra=(a.extra+dt*64*a.alert)%(g.L.w+800);
  }
 }

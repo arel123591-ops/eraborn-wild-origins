@@ -90,6 +90,14 @@ function v3LudusShell(g,sc,B){const T=THREE,x0=10500,x1=12300,z0=4650,z1=5550,H=
  for(let x=x0+60;x<x1-30;x+=120){for(const z of[z0-26,z1+26]){if(z>z1&&Math.abs(x-11470)<110)continue;B.box(26,H-42,8,x,26,z,{col:'#b8785a'});B.box(46,80,6,x+60,100,z,{col:dark});B.cyl(23,6,x+60,180,z,{rx:Math.PI/2,col:dark,center:true})}}
  // the gate arch over the gladiators' tunnel
  for(const sd of[-1,1])B.box(40,200,46,11470+sd*70,0,z1+190,{col:trav});B.box(180,40,46,11470,200,z1+190,{col:trav});
+ if(gfxLevel()>=2){
+  for(const side of [-1,1]){
+   B.box(10,180,10,11470+side*76,0,z1+28,{col:'#e6cfaa'});
+   for(let i=0;i<4;i++)B.box(32,153,8,11470+side*(88+i*33),0,z1-12,{col:i%2?'#6e4932':'#795539'});
+   for(const h of [27,114])B.box(132,9,6,11470+side*139,h,z1-17,{col:'#392e22'})
+  }
+  for(let i=-5;i<=5;i++)B.box(10,14,11,11470+i*15,200,z1+216,{col:trav})
+ }
  // tiled roof on two slopes (ridge along x)
  const tt=v3TexCanvas(64,64,(x,w,h)=>{x.fillStyle='#a4553a';x.fillRect(0,0,w,h);for(let i=0;i<4;i++){x.fillStyle='rgba(0,0,0,.22)';x.fillRect(i*16,0,3,h);x.fillStyle='rgba(255,220,190,.12)';x.fillRect(i*16+6,0,4,h)}x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,h-4,w,4)});tt.wrapS=tt.wrapT=T.RepeatWrapping;tt.repeat.set(30,8);
  const rm=new T.MeshStandardMaterial({map:tt,roughness:.8});const rise=130,half=(z1-z0)/2,ang=Math.atan2(rise,half),len=Math.hypot(rise,half)+30;
@@ -198,6 +206,30 @@ function v3Colosseum(g,sc,B){const T=THREE,lm=g.L.lm,cx=lm.x,cz=lm.y,M=colMats()
  {const win=new T.Shape();win.moveTo(-W0/2,0);win.lineTo(W0/2,0);win.lineTo(W0/2,TH[3]);win.lineTo(-W0/2,TH[3]);win.lineTo(-W0/2,0);const hole=new T.Path();hole.moveTo(-34,250);hole.lineTo(34,250);hole.lineTo(34,370);hole.lineTo(-34,370);hole.lineTo(-34,250);win.holes.push(hole);
   const gw=new T.ExtrudeGeometry(win,{depth:D,bevelEnabled:false});gw.translate(0,0,-D);const s2=new T.Shape();s2.moveTo(-W0/2,0);s2.lineTo(W0/2,0);s2.lineTo(W0/2,TH[3]);s2.lineTo(-W0/2,TH[3]);s2.lineTo(-W0/2,0);const gs=new T.ExtrudeGeometry(s2,{depth:D,bevelEnabled:false});gs.translate(0,0,-D);
   const a1=inst(gw,M.trav,N/2,true),a2=inst(gs,M.trav,N/2,true);for(let i=0;i<N;i++){const ph=Q(i+.5),bs=basis(1,ph),p=E(1,ph);setM(i%2?a2:a1,i>>1,bs,p[0],TB[3],p[1],chord(1,i)/W0,1,1)}a1.instanceMatrix.needsUpdate=a2.instanceMatrix.needsUpdate=true}
+ if(visual64Strength()>.45&&gfxLevel()>=2){
+  // Bronze bosses over the solid piers, leaving the attic openings clear.
+  const discs=inst(new T.SphereGeometry(1,12,6),new T.MeshStandardMaterial({color:0xb58a49,roughness:.48,metalness:.58}),N,false);
+  discs.name='AtticBronze90';
+  for(let i=0;i<N;i++){
+   const a=Q(i),p=E(1,a),bs=basis(1,a);
+   setM(discs,i,bs,p[0]+bs.nx*9,1880,p[1]+bs.nz*9,46,46,17)
+  }
+  discs.instanceMatrix.needsUpdate=true;
+  const rows=MOB||I.touch?1:3;
+  const band=inst(archBand71(T,W0*.28),new T.MeshStandardMaterial({vertexColors:true,roughness:.86}),N*rows,false);
+  band.name='Archivolts71';
+  for(let i=0;i<N;i++){
+   const a=Q(i+.5),p=E(1,a),bs=basis(1,a);
+   for(let k=0;k<rows;k++)setM(band,i*rows+k,bs,p[0],TB[k]+(k?375:315)-W0*.28,p[1],chord(1,i)/W0,1,1)
+  }
+  band.instanceMatrix.needsUpdate=true;
+  const cloth=inst(standard71(T),new T.MeshStandardMaterial({vertexColors:true,roughness:.93,side:T.DoubleSide}),N/4,false);
+  cloth.name="Standards71";
+  for(let i=0;i<N;i+=4){
+   const a=Q(i),p=E(1,a);setM(cloth,i/4,basis(1,a),p[0],1484,p[1],1,1,1)
+  }
+  cloth.instanceMatrix.needsUpdate=true
+ }
  // engaged half-columns with capitals and bases, entablatures, attic pilasters, cornice, masts, shields
  {const col=inst(new T.CylinderGeometry(1,1,1,14),M.travBox,N*3,true),cap=inst(v3Geo('box'),M.travBox,N*6,false),ent=inst(v3Geo('box'),M.travBox,N*6,true),pil=inst(v3Geo('box'),M.travBox,N,false),mast=inst(new T.CylinderGeometry(1,1,1,6),M.wood,N,false),sh=inst(new T.CylinderGeometry(1,1,1,20),M.bronze,N/2,false);
   let c=0,cp=0,en=0;for(let i=0;i<N;i++){const ph=Q(i),bs=basis(1,ph),p=E(1,ph),phm=Q(i+.5),bm=basis(1,phm),pm=E(1,phm),cw=chord(1,i);
@@ -295,10 +327,11 @@ function v3Colosseum(g,sc,B){const T=THREE,lm=g.L.lm,cx=lm.x,cz=lm.y,M=colMats()
 function v3ArchTitus(sc,B,ax,az){const T=THREE,M=colMats(),Dp=214,hw=304,pw=120.5,pt=374;const s=new T.Shape();
  s.moveTo(-hw,0);s.lineTo(-pw,0);s.lineTo(-pw,pt-pw);s.absarc(0,pt-pw,pw,Math.PI,0,true);s.lineTo(pw,0);s.lineTo(hw,0);s.lineTo(hw,470);s.lineTo(-hw,470);s.lineTo(-hw,0);
  const geo=new T.ExtrudeGeometry(s,{depth:Dp,bevelEnabled:false,curveSegments:20});geo.translate(0,0,-Dp/2);const body=new T.Mesh(geo,M.trav);body.position.set(ax,0,az);body.castShadow=body.receiveShadow=true;sc.add(body);
+ if(gfxLevel()>=2)arch104(B,ax,az);
  B.box(640,30,Dp+36,ax,470,az,{col:'#dcd2bc'});B.box(600,180,Dp,ax,500,az,{col:'#e2d8c2'});B.box(624,14,Dp+20,ax,680,az,{col:'#d6ccb4'});
  for(const sd of[-1,1]){const fz=az+sd*(Dp/2+12);
   for(const px of[-280,-165,165,280]){B.box(54,100,30,ax+px,0,fz,{col:'#d8ceb6'});const c=new T.Mesh(new T.CylinderGeometry(17,19,330,14),M.marble);c.position.set(ax+px,100+165,fz);c.castShadow=true;sc.add(c);B.box(48,30,34,ax+px,430,fz,{col:'#e6dcc4'})}
-  B.box(40,60,10,ax,pt-50,az+sd*(Dp/2+4),{col:'#e8dfcc'});
+  B.box(40,48,22,ax,pt-5,az+sd*(Dp/2+4),{col:'#e8dfcc'});
   for(const sx of[-1,1]){const v=new T.Mesh(new T.PlaneGeometry(120,70),new T.MeshStandardMaterial({map:titusTex('victory'),transparent:true,roughness:.8}));v.position.set(ax+sx*135,pt+5,az+sd*(Dp/2+1));v.scale.x=sx*(sd>0?1:-1);if(sd<0)v.rotation.y=Math.PI;sc.add(v)}
   const it=new T.Mesh(new T.PlaneGeometry(420,150),new T.MeshStandardMaterial({map:titusTex('insc'),roughness:.8}));it.position.set(ax,590,az+sd*(Dp/2+2));if(sd<0)it.rotation.y=Math.PI;sc.add(it)}
  for(const sd of[-1,1]){const m=new T.Mesh(new T.PlaneGeometry(200,90),new T.MeshStandardMaterial({map:titusTex(sd<0?'menorah':'triumph'),roughness:.85}));m.position.set(ax+sd*(pw-1),185,az);m.rotation.y=sd<0?Math.PI/2:-Math.PI/2;sc.add(m)}}
@@ -342,23 +375,16 @@ function hpBeamTex(){return HPX.b||(HPX.b=v3TexCanvas(8,256,(x,W,H)=>{const g=x.
 function hpRingTex(){return HPX.r||(HPX.r=v3TexCanvas(128,128,(x,W,H)=>{const g=x.createRadialGradient(64,64,30,64,64,64);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.55,'rgba(255,255,255,.9)');g.addColorStop(.7,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,W,H);x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=2;for(let i=0;i<12;i++){const a=i/12*TAU;x.beginPath();x.moveTo(64+Math.cos(a)*40,64+Math.sin(a)*40);x.lineTo(64+Math.cos(a)*48,64+Math.sin(a)*48);x.stroke()}}))}
 function hpMarkTex(secret){const k='m'+(secret?1:0);return HPX[k]||(HPX[k]=v3TexCanvas(64,64,(x,W,H)=>{x.translate(32,32);x.rotate(Math.PI/4);x.fillStyle='rgba(0,0,0,.55)';x.fillRect(-16,-16,32,32);x.fillStyle=secret?'#c8a4ff':'#ffd84a';x.fillRect(-12,-12,24,24);x.fillStyle='#1a1206';x.fillRect(-4,-4,8,8)}))}
 function v3HistoryPiece(secret){const T=THREE,o=new T.Group();const gold=secret?'#b48aff':'#ffd84a',gc=new T.Color(gold);
- const stone=v3S('#8c8474',{rough:.85}),trim=v3S(secret?'#9a7ae0':'#d9a93a',{rough:.3,metal:.85});
- const st=new T.Mesh(new T.CylinderGeometry(19,24,26,24),stone);st.position.y=13;st.castShadow=st.receiveShadow=true;o.add(st);
- const cap=new T.Mesh(new T.CylinderGeometry(22,21,5,24),v3S('#a49a86',{rough:.8}));cap.position.y=28.5;cap.castShadow=true;o.add(cap);
- const band=new T.Mesh(new T.TorusGeometry(20.5,1.5,8,40),trim);band.rotation.x=Math.PI/2;band.position.y=22;o.add(band);
- const base=new T.Mesh(new T.CylinderGeometry(28,30,4,24),stone);base.position.y=2;base.receiveShadow=true;o.add(base);
- const sp=new T.Group();sp.position.y=50;sp.rotation.x=-.45;sp.scale.setScalar(1.3);o.add(sp);o.userData.spin=sp;
- const sheet=new T.Mesh(new T.CylinderGeometry(16,16,26,24,1,true,-1.1,2.2),new T.MeshStandardMaterial({map:hpTex('sheet'),roughness:.8,side:T.DoubleSide,emissive:v3c(secret?'#3a2460':'#5a4214'),emissiveMap:hpTex('sheet')}));sheet.rotation.z=Math.PI/2;sp.add(sheet);
- for(const s of[-1,1]){const rl=new T.Mesh(new T.CylinderGeometry(3.6,3.6,30,14),v3S('#e8d4a0',{rough:.7}));rl.rotation.z=Math.PI/2;rl.position.set(0,Math.cos(1.1)*16,s*Math.sin(1.1)*16);sp.add(rl);for(const e of[-1,1]){const kn=new T.Mesh(v3Geo('sph'),trim);kn.scale.set(3.2,3.2,3.2);kn.position.set(e*16,rl.position.y,rl.position.z);sp.add(kn)}}
- const lab=new T.Sprite(new T.SpriteMaterial({map:hpTex('label'),transparent:true,depthWrite:false,toneMapped:false}));lab.scale.set(76,24,1);lab.position.y=102;o.add(lab);o.userData.lab=lab;
- const glow=new T.Sprite(new T.SpriteMaterial({map:V3.glowTex,color:gc,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));glow.scale.set(150,150,1);glow.position.y=50;o.add(glow);
+ const sp=(V3.archive70||(V3.archive70=archive70Model(T))).clone();sp.position.y=16;sp.rotation.x=-.1;o.add(sp);o.userData.spin=sp;o.userData.archive70=true;
+ const lab=new T.Sprite(new T.SpriteMaterial({map:hpTex('label'),transparent:true,depthWrite:false,toneMapped:false}));lab.scale.set(76,24,1);lab.position.y=63;o.add(lab);o.userData.lab=lab;
+ const glow=new T.Sprite(new T.SpriteMaterial({map:V3.glowTex,color:gc,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));glow.scale.set(150,150,1);glow.position.y=24;glow.material.opacity=.09;o.add(glow);
  const ring=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:hpRingTex(),color:gc,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));ring.rotation.x=-Math.PI/2;ring.position.y=1.5;ring.scale.set(130,130,1);o.add(ring);
  const beam=new T.Mesh(new T.CylinderGeometry(10,16,900,18,1,true),new T.MeshBasicMaterial({map:hpBeamTex(),color:gc,transparent:true,opacity:.7,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,toneMapped:false}));beam.position.y=450;o.add(beam);
- const sparks=[];for(let i=0;i<7;i++){const s=new T.Sprite(new T.SpriteMaterial({map:V3.glowTex,color:gc,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));s.scale.set(9,9,1);o.add(s);sparks.push(s)}
+ const sparks=[];for(let i=0;i<2;i++){const s=new T.Sprite(new T.SpriteMaterial({map:V3.glowTex,color:gc,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));s.scale.set(9,9,1);o.add(s);sparks.push(s)}
  const mark=new T.Sprite(new T.SpriteMaterial({map:hpMarkTex(secret),transparent:true,depthWrite:false,depthTest:false,sizeAttenuation:false,toneMapped:false}));mark.scale.set(.035,.035,1);mark.position.y=190;mark.renderOrder=5;o.add(mark);
  o.userData.fx={ring,beam,sparks,glow,mark,ph:Math.random()*TAU};return o}
 function hpFx(o,t){const f=o.userData.fx;if(!f)return;const cam=V3.cam;const d=cam?Math.hypot(cam.position.x-o.position.x,cam.position.z-o.position.z):999;const far=clamp((d-140)/520,0,1),ph=f.ph;
- f.beam.material.opacity=.1+.36*far+.05*Math.sin(t*2.4+ph);const k=1+.14*Math.sin(t*3+ph);f.ring.scale.set(130*k,130*k,1);f.ring.material.opacity=.55+.3*Math.sin(t*3+ph);f.glow.scale.setScalar(115+14*Math.sin(t*4+ph));
+ f.beam.visible=far>.05;f.beam.material.opacity=.4*far;const k=1+.14*Math.sin(t*3+ph);f.ring.scale.set(94*k,94*k,1);f.ring.material.opacity=.55+.3*Math.sin(t*3+ph);f.glow.scale.setScalar(83+8*Math.sin(t*4+ph));
  f.sparks.forEach((s,i)=>{const a=t*(1.2+i*.11)+i*TAU/f.sparks.length;const r=30+6*Math.sin(t*2+i);s.position.set(Math.cos(a)*r,40+18*Math.sin(t*1.7+i*1.3),Math.sin(a)*r);s.material.opacity=.6+.4*Math.sin(t*5+i)});
  f.mark.visible=d>650;f.mark.material.opacity=clamp((d-650)/300,0,1)}
 

@@ -90,9 +90,22 @@
 /* @include sections/59-story-operations.js */
 
 /* @include sections/60-character-motion.js */
-/* @include sections/61-temporal-fx.js */
-/* @include sections/62-sniper-recon.js */
 
+/* @include sections/61-weapon-presentation.js */
+
+/* @include sections/62-audio-director.js */
+
+/* @include sections/63-engine70.js */
+/* @include sections/64-archive70.js */
+/* @include sections/65-landscape71.js */
+/* @include sections/66-presentation77.js */
+/* @include sections/67-visual-lab80.js */
+/* @include sections/68-world90.js */
+/* @include sections/69-integration100.js */
+/* @include sections/70-guidance101.js */
+/* @include sections/71-expedition110.js */
+/* @include sections/72-temporal-fx.js */
+/* @include sections/73-sniper-recon.js */
 /* All modules must share this private engine scope. */
 goTitle();requestAnimationFrame(frame);
 })();

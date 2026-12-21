@@ -1,0 +1,24 @@
+{
+  "version": "7.1.0",
+  "base": "7.0.0",
+  "unchanged_assets": 291,
+  "update_files": [
+    "ERABORN-Wild-Origins/PACKAGE_7.1.json",
+    "ERABORN-Wild-Origins/QA_7.1.md",
+    "ERABORN-Wild-Origins/README.md",
+    "ERABORN-Wild-Origins/index.html",
+    "ERABORN-Wild-Origins/package.json",
+    "ERABORN-Wild-Origins/qa_71_results.txt",
+    "ERABORN-Wild-Origins/src/game.js",
+    "ERABORN-Wild-Origins/src/sections/09-v45-enterable-landmarks-carved-interiors.js",
+    "ERABORN-Wild-Origins/src/sections/30-3d-view-first-person-third-person.js",
+    "ERABORN-Wild-Origins/src/sections/33-v73-urban-warfare-enterable-city-blocks.js",
+    "ERABORN-Wild-Origins/src/sections/36-v68-living-water-and-the-amazon-riverbank.js",
+    "ERABORN-Wild-Origins/src/sections/38-v57-pharaoh-s-guards-the-great-sphinx-christ-the-redeemer-over-co.js",
+    "ERABORN-Wild-Origins/src/sections/46-diagnostics.js",
+    "ERABORN-Wild-Origins/src/sections/48-beta.js",
+    "ERABORN-Wild-Origins/src/sections/65-landscape71.js",
+    "ERABORN-Wild-Origins/tools/test_bootstrap_61.js",
+    "ERABORN-Wild-Origins/tools/test_visual_64.js"
+  ]
+}

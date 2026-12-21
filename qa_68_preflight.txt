@@ -1,0 +1,11 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> eraborn-wild-origins@6.8.0 beta:preflight
+> python3 tools/beta_preflight_47.py --strict
+
+BLOCKED: privacy identity/contact
+BLOCKED: dependency lock
+BLOCKED: Android project
+BLOCKED: iOS project
+Manual gates: device QA, asset licenses, store disclosures, signing, age rating, tester consent and support channel.
+EXIT:1

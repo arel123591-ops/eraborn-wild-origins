@@ -55,11 +55,11 @@ function kcFrame(dtReal){if(!KC.on)return false;const T=THREE,cam=V3.cam;KC.t+=M
  // camera: chase the round, punch in at impact, swing round the head, then glide back to the player
  const want=new T.Vector3(),look=new T.Vector3();
  if(t<.8){want.copy(bp).addScaledVector(D,-13).addScaledVector(sd,4.5);want.y+=2.2;look.copy(bp).addScaledVector(D,12)}
- else{const a=clamp((t-.8)/1.6,0,1),ang=lerp(-.3,1.25,a*a*(3-2*a)),R=lerp(17,30,a);want.copy(H0).addScaledVector(D,-Math.cos(ang)*R).addScaledVector(sd,Math.sin(ang)*R);want.y+=lerp(1.2,5,a);look.copy(H0)}
- if(t>.8&&t<1.05){const k=(1.05-t)/.25;want.x+=rnd(-1,1)*.5*k;want.y+=rnd(-1,1)*.5*k}
+ else{const a=clamp((t-.8)/1.6,0,1),ang=lerp(-.3,1.25,ease76(a)),R=lerp(17,30,ease76(a));want.copy(H0).addScaledVector(D,-Math.cos(ang)*R).addScaledVector(sd,Math.sin(ang)*R);want.y+=lerp(1.2,5,a);look.copy(H0)}
+ if(t>.8&&t<1.05&&!reduceMotion&&S.set.shake!==false){const k=(1.05-t)/.25;want.x+=Math.sin((t-.8)*54)*.45*k;want.y+=Math.sin((t-.8)*41)*.4*k}
  cam.position.copy(want);cam.lookAt(look);
  const pin=t<.78?0:t<.9?(t-.78)/.12:t<2.2?1:Math.max(0,1-(t-2.2)/.5);cam.fov=KC.fov0*(1-.26*pin*pin*(3-2*pin));cam.updateProjectionMatrix();
- if(t>2.45){const b=clamp((t-2.45)/.45,0,1),e=b*b*(3-2*b);cam.position.lerpVectors(want,KC.camN||KC.cam0,e);const q=cam.quaternion.clone();cam.quaternion.copy(q).slerp(KC.qN||KC.q0,e)}
+ if(t>2.45){const b=clamp((t-2.45)/.45,0,1),e=ease76(b);cam.position.lerpVectors(want,KC.camN||KC.cam0,e);const q=cam.quaternion.clone();cam.quaternion.copy(q).slerp(KC.qN||KC.q0,e)}
  const cq=cam.quaternion,fw=new T.Vector3(0,0,-1).applyQuaternion(cq),rt=new T.Vector3(1,0,0).applyQuaternion(cq);
  {const tq=KC.tint;tq.position.copy(cam.position).addScaledVector(fw,2);tq.quaternion.copy(cq);tq.scale.set(12,12,1)}
  // skull card: profile when the head is side-on to the camera, front when facing it or away (x-ray reads through)
@@ -87,14 +87,14 @@ function prjInit(sc){const T=THREE;if(V3.prj&&V3.prj.tr.parent===sc)return V3.pr
  const dm=new T.MeshStandardMaterial({vertexColors:true,roughness:.75,metalness:0});const dr=new T.InstancedMesh(dg,dm,240);dr.frustumCulled=false;dr.count=0;dr.castShadow=false;
  sc.add(tr,dr);V3.prj={tr,dr,m:new T.Matrix4(),q:new T.Quaternion(),p:new T.Vector3(),s:new T.Vector3(),y:new T.Vector3(0,1,0),c:new T.Color()};return V3.prj}
 function prjPos(v,b,spd,trAt){const trN=Number.isFinite(b.td)?b.td:Math.max(0,((b.l0||b.life)-b.life)*spd),tr=trAt!=null?trAt:trN,bk=(tr-trN)/(spd||1),k=clamp(1-tr/(b.cd||110),0,1);let y=b.h??40;if(b.hv1!==undefined&&b.hd)y=lerp(y,b.hv1,clamp(tr/b.hd,0,1.4));if(Number.isFinite(b.visualH))y+=(b.visualH-(b.h??40))*k;v.set(b.x+b.vx*bk+(b.ox||0)*k,Math.max(3,y),b.y+b.vy*bk+(b.oy||0)*k)}
-function prjFrame(g,sc,lb,col){const P=prjInit(sc);gfInit(sc);let nt=0,nd=0;const big=[],cur=new Map();
+function prjFrame(g,sc,lb,col){const P=prjInit(sc);gfInit(sc);let nt=0,nd=0;const big=GF.big77,cur=GF.next77;big.length=0;cur.clear();
  for(const b of g.bl){const spd=Math.hypot(b.vx,b.vy),ang=Math.atan2(b.vy,b.vx);
   if(!b.f&&(b.r||6)<=8&&!b.split&&spd>40){if(nt>=320){big.push(b);continue}P.p.set(b.x,b.h??34,b.y);P.q.setFromAxisAngle(P.y,-ang);P.s.set(Math.min(46,spd*.05+10),1.1,1.1);P.m.compose(P.p,P.q,P.s);P.tr.setMatrixAt(nt,P.m);P.c.set(b.col&&b.col!=='#ff3d6e'?b.col:'#ffcf7a').convertSRGBToLinear();P.tr.setColorAt(nt,P.c);nt++;gfGlow(P.p,P.q,Math.min(46,spd*.05+10),1.1,.34,.1,.04);continue}
-  if(b.f&&b.rifle){if(nt>=320){big.push(b);continue}const ln=tracerSeg573(P,b,spd,ang,Math.min(90,spd*.06+22)),nk=gfNear(P.p)*.65;P.s.set(ln,nk,nk);P.m.compose(P.p,P.q,P.s);P.tr.setMatrixAt(nt,P.m);P.c.setRGB(1.5,1.4,1.2);P.tr.setColorAt(nt,P.c);nt++;gfGlow(P.p,P.q,ln,1.3,.3,.15,.05,!!b.visualStart);cur.set(b,[P.p.x,P.p.y,P.p.z,b.life,b.gnd]);continue}
-  if(b.f&&!b.gren&&(b.r||6)<=9){if(nt>=320){big.push(b);continue}const pel=(b.r||6)<6,ln=tracerSeg573(P,b,spd,ang,Math.min(pel?40:70,spd*(pel?.04:.06)+(pel?10:18))),rd=(pel?.4:.55)*gfNear(P.p);P.s.set(ln,rd,rd);P.m.compose(P.p,P.q,P.s);P.tr.setMatrixAt(nt,P.m);P.c.setRGB(1.5,1.3,1);P.tr.setColorAt(nt,P.c);nt++;gfGlow(P.p,P.q,ln,pel?.8:1.1,.3,.12,.03,!!b.visualStart);cur.set(b,[P.p.x,P.p.y,P.p.z,b.life,b.gnd]);continue}
+  if(b.f&&b.rifle){if(nt>=320){big.push(b);continue}const ln=tracerSeg573(P,b,spd,ang,Math.min(90,spd*.06+22)),nk=gfNear(P.p)*.65;P.s.set(ln,nk,nk);P.m.compose(P.p,P.q,P.s);P.tr.setMatrixAt(nt,P.m);P.c.setRGB(1.5,1.4,1.2);P.tr.setColorAt(nt,P.c);nt++;gfGlow(P.p,P.q,ln,1.3,.3,.15,.05,!!b.visualStart);track74(cur,b,P.p);continue}
+  if(b.f&&!b.gren&&(b.r||6)<=9){if(nt>=320){big.push(b);continue}const pel=(b.r||6)<6,ln=tracerSeg573(P,b,spd,ang,Math.min(pel?40:70,spd*(pel?.04:.06)+(pel?10:18))),rd=(pel?.4:.55)*gfNear(P.p);P.s.set(ln,rd,rd);P.m.compose(P.p,P.q,P.s);P.tr.setMatrixAt(nt,P.m);P.c.setRGB(1.5,1.3,1);P.tr.setColorAt(nt,P.c);nt++;gfGlow(P.p,P.q,ln,pel?.8:1.1,.3,.12,.03,!!b.visualStart);track74(cur,b,P.p);continue}
    if(b.f&&b.gren){prjPos(P.p,b,spd);gfGrenade(b,P.p,spd);continue}
   big.push(b)}
- for(const[b,v]of GF.prev)if(!cur.has(b)&&!(v[3]<.03&&!v[4]))gfImpact(v[0],v[1],v[2],b.rifle?9:5,1);GF.prev=cur;
+ for(const[b,v]of GF.prev)if(!cur.has(b)&&!(v[3]<.03&&!v[4]))gfImpact(v[0],v[1],v[2],b.rifle?9:5,1);GF.next77=GF.prev;GF.prev=cur;
  P.tr.count=nt;P.dr.count=nd;P.tr.instanceMatrix.needsUpdate=true;if(P.tr.instanceColor)P.tr.instanceColor.needsUpdate=true;P.dr.instanceMatrix.needsUpdate=true;
  for(const b of big){const c=col(b.f?(b.rifle?'#3ff0ff':(b.col||'#ffb25c')):(b.col||'#ff3d6e'));lb.push([b.x,b.f?40:34,b.y,c])}}
 /* ---------- landmark 3D ---------- */

@@ -1,0 +1,33 @@
+# ERABORN 6.9.0 — Audio & regression QA
+Prepared 2026-12-21 | Base 6.8.0 | Existing HTML/JS/Three r128/Capacitor game upgraded in place.
+
+## Results
+| Area | Outcome | Evidence |
+|---|---|---|
+| Full regression | PASS | 65 PASS output groups (not individual test count); all earlier game tests retained. Inherited 6.8 visual weapon, 6.7 movement, 6.6 story, 6.5 physics/destruction, 6.4 graphics, 6.3 AI, 6.2 cinematics, seven regional time-travel sequences, security/save/economy, local assets/launcher and lifecycle. |
+| Audio director | PASS | 4,506 new assertions; actual source executed in VM with deterministic Web Audio/media test doubles. Camera-relative spatial math, distance, invalid/range handling, scene profiles, stereo generated sample seam/finite values, probe budget, slot saturation, voice caps/cleanup, music readiness, crossfade, track codec fallback, rejected/late play promises, independent settings and lifecycle/world reset. |
+| Assembled event integration | PASS (data-level) | Actual assembled game and mission generator: game weapon fire, reload start/completion, equip, actual time-watch charge and commit, era-specific scene and diagnostics, mute and native audio suspend/explicit resume through real audio director with fake audio graph/media devices. No recorded runtime errors. |
+| Prior spatial test | PASS | Existing exact pan/attenuation assertions retained; deliberate overload behavior changed from centered output to silence, and test now loads director. |
+| Native lifecycle | PASS (mock) | Existing native bridge tests; new direct audio tests verify native inactive/active and document visibility behavior. No automatic native resume. |
+| Existing music decoding | PASS | All 8 bundled MP3/AAC soundtrack files fully decoded with FFmpeg -xerror to null; ffprobe sample rates, channel counts and durations in qa_69_audio_decode.txt. Actual decoding, not subjective listening or browser media playback. |
+| Build | PASS | npm run build and build_web.py --check; assembled HTML and offline payload reproducible. |
+| Real shader regression | PASS | Eleven representative shaders compiled/linked on software Mesa/EGL and actual pixel readback verified unchanged prior grade behavior. Not rendered gameplay. |
+| Repeated assembled runtime | PASS | Two additional executions, including the new audio integration. |
+| Browser / headless Chromium | BLOCKED | Chromium wrapper fails because /usr/lib/chromium/chromium is absent (exit 127). No real Web Audio playback, visual or touch test. |
+| Native beta preflight | BLOCKED | Prior privacy contact/identity, dependency lock, iOS/Android native projects; physical device, asset/license, disclosure, signing, age-rating, tester/support gates. |
+| ZIP | VERIFIED during packaging | Both CRC checks, SHA-256 base, all prior files present, 291 inherited assets identical byte-for-byte, exact update overlay reproduces full archive. See PACKAGE_6.9.json. |
+
+## Resource and implementation decisions
+- Positioned event pool: 12 reusable gain/filter/panner slots, even if StereoPanner unavailable (attenuation-only fallback). In-range unobstructed response retains inverse-distance curve from 3.8. Far/saturated positions are now dropped, not redirected to a loud centered bus. Approximate obstruction samples at most three points per accepted sound and at most 12 queries per 200 ms audio-clock window; disabled on low-power mode. This is not accurate propagation, height-aware 3D acoustics or HRTF.
+- Dynamic FX admission cap: 36 transient sources normal, 18 low-power; reserve respectively 8/4 slots for high-priority cues. Synth note cap: 18 normal/10 low-power. Source endings disconnect nodes and remove tracking entries; muting/era/mission change stops relevant voices. Low-power transition applies caps to new admissions; existing short voices may finish. Two persistent ambient sources and six existing synth bed oscillators are fixed-size and not counted as transient voices. Noise cache at most 20 durations. Real energy use and FPS are not measured.
+- The ambient bed uses two deterministic, correlated stereo noise channels with smoothed loop ends and lowpass/bandpass shaping. A low-volume feedback-free delay is modelled as a simple reflection, not measured acoustic reverb. Weather uses the existing game profile; no downloaded field recordings or speech recordings.
+- Media: one requested track and at most one predecessor/candidate active. New track must report readiness before predecessor fades; previous stream is paused after a bounded audio-clock fade or immediately displaced if another crossfade starts. A candidate stays inaudible while waiting. Crossfades are not beat-synchronized; no stems/remixing of prior recordings and no licensed new soundtrack. Both original encodings retained. Autoplay rejection retries use a backoff and explicit gesture can retry. Actual OS decoder/route quirks remain untested despite standalone FFmpeg decode.
+- Sound mute immediately silences FX and stops its tracked transients; music mute independently pauses the track and stops tracked synth notes. Native/document hide mutes master and suspends context. Foreground alone leaves it suspended until interaction. Persistent synth/air loops remain bounded within the same context, and no independent flight AudioContext/LFO remains.
+- New cue types are tied to actual existing gameplay events; audio profiles are artistic game sounds. Prior generic time-watch and flight paths were replaced to share mute/control. Some existing game UI/cinematic sounds remain. No new save fields, ammo economy, AI, damage or timing formulas were intentionally altered.
+- Test adjustments: the inherited 6.1 static test now verifies time cue routing and common source cleanup instead of the removed local oscillator cleanup. The inherited 3.8 test updates expected saturation policy while retaining original spatial assertions. New actual temporal fixture initializes the game/time state before activating the watch. These changes are accompanied by behavioral tests, not deletion of assertions.
+- No subjective headset/speaker mix assessment, Web Audio real-device output, actual FPS, battery, audio latency, store review or native binary is claimed.
+
+## Reproduce
+`npm test`, `npm run build`, `python3 tools/build_web.py --check`, `python3 tools/test_shader_64.py`, `CHROMIUM=/path/to/chromium npm run test:browser`, `npm run beta:preflight`.
+Decode local music: `ffmpeg -v error -xerror -i assets/mus_explore.mp3 -map 0:a:0 -f null -` (repeat for each MP3/MP4 soundtrack).
+Logs: qa_69_results.txt, qa_69_repeated_runtime.txt, qa_69_audio_decode.txt, qa_69_build.txt, qa_69_shader_regression.txt, qa_69_browser.txt, qa_69_preflight.txt.

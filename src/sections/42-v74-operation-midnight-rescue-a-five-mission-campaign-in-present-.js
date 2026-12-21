@@ -262,6 +262,17 @@ function omrBuild3D(g,sc,B){const T=THREE,L=g.L,m=g.m;
   B.box(x1-x0,H,y1-y0,cxh,16,(y0+y1)/2,{col:white});B.box(x1-x0+24,14,y1-y0+24,cxh,16+H,(y0+y1)/2,{col:trim});B.box(x1-x0+10,26,y1-y0+10,cxh,30+H,(y0+y1)/2,{col:white});
   for(let i=0;i<Math.floor((x1-x0)/36);i++)B.box(8,22,8,x0+18+i*36,56+H,y0-4,{col:white});
   for(const fz of[y0,y1])for(const row of[60,170])for(let i=0;i<Math.floor((x1-x0)/70);i++){const wx=x0+40+i*70;if(Math.abs(wx-cxh)<frontW/2+20&&fz===frontZ)continue;const ms=new T.Mesh(v3Geo('box'),lit);ms.scale.set(30,62,3);ms.position.set(wx,16+row+31,fz+(fz===y0?-2:2));sc.add(ms);B.box(38,6,6,wx,16+row+64,fz+(fz===y0?-3:3),{col:trim})}
+  if(gfxLevel()>=2){
+   // Moulding, dentils and recessed door surround
+   for(let k=-Math.floor(frontW/30);k<=Math.floor(frontW/30);k++)
+    B.box(8,9,9,cxh+15*k,H+8,frontZ+88,{col:trim});
+   for(const side of [-1,1]){
+    B.box(9,118,12,cxh+side*36,16,frontZ+5,{col:trim});
+    B.box(12,7,15,cxh+side*36,129,frontZ+5,{col:white})
+   }
+   B.box(92,7,14,cxh,136,frontZ+6,{col:white});
+   B.box(4,110,4,cxh,16,frontZ+6,{col:trim})
+  }
   // portico: columns, entablature and a triangular pediment
   const n=6,sp=(frontW-60)/(n-1),cg=new T.CylinderGeometry(12,14,H-10,18);for(let i=0;i<n;i++){const x=cxh-frontW/2+30+i*sp;hm(cg,'#f6f4ee',{rough:.6},x,16+(H-10)/2,frontZ+56);B.box(34,8,34,x,16,frontZ+56,{col:trim});B.box(34,8,34,x,H-2,frontZ+56,{col:trim})}
   B.box(frontW+30,26,90,cxh,H+4,frontZ+42,{col:white});{const shp=new T.Shape();shp.moveTo(-frontW/2-22,0);shp.lineTo(frontW/2+22,0);shp.lineTo(0,frontW*.2);shp.closePath();const ped=new T.Mesh(new T.ExtrudeGeometry(shp,{depth:64,bevelEnabled:false}),v3S(white,{rough:.85}));ped.position.set(cxh,H+30,frontZ+10);ped.castShadow=true;sc.add(ped)}
@@ -280,6 +291,14 @@ function omrBuild3D(g,sc,B){const T=THREE,L=g.L,m=g.m;
   B.box(z.x1-z.x0+70,20,z.y1-z.y0+70,(z.x0+z.x1)/2,420,(z.y0+z.y1)/2,{col:trim});
   {const cg=new T.CylinderGeometry(12,14,400,18);for(let i=0;i<8;i++)hm(cg,'#f6f4ee',{rough:.6},1520+i*80,200,z.y1+40)}B.box(680,30,70,1800,400,z.y1+40,{col:white});
   for(const fz of[z.y1+25])for(let i=0;i<14;i++){const wx=z.x0+60+i*120;if(wx>1440&&wx<2160)continue;for(const row of[90,250]){const ms=new T.Mesh(v3Geo('box'),lit);ms.scale.set(40,80,3);ms.position.set(wx,row,fz);sc.add(ms)}}
+  if(gfxLevel()>=2){
+   for(const side of [-1,1]){
+    B.box(18,300,16,1800+side*162,0,z.y1+29,{col:trim});
+    B.box(34,14,24,1800+side*162,284,z.y1+29,{col:white});
+    for(let i=0;i<5;i++)B.box(9,65,6,1800+side*(32+i*27),310,z.y1+28,{col:trim})
+   }
+   B.box(372,14,22,1800,300,z.y1+29,{col:white})
+  }
   // library: shelves on three walls, a gold orrery in the middle
   const q=L.carve.rooms.find(r=>r.id==='lib');if(q){const bm=new T.MeshStandardMaterial({map:omrShelfTex(),roughness:.85,metalness:0});const sh=(w,d,x,z)=>{const ms=new T.Mesh(v3Geo('box'),bm);ms.scale.set(w,300,d);ms.position.set(x,150,z);ms.receiveShadow=true;sc.add(ms)};
    sh(q.x1-q.x0-40,24,(q.x0+q.x1)/2,q.y0+14);for(const sx of[q.x0+14,q.x1-14])sh(24,q.y1-q.y0-120,sx,(q.y0+q.y1)/2-30);

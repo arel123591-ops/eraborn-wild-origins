@@ -35,11 +35,12 @@ def shader(kind,src,name):
  sh=create(kind);b=S(src.encode());source(sh,1,C.byref(b),None);compile_(sh);check(sh,0x8B81,siv,slog,name,src);return sh
 # Read back the actual fused post shader on a tiny deterministic colour tile.
 # The legacy program is used as a control, not as a gameplay screenshot.
-def post_pixels(pg,look):
+def post_pixels(pg,look,motion=0):
  proc(G,'glUseProgram',None,U)(pg)
  loc=proc(G,'glGetUniformLocation',I,U,S)
  f1=proc(G,'glUniform1f',None,I,C.c_float);f2=proc(G,'glUniform2f',None,I,C.c_float,C.c_float);f3=proc(G,'glUniform3f',None,I,C.c_float,C.c_float,C.c_float)
  for k,val in [(b'amt',.4),(b'on',1),(b'tm',0),(b'grn',0)]:f1(loc(pg,k),val)
+ f1(loc(pg,b'motion79'),motion)
  f2(loc(pg,b'px'),.25,.25)
  f3(loc(pg,b'uLook64'),*look)
  ident=(C.c_float*16)(1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1)
@@ -96,7 +97,7 @@ vec3 toneMapping(vec3 color){return ACESFilmicToneMapping(color);}
  vs=shader(0x8B31,v,q['name']+' vertex');fs=shader(0x8B30,f,q['name']+' fragment')
  pg=program();attach(pg,vs);attach(pg,fs);link(pg);check(pg,0x8B82,piv,plog,q['name']+' link')
  if q['name']=='fused_post':
-  readback['off']=post_pixels(pg,(.55,.06,0));readback['on']=post_pixels(pg,(.55,.06,1))
+  readback['off']=post_pixels(pg,(.55,.06,0));readback['on']=post_pixels(pg,(.55,.06,1));readback['moving']=post_pixels(pg,(.55,.06,1),1)
  if q['name']=='legacy_post':readback['legacy']=post_pixels(pg,(0,0,0))
  deletep(pg);delete(vs);delete(fs);print('PASS GLES compile+link:',q['name'],flush=True)
 print('PASS %d representative shader pairs (not rendered gameplay)'%len(j['cases']))
@@ -105,3 +106,6 @@ assert readback['off']==readback['legacy'],'disabled grade must preserve legacy 
 assert any(a!=b for a,b in zip(readback['off'],readback['on'])),'grade must visibly change test image'
 assert readback['on'][3::4]==readback['off'][3::4],'alpha preserved'
 print('PASS actual GLES pixel readback: disabled grade matches legacy exactly; active grade changes RGB and preserves alpha')
+
+assert readback['moving']!=readback['on'] and readback['moving'][3::4]==readback['on'][3::4]
+print('PASS 7.9 real GLES motion branch changes RGB, alpha unchanged')

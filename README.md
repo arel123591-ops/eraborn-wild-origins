@@ -1,4 +1,4 @@
-# ERABORN: Wild Origins — 6.7.0
+# ERABORN: Wild Origins — 11.0.0
 
 Mobile-oriented original first-/third-person and top-down action game. The web engine is Three.js r128, bundled in `assets/` with the existing models, sounds and visual assets. This repository is the Capacitor-ready web source, not an Expo project or a signed installable app.
 
@@ -87,3 +87,41 @@ During eligible outdoor campaign missions, a fictional field dispatch can appear
 
 ## 6.7 Advanced Character Animation & Movement
 Movement now uses exponential acceleration/braking with a continuous thumbstick dead zone. Existing max speeds, dash/crouch/jump/ability parameters and collision systems are retained; special footvolley and no-fire zones keep their previous acceleration rules. The player uses actual accepted ground displacement for a shared gait phase across the 2D view, 3D character and camera/viewmodel. Standing against a blocker does not create fake walking steps; era changes, portals and large repositioning clear stale motion. Airborne, landing, crouch, dash and climb leg poses blend through the existing rig/retarget path, while guns and existing arm IK remain intact. Ordinary quadrupeds blend walk, trot and gallop instead of switching abruptly; special animal motions remain. Courier steps follow distance too. Soft, biome/structure-inspired synthesized footsteps use the existing sound settings and rate-limited audio bus. F8 diagnostics report movement state, measured speed and step count. No new model/texture/voice assets or saved data. See QA_6.7.md for test scopes and manual device limitations.
+
+## 6.8 Advanced Weapon Handling & Combat Realism
+Simulation-timed fictional weapon presentation profiles, a three-phase reload pose synchronized with existing ammo timers, visual equip transitions, bounded shot feedback, and hit/blocked/defeat status. Photo and procedural 3D views retain the existing muzzle anchor calculation. One cosmetic emission per fresh shot in the photo view; no backlog, no extra assets or gameplay balancing. Reduced-motion/shake preference quiets camera kick and optional emissions. F8 reports the current weapon state. See QA_6.8.md.
+
+## 6.9 Advanced Audio & Immersive Sound Design
+A bounded Web Audio director preserves the existing soundtrack, introduces readiness-aware explore/combat/boss crossfades, independently controlled sound and music paths, camera-relative stereo positioning with distance and approximate obstruction filtering, a short shared reflection, low-power voice caps, and a two-layer generated stereo ambience for weather/interior/era/flight. Actual reload, equip, impact and time-watch events use the shared FX path. Backgrounding immediately silences and suspends audio; returning requires a user gesture. Local diagnostics expose stream and voice counts. See QA_6.9.md for test scope and device limitations.
+
+## 7.0 Engine and visual upgrade
+See QA_7.0.md for test limits and validation. Automatic resolution now considers late frames. History pickups use black leather dossiers in both camera systems. The existing save IDs and rarity colors are unchanged.
+
+## 7.1 Environmental graphics
+Open Rome (eu2) in 3D with high quality on, battery saving off and the visual enhancement enabled. Restart the level after changing detail settings. See QA_7.1.md for scope and test limits.
+
+## 7.7.0 Presentation and performance
+See QA_7.7.md and qa_77_results.txt. Use high detail and the photographic models in third-person mode to see character shading and motion. Run npm test, then python3 tools/test_shader_64.py on Linux with Mesa EGL.
+
+## 8.0.0 — Graphics lab and quick profiles
+This build includes the 7.7 presentation systems. Choose Balanced or Detail in Settings and start a 3D mission in first or third person. Pause outside cutscenes and select Compare graphics. Select A and B in turn and wait for each counter to finish. Back returns to the pause menu. The samples include frame pacing and the current frame-rate cap. Use the normal live FPS display for combat.
+
+## 9.0.0 — World and combat integration
+
+Use the full archive for a fresh install or overlay Update_Only on the 8.0.0 project. Start Red Canyon on Detail to see the travellers. Battery mode removes them. The opt-in feedback preview includes profile and frame pressure. See QA_9.0.md and qa_90_results.txt for coverage and beta blockers.
+
+Run python3 tools/build_web.py after editing src, then npm test and npm run build. The optional python3 tools/test_shader_64.py needs Mesa EGL/GLES.
+
+## 10.0.0 — Echo trail
+
+For a fresh copy extract the Full archive. Update_Only requires the 9.0.0 distribution. Run python3 -m http.server 8080 from the project root. Try Red Canyon, finish the relay, shift forward and stand still at the violet receiver. Cross the opened gate and align the other marker. Return to the past at that marker before the countdown expires. The chronicle records the optional challenge. See QA_10.0.md for limitations.
+
+After source changes run python3 tools/build_web.py before npm test and npm run build.
+
+## 10.1.0 — Time watch guidance and combat HUD
+
+Use the full package or apply the patch to 10.0.0. On Red Canyon the arrow beside the watch points directly to the active pad relative to your view in 3D or relative to the map in 2D. Obstacles still apply. Stand still and release fire inside the circle. The final ten seconds of the echo challenge are highlighted. In 3D, the central ring shows reload progress. A diamond means blocked and a check mark means defeated.
+
+## 11.0.0 — Expedition
+
+Use Full for a fresh copy or overlay Update_Only on 10.1.0. Run python3 -m http.server 8080 in the root directory and open http://localhost:8080. Try Detail in Rome, and dash straight through a nearby exposed trooper to trigger a single short stagger. Crouching beside breakable cover shows its condition. See QA_11.0.md for test scope and limitations.

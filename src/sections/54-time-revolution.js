@@ -90,6 +90,7 @@ function tf61Tick(g,dt){
  if(T.t<0&&g.t>=r.nextPreview){r.nextPreview=g.t+.4;
   r.preview=tfFree(g,1-T.era,P.x,P.y,tf61Radius(g))?'Destination clear':'Landing adjustment may be needed';
  }
+ if(q?.complete&&typeof echo96Tick==='function')echo96Tick(g,q,dt);
  if(!q||q.complete)return;
  const a=tf61Target(g);
  const idle=a&&a.era===T.era&&Math.hypot(a.point.x-P.x,a.point.y-P.y)<=TF61_R&&Math.abs(P.z||0)<15&&
@@ -106,7 +107,9 @@ function tf61HudText(g){
   if(q.near)return 'Resonance '+(q.phase+1)+'/3 · '+Math.min(99,Math.floor(q.hold/TF61_HOLD*100))+'%';
   if(a.era!==T.era)return 'Resonance '+(q.phase+1)+'/3 · Shift to '+tfEra531(g,a.era).yr;
   return 'Resonance '+(q.phase+1)+'/3 · '+a.label;
- }return (q&&q.complete?'Relay restored · ':'')+(r.preview||'Time watch online');
+ }
+ if(q?.complete&&typeof echo96Text==='function')return echo96Text(g,q);
+ return (q&&q.complete?'Relay restored · ':'')+(r.preview||'Time watch online');
 }
 function tf61JournalHTML(g){
  const T=g.tf,r=T.revolution,q=r&&r.relay;
@@ -115,10 +118,14 @@ function tf61JournalHTML(g){
  '<p class="tacBrief">Next: '+esc(tfEra531(g,1-T.era).yr)+' · '+esc(r?.preview||'Preview unavailable during transition')+'. Watch cost: '+tfCost(g)+' energy.</p>'+
  (q?'<div class="tacSt">'+esc(q.def.name)+'</div><p class="tacBrief">'+q.phase+'/3 · '+(q.complete?'Restored':a?'Go to '+esc(tfEra531(g,a.era).yr)+' · '+esc(a.label):'Transition in progress')+'</p>'+
  '<p class="tacBrief">Stand still on the violet marker for 1.2 s without firing. Align the past signal to open the future gate, receive the signal in the future, then return to seal the resonance. Optional fictional puzzle; no rewards or mission locks.</p>':'<p class="tacBrief">Use the watch to compare eras. This mission has no optional relay station.</p>')+
+ (q?.complete&&typeof echo96Text==='function'?'<p class="tacBrief">'+esc(echo96Text(g,q))+'. Optional echo trail. Hold still on each violet marker for one second. Each alignment survives a shift. Finish within 45 seconds of the first alignment to archive the echo.</p>':'')+
  '<div class="tacSt">ERA RECORD</div>'+[0,1].map(e=>'<p class="tacBrief">'+esc(tfEra531(g,e).yr)+': '+T.visits[e]+' visits · '+Math.floor(T.eraTime[e])+'s</p>').join('')+
  '<p class="tacBrief">'+T.successful+' successful shifts'+(r?' · '+r.denied+' blocked landings':'')+'</p>';
 }
-function tf61MapPoint(g){const a=tf61Target(g);return a&&a.era===g.tf.era?a.point:null}
+function tf61MapPoint(g){
+ const q=g.tf?.revolution?.relay;
+ if(q?.complete&&typeof echo96Target==='function')return echo96Target(g,q);
+ const a=tf61Target(g);return a&&a.era===g.tf.era?a.point:null}
 function tf61MapWalls(g,q,ox,oy,scale){
  const T=g.tf;if(!T)return;for(const d of T.s.era[T.era]){
   q.save();q.translate(ox+d.x*scale,oy+d.y*scale);q.rotate(Math.atan2(d.s,d.c));q.fillStyle=T.era?'#70e5ff':'#ffcf6a';q.fillRect(-d.hw*scale,-d.hd*scale,Math.max(1,d.hw*2*scale),Math.max(1,d.hd*2*scale));q.restore()
@@ -126,7 +133,9 @@ function tf61MapWalls(g,q,ox,oy,scale){
 }
 function tf61Draw2D(g){
  const p=tf61MapPoint(g),r=g.tf.revolution,echo=r&&r.echo;if(!p&&!echo)return;cx.save();
- if(p){cx.strokeStyle='#d7a2ff';cx.lineWidth=3;cx.beginPath();cx.arc(p.x,p.y,TF61_R,0,TAU);cx.stroke();cx.fillStyle='#d7a2ff';cx.font='bold 14px sans-serif';cx.textAlign='center';cx.fillText('RESONANCE',p.x,p.y-60)}
+ if(p){cx.strokeStyle='#d7a2ff';cx.lineWidth=3;cx.beginPath();cx.arc(p.x,p.y,TF61_R,0,TAU);cx.stroke();cx.fillStyle='#d7a2ff';cx.font='bold 14px sans-serif';cx.textAlign='center';cx.fillText(r.relay?.complete?'ECHO':'RESONANCE',p.x,p.y-60);
+ const u=r.relay?.complete?r.relay.hold96:r.relay?.hold/TF61_HOLD;
+ if(u>0){cx.strokeStyle='#92ffe8';cx.lineWidth=5;cx.beginPath();cx.arc(p.x,p.y,TF61_R-5,-Math.PI/2,TAU*u-Math.PI/2);cx.stroke()}}
  if(echo&&!reduceMotion){cx.globalAlpha=.65*(1-(g.t-echo.t)/6);cx.strokeStyle='#b7eaff';cx.lineWidth=2;cx.beginPath();cx.arc(echo.x,echo.y,24,0,TAU);cx.stroke()}cx.restore()
 }
 // Cached shared cube/materials; normal v3 dynamic scene ownership controls removal on era/mission changes.
@@ -135,11 +144,15 @@ function tf61Render3D(g,get,t){
  for(const d of T.s.era[T.era]){if(!d.tf61)continue;
   const o=get(d,()=>{const m=new THREE.Mesh(v3Geo('box'),v3Mat(d.k==='relay61'?'#62e6ff':'#b5a18a',{basic:d.k==='relay61'}));m.scale.set(d.hw*2,66,d.hd*2);m.rotation.y=-Math.atan2(d.s,d.c);return m});o.position.set(d.x,33,d.y)
  }
- const p=tf61MapPoint(g);if(p){const o=get(p,()=>{const m=new THREE.Mesh(v3Geo('box'),v3Mat('#d7a2ff',{basic:true}));m.scale.set(18,18,18);m.rotation.z=Math.PI/4;return m});o.position.set(p.x,44,p.y);if(!reduceMotion)o.rotation.y=t*.6}
+ const p=tf61MapPoint(g);if(p){const o=get(p,()=>{const root=new THREE.Group(),mat=v3Mat('#d7a2ff',{basic:true}),m=new THREE.Mesh(v3Geo('box'),mat);
+  m.scale.set(18,18,18);m.rotation.z=Math.PI/4;m.position.y=44;root.add(m);
+  const pad=new THREE.Mesh(v3Geo('pad101'),mat);pad.scale.setScalar(TF61_R);pad.rotation.x=-Math.PI/2;pad.position.y=2;root.add(pad);return root});
+  o.position.set(p.x,0,p.y);o.children[0].rotation.y=reduceMotion?0:t*.6;
+  o.children[1].visible=!S.set.batt}
  const echo=T.revolution.echo;if(echo&&!reduceMotion&&Math.hypot(echo.x-g.P.x,echo.y-g.P.y)<700){const o=get(echo,()=>{const m=new THREE.Mesh(v3Geo('box'),v3Mat('#b7eaff',{basic:true}));return m});const f=Math.max(0,1-(g.t-echo.t)/6);o.scale.set(12*f+.1,3,12*f+.1);o.position.set(echo.x,8,echo.y)}
 }
 function tf61ArchiveHTML(){
- const rows=M.filter(m=>TF61_SITES[m.tf]&&S.seen['tf61:'+m.id]).map(m=>'<div class="card intel"><span class="ttl">'+esc(m.site)+' · '+esc(TF61_SITES[m.tf].name)+'</span><p>Temporal relay restored in a fictional timeline.</p></div>');
+ const rows=M.filter(m=>TF61_SITES[m.tf]&&S.seen['tf61:'+m.id]).map(m=>'<div class="card intel"><span class="ttl">'+esc(m.site)+' · '+esc(TF61_SITES[m.tf].name)+'</span><p>Temporal relay restored in a fictional timeline.'+(S.seen['echo96:'+m.id]?' · Echo trail sealed':'')+'</p></div>');
  return rows.length?'<div class="act"><h3><span>TIME</span>Temporal chronicle</h3><div class="grid2">'+rows.join('')+'</div></div>':'';
 }
 

@@ -4,7 +4,7 @@ function inputVec(){let x=0,y=0;const k=I.keys;
  const s=I.stick;if(s.on){const dx=s.x-s.bx,dy=s.y-s.by,l=hyp(dx,dy);if(l>6){const m=motion67Stick(l);x+=dx/l*m;y+=dy/l*m}}
  const l=hyp(x,y);if(l>1){x/=l;y/=l}return{x,y}}
 function doDash(){const g=G;if(!g||mode!=='play')return;const P=g.P;if(P.dashCd>0||P.dash>0||P.hp<=0)return;
- const v=g.v3?v3Input(g,0):inputVec();let a=(hyp(v.x,v.y)>.2)?Math.atan2(v.y,v.x):P.ang;P.crouchOn=false;{const hb=document.getElementById('tHide');if(hb)hb.classList.remove('on')}P.vx=Math.cos(a)*780;P.vy=Math.sin(a)*780;P.dash=.24;P.dashCd=P.st.dashCd;A.sfx('dash');bubbles(g,P.x,P.y,10,14)}
+ const v=g.v3?v3Input(g,0):inputVec();let a=(hyp(v.x,v.y)>.2)?Math.atan2(v.y,v.x):P.ang;P.crouchOn=false;{const hb=document.getElementById('tHide');if(hb)hb.classList.remove('on')}P.vx=Math.cos(a)*780;P.vy=Math.sin(a)*780;P.contact108=false;P.dash=.24;P.dashCd=P.st.dashCd;A.sfx('dash');bubbles(g,P.x,P.y,10,14)}
 function doSonar(){const g=G;if(!g||mode!=='play'||!hasSonar())return;const P=g.P;if(P.sonarCd>0||P.hp<=0)return;P.sonarCd=P.st.sonarCd;const R=P.st.sonarR;
  A.sfx('sonar');ring(g,P.x,P.y,R,'#3ff0ff',.7);ring(g,P.x,P.y,R*.6,'#3ff0ff',.5);
  g.bl=g.bl.filter(b=>b.f||hyp(b.x-P.x,b.y-P.y)>R);
@@ -54,8 +54,8 @@ function crimeHud(g){const now=g.t||0,hd=Math.max(0,Math.min(.25,now-(g.hdt??now
  const low=g.P.hp>0&&g.P.hp<g.P.max*.3&&!dn;if(hudCache.low!==low){hudCache.low=low;const lv=$('#lowhp');lv.style.opacity=low?1:0;lv.classList.toggle('on',low)}
  waypoint(g);
  {const P=g.P,xh=$('#xhair'),mv=Math.min(1,hyp(P.vx||0,P.vy||0)/260),fr=Math.max(0,(P.fireCd||0))*6;const w0=curW(P),sa=(w0.pel>1?w0.spr*.5:w0.spr)*sprMul(g,P),fc=(V3.cam&&V3.cam.fov&&g.v3)?(H/2)/Math.tan(V3.cam.fov*Math.PI/360):H/2;g.spr=lerp(g.spr||0,sa*fc+fr*2,.3);const px=Math.round(clamp(3+g.spr,3,46));if(hudCache.sp!==px){hudCache.sp=px;xh.style.setProperty('--sp',px+'px')}
-  let rl='';const w=(typeof curW==='function')?curW(P):null;if(w&&w.mag&&!(P.frenzy>0)){const m=P.mags&&P.mags[P.weapon],rs=wpnRes(P,P.weapon);if(P.reloadT>0)rl='RELOADING';else if(m!==undefined&&m<=0&&rs<=0)rl=allEmpty(P)?'RECHARGING':'NO AMMO';else if(m!==undefined&&m<=Math.max(1,w.mag*.2))rl=rs>0?'LOW AMMO':'LAST ROUNDS'}
-  if(hudCache.rl!==rl){hudCache.rl=rl;const r=$('#reload');r.textContent=rl;r.hidden=!rl||!g.v3;r.classList.toggle('empty',rl==='NO AMMO')}}
+  let rl='';const w=(typeof curW==='function')?curW(P):null;if(w&&w.mag&&!(P.frenzy>0)){const m=P.mags&&P.mags[P.weapon],rs=wpnRes(P,P.weapon);if(P.reloadT>0)rl=(typeof handling68Label==='function'&&handling68Label(g))||'RELOADING';else if(m!==undefined&&m<=0&&rs<=0)rl=allEmpty(P)?'RECHARGING':'NO AMMO';else if(m!==undefined&&m<=Math.max(1,w.mag*.2))rl=rs>0?'LOW AMMO':'LAST ROUNDS'}
+  if(!rl&&typeof handling68Label==='function')rl=handling68Label(g);const reloadVisible=!!rl&&(g.v3||P.reloadT>0||rl==='BLOCKED'||rl==='HIT'||rl==='TARGET DOWN');if(hudCache.rl!==rl||hudCache.rl68!==reloadVisible){hudCache.rl=rl;hudCache.rl68=reloadVisible;const r=$('#reload');r.textContent=rl;r.hidden=!reloadVisible;r.classList.toggle('empty',rl==='NO AMMO');r.classList.toggle('blocked68',rl==='BLOCKED');r.classList.toggle('hit68',rl==='HIT'||rl==='TARGET DOWN')}}
  }
 /* Physics 3.6: bounded movement substeps, only when displacement warrants it. */
 function movePlayerPhysics(g,P,dt){if(!Number.isFinite(dt)||dt<=0)return;if(!Number.isFinite(P.vx)||!Number.isFinite(P.vy)){P.vx=P.vy=0;return}const speed=hyp(P.vx,P.vy),stride=Math.max(3,Math.min(10,(P.r||20)*.4)),horizon=Math.min(dt,.1,speed>0?stride*16/speed:.1),n=Math.max(1,Math.min(16,Math.ceil(speed*horizon/stride))),h=horizon/n;for(let i=0;i<n;i++){const x=P.x,y=P.y;P.x+=P.vx*h;P.y+=P.vy*h;pPush(g,P,P.r);if(g.v3&&!P.climb)edgeStop(g,P,x,y);if(g.m.iceWall&&!P.climb)for(const e of g.en){if(e.type!=='icewall'||e.dead)continue;const t=ICE_T+P.r;if(Math.abs(P.y-e.y)<e.half&&Math.abs(P.x-e.x)<t){P.x=e.x+(x<e.x?-t:t);P.vx=0}}}}
@@ -65,7 +65,8 @@ function updPlayer(dt){const g=G,P=g.P;if(!P.weapon)P.weapon='darts';if(P.hp<=0)
  if(P.diveCd>0)P.diveCd-=dt;
  if(DV.on)diveTick(g,P,dt);else if(P.dash>0){P.dash-=dt;if(Math.random()<.6)bubbles(g,P.x,P.y,1,8);if(P.dash<=0&&ally('ink')){g.parts.push({x:P.x,y:P.y,vx:0,vy:0,life:1.6,max:1.6,size:130,k:'ink'});for(const e of g.en){if(!e.dead&&hyp(e.x-P.x,e.y-P.y)<140+e.r)e.stun=Math.max(e.stun,e.boss?.5:1.6)}}}
  else if(g.fv||g.m.nofire){const k=Math.min(1,dt*10);P.vx+=(v.x*spd-P.vx)*k;P.vy+=(v.y*spd-P.vy)*k}else motion67Steer(P,v,spd,dt);
- movePlayerPhysics(g,P,dt);if(g.L.portals)portalTick(g,dt);unstick(g,P,dt);
+ const x108=P.x,y108=P.y;
+ movePlayerPhysics(g,P,dt);if(motion.dashing&&!DV.on)dash108(g,x108,y108);if(g.L.portals)portalTick(g,dt);unstick(g,P,dt);
  /* v48 jump (onto / over low rocks in 3D) and crouch (hide behind cover, firing peeks up) */
  {const gz=pGround(g,P);ground67=gz;if(P.jumpQ>0){P.jumpQ-=dt;if((P.z||0)<=gz+.5&&!(P.vz>0)){P.vz=285;P.jumpQ=0;P.crouchOn=false;const hb=document.getElementById('tHide');if(hb)hb.classList.remove('on');A.sfx('dash')}}
   if((P.z||0)>gz+.5||P.vz>0){P.fz0=Math.max(P.fz0??(P.z||0),P.z||0);const vz0=P.vz||0;P.vz=vz0-950*dt;const z0=P.z||0;P.z=phys65Ceiling(g,P,z0,z0+(vz0+P.vz)*.5*dt);P.fz0=Math.max(P.fz0,P.z);if(vz0>0&&P.vz<0)P.fz0=Math.max(P.fz0,P.z+P.vz*P.vz/1900);if(P.z<=gz){P.landV=-P.vz;if(P.vz<-300){shake(1.5);burst(g,P.x,P.y,5,'#c9b48a',90,.3,2)}P.z=gz;P.vz=0;fallLand(g,P,(P.fz0??gz)-gz)}}else{P.z=gz;P.vz=0;if((P.fz0??gz)>gz+DSTEP)fallLand(g,P,P.fz0-gz);P.fz0=gz}
@@ -77,7 +78,7 @@ function updPlayer(dt){const g=G,P=g.P;if(!P.weapon)P.weapon='darts';if(P.hp<=0)
  if(g.fv)guard('fv',()=>fvTick(g,dt));if(g.m.tf)guard('tf',()=>tfTick(g,dt));else if(TF_DIRTY){TF_DIRTY=0;tfClear()}if(g.L.carve&&g.L.carve.def.puzzle)guard('puzzle',()=>puzzleTick(g,dt));if(g.m.nofire)guard('stealth',()=>domeStealth(g,dt));if(g.caches)cacheTick(g,dt);const wantFire=!g.inStealth&&!g.fv&&(I.fire||I.mdown||I.keys.KeyJ||(S.set.auto&&aim.locked&&aim.t&&!aim.blk));
  let face=aim.locked&&(wantFire||aim.t)?aim.a:(moving>30?Math.atan2(P.vy,P.vx):P.ang);
  P.ang+=angDiff(P.ang,face)*Math.min(1,dt*12);if(g.v3)P.ang=g.yaw;
- const priorCd59=Number.isFinite(P.fireCd)?Math.max(0,P.fireCd):0;P.fireCd=Math.max(0,priorCd59-dt);if(P.reloadT>0){P.reloadT-=dt;if(P.reloadT<=0){doReloadFill(P);A.sfx('ui')}}
+ const priorCd59=Number.isFinite(P.fireCd)?Math.max(0,P.fireCd):0;P.fireCd=Math.max(0,priorCd59-dt);if(P.reloadT>0){P.reloadT-=dt;if(P.reloadT<=0){P.reloadT=0;doReloadFill(P);A.sfx('reloadDone69')}}
   /* safety net: completely out of ammo -> the blaster slowly refills (1 round / 0.6 s) */if(!g.snipe&&allEmpty(P)){if(P.weapon!=='darts')selectWeapon('darts');P.regenT=(P.regenT||0)+dt;if(P.regenT>=.45){P.regenT=0;const w0=wmodW('darts');if(magOf(P,'darts')<w0.mag){P.mags.darts++;if(!P.regenSaid){P.regenSaid=1;g.banner='OUT OF AMMO · BLASTER RECHARGING';g.bannerT=2}}}}else{P.regenT=0;P.regenSaid=0}if(P.ammoFlash>0)P.ammoFlash-=dt;const sn=P.weapon==='sniper';P.aimA=aim.a;
  if(wantFire&&P.fireCd<=0&&g.winT<=0&&!(P.reloadT>0)){if(fireWeapon(g,P,aim,P.frenzy>0))P.fireCd=combatCarry59(P.fireHeld59,priorCd59,dt,P.fireCd)}P.fireHeld59=!!wantFire;
  if(P.pw)for(const k in P.pw){P.pw[k]-=dt;if(P.pw[k]<=0)delete P.pw[k]}
@@ -100,6 +101,6 @@ function updPlayer(dt){const g=G,P=g.P;if(!P.weapon)P.weapon='darts';if(P.hp<=0)
   g.radioQ.unshift([p.secret?'SECRET HISTORY PIECE':'HISTORY PIECE FOUND',INTEL[p.id].t]);g.radioT=0;
   if(!p.secret)objEvent('intel')}}
  if(g.ext){for(const o of g.objs)if(o.t==='extract'&&hyp(g.ext.x-P.x,g.ext.y-P.y)<g.ext.r&&(!o.escort||omrEscortOK(g)))o.have=1}
- motion67Finish(g,P,dt,ground67);
+ motion67Finish(g,P,dt,ground67);if(typeof handling68Tick==='function')handling68Tick(g);
 }
 

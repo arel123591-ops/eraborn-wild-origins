@@ -104,6 +104,9 @@ function ai63BossCue(g,b){
  if(b.type==='koko'&&g.tf?.warnT>0)return 'TIME SHIFT INCOMING';
  if(b.type==='hammer'&&b.st==='burst')return 'ENERGY WAVE INCOMING';
  if(b.type==='vex'&&b.st==='torp'&&b.vol===0)return 'ENERGY VOLLEY INCOMING';
+ if(b.type==='hammer'&&b.st==='dazed')return 'STUNNED · RECOVERY WINDOW';
+ if(b.type==='crab'&&!b.vol&&b.st==='claw')return 'FAN ATTACK · DODGE SIDEWAYS';
+ if(b.type==='crab'&&!b.vol&&b.st==='mortar')return 'SPLIT SHOT INCOMING';
  if(b.type==='crab'&&b.st==='skitter')return 'REPOSITIONING';
  if(b.type==='koko'&&b.st==='strafe'&&b.recover63>0)return 'RECOVERY WINDOW';
  return '';

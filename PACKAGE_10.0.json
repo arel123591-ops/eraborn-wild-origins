@@ -1,0 +1,30 @@
+{
+  "version": "10.0.0",
+  "base": "9.0.0",
+  "base_sha256": "c5109ebb6517510717453faacb3f38a58290b76df0f7311895693e319e781d3e",
+  "unchanged_assets": 291,
+  "update_files": [
+    "ERABORN-Wild-Origins/PACKAGE_10.0.json",
+    "ERABORN-Wild-Origins/QA_10.0.md",
+    "ERABORN-Wild-Origins/README.md",
+    "ERABORN-Wild-Origins/index.html",
+    "ERABORN-Wild-Origins/package.json",
+    "ERABORN-Wild-Origins/qa_100_results.txt",
+    "ERABORN-Wild-Origins/src/game.js",
+    "ERABORN-Wild-Origins/src/sections/13-enemies.js",
+    "ERABORN-Wild-Origins/src/sections/30-3d-view-first-person-third-person.js",
+    "ERABORN-Wild-Origins/src/sections/36-v68-living-water-and-the-amazon-riverbank.js",
+    "ERABORN-Wild-Origins/src/sections/38-v57-pharaoh-s-guards-the-great-sphinx-christ-the-redeemer-over-co.js",
+    "ERABORN-Wild-Origins/src/sections/46-diagnostics.js",
+    "ERABORN-Wild-Origins/src/sections/48-beta.js",
+    "ERABORN-Wild-Origins/src/sections/50-world.js",
+    "ERABORN-Wild-Origins/src/sections/54-time-revolution.js",
+    "ERABORN-Wild-Origins/src/sections/55-cinematic.js",
+    "ERABORN-Wild-Origins/src/sections/57-visual-realism.js",
+    "ERABORN-Wild-Origins/src/sections/58-physics-destruction.js",
+    "ERABORN-Wild-Origins/src/sections/66-presentation77.js",
+    "ERABORN-Wild-Origins/src/sections/68-world90.js",
+    "ERABORN-Wild-Origins/src/sections/69-integration100.js",
+    "ERABORN-Wild-Origins/tools/test_integration100.js"
+  ]
+}

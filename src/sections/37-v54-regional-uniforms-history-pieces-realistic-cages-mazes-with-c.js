@@ -15,7 +15,7 @@ function kitCamoTex(orig,kitName){const src=orig&&orig.image;if(!src)return null
 const HPC={};
 function hpTex(kind){if(HPC[kind])return HPC[kind];const t=v3TexCanvas(kind==='label'?512:512,kind==='label'?160:256,(x,W,H)=>{
  if(kind==='label'){x.fillStyle='rgba(20,14,6,.82)';x.beginPath();x.moveTo(30,10);x.lineTo(W-30,10);x.quadraticCurveTo(W-6,10,W-6,40);x.lineTo(W-6,H-40);x.quadraticCurveTo(W-6,H-10,W-30,H-10);x.lineTo(30,H-10);x.quadraticCurveTo(6,H-10,6,H-40);x.lineTo(6,40);x.quadraticCurveTo(6,10,30,10);x.fill();x.strokeStyle='#ffd84a';x.lineWidth=6;x.stroke();
-  x.fillStyle='#f1dfb0';x.fillRect(34,46,70,70);x.fillStyle='#8a6a3a';x.fillRect(28,40,10,82);x.fillRect(100,40,10,82);x.strokeStyle='#7a5a30';x.lineWidth=3;for(let i=0;i<4;i++){x.beginPath();x.moveTo(46,60+i*14);x.lineTo(92,60+i*14);x.stroke()}
+  x.save();x.translate(68,78);x.scale(2.5,2.5);archive70Icon(x);x.restore();
   x.fillStyle='#ffd84a';x.font='800 58px "Oxanium",system-ui,sans-serif';x.textBaseline='middle';x.fillText('HISTORY',132,82)}
  else{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#efd9a6');g.addColorStop(1,'#d9bd84');x.fillStyle=g;x.fillRect(0,0,W,H);const r=mulberry(5);for(let i=0;i<900;i++){x.fillStyle=`rgba(120,80,30,${r()*.12})`;x.fillRect(r()*W,r()*H,2+r()*4,1+r()*3)}
   x.strokeStyle='rgba(70,45,20,.8)';x.lineWidth=3;for(let l=0;l<7;l++){const y=34+l*30;x.beginPath();let px=40;x.moveTo(px,y);while(px<W-40){const s=8+r()*16;x.moveTo(px,y+(r()-.5)*4);x.lineTo(px+s,y+(r()-.5)*6);px+=s+6+r()*8}x.stroke()}

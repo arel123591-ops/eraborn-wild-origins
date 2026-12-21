@@ -18,3 +18,11 @@ body.kcon #tfw{visibility:hidden}@media (prefers-reduced-motion:reduce){#tfw.pul
 #story66{font-size:clamp(10px,1.6vw,13px);line-height:1.25;color:#ffe2a9;background:rgba(34,22,8,.8);border-left:2px solid #ffcc74;padding:3px 6px;align-self:flex-start;max-width:100%;overflow-wrap:anywhere;pointer-events:none}
 #story66[hidden]{display:none}
 .story66Choices{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.story66Choices button{flex:1 1 145px;white-space:normal;text-align:center;min-height:44px}
+#time61{position:relative;font-variant-numeric:tabular-nums}
+#time61::after{content:"";position:absolute;bottom:0;left:0;width:var(--hold101,0%);height:2px;background:#92ffe8}
+#time61.urgent101{border-left-color:#ffb258;color:#ffe4be;background:rgba(60,26,11,.9)}
+#ring101,#impact101{position:absolute;pointer-events:none;left:50%;top:50%;transform:translate(-50%,-50%)}
+#ring101{width:52px;height:52px;border-radius:50%;background:conic-gradient(#80f6e8 var(--reload101,0%),#0d182899 0);-webkit-mask:radial-gradient(circle closest-side,transparent 86%,black 90%);mask:radial-gradient(circle closest-side,transparent 86%,black 90%)}
+#impact101{margin-top:-36px;font:bold 17px/1 system-ui;color:#a9ffdc;text-shadow:0 1px 4px black,0 0 3px black}
+#impact101[data-result="blocked"]{color:#ffd897}
+#ring101[hidden],#impact101[hidden]{display:none}
