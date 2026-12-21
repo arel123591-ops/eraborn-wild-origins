@@ -532,7 +532,7 @@ function v3ViewModel(){const T=THREE,g=new T.Group();const bl=new T.Group(),S2=(
  const rf=new T.Group();v3M(rf,'box',S2('#2a3038',.4),2.4,2.8,22,0,0,-2);v3M(rf,'cyl',S2('#1a1e24',.3),.7,10,.7,0,.4,-17,[Math.PI/2,0,0]);v3M(rf,'cyl',S2('#3ff0ff',.2),1.2,7,1.2,0,2.6,-2,[Math.PI/2,0,0]);v3M(rf,'box',S2('#3a2a1e',.6),2,5,2.6,0,-3.4,5,[.3,0,0]);v3M(rf,'sphs',hand,2.4,2.1,3,-.6,-3.2,5.6);rf.visible=false;
  const fl=v3M(g,'sphs',v3Mat('#ffd27a',{basic:true,op:.9,add:true}),2.2,2.2,2.2,0,.3,-12);fl.visible=false;
  g.add(bl);g.add(rf);g.userData={bl,rf,fl};g.scale.setScalar(.5);g.position.set(4.6,-4.8,-12);g.traverse(o=>{if(o.isMesh){o.renderOrder=10;o.material=o.material.clone();o.material.depthTest=false;o.material.fog=false}});return g}
-const V3TX={};function v3Pat(kind,draw){if(V3TX[kind])return V3TX[kind];const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');draw(x,256);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;return V3TX[kind]=t}
+const V3TX={};function v3Pat(kind,draw){if(V3TX[kind])return V3TX[kind];const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');draw(x,256);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;/* shared tiling patterns (tank/soldier camo, fur masks, rock/bark/leaf/plaster detail) are seen at grazing angles: keep them sharp */try{t.anisotropy=v3Aniso()}catch(_){}return V3TX[kind]=t}
 function v3Animal(k){return v3Creature(k)}
 /* ---------- v15: anatomy + motion system ---------- */
 function angLerp(a,b,k){let d=b-a;d=((d+Math.PI)%TAU+TAU)%TAU-Math.PI;return a+d*k}
