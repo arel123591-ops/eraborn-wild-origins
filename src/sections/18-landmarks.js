@@ -363,6 +363,12 @@ function render(g){
    cx.fillStyle='rgba(0,0,0,.5)';cx.fillRect(c.x-30,c.y-38,60,4);cx.fillStyle='#b9c8db';cx.fillRect(c.x-30,c.y-38,60*Math.max(0,c.hp/6),4)}
   else{cx.strokeStyle='rgba(92,242,160,.7)';cx.lineWidth=2;cx.beginPath();cx.arc(c.x,c.y,34+Math.sin(t*5)*4,0,TAU);cx.stroke()}}
  for(const c of g.caches||[]){if(!vis(c.x,c.y,30))continue;cx.fillStyle='#5f5030';rr(cx,c.x-18,c.y-13,36,26,3);cx.fill();cx.fillStyle=c.cd>0?'#3a3220':'#ffcf3a';cx.fillRect(c.x-15,c.y-2,30,4)}
+ for(const o of g.gear152||[]){
+  if(o.era!==g.tf?.era||!vis(o.x,o.y,24))continue;
+  cx.save();cx.translate(o.x,o.y);cx.fillStyle='#0a1725';cx.strokeStyle=o.k.color;cx.lineWidth=g.near152===o?4:2;
+  if(g.near152===o){cx.beginPath();cx.arc(0,0,21,0,TAU);cx.stroke()}
+  cx.beginPath();cx.arc(0,0,15,0,TAU);cx.fill();cx.stroke();cx.fillStyle=o.k.color;cx.fillRect(-9,-4,18,5);cx.fillRect(-6,0,4,7);cx.restore()
+ }
  for(const p of g.pk){if(!vis(p.x,p.y,10))continue;cx.save();cx.translate(p.x,p.y);
   if(p.type==='scrap'){cx.rotate(t*2+p.x*.1);const s=5;cx.fillStyle='#e8b52c';cx.beginPath();cx.moveTo(0,-s*1.3);cx.lineTo(s,0);cx.lineTo(0,s*1.3);cx.lineTo(-s,0);cx.closePath();cx.fill();cx.fillStyle='#fff3b0';cx.beginPath();cx.moveTo(0,-s*1.3);cx.lineTo(s*.55,-s*.25);cx.lineTo(0,0);cx.lineTo(-s*.55,-s*.25);cx.closePath();cx.fill()}
   else if(p.type==='ammo'){cx.rotate(Math.sin(t*2+p.x)*.2);cx.fillStyle='#5f6a30';rr(cx,-9,-6,18,12,2);cx.fill();cx.fillStyle='#ffd84a';cx.fillRect(-9,-1.5,18,3)}
@@ -438,7 +444,7 @@ function drawObjBars(g){const v=drawObjBars.v||(drawObjBars.v=typeof THREE!=='un
    and a tap / M key opens the full-screen tactical screen (map, objectives, weapon upgrades, skins). */
 let radarPos=null,radarT=0;const RMAP={g:null,c:null,k:1};
 const GTX_COL={grass:'#3c5a33',forest:'#2c4a2c',redsand:'#7c4a32',sand:'#7e6a48',savanna:'#6e6a3e',snow:'#b9c6cf',ash:'#4a4644'};
-function radarMap(g){const rev=g.physics65?.broken||0;if(RMAP.g===g&&RMAP.c&&RMAP.rev===rev)return RMAP;const L=g.L,k=Math.min(1024/L.w,1024/L.h),c=document.createElement('canvas');c.width=Math.ceil(L.w*k);c.height=Math.ceil(L.h*k);const x=c.getContext('2d');
+function radarMap(g){const rev=g.physics65?.broken||g.rooms190?.broken||0;if(RMAP.g===g&&RMAP.c&&RMAP.rev===rev)return RMAP;const L=g.L,k=Math.min(1024/L.w,1024/L.h),c=document.createElement('canvas');c.width=Math.ceil(L.w*k);c.height=Math.ceil(L.h*k);const x=c.getContext('2d');
  x.fillStyle=GTX_COL[ACT_GTX[g.m.act]]||'#3c5a33';x.fillRect(0,0,c.width,c.height);x.scale(k,k);
  const U=L.urb;if(U){x.fillStyle=U.st.paved?'#3b3d41':'#b49870';x.fillRect(0,0,L.w,L.h);x.fillStyle=U.st.paved?'#77766f':'#a88c62';for(const b of U.blocks)x.fillRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);x.fillStyle='#c8c2b2';for(const b of U.bld)x.fillRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0)}
  x.fillStyle='rgba(20,22,24,.55)';for(const r of L.rocks||[]){x.beginPath();x.arc(r.x,r.y,r.r,0,TAU);x.fill()}
@@ -447,7 +453,11 @@ function radarMap(g){const rev=g.physics65?.broken||0;if(RMAP.g===g&&RMAP.c&&RMA
  RMAP.g=g;RMAP.rev=rev;RMAP.c=c;RMAP.k=k;return RMAP}
 /* icons: q is the 2D context, s the size in px, a the facing for arrows */
 function rIcon(q,k,x,y,s,a){q.save();q.translate(x,y);q.lineJoin='round';const ol=()=>{q.lineWidth=Math.max(1.2,s*.22);q.strokeStyle='rgba(0,0,0,.75)';q.stroke()};
- if(k==='enemy'){q.rotate(a||0);q.beginPath();q.moveTo(s,0);q.lineTo(-s*.7,-s*.7);q.lineTo(-s*.3,0);q.lineTo(-s*.7,s*.7);q.closePath();ol();q.fillStyle='#ff4a5e';q.fill()}
+ if(k==='case190'||k==='trace190'){
+  q.fillStyle='#101621';q.fillRect(-s,-s*.62,2*s,1.28*s);q.strokeStyle=k==='trace190'?'#71edff':'#ffd670';q.lineWidth=Math.max(1,s*.22);
+  q.strokeRect(-s,-s*.62,2*s,1.28*s);q.strokeRect(-s*.4,-s*.94,s*.8,s*.32);q.fillStyle=q.strokeStyle;q.fillRect(-s*.22,-s*.25,s*.44,s*.45)
+ }
+ else if(k==='enemy'){q.rotate(a||0);q.beginPath();q.moveTo(s,0);q.lineTo(-s*.7,-s*.7);q.lineTo(-s*.3,0);q.lineTo(-s*.7,s*.7);q.closePath();ol();q.fillStyle='#ff4a5e';q.fill()}
  else if(k==='drone'){q.beginPath();for(let i=0;i<4;i++){const t=i/4*TAU+Math.PI/4;q.moveTo(Math.cos(t)*s*.9+s*.32,Math.sin(t)*s*.9);q.arc(Math.cos(t)*s*.9,Math.sin(t)*s*.9,s*.32,0,TAU)}ol();q.fillStyle='#ff6a7a';q.fill();q.beginPath();q.arc(0,0,s*.35,0,TAU);q.fill()}
  else if(k==='turret'){q.beginPath();q.rect(-s*.7,-s*.7,s*1.4,s*1.4);ol();q.fillStyle='#ff4a5e';q.fill();q.rotate(a||0);q.fillRect(0,-s*.18,s*1.3,s*.36)}
  else if(k==='mine'){q.beginPath();q.moveTo(0,-s);q.lineTo(s*.95,s*.75);q.lineTo(-s*.95,s*.75);q.closePath();ol();q.fillStyle='#ffd84a';q.fill();q.fillStyle='#1a1400';q.fillRect(-s*.1,-s*.45,s*.2,s*.7);q.fillRect(-s*.1,s*.38,s*.2,s*.2)}
@@ -464,7 +474,9 @@ function rIcon(q,k,x,y,s,a){q.save();q.translate(x,y);q.lineJoin='round';const o
  else{q.beginPath();q.arc(0,0,s*.6,0,TAU);ol();q.fillStyle='#3ff0ff';q.fill()}
  q.restore()}
 function enemyIcon(e){return e.boss?'boss':e.type==='mine'?'mine':e.type==='drone'?'drone':e.type==='turret'?'turret':e.obj?'destroy':'enemy'}
-function radarItems(g){const out=[];for(const e of g.en){if(e.dead||e.cloak)continue;if(e.obj){continue}out.push({k:enemyIcon(e),x:e.x,y:e.y,a:typeof e.ang==='number'?e.ang:null,ping:true})}
+function radarItems(g){const out=[];
+ if(g.rooms190)for(const f of g.rooms190.files)if(!f.got)out.push({k:f.d.dead65?'trace190':'case190',x:f.d.x,y:f.d.y});
+ for(const e of g.en){if(e.dead||e.cloak)continue;if(e.obj){continue}out.push({k:enemyIcon(e),x:e.x,y:e.y,a:typeof e.ang==='number'?e.ang:null,ping:true})}
  for(const o of objTargets(g))if(!o.small)out.push({k:o.k||'obj',x:o.x,y:o.y});for(const p of lw60Points(g))if(!p.done&&!p.blocked)out.push({k:'survey',x:p.x,y:p.y});const tp=tf61MapPoint(g);if(tp)out.push({k:'time61',x:tp.x,y:tp.y});for(const {p,k} of story66Markers(g))out.push({k,x:p.x,y:p.y});return out}
 function drawRadar(g){if(!document.body.classList.contains('tacOn')){document.body.classList.add('tacOn');if(!S.seen.tacHint&&!g.demo){S.seen.tacHint=1;persist();setTimeout(()=>toast('Map','Tap the radar (or press M) for objectives, weapon upgrades and skins.'),2500)}}radarT-=1/60;if(!radarPos||radarT<=0){radarT=.5;const b=$('#pauseBtn').getBoundingClientRect();radarPos={x:b.right-52,y:b.bottom+66};radarBtnPlace()}
  const R=g.v3?60:52,cxr=radarPos.x-(g.v3?8:0),cyr=radarPos.y+(g.v3?10:0),P=g.P,rng=900,t=g.t,k=R/rng,rot=g.v3?-(g.yaw||0)-Math.PI/2:0;if(cxr<R||cyr+R>H)return;radarPos.cx=cxr;radarPos.cy=cyr;radarPos.R=R;

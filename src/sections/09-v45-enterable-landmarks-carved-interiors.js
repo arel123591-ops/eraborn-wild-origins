@@ -472,7 +472,7 @@ function camClamp(L,P,yaw,back,sho,up){
 function rockMeta(L,k){if(k.mt)return k;k.mt=1;if(k.inv||k.water){k.top=1e9;return k}const act=ACTS[L.act]||{};
  if(k.jt||act.tree!=='none'&&(Math.floor(k.x*7+k.y*3))%100<(act.treeP??.6)*100){k.tree=true;k.top=1e9;k.tr=Math.max(7,k.r*.12);return k}
  const r=mulberry(Math.floor(k.x*7+k.y*13)+3);r();k.top=k.r*.12+k.r*(.55+r()*.25)*1.04;return k}
-function coverAt(L,x,y,r,h){if(L.decks)for(const d of L.decks){const t=deckAt(d,x,y,r);if(t>=0&&t>h&&deckBotL(d,deckLoc(d,x,y)[1])<h){if(d.physics65)return d;DECK_HIT.x=x;DECK_HIT.y=y;return DECK_HIT}}for(const k of L.rocks){if(k.water)continue;if(!k.mt)rockMeta(L,k);const R=(k.tree?k.tr:k.cr)+r,dx=k.x-x,dy=k.y-y,d2=dx*dx+dy*dy;if(d2>=R*R)continue;if(k.top>=1e8)return k;if(k.top*Math.sqrt(Math.max(0,1-d2/(R*R)))>h)return k}
+function coverAt(L,x,y,r,h){if(L.decks)for(const d of L.decks){const t=deckAt(d,x,y,r);if(t>=0&&t>h&&deckBotL(d,deckLoc(d,x,y)[1])<h){if(d.physics65)return d;DECK_HIT.surface240=typeof material240==='function'?material240(d):0;DECK_HIT.x=x;DECK_HIT.y=y;return DECK_HIT}}for(const k of L.rocks){if(k.water)continue;if(!k.mt)rockMeta(L,k);const R=(k.tree?k.tr:k.cr)+r,dx=k.x-x,dy=k.y-y,d2=dx*dx+dy*dy;if(d2>=R*R)continue;if(k.top>=1e8)return k;if(k.top*Math.sqrt(Math.max(0,1-d2/(R*R)))>h)return k}
  if(L.carve&&!carveOK(L,x,y,Math.min(r,4))){CARVE_HIT.x=x;CARVE_HIT.y=y;return CARVE_HIT}return null}
 /* what stops a projectile at (x,y): 3D uses real heights, the 2D board keeps the classic "rocks are walls" rule */
 function shotBlock(g,x,y,r,h){return g.v3?coverAt(g.L,x,y,r,h??40):rockHitB(g.L,x,y,r)}
@@ -566,7 +566,7 @@ function deckFix(L,o,r,z){if(!L.decks||!L.decks.length)return false;let hit=fals
 function ringUp(L,P){const R=L.ring;if(!R)return false;const t=colT(P.x-R.cx,P.y-R.cy);return t>=0&&t<=1&&(P.z||0)>=colCav(t)-DSTEP}
 function withRing(L,P,f){const R=L.ring;if(R&&ringUp(L,P))return false;return f()}
 function rockHit(L,x,y,r){if(L.decks&&L.decks.length&&deckHitZ(L,x,y,r,0)){DECK_HIT.x=x;DECK_HIT.y=y;return DECK_HIT}for(const k of L.rocks){if(hyp(k.x-x,k.y-y)<k.cr+r)return k}if(L.carve&&!carveOK(L,x,y,r)){CARVE_HIT.x=x;CARVE_HIT.y=y;return CARVE_HIT}return null}
-function rockHitB(L,x,y,r){const d=L.decks&&L.decks.length&&deckHitZ(L,x,y,r,0);if(d){if(d.physics65)return d;DECK_HIT.x=x;DECK_HIT.y=y;return DECK_HIT}for(const k of L.rocks){if(!k.water&&hyp(k.x-x,k.y-y)<k.cr+r)return k}if(L.carve&&!carveOK(L,x,y,Math.min(r,4))){CARVE_HIT.x=x;CARVE_HIT.y=y;return CARVE_HIT}return null}
+function rockHitB(L,x,y,r){const d=L.decks&&L.decks.length&&deckHitZ(L,x,y,r,0);if(d){if(d.physics65)return d;DECK_HIT.surface240=typeof material240==='function'?material240(d):0;DECK_HIT.x=x;DECK_HIT.y=y;return DECK_HIT}for(const k of L.rocks){if(!k.water&&hyp(k.x-x,k.y-y)<k.cr+r)return k}if(L.carve&&!carveOK(L,x,y,Math.min(r,4))){CARVE_HIT.x=x;CARVE_HIT.y=y;return CARVE_HIT}return null}
 function flyBounds(L,o,r){let hit=false;if(L.carve&&carveFix(L,o,r))hit=true;const x=clamp(o.x,r,L.w-r),y=clamp(o.y,r,L.h-r);if(x!==o.x||y!==o.y){o.x=x;o.y=y;hit=true}return hit}
 function pushOut(L,o,r){let hit=false;if(L.carve&&carveFix(L,o,r))hit=true;if(cageFix(o,r))hit=true;if(L.decks&&deckFix(L,o,r,0))hit=true;for(const k of L.rocks){const dx=o.x-k.x,dy=o.y-k.y,d=hyp(dx,dy),mn=k.cr+r;if(d<mn){hit=true;const nx=d>1e-8?dx/d:1,ny=d>1e-8?dy/d:0;o.x=k.x+nx*mn;o.y=k.y+ny*mn;const vn=o.vx*nx+o.vy*ny;if(vn<0){o.vx-=vn*nx*1.2;o.vy-=vn*ny*1.2}}}
  if(o.x<r){o.x=r;o.vx=Math.abs(o.vx)*.3;hit=true}if(o.y<r){o.y=r;o.vy=Math.abs(o.vy)*.3;hit=true}

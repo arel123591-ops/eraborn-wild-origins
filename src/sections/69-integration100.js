@@ -17,6 +17,11 @@ function market94(place,mesh,n,d,k,angle,shade,act){
  return n
 }
 // 9.5 Four-minute light cycle sampled by the existing atmosphere clock.
+function lightTime170(g){
+ if(typeof lab78!=='undefined'&&lab78?.world===g&&lab78.clock170&&lab78.choice===1)
+  return (lab78.clock170-1)*60;
+ return g.t
+}
 function sky95(g,v,s,act){
  const u=v.sky?.material?.uniforms;
  if(v.sky?.material?.userData?.phase142&&v.solar142?.scene===v.scene){const s=v.solar142;v.sun.intensity*=1-.64*s.n-.18*s.dusk;v.scene.fog.density*=1+.13*s.dusk+.09*s.n;return}
@@ -24,7 +29,7 @@ function sky95(g,v,s,act){
  const b=s.original95||(s.original95={top:u.top.value.clone(),hz:u.hz.value.clone(),sun:u.sun.value.clone(),
   fog:v.scene.fog.color.clone(),blue:new THREE.Color(.018,.037,.095),dusk:new THREE.Color(.89,.32,.115)});
  const strength=g.demo||g.snipe||act.base===3||lw60Inside(g)?0:VIS64.strength.value;
- const h=Math.cos(g.t*Math.PI/120),night=unit77(.5-h)*strength,dusk=Math.max(0,1-Math.abs(h)*3)*strength;
+ const h=Math.cos(lightTime170(g)*Math.PI/120),night=unit77(.5-h)*strength,dusk=Math.max(0,1-Math.abs(h)*3)*strength;
  u.top.value.copy(b.top).lerp(b.blue,night);
  u.hz.value.copy(b.hz).lerp(b.dusk,dusk*.65).lerp(b.blue,night);
  u.sun.value.copy(b.sun).lerp(b.dusk,dusk*.7).multiplyScalar(1-.87*night);
@@ -97,7 +102,7 @@ if(window.__QA)window.__TEST100={weaponRoll93,market94,sky95,observe97,echo96Tar
 // 14.2: keep the photographic panorama in the same lighting cycle as the world.
 // Reuse the existing sky pass and linear map sample. No extra render target.
 const skyCode142=`
-uniform vec4 phase142;
+uniform vec4 phase142;uniform float grade170;
 uniform vec3 dir142;
 varying vec3 ray142;
 float noise142(vec2 p){
@@ -122,15 +127,29 @@ vec3 sky142(vec3 c,vec3 d){
  vec3 amber=mix(vec3(.17,.14,.32),vec3(1.24,.41,.103),rim*(.52+.48*facing));
  c=mix(c,c*amber+amber*(.09+.32*l)+vec3(.4,.14,.035)*pow(facing,14.),sunset);
  c=mix(c,vec3(.005,.012,.04)+vec3(.064,.112,.205)*(l*.68+rim*.19),n);
+ // World-anchored star cells and cloud silver lining stay locked to the panorama.
+ if(grade170>.01&&n>.04&&d.y>.025){
+  vec2 field=d.xz/(1.+d.y)*199.;
+  vec2 cell=floor(field);
+  float seed=noise142(cell);
+  vec2 off=fract(field)-.22-.56*fract(seed*vec2(51.,137.));
+  float star=(1.-smoothstep(.022,.145,length(off)))*smoothstep(.936,.996,seed);
+  float clear=grade170*(1.-wisps)*smoothstep(.025,.32,d.y);
+  c+=vec3(.49,.67,1.)*star*n*clear;
+  c+=vec3(.013,.021,.038)*n*clear*noise142(p*.64+7.);
+ }
+ float side170=wisps*(1.-wisps)*4.;
+ float halo170=grade170*pow(facing,9.)*side170;
+ c+=mix(vec3(.115,.128,.15),vec3(.29,.12,.043),sunset)*phase142.w*(1.-n)*halo170*h;
  float edge=1.-.65*wisps;
  c+=vec3(1.,.72,.44)*phase142.w*h*edge*(1.-n)*(.17*pow(facing,24.));
  return c;
 }`;
 function photoSky142(m,sd){
  const phase=new THREE.Vector4(0,0,0,0);
- m.userData.phase142=phase;
+ m.userData.phase142=phase;m.userData.grade170={value:0};
  m.onBeforeCompile=sh=>{
-  sh.uniforms.phase142={value:phase};sh.uniforms.dir142={value:sd};
+  sh.uniforms.grade170=m.userData.grade170;sh.uniforms.phase142={value:phase};sh.uniforms.dir142={value:sd};
   sh.vertexShader='varying vec3 ray142;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nray142=mat3(modelMatrix)*transformed;');
   sh.fragmentShader=skyCode142+'\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb=sky142(diffuseColor.rgb,normalize(ray142));')
  };
@@ -148,7 +167,7 @@ function solar142(g,v,act){
   s.m=m;s.hemi=v.hemi.color.clone();s.fog=v.scene.fog.color.clone()
  }
  const f=g.demo||g.snipe?0:VIS64.strength.value;
- const h=Math.cos(g.t*Math.PI/120),n=unit77(.5-h)*f,dusk=Math.max(0,1-Math.abs(h)*3)*f;
+ const h=Math.cos(lightTime170(g)*Math.PI/120),n=unit77(.5-h)*f,dusk=Math.max(0,1-Math.abs(h)*3)*f;
  const phase=m.userData.phase142;
  if(phase){
   phase.set(n,dusk,reduceMotion?0:g.t*.012,f);

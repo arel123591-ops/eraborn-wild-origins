@@ -48,7 +48,18 @@ function tick(n=1){for(let i=0;i<n;i++){clock+=50;ns.update(.05)}}
  const w=c.__WEAPON68;ns.S.set.view='tp';ns.S.set.batt=false;ns.S.set.hq=true;ns.S.set.gq=4;ns.S.set.visual64=true;
  p.weapon='smg';p.hp=100;g.snipe=false;g.t=4;v.scene=sc;v.sun=new T.DirectionalLight(0xffd6bb,2);v.r={};v.drs=1;v.cam=new T.PerspectiveCamera();v.hero=new T.Group();v.mlight=new T.PointLight();
  v.hero.userData.sold={muz:new T.Vector3(5,21,6),muzD:new T.Vector3(1,0,0)};
- h.gfInit(sc);h.visual64Frame(g,.016);h.lighting72(g,.016);w.shot(g,p);h.gfFrame(g,.016);
+ v.sunDir=new T.Vector3(-5,7,-4);
+ h.gfInit(sc);h.visual64Frame(g,.016);h.lighting72(g,.016);
+ const vec=h.SHOW77.key200.value;assert(Math.abs(Math.hypot(...vec.slice(0,3))-1)<1e-5&&vec[3]>0);
+ for(const fps of [30,60,120]){
+  const pose={};let peak=0,low=0;
+  for(let i=0;i<fps;i++){const x=h.brace200(pose,i<fps*.1?1:0,1/fps,false);peak=Math.max(peak,x);low=Math.min(x,low)}
+  assert(peak>.2&&low<-.05&&pose.settle200<.001);
+  assert.equal(h.brace200(pose,1,.02,true),0);assert.equal(pose.brace200,0);
+  assert.equal(h.brace200({reload:1},1,.02,false),0);
+ }
+ console.log('PASS 20.0 key direction, shoulder impulse and recovery at 30/60/120 time steps per second');
+ w.shot(g,p);h.gfFrame(g,.016);
  assert(h.GF.mf.visible);assert.equal(h.GF.mf.position.x,7);
  assert(h.GF.mf.scale.x>h.GF.mf.scale.y);
  const fleck={x:4,y:.05,z:3,vx:10,vy:-80,vz:12,w:true,l:.33,m:.42};
@@ -63,6 +74,27 @@ function tick(n=1){for(let i=0;i<n;i++){clock+=50;ns.update(.05)}}
  g.bl[0].x+=6;h.prjFrame(g,sc,box.lb,box.col);assert.equal(h.GF.prev.get(g.bl[0]),orig);g.bl=[];h.prjFrame(g,sc,box.lb,box.col);assert(h.GF.list.length>0);
  const hero=ns.v3Hero(),u=hero.userData;h.expression73(u,{aim:0,run:0,hit:0},1,0,0);
  const open=u.eyes[0].scale.y;h.expression73(u,{aim:1,run:.6,hit:1},1,.5,0);assert(u.eyes[0].scale.y<open&&u.mouth73.scale.y>1&&u.brows73[0].position.y<4.3);
+ const look=new T.Vector3();
+ for(let i=0;i<600;i++){
+  const time=i/60,b={turn:Math.cos(time*2)*8,aim:i%2,hit:i%5===0?1:0,reload:i%3===0?1:0};
+  h.attention155(look,b,time,1,false,false);
+  assert(look.toArray().every(n=>Number.isFinite(n)&&Math.abs(n)<=1));
+  assert(look.equals(h.attention155(new T.Vector3(),b,2*i/120,1,false,false)));
+ }
+ assert.equal(h.attention155(look,{reload:1},2,0,false,false).y,-.9);
+ assert.equal(h.attention155(look,{turn:5},1,2,true,true).length(),0);
+ const root155=new T.Group(),gun155=new T.Group(),needle=new T.Vector3();
+ root155.position.set(42,-1,10);root155.rotation.y=.71;root155.add(gun155);gun155.position.set(2,4,6);
+ for(const key of ['darts','smg','launcher','shotgun']){
+  const model=new T.Group();model.scale.setScalar(20);gun155.add(model);gun155.userData.hw={[key]:model};
+  c.__FIELD152.reload154(model,key,.42,true);
+  const target=[0,0,0];assert(h.grip155(root155,gun155,key,target,.42,needle));
+  const expected=model.userData.insert154.node.position.clone().multiplyScalar(20).add(gun155.position);expected.z-=1.2;
+  assert(expected.distanceTo(new T.Vector3(...target))<1e-6);
+  c.__FIELD152.reload154(model,key,0,false);
+  assert(!h.grip155(root155,gun155,key,target,.42,needle))
+ }
+ console.log('PASS 15.5 gaze bounds and timing, reduced motion, four local magazine targets and cancellation');
  const wx=new T.Points(new T.BufferGeometry(),new T.PointsMaterial()),pos=new T.BufferAttribute(new Float32Array([699,2,699,0,2,0]),3);wx.geometry.setAttribute('position',pos);wx.geometry.setDrawRange(0,1);
  for(let i=0;i<600;i++){h.weather75(wx,.05,i*.05,.95);assert(Math.abs(pos.getX(0))<=700&&Math.abs(pos.getZ(0))<=700&&pos.getY(0)>=0&&pos.getY(0)<=520)}
  assert.equal(pos.getY(1),2);assert.equal(pos.updateRange.count,3);
@@ -70,7 +102,7 @@ function tick(n=1){for(let i=0;i<n;i++){clock+=50;ns.update(.05)}}
  box.lb.push(1);assert.equal(h.buffers77(sc).lb.length,0);
  for(let i=0;i<200;i++)assert(Number.isFinite(box.col(i).r));
  assert.equal(h.climate75(12,null,3,true,1).rain,0);assert.equal(h.climate75(12,null,3,false,0).wind,0);
- ns.S.set.batt=true;h.visual64Frame(g,.016);h.lighting72(g,.016);assert.equal(h.SHOW77.heat.value,0);assert(v.sun.color.equals(v.show77.base));
+ ns.S.set.batt=true;h.visual64Frame(g,.016);h.lighting72(g,.016);assert.equal(h.SHOW77.heat.value,0);assert.equal(vec[3],0);assert(v.sun.color.equals(v.show77.base));
  const bank=[];
  const land15=(force,hz)=>{
   const m={serial:1,air:true,land:force},o={P:{hp:1,motion67:m}};

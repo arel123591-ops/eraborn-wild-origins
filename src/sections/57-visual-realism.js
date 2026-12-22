@@ -1,6 +1,6 @@
 /* 6.4 visual realism: shared scalar uniforms, no additional textures, render targets,
    draw calls or texture reads. Existing renderer and material hooks remain authoritative. */
-const VIS64={strength:{value:0},wet:{value:0},wrapped:new WeakMap()};
+const VIS64={moist156:{value:0},strength:{value:0},wet:{value:0},wrapped:new WeakMap()};
 function visual64Clamp(v,a,b){return Number.isFinite(v)?Math.min(b,Math.max(a,v)):a}
 function visual64Budget(level,mobile,weak,battery,enabled,hq,drs){
  if(!enabled||!hq||weak||battery||level<=0)return 0;
@@ -75,6 +75,10 @@ function visual64Frame(g,dt){
  let st=V3.visual64;
  if(!st||st.game!==g)st=V3.visual64={game:g,warm:look.warm,sat:look.sat,exposure:look.exposure,wet:look.wet};
  st.warm+=(look.warm-st.warm)*k;st.sat+=(look.sat-st.sat)*k;st.exposure+=(look.exposure-st.exposure)*k;st.wet+=(look.wet-st.wet)*k;
+ const city=g.L?.urb?.style;
+ const damp=(city==='hashima'||city==='pripyat') ? .26+.55*look.haze:0;
+ st.moist156=st.moist156===undefined?damp:st.moist156+(damp-st.moist156)*k;
+ VIS64.moist156.value=target?st.moist156:0;
  VIS64.strength.value=target;VIS64.wet.value=st.wet;
  V3.r.toneMappingExposure=1.10+(st.exposure-1.10)*target;
  if(V3.sun&&V3.sun.shadow)V3.sun.shadow.normalBias=visual64ShadowBias(V3.sun.shadow.mapSize.x,target);

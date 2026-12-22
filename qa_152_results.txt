@@ -1,0 +1,188 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> eraborn-wild-origins@15.2.0 test
+> python3 tools/test_perf_42.py && node tools/test_diag_43.js && node tools/test_assets_44.js && node tools/test_security_45.js && node tools/test_balance_46.js && node tools/test_beta_47.js && node tools/test_combat_51.js && node tools/test_world_52.js && node tools/test_world_521.js && node tools/test_time_53.js && node tools/test_time_531.js && node tools/test_character_54.js && node tools/test_character_541.js && node tools/test_retention_55.js && node tools/test_retention_551.js && node tools/test_integration_56.js && node tools/test_audit_57.js && node tools/test_stability_571.js && node tools/test_lifecycle_41.js && node tools/test_muzzle_572.js && node tools/test_stability_58.js && python3 tools/test_launcher_58.py && node tools/test_combat_59.js && node tools/test_living_world_60.js && node tools/test_time_revolution_61.js && node tools/test_bootstrap_61.js && node tools/test_cinematic_62.js && node tools/test_intelligence_63.js && node tools/test_visual_64.js && node tools/test_physics_36.js && node tools/test_physics_65.js && node tools/test_motion_67.js && node tools/test_weapon_68.js && node tools/test_audio_38.js && node tools/test_audio_69.js && node tools/test_engine_70.js && node tools/test_presentation_77.js && python3 tools/test_faces77.py && node tools/test_lab80.js && node tools/test_world90.js && node tools/test_integration100.js && node tools/test_guidance101.js && node tools/test_expedition110.js && node tools/test_crossroads141.js && node tools/test_sky142.js && node tools/test_graffiti151.js && node tools/test_field152.js
+
+Build reproducibility OK
+3 physics regression tests passed (mocked collision and real pushOut)
+PASS 3.8 spatial regression: original panning/attenuation, 6.9 saturation safely drops instead of loud centered playback
+14 save assertions passed
+Build reproducibility OK
+Web payload staged in dist; native signing and store submission not included.
+PASS: config, dependencies declaration, regression tests, JS syntax, web payload integrity
+PASS lifecycle: browser, active, background, duplicate pause, no auto-resume
+PASS: five native artwork files and lifecycle tests
+PASS hidden frame, single resume, fresh clocks
+Build reproducibility OK
+Web payload staged in dist; native signing and store submission not included.
+PASS: 11 local engine hashes, deferred video, clean staging, frame lifecycle
+PASS diagnostics: FPS, unavailable heap, adaptive reduction, loading duration, bounded events, snapshot isolation, manual quality, invalid sample
+PASS: concurrency, FIFO, duplicate completion, failure recovery, synchronous failure, map accounting, raw cache clearing
+PASS: 10 security assertions (caps, unknown upgrades, backup, malformed/oversized records, balances)
+PASS: 16 balance assertions (arena caps, difficulty, payout validation, guard presence)
+PASS: 6 beta report assertions
+PASS: 9 combat helper assertions
+PASS: 11 world assertions
+PASS: 9 world detail assertions
+PASS: 12 time travel assertions
+PASS: 27 regional temporal assertions
+PASS: 12 character helper and integration assertions
+PASS: 12 character detail assertions
+PASS: 15 retention assertions
+PASS: 16 retention expansion assertions
+PASS: 12 integration assertions (save skills, portal validation, diagnostic ownership)
+PASS: 3 post-processing disposal assertions
+PASS: 13 audit regression assertions
+PASS stability: 10 assertions
+PASS lifecycle: browser, active, background, duplicate pause, no auto-resume
+PASS: 11 muzzle assertions (including era and position invalidation)
+PASS 5.8: 43 assertions (atomic save ordering, unchanged write, backup recovery, deferred cloud adoption, stale/invalid cloud data, late asset cleanup, queue pressure, version parity)
+PASS 5.8 launcher: busy-port fallback, version, exact HTML and asset, no-cache headers
+PASS 5.9: 98 assertions (sweep/height, pierce, bounds, friendly filtering, expiration, source feedback, blocked hits, shield, ammo, cadence, boss cues)
+PASS 6.0: 308 assertions (biome profiles, eligibility, bounded safe survey layout, hold and abort, save/replay, no rewards, temporal separation, atmosphere/weather caps, herd response, integration wiring)
+PASS 6.1: 347 assertions (7 causal sequences, cancellation, energy/refund, collision/path safety, archive, replay, 3D ownership, UI integration)
+PASS 7.1 assembled Colosseum detail and battery fallback, ridge bounds on mission dimensions 47
+sa2 relay: placed
+af5 relay: placed
+as1 relay: placed
+m3 relay: placed
+eu1 relay: placed
+oc2 relay: placed
+an1 relay: placed
+PASS 6.1 assembled runtime: private module scope, actual level generation, 7 regional relays through both eras, persistent archive, prior-world tick and non-temporal reset; no recorded game errors
+PASS 6.2 assembled runtime: deploy, actual stage advancement, pause/resume, real time-watch shift, setting and hub cleanup; no recorded runtime errors
+PASS 6.2 story playback: actual intro cutscene and procedural camera fallback across 8 frames
+PASS 6.3 actual assembled perception: real rock LOS, activation, re-occlusion, bounded rays and no hidden player coordinate
+PASS 6.3 boss hammer: 6 states; peak support 6; phase 2; finite simulation
+PASS 6.3 boss crab: 5 states; peak support 4; phase 2; finite simulation
+PASS 6.3 boss vex: 4 states; peak support 3; phase 2; finite simulation
+PASS 6.3 boss koko: 4 states; peak support 2; phase 2; finite simulation
+PASS 6.3 boss crown: 3 states; peak support 6; phase 2; finite simulation
+PASS 6.3 assembled runtime: five boss types, original phase/temporal behavior, support bounds, perception and no recorded game errors
+PASS 6.5 actual generated missions: 44 cover props across 12 levels; 23 protected special/temporal levels unchanged
+PASS 6.5 actual assembled bullets: partial damage, solid cover, destruction/LOS invalidation, grenade, no rewards or objective mutation, fragment expiration, replay and 2D frame
+6.6 operation c1
+6.6 operation c3
+6.6 operation c5
+6.6 no safe route: m1 skipped
+6.6 operation m3 (temporal)
+6.6 operation m4
+6.6 operation m6
+6.6 operation sa2 (temporal)
+6.6 no safe route: af5 skipped
+6.6 no safe route: af2 skipped
+6.6 operation eu1 (temporal)
+6.6 operation as1 (temporal)
+6.6 operation oc1
+6.6 operation an1 (temporal)
+6.6 no safe route: an2 skipped
+PASS 6.6 generated campaign: 11/15 eligible maps placed; 21 protected missions skipped; bounded probes and clear routes
+PASS 6.6 escort: actual tactical gate, route traversal, threat stop/resume, capped heal, unchanged objectives/economy, victory-only idempotent archive
+PASS 6.6 evidence: ordered hold interactions, leaving resets progress, transmission, at most two nonboss disruptions without damage, second outcome on replay
+PASS 6.6 actual time travel: active operation pauses across eras, hold resets, route returns, abandonment prevents archive
+PASS 6.6 failure path: firing resets hold, actual mission failure does not persist an outcome, impossible layout skips at 40 probes
+PASS 6.6 static radar cache invalidation after real cover destruction and no game errors
+PASS 6.7 actual movement: held input against real prop, step freeze, release/reversal, existing jump and landing, 2D frame and diagnostics
+PASS 6.7 real height-aware 3D physics path: forward-to-wall, grounded stop, jump and landing (no renderer)
+PASS 6.7 real temporal transition: discontinuity clears movement and avoids fake steps
+PASS 6.7 actual Three.js rigs: generated hero hierarchy, fixed simulation phase, jump/landing/crouch/climb poses, teleport reset, actual generated horse and scanned shader gait uniform path
+PASS 6.8 assembled arsenal: successful and failed shots, automatic/manual reload, ammo conservation, switch cancels reload, no stale feedback, mission resets and diagnostics
+PASS 6.8 actual Three.js photo view: finite muzzle transform, exact-once cosmetic emission, expiry, view-exit cleanup, comfort setting and canvas overlay fallback
+PASS 6.8 actual all-weapon dispatch: nine existing game weapons including locked relic test fixtures, expected shot counts, finite simulation and unchanged ammo consumption
+PASS 6.9 assembled runtime audio: actual game fire/reload/equip and time-watch charge/commit events, era-aware scene, diagnostics, independent sound mute, native suspend and explicit resume (audio graph doubles)
+PASS 7.0 assembled history pickup, normal and secret branches, duplicate save ID guard
+PASS 6.2: 5168 assertions — event priority/deduplication, mission/boss, timeline, pause/hidden/gate, low power/reduced motion, audio mix, steady shot / shake bounds, UI integration
+PASS 6.3: 1101 assertions — bounded perception, occlusion/reaction, finite memory, timeline invalidation, fair pattern cycles, support budget, collision recovery, safe cloak landing, Koko and core windows
+PASS 7.1 ridge bounds, indices and finite attributes across 54 configurations, arch detail, grass and window hooks
+PASS 6.4: 7112 checks — quality/battery/DRS gates, biome/weather/interior, setting, mission isolation, real Three r128 material hooks, cache keys, shader composition and no extra texture reads
+3 physics regression tests passed (mocked collision and real pushOut)
+PASS 6.5: 1100 checks — placement and exclusion, real 2D/3D deck/shot geometry, damage/idempotence, occlusion, fixed-step gravity and bounce, quality caps, swept motion, ceiling, impulse bounds, real Three r128 instance transforms and disposal
+PASS 6.7 motion: 12584 arithmetic/state samples — 30/60/120 Hz steering parity, input/deadzone, distance-based phase, wall/air/landing/dash/climb, teleport reset, phase ownership, continuous gait weights/legs
+PASS 6.8 presentation: nine weapon profiles, 3870 timing/pose samples, one fresh effect per shot, equal-time settling, switches, reload conservation, impact priority, era/death/clock resets
+PASS 3.8 spatial regression: original panning/attenuation, 6.9 saturation safely drops instead of loud centered playback
+PASS 6.9 audio director: 4506 assertions — spatial math, scene profiles, occlusion budget, voice caps/cleanup, track readiness/crossfade, decode fallback, delayed promises, mute, native/background and world resets
+PASS 7.0 preload gating and local paths, overload and recovery 30/60, shared r128 geometry and disposal, icon, triangles 2816
+PASS 15.0 muzzle width, one spark rebound, touchdown intensity, camera reset and 30/120 Hz agreement
+PASS 7.2–7.7 assembled presentation, battery reset, expressions, shot/flash and casing events, relic exclusion, projectile recycling, impact, 600 weather steps, buffer bounds, camera gating and 30/60/120 Hz parity
+PASS 7.7 CPU simulation stress 10000 steps, 1400 weather points, 70 motes, 80 projectiles, spark peak 360 elapsed ms 2528 no renderer
+FACE m_hero jaw,left/right [1064, 235, 258] peak fraction 0.009
+FACE m_hero2 jaw,left/right [156, 47, 30] peak fraction 0.009
+FACE m_hero3 jaw,left/right [964, 57, 58] peak fraction 0.009
+FACE m_koko jaw,left/right [102, 89, 69] peak fraction 0.00894
+PASS 7.3 facial region and displacement bounds across four original glTF meshes
+PASS 7.8–8.0 pause camera lock, paired 90-frame measurements, invalidation, no settings mutation, resume, angle wrap, reset, recovery, 30/60/120 Hz agreement, three profile presets
+9.0 PASS | 600 crowd ticks, pooled matrices, collisions, alert, shift, caps, volley, camera and opt-in report
+PASS geometry
+PASS Washington portico and scene instance cleanup
+PASS 10.0 roll, visible movement memory, sky cycle and market destruction
+sa2 relay: placed
+af5 relay: placed
+as1 relay: placed
+m3 relay: placed
+eu1 relay: placed
+oc2 relay: placed
+an1 relay: placed
+PASS 10.0 seven echo trails, timeout, retry, archive and cash invariance
+PASS 10.0 paused buffers, colour invalidation, scene-local dolly
+PASS weather lanes, 18 snow/rain draw ranges including inactive suffixes
+PASS 10.1 bearing, units, 3D pad, battery, urgency, hint, shift reset, simultaneous reload and impacts, expiry
+PASS 14.8 fast chip rebounds within step, lifetime conserved
+PASS 11.0 arch, lintel, dash contact and exclusions, cover selection/expiry, wall response, echo deduplication, civilian danger response
+PASS detailed hero vents and battery fallback
+PASS 14.1 four cities, 16 frames, 336 clear approach samples, firing interrupts, archive and cash checks
+PASS 13.1–13.4 dash, Koko recovery, 14 projectile pulse, reopened past after replay
+PASS 13.5 three PCM clips, nonzero Shark speech envelope, stop, overlap and mute with mock Web Audio
+PASS radio opt-out and both flanking directions
+PASS 14.2 sky hooks, dusk angle, night power, fog, reduced motion, 5000-frame drift check
+PASS 15.1 eu9 18 murals, four motifs, placement, shared draw and battery cap
+PASS 15.1 as9 13 murals, four motifs, placement, shared draw and battery cap
+PASS 15.1 af9 13 murals, four motifs, placement, shared draw and battery cap
+PASS 15.1 sa9 14 murals, four motifs, placement, shared draw and battery cap
+PASS 15.2: four weapon families, 96 varied configurations, shots, fallback meshes, noncombatant exclusions
+PASS 15.2: kill event, stale range, era filter, save failure rollback, equip, duplicate prevention, ammo, cash, save restore
+PASS 15.2: parts only, no downgrade, redundant gear suppressed, unlocks, three workshop portraits, 16 drop cap and expiry
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> eraborn-wild-origins@15.2.0 build
+> python3 tools/build_web.py && python3 tools/package_web_39.py
+
+Build reproducibility OK
+Web payload staged in dist; native signing and store submission not included.
+Build reproducibility OK
+EGL 1.5 | OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1 | llvmpipe (LLVM 19.1.7, 256 bits)
+PASS 7.1 ridge bounds, indices and finite attributes across 54 configurations, arch detail, grass and window hooks
+PASS 6.4: 7112 checks — quality/battery/DRS gates, biome/weather/interior, setting, mission isolation, real Three r128 material hooks, cache keys, shader composition and no extra texture reads
+PASS GLES compile+link: grass71
+PASS GLES compile+link: windows71
+PASS GLES compile+link: material77_fur
+PASS GLES compile+link: material77_skin
+PASS GLES compile+link: material77_shark
+PASS GLES compile+link: material77_gun
+PASS GLES compile+link: m_hero_face73
+PASS GLES compile+link: m_hero2_face73
+PASS GLES compile+link: m_hero3_face73
+PASS GLES compile+link: m_koko_face73
+PASS GLES compile+link: suit152_1
+PASS GLES compile+link: suit152_2
+PASS GLES compile+link: suit152_3
+PASS GLES compile+link: ground
+PASS GLES compile+link: rock
+PASS GLES compile+link: photographic_ground
+PASS GLES compile+link: photographic_instanced_architecture
+PASS GLES compile+link: city_masonry
+PASS GLES compile+link: interior
+PASS GLES compile+link: character
+PASS GLES compile+link: water
+PASS GLES compile+link: water_environment
+PASS GLES compile+link: fused_post
+PASS GLES compile+link: legacy_post
+PASS 24 representative shader pairs (not rendered gameplay)
+PASS actual GLES pixel readback: disabled grade matches legacy exactly; active grade changes RGB and preserves alpha
+PASS 7.9 real GLES motion branch changes RGB, alpha unchanged
+EGL 1.5 | OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1 | llvmpipe (LLVM 19.1.7, 256 bits)
+PASS sky142 GLES compile, link and four distinct pixel buffers

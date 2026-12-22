@@ -1,0 +1,21 @@
+{
+  "version": "21.0.0",
+  "base": "20.0.0",
+  "base_sha256": "984346a2874d79f6dbe46df76774d38ce12ce7012a77c5f5ff2f6f90bc5202ee",
+  "update_files": [
+    "ERABORN-Wild-Origins/ERABORN_21.0_Pripyat.png",
+    "ERABORN-Wild-Origins/PACKAGE_21.0.json",
+    "ERABORN-Wild-Origins/QA_21.0.md",
+    "ERABORN-Wild-Origins/README.md",
+    "ERABORN-Wild-Origins/index.html",
+    "ERABORN-Wild-Origins/package.json",
+    "ERABORN-Wild-Origins/qa_210_results.txt",
+    "ERABORN-Wild-Origins/src/sections/33-v73-urban-warfare-enterable-city-blocks.js",
+    "ERABORN-Wild-Origins/src/sections/46-diagnostics.js",
+    "ERABORN-Wild-Origins/src/sections/48-beta.js",
+    "ERABORN-Wild-Origins/src/sections/65-landscape71.js",
+    "ERABORN-Wild-Origins/tools/city210.py",
+    "ERABORN-Wild-Origins/tools/test_graffiti151.js",
+    "ERABORN-Wild-Origins/tools/test_shader_64.py"
+  ]
+}

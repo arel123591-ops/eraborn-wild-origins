@@ -106,8 +106,11 @@
 /* @include sections/71-expedition110.js */
 /* @include sections/73-voice135.js */
 /* @include sections/72-crossroads140.js */
-/* @include sections/74-temporal-fx.js */
-/* @include sections/75-sniper-recon.js */
+/* @include sections/74-interiors190.js */
+/* @include sections/75-weather220.js */
+/* @include sections/76-combat250.js */
+/* @include sections/77-temporal-fx.js */
+/* @include sections/78-sniper-recon.js */
 /* All modules must share this private engine scope. */
 goTitle();requestAnimationFrame(frame);
 })();

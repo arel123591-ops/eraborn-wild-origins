@@ -1,4 +1,4 @@
-# ERABORN: Wild Origins — 14.1.0
+# ERABORN: Wild Origins — 25.0.0
 
 Mobile-oriented original first-/third-person and top-down action game. The web engine is Three.js r128, bundled in `assets/` with the existing models, sounds and visual assets. This repository is the Capacitor-ready web source, not an Expo project or a signed installable app.
 
@@ -137,3 +137,43 @@ See QA_15.0.md for the cumulative graphics update from 14.2, installation and va
 
 ## 15.1.0
 See QA_15.1.md for street art locations, installation and validation.
+
+## 15.2.0
+See QA_15.2.md for field equipment, B/N controls, skin unlocks, installation and validation.
+
+## 15.3.0
+See QA_15.3.md for installation and verification. Cycle nearby gear with Next or Z, equip with B or fit parts only with N.
+
+## 15.4.0
+See QA_15.4.md for weapon finishes, reload animation and test coverage.
+
+## 15.5.0
+See QA_15.5.md for facial animation, character shading and support hand tracking.
+
+## 15.6.0
+See QA_15.6.md for city materials, wet pavement, vegetation and verification.
+
+## 17.0.0
+See QA_17.0.md for the cumulative 15.6 update. In supported 3D missions, pause and open Compare graphics to preview Day, Dusk and Night.
+
+## 19.0.0
+See QA_19.0.md for the cumulative update from 17.0.0. Look for gold briefcases on the tactical map. Stop nearby to collect or reconstruct their contents.
+
+## 20.0.0
+Character lighting, recoil and speaker-specific facial animation. Read QA_20.0.md for setup and test coverage.
+
+## 21.0.0
+This release updates the 3D city renderer from 20.0.0. See QA_21.0.md and qa_210_results.txt for coverage. To recreate the static Pripyat view on Linux with Mesa, Node, NumPy and Pillow, run `python3 tools/test_shader_64.py --city` from this directory.
+
+## 22.0.0
+Weather and lighting update for 21.0.0. Open Graphics and toggle Distant lightning to disable storm flashes independently. QA_22.0.md describes the changes. Run `python3 tools/test_shader_64.py --storm-clip` with the Mesa test dependencies and FFmpeg to reproduce the four-second preview.
+
+## 25.0.0 • Combat presentation
+
+This cumulative release covers 23.0 through 25.0. The update archive overlays the unmodified 22.0.0 tree. Use the full archive for a fresh checkout. The changes are in the existing Three.js game. See QA_25.0.md for the test scope and known limitations.
+
+- 23.0 aligns weapon support and ejection, animates shotgun grip travel and stabilizes casing physics.
+- 24.0 derives material effects and pose feedback from projectile and blast resolution.
+- 25.0 shares one dynamic mesh for contact effects, adds localized blast lighting to street surfaces and reduces batch size on touch devices.
+
+The new simulation tests run inside npm test. For a controlled 4-second preview, run `python3 tools/test_shader_64.py --combat-clip` with Linux EGL, GLES, NumPy, Pillow and FFmpeg. This renders a fixed street camera with timed test events.

@@ -53,6 +53,13 @@ ns.start(ns.M.findIndex(m=>m.id==='m1'));const g=ns.G;
 g.v3=true;v.ready=true;v.scene=new T.Scene();v.g=g;v.cam=new T.PerspectiveCamera(65,1,1,500);v.cam.position.x=45;v.drs=1;
 ns.pauseGame();assert.equal(ns.mode,'pause');assert(get('pause').innerHTML.includes('Compare graphics'));
 const prev=JSON.stringify(ns.S.set);h.labOpen78();assert(h.active);
+const missionTime=g.t;const sim170=JSON.stringify([g.P.hp,g.P.weapon,g.tf?.era]);
+for(const stamp of [0,60,120,missionTime]){
+ h.cycle170();assert.equal(h.lightTime170(g),stamp);
+ assert.equal(g.t,missionTime);assert(h.active.results.every(x=>!x));
+ assert.equal(JSON.stringify([g.P.hp,g.P.weapon,g.tf?.era]),sim170);
+}
+console.log('PASS 17.0 pause lighting clock, timing reset, no mission time or gameplay mutation');
 v.cam.position.x=68;v.cam.fov=80;h.labCamera78(v.cam);assert.equal(v.cam.position.x,45);assert.equal(v.cam.fov,65);
 for(let j=0;j<120;j++)h.labTick78(1000/60);
 assert.equal(h.active.results[1].fps,60);assert.equal(h.active.results[1].p95,16.7);

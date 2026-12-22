@@ -51,7 +51,7 @@ function startMission(idx){resetInput();if(M[idx].kind==='Build'){startBuild(idx
  const g=G;
  for(const [type,n] of Object.entries(m.spawn||{})){for(let i=0;i<n;i++){const s=findSpot(g,type==='mine'?350:520,40);g.en.push(mkEnemy(type,s.x,s.y))}}
  if(m.secret&&!S.intel.includes(m.secret)){const s=cornerSpot(g,30);g.pods.push({x:s.x,y:s.y,id:m.secret,secret:true,got:false,ph:rnd(0,TAU)})}
- setupStage(0);guard('caches',()=>cacheSetup(g));guard('physics65plan',()=>phys65Plan(g));
+ setupStage(0);guard('caches',()=>cacheSetup(g));guard('physics65plan',()=>phys65Plan(g));if(g.L.urb)guard('interiors190',()=>rooms190(g));
  queueRadio(m.radio.start);
  mode='play';showOnly(null);$('#hud').hidden=false;$('#touch').hidden=!I.touch;$('#snipeTouch').hidden=true;$('#hud').classList.remove('snipe');
  $('#hud').classList.toggle('hasboss',m.kind==='Boss');

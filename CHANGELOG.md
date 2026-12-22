@@ -2,6 +2,17 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 25.0.1 — sync with the owner's 25.0.0 (2026-12-22)
+
+- **Merged the owner's 15.1–25.0 releases:**
+  - light, sky and streets 17.0;
+  - interiors 19.x;
+  - weather 22.0;
+  - combat 25.0;
+  - new skin portrait images.
+- **The 25.0 line started from 15.1.0, so Claude's work was re-applied on top.**
+- **Temporal distortion and Sniper Ops recon moved to sections 77 and 78.**
+
 ## 15.1.1 — sync with the owner's 15.1.0 (2026-12-22)
 
 - **Merged the owner's 11.0–15.1 releases:** crossroads, voice, lighting and environment, character and graphics passes 14.3–15.0, and city murals 15.1.

@@ -89,9 +89,26 @@ for(const id of ['m_hero','m_hero2','m_hero3','m_koko']){
  const sh={vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader,uniforms:{}};
  m.onBeforeCompile(sh);ok(sh.vertexShader.includes('lid73'));c.reduceMotion=false;c.char54Blink=()=>.25;
  c.drive73({mats:[m]},{hit:1,run:1},.2,0);ok(sh.uniforms.face73.value.x>.3&&sh.uniforms.face73.value.y>.5);
+ ok(sh.uniforms.look155.value.z>0);ok(sh.vertexShader.includes("brow155"));
+ c.drive73({mats:[m]},{brace200:.8,hit:.5},.2,0);
+ eq(sh.uniforms.strain200.value.x,.8);eq(sh.uniforms.strain200.value.y,.5);
+ ok(sh.fragmentShader.includes('glint200'));
  c.reduceMotion=true;c.drive73({mats:[m]},{hit:1,run:1},.2,0);eq(sh.uniforms.face73.value.length(),0);
+ eq(sh.uniforms.look155.value.length(),0);eq(sh.uniforms.strain200.value.length(),0);
  cases.push({name:id+'_face73',vertex:sh.vertexShader,fragment:sh.fragmentShader,defines:['USE_UV','USE_MAP','USE_NORMALMAP','USE_ROUGHNESSMAP','USE_METALNESSMAP']})
 }
+vm.runInContext(read('72').slice(read('72').indexOf('function suit152(')),c);
+const previews=[];
+for(const pattern of [1,2,3]){
+ const accent=['#26e8ef','#ff7134','#bb79ff'][pattern-1];
+ const garment=c.surface73(c.visual64WrapMaterial(mat(),.12,0),'shark');c.face73Material(garment,'m_hero');
+ c.suit152(garment,{pattern,accent,id:'suit'+pattern});
+ const s=add('suit152_'+pattern,garment,['USE_UV','USE_MAP','USE_NORMALMAP']);
+ ok(s.fragmentShader.includes('dye152'));ok(s.fragmentShader.includes('line152'));
+ const start=s.fragmentShader.indexOf('float y152='),end=s.fragmentShader.indexOf('#endif',start);
+ previews.push({dye:s.uniforms.dye152.value.toArray(),code:s.fragmentShader.slice(start,end)})
+}
+if(process.env.SUITS152)fs.writeFileSync(process.env.SUITS152,JSON.stringify(previews));
 const orig=mat(),old=orig.onBeforeCompile;orig.roughnessMap=new T.Texture();
 eq(c.visual64WrapMaterial(orig,.12,0),orig);eq(orig.onBeforeCompile,old);
 const transparent=mat();transparent.transparent=true;const transparentHook=transparent.onBeforeCompile;eq(c.visual64WrapMaterial(transparent,.12,0).onBeforeCompile,transparentHook);
@@ -106,6 +123,22 @@ const architecture=mat();c.phTriplanar(architecture,new T.Texture(),.01,null,tru
 const as=add('photographic_instanced_architecture',architecture,['USE_INSTANCING','USE_COLOR']);ok(as.vertexShader.includes('basis64*tn0'));
 ok(photo.customProgramCacheKey()!==architecture.customProgramCacheKey());
 add('city_masonry',c.visual64WrapMaterial(mat(),.18,.44),['USE_UV','USE_MAP','USE_NORMALMAP','USE_COLOR']);
+vm.runInContext(slice(read('33'),'function street156','function v3City'),c);
+for(const kind of ['wall','road','walk']){
+ const material=c.street156(c.visual64WrapMaterial(mat(),.18,1),kind,true);
+ const sh=add('street156_'+kind,material,['USE_MAP','USE_NORMALMAP','USE_UV','USE_COLOR']);
+ ok(sh.fragmentShader.includes('moist156'));ok(sh.vertexShader.includes('streetPos156'));
+ const town={m:{act:0},L:{urb:{style:'hashima'}},living60:{weather:{fog:1}}};
+ c.visual64Frame(town,.1);const u=sh.uniforms.moist156;eq(u.value,.26);
+ town.living60.weather.fog=1.23;c.visual64Frame(town,.1);ok(u.value>.26&&u.value<.81);
+ st.set.batt=true;c.visual64Frame(town,.1);eq(u.value,0);st.set.batt=false;
+ c.visual64Frame({m:{act:1},L:{urb:{style:'kolman'}}},.1);eq(u.value,0)
+}
+{
+ const m=c.verge156(mat()),sh={vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader,uniforms:{}};
+ m.onBeforeCompile(sh);ok(sh.vertexShader.includes('gust156'));
+ cases.push({name:'verge156',vertex:sh.vertexShader,fragment:sh.fragmentShader,defines:['USE_COLOR']})
+}
 add('interior',base,['USE_UV','USE_MAP','USE_NORMALMAP']);
 add('character',c.visual64WrapMaterial(mat(),.12,0),['USE_UV','USE_MAP','USE_NORMALMAP']);
 const wm=c.v3WaterMat({});const ws=add('water',wm);add('water_environment',wm,['USE_ENVMAP','ENVMAP_TYPE_CUBE_UV','ENVMAP_MODE_REFLECTION']);ok(ws.fragmentShader.includes('wFar64'));
@@ -120,6 +153,13 @@ cases.push({...cases[cases.length-1],name:'legacy_post',fragment:src});
 ok(read('05').includes('visual64:true'));ok(read('29').includes("tg('visual64'"));ok(read('38').includes('visual64Frame(g,V3.dts)'));
 console.log('PASS 6.4: '+checks+' checks — quality/battery/DRS gates, biome/weather/interior, setting, mission isolation, real Three r'+T.REVISION+' material hooks, cache keys, shader composition and no extra texture reads');
 // Optional export for actual headless Mesa EGL shader compilation. Three generates
+vm.runInContext(fs.readFileSync('src/graphics/sun-fog.js','utf8'),c);
+c.v3InstallSunFog(T);const old170=T.ShaderChunk.fog_fragment;c.v3InstallSunFog(T);eq(old170,T.ShaderChunk.fog_fragment);
+ok(old170.includes('column170'));ok(old170.includes('beam170'));
+const light170=c.lamp170(T);
+cases.push({name:'street_lamp170',vertex:light170.vertexShader,fragment:light170.fragmentShader,defines:[]});
+cases.push({...cases.find(x=>x.name==='windows71'),name:'fog_windows170',defines:['USE_MAP','USE_UV','USE_COLOR','USE_FOG','FOG_EXP2']});
+cases.push({...cases.find(x=>x.name==='street156_road'),name:'fog_street170',defines:['USE_MAP','USE_UV','USE_NORMALMAP','USE_FOG']});
 // prefixes at runtime; the companion compiler uses equivalent representative defines.
 if(process.argv[2]){
  const expand=s=>s.replace(/#include <(\w+)>/g,(_,k)=>{a.ok(T.ShaderChunk[k]!==undefined,k);return expand(T.ShaderChunk[k])});

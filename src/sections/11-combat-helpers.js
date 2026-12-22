@@ -27,7 +27,7 @@ function hitEnemy(e,dmg,weapon){if(!Number.isFinite(dmg)||dmg<=0||!combatTarget5
  e.hp-=dmg;e.flash=.08;if(!g.snipe&&(e.boss||e.max>8||Math.random()<.35))g.parts.push({x:e.x+rnd(-8,8),y:e.y-e.r-6,vx:rnd(-15,15),vy:-55,life:.55,max:.55,k:'txt',txt:String(Math.round(dmg*10)),col:dmg>=3?'#ffd84a':'#e6f5ff',fs:11});e.aggro=true;A.sfx('hit',e.x,e.y);
  if(hasFrenzy()&&g.P.frenzy<=0)g.P.meter=Math.min(100,g.P.meter+dmg*2.6);
  if(G.v3&&!g.snipe)hitMark(e.hp<=0);if(e.hp<=0)killEnemy(e,weapon);return true}
-function killEnemy(e,weapon){const g=G;if(e.dead)return;e.dead=true;if(!e.friend&&!e.ally){g.heat=Math.min(5,(g.heat||0)+(e.boss?1.5:.4));g.heatT=g.t;if(!g.mini){guard('kfeed',()=>killFeed(g,e,weapon));if(isLiveFoe(e))guard('mkill',()=>multiKill(g,e))}}
+function killEnemy(e,weapon){const g=G;if(e.dead)return;e.dead=true;if(e.type==="trooper")drop152(g,e);if(!e.friend&&!e.ally){g.heat=Math.min(5,(g.heat||0)+(e.boss?1.5:.4));g.heatT=g.t;if(!g.mini){guard('kfeed',()=>killFeed(g,e,weapon));if(isLiveFoe(e))guard('mkill',()=>multiKill(g,e))}}
  const d=ET[e.type];
  if(e.type==='mine'){explode(e.x,e.y,115,d.dmg,true);return}
  if(e.type==='torpedo'){explode(e.x,e.y,70,10,false);return}
@@ -39,9 +39,9 @@ function killEnemy(e,weapon){const g=G;if(e.dead)return;e.dead=true;if(!e.friend
  if(KILLABLE[e.type]){g.kills++;objEvent('kill')}
  if(e.obj){objEvent('destroy');A.sfx('boom')}if(e.type==='seal'&&g.L.carve){g.L.carve.open[e.seal||'void']=true;g.banner='HIDDEN PASSAGE OPEN';g.bannerT=2}}
 function dropPick(type,x,y){G.pk.push({type,x:x+rnd(-10,10),y:y+rnd(-10,10),vx:rnd(-90,90),vy:rnd(-90,90),t:0,val:type==='scrap'?Math.round(rint(3,5)*(G&&!G.snipe?comboMult(G):1)):22})}
-function explode(x,y,rad,dmg,mine){const g=G;fxBoom(g,x,y,rad*1.1,'#ffd27a');burst(g,x,y,26,'#ffd84a',340,.7,5);burst(g,x,y,14,'#ff3d6e',200,.5,4);ring(g,x,y,rad,'#ffd84a',.45);bubbles(g,x,y,14,rad*.5);A.sfx('boom',x,y);shake(10);vib(40);
+function explode(x,y,rad,dmg,mine){const g=G;if(typeof record240==='function')record240(g,3,x,4,y,0,0,rad);fxBoom(g,x,y,rad*1.1,'#ffd27a');burst(g,x,y,26,'#ffd84a',340,.7,5);burst(g,x,y,14,'#ff3d6e',200,.5,4);ring(g,x,y,rad,'#ffd84a',.45);bubbles(g,x,y,14,rad*.5);A.sfx('boom',x,y);shake(10);vib(40);
  phys65Blast(g,x,y,rad,dmg);const P=g.P;if(hyp(P.x-x,P.y-y)<rad+P.r*.5){const hp=P.hp;hurtPlayer(dmg*DIFF[S.set.diff].dmg,{x,y});if(P.hp<hp)phys65Impulse(g,P,x,y,95);}
- for(const e of g.en){if(e.dead||e.boss||e.type==='crown')continue;const dd=hyp(e.x-x,e.y-y);if(dd<rad+e.r&&dd>1){if(e.type==='mine'){if(e.st!=='arm'){e.st='arm';e.stT=.25}}else if(hitEnemy(e,mine?8:3))phys65Impulse(g,e,x,y,110)}}
+ for(const e of g.en){if(e.dead||e.boss||e.type==='crown')continue;const dd=hyp(e.x-x,e.y-y);if(dd<rad+e.r&&dd>1){if(e.type==='mine'){if(e.st!=='arm'){e.st='arm';e.stT=.25}}else if(hitEnemy(e,mine?8:3)){if(typeof react240==='function')react240(g,e,e.x-x,e.y-y,mine?8:3);phys65Impulse(g,e,x,y,110)}}}
  for(const e of g.en){if(e.boss&&!e.dead&&hyp(e.x-x,e.y-y)<rad+e.r)hitEnemy(e,mine?6:0)}}
 function hurtPlayer(d,source){if(!Number.isFinite(d)||d<=0)return;const g=G,P=g.P;if(P.inv>0||P.dash>0||g.winT>0||P.hp<=0||g.failT>0)return;guard('dmgdir',()=>dmgDir(g,P,source));if(P.pw&&P.pw.bubble){ring(g,P.x,P.y,50,'#5cf2a0',.3);P.inv=.25;A.sfx('shield');return}
  if(P.shield>0){P.shield=0;P.shieldT=8;P.inv=.6;A.sfx('shield');ring(g,P.x,P.y,46,'#6fd18a',.4);return}

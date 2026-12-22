@@ -4,7 +4,7 @@ function update(dt){const g=G;if(g.mini){updMini(dt);return}if(g.snipe){updSnipe
  if(g.winT>0){g.winT-=dt;phys65Tick(g,dt);updParts(dt);updCam(dt);updRadio(dt);
   const b=g.boss;if(b&&b.dying>0){b.dying-=dt;if(Math.random()<.35){const x=b.x+rnd(-b.r,b.r),y=b.y+rnd(-b.r,b.r);burst(g,x,y,12,'#ffd84a',260,.5,4);fxBoom(g,x,y,rnd(50,90),'#ffd27a');ring(g,x,y,rnd(30,70),'#ff8a1f',.3);A.sfx('kill');shake(6)}}
   updPlayerLite(dt);if(g.winT<=0)endMission(true);return}
- updPlayer(dt);
+ updPlayer(dt);lootTick152(g);
  const enemyDt531=dt*tfEnemyScale531(g,dt);ai63Begin(g,enemyDt531);
  for(const e of g.en.slice())if(!e.dead){try{updEnemy(e,enemyDt531)}catch(err){e.errN=(e.errN||0)+1;reportErr('enemy:'+e.type,err);if(e.errN>30&&!e.boss)e.dead=true}}
  guard('sanity',()=>enemySanity(g,dt));
@@ -20,7 +20,7 @@ function update(dt){const g=G;if(g.mini){updMini(dt);return}if(g.snipe){updSnipe
  if(surviving){g.waveT-=dt;if(g.waveT<=0){g.waveT=2.3;const alive=g.en.filter(e=>!e.stat).length;if(alive<14){const types=['drone','drone','trooper','eel'];spawnAround(types[rint(0,3)],2,560)}}}
  const killObj=g.objs.find(o=>o.t==='kill'&&o.have<o.n);
  if(killObj){g.reinf-=dt;if(g.reinf<=0){g.reinf=2.5;const alive=g.en.filter(e=>KILLABLE[e.type]&&!e.stat).length;if(alive<Math.min(4,killObj.n-killObj.have))spawnAround(Math.random()<.75?'drone':'trooper',1,600)}}
- guard('stage',checkStage);guard('living60',()=>livingTick60(g,dt));guard('time61',()=>tf61Tick(g,dt));guard('story66',()=>story66Tick(g,dt));guard('herd60',()=>lw60HerdTick(g,dt));guard('walkers90',()=>walk90(g,dt));if(g.L.urb)guard('district121',()=>district121(g,dt));
+ guard('stage',checkStage);guard('living60',()=>livingTick60(g,dt));guard('time61',()=>tf61Tick(g,dt));guard('story66',()=>story66Tick(g,dt));guard('herd60',()=>lw60HerdTick(g,dt));guard('walkers90',()=>walk90(g,dt));if(g.L.urb)guard('district121',()=>district121(g,dt));if(g.rooms190)caseTick190(g,dt);
  guard('parts',()=>updParts(dt));guard('amb',()=>updAmbient(g,dt));guard('cam',()=>updCam(dt));guard('radio',()=>updRadio(dt));
  if(g.bannerT>0)g.bannerT-=dt;if(g.hintT>0)g.hintT-=dt;
  g.pingT-=dt;if(g.pingT<=0){g.pingT=g.boss&&!g.boss.dead?1.6:5.5;A.ping(g.boss&&!g.boss.dead)}
@@ -63,6 +63,10 @@ function updBullets(dt){const g=G,P=g.P;if(!Number.isFinite(dt)||dt<=0)return;
      const vilH=!!(e.boss&&V3.dyn&&V3.dyn.get(e)&&V3.dyn.get(e).userData.vil);
      try{hd=!!(g.v3&&(!e.boss||vilH)&&!b.gren&&hsIsHead(e,h3?bh(ht):b.hv1))}catch(_){}
      const prev=curRifle;try{curRifle=!!b.rifle;damaged=hitEnemy(e,b.dmg*(hd?(e.boss?1.5:2):1),b.weapon)===true}finally{curRifle=prev}
+     if(g.v3&&typeof react240==='function'){
+      if(damaged)react240(g,e,b.vx,b.vy,b.dmg,hd);
+      else if(!b.gren)record240(g,2,x,bh(ht)??40,y,b.vx,b.vy,1)
+     }
      if(!damaged)A.sfx('blocked69',x,y);
      if(b.weapon&&typeof handling68Impact==='function')handling68Impact(g,damaged?(e.dead?'defeated':'hit'):'blocked');
      if(damaged&&b.stun&&!e.dead&&!e.boss&&!e.stat)e.stun=Math.max(e.stun||0,b.stun);
@@ -79,9 +83,12 @@ function updBullets(dt){const g=G,P=g.P;if(!Number.isFinite(dt)||dt<=0)return;
    }
   }
   b.x=ox+sx*stop;b.y=oy+sy*stop;b.td=start+dist*stop;
+  if(impact&&g.v3&&!b.gren&&typeof record240==='function'){
+   record240(g,material240(wallObj),b.x,bh(stop)??40,b.y,b.vx,b.vy,1)
+  }
   if(impact){if(!b.gren)A.sfx('wall69',b.x,b.y);if(wallObj&&wallObj.physics65&&!b.gren)phys65Hit(g,wallObj,b.dmg*(b.f?1:.55),ox,oy);burst(g,b.x,b.y,3,b.f?'#ffb25c':'#ff7b98',90,.25,2);}
   if(b.life<=0&&!dead){dead=true;if(b.gnd&&!b.gren)burst(g,b.x,b.y,4,'#c9b48a',80,.3,2)}
-  if(dead){if(b.gren&&b.f)pBlast(g,b.x,b.y,b.gren,b.dmg,b.weapon);
+  if(dead){b.resolved240=true;if(b.gren&&b.f)pBlast(g,b.x,b.y,b.gren,b.dmg,b.weapon);
    if(b.split&&b.life<=0){for(let k=0;k<b.split;k++){const a=k*TAU/b.split;g.bl.push({x:b.x,y:b.y,vx:Math.cos(a)*170,vy:Math.sin(a)*170,dmg:b.dmg*.6,f:false,life:2.5,r:5,col:'#ffb25c',source:{x:b.x,y:b.y}})}ring(g,b.x,b.y,40,'#ffb25c',.3)}
    g.bl.splice(i,1)
   }

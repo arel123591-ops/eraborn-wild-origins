@@ -119,9 +119,203 @@ function play135(key){
  radio135.active={entry,start:c.currentTime,clip,key};
  audio69Start(entry,c.currentTime)
 }
-function jaw135(){
- const v=radio135.active;if(!v||v.entry.done||v.key==='boss')return 0;
+function jaw135(fox=false){
+ const v=radio135.active;if(!v||v.entry.done||(v.key==='boss')!==fox)return 0;
  const i=Math.floor((v.clip.c.currentTime-v.start)*40);
  return Math.min(.8,(v.clip.level[i]||0)*4.2)
 }
 if(window.__QA)window.__CROSS140={alley121,district121,open134,counter131,pressure132,pulse133,weather125,routeFrames121,play135,stop135,jaw135,radio135,A,VOICE135};
+
+// Field equipment. One stable configuration for each ordinary hostile soldier.
+const FIELD152=[
+ {key:'darts',color:'#45e6ea',speed:245,range:545,burst:3,delay:.19,damage:.45,spread:1},
+ {key:'smg',color:'#ff9c46',speed:262,range:460,burst:4,delay:.115,damage:.32,spread:1.16},
+ {key:'shotgun',color:'#ff617d',speed:224,range:350,burst:1,delay:.3,damage:.41,spread:.83},
+ {key:'launcher',color:'#b9a0ff',speed:182,range:550,burst:1,delay:.3,damage:.96,spread:.8}
+];
+const BUILD152=[[1,0,0],[0,1,0],[0,0,1],[1,1,0],[1,0,1],[0,1,1],[1,1,1],[2,0,0],[0,0,2],[2,1,0],[0,1,2],[1,0,2],[2,0,1],[2,1,2]];
+function kit152(g,e){
+ if(!g||g.demo||g.snipe||g.mini||e.type!=='trooper'||e.friend||e.ally||e.boss||e.obj||e.villain||e.civilian||['pharaoh','guardian'].includes(e.skin))return null;
+ if(e.kit152)return e.kit152;
+ const n=g.serial152||0;g.serial152=n+1;
+ const seed=(g.m?.seed||0)>>>0,i=(n+seed)%4;
+ const [p,c,h]=BUILD152[(Math.floor(n/4)+i+seed%3)%(clearedN()>=8?14:7)];
+ return e.kit152=Object.freeze({...FIELD152[i],p,c,h,number:n+1,trim:((n*37)%997)/166-3})
+}
+function fire152(e,k,ang,T){
+ const power=T.dmg*k.damage*(1+.025*k.p),speed=k.speed+k.trim*1.5;
+ if(k.key==='shotgun'){
+  for(const delta of [-.14,0,.14])eShot(e,ang+delta,speed,power,{col:k.color,r:4,life:1.7})
+ }else eShot(e,ang,speed,power,{col:k.color,r:k.key==='launcher'?10:5})
+}
+function gains152(k){
+ const old=S.wm?.[k.key]||{};
+ return WMOD.filter(u=>k[u.id]>(old[u.id]||0))
+}
+function drop152(g,e){
+ if(e.dropped152||!g?.P||g.P.hp<=0||g.winT>0||g.failT>0)return;
+ const k=kit152(g,e);if(!k)return;
+ e.dropped152=true;if(!gains152(k).length)return;
+ const items=g.gear152||(g.gear152=[]);
+ if(items.length>=16)items.shift();
+ const z=deckFloor(g.L,e.x,e.y,Math.max(0,e.z||0)+4,0);
+ items.push({k,x:e.x,y:e.y,z,until:g.t+45,era:g.tf?.era})
+}
+function reach152(g,o){
+ const p=g.P;
+ if(!p||p.hp<=0||g.snipe||g.mini||g.demo||g.failT>0||g.winT>0||o.era!==g.tf?.era||g.t>=o.until||Math.abs((p.z||0)-o.z)>42)return false;
+ const d=Math.hypot(p.x-o.x,p.y-o.y);
+ if(d>61)return false;
+ for(let i=1;i<d;i+=5)if(shotBlock(g,o.x+(p.x-o.x)*i/d,o.y+(p.y-o.y)*i/d,1,o.z+28))return false;
+ return true
+}
+// Keep a stable list in drop order. Manual selection survives small player movements.
+function lootTick152(g){
+ g.near152=null;const items=g.gear152;if(!items)return;
+ const list=g.options153||(g.options153=[]);list.length=0;
+ let best=Infinity;
+ for(let j=items.length-1;j>=0;j--){
+  const o=items[j];
+  if(g.t>=o.until||!gains152(o.k).length){items.splice(j,1);continue}
+  const d=(o.x-g.P.x)**2+(o.y-g.P.y)**2;
+  if(d>61*61||!reach152(g,o))continue;
+  list.push(o);
+  if(d<best){g.near152=o;best=d}
+ }
+ if(g.pin153&&list.includes(g.pin153))g.near152=g.pin153;
+ else g.pin153=null
+}
+function cycle153(g){
+ if(!g||mode!=='play')return false;
+ lootTick152(g);
+ const list=g.options153;
+ if(!list||list.length<2)return false;
+ g.near152=g.pin153=list[(list.indexOf(g.near152)+1)%list.length];
+ lootHud152(g);return true
+}
+function preview153(k){
+ const old=wmS()[k.key]||{},merged={...old};
+ for(const u of gains152(k))merged[u.id]=Math.min(k[u.id],u.max);
+ const a=wmodW(k.key),b=stats153(WPN[k.key],merged),lines=[];
+ if(a.dmg!==b.dmg)lines.push('DMG '+a.dmg.toFixed(2)+' → '+b.dmg.toFixed(2));
+ if(a.mag!==b.mag)lines.push('MAG '+a.mag+' → '+b.mag);
+ if(a.rl!==b.rl)lines.push('LOAD '+a.rl.toFixed(2)+' → '+b.rl.toFixed(2)+'s');
+ if(a.spr!==b.spr)lines.push('SPREAD −'+Math.round((1-b.spr/a.spr)*100)+'%');
+ return lines.join('  ·  ')
+}
+function lootHud152(g){
+ const el=$('#field152');if(!el)return;
+ const o=g.near152,list=g.options153||[];
+ if(!o||g.snipe||g.mini||g.P.hp<=0||g.winT>0||g.failT>0){el.hidden=true;el.target153=null;return}
+ const k=o.k,sec=Math.max(0,Math.ceil(o.until-g.t)),rank=wmLevel(k.key),index=list.indexOf(o)+1;
+ el.hidden=false;
+ if(el.target153===o&&el.sec153===sec&&el.rank153===rank&&el.count153===list.length&&el.index153===index)return;
+ el.target153=o;el.sec153=sec;el.rank153=rank;el.count153=list.length;el.index153=index;
+ const parts=gains152(k);
+ $('#fieldName152').textContent=WPN[k.key].name+' #'+k.number+' · '+parts.map(u=>u.name+' '+k[u.id]).join(' + ');
+ $('#stats153').textContent=preview153(k);
+ $('#clock153').textContent=sec+'s';el.classList.toggle('urgent153',sec<=8);el.style.borderColor=k.color;
+ const btn=$('#next153');btn.hidden=list.length<2;btn.textContent='Z · Next '+index+'/'+list.length
+}
+// Add-on meshes live only on the hero's copy. The underlying soldier meshes stay shared.
+const mounts153={
+ // Barrel height/radius, magazine x/y/width/depth, sight x/y in normalized model space.
+ darts:[-.195,.121,-.402,-.675,.183,.156,-.08,-.052],
+ smg:[-.224,.043,.026,-.667,.107,.095,-.054,.004],
+ shotgun:[-.119,.087,.038,-.341,.121,.086,.01,-.014],
+ launcher:[-.239,.112,.045,-.674,.175,.19,-.16,-.024]
+};
+// Shared profiles keep the three attachments to one mesh each.
+function profiles153(){
+ if(V3G.band153)return;
+ const T=THREE;
+ function profile(path){
+  const shape=new T.Shape(path.map(([x,y])=>new T.Vector2(x,y)));
+  return new T.ExtrudeGeometry(shape,{depth:.88,bevelThickness:.06,bevelSize:.03,bevelSegments:1,steps:1}).translate(0,0,-.44)
+ }
+ V3G.base153=profile([[-.43,.5],[.39,.5],[.46,-.18],[.5,-.24],[.5,-.4],[.4,-.5],[-.41,-.5],[-.5,-.42],[-.5,-.23],[-.43,-.18]]);
+ V3G.optic153=profile([[-.49,-.5],[.49,-.5],[.42,-.26],[.15,-.26],[.27,.22],[.18,.5],[-.28,.5],[-.36,.35],[-.31,-.25],[-.49,-.25]]);
+ V3G.band153=new T.LatheGeometry([[.74,-.5],[.94,-.5],[1,-.36],[1,-.14],[.92,-.12],[.92,.12],[1,.14],[1,.37],[.94,.5],[.74,.5],[.74,-.5]].map(([x,y])=>new T.Vector2(x,y)),16)
+}
+function mods153(r,k,m=S.wm?.[k]||{}){
+ const p=m.p||0,c=m.c||0,h=m.h||0;
+ let parts=r.userData.mods153;
+ if(!parts&&!p&&!c&&!h)return;
+ if(!parts)parts=r.userData.mods153={};
+ if(parts.p===p&&parts.c===c&&parts.h===h)return;
+ const color=FIELD152.find(x=>x.key===k).color;
+ const [barrel,radius,mx,my,width,depth,sx,sy]=mounts153[k];
+ profiles153();
+ if(p&&!parts.collar)parts.collar=v3P(r,'band153',color,radius,.095,radius,.437,barrel,0,{rot:[0,0,Math.PI/2],metal:.62});
+ if(c&&!parts.mag)parts.mag=v3P(r,'base153','#18222c',width,.23,depth,mx,my,0,{metal:.35});
+ if(h&&!parts.sight)parts.sight=v3P(r,'optic153','#182631',.16,.061,.065,sx,sy,0,{metal:.7});
+ if(parts.collar){parts.collar.visible=!!p;parts.collar.scale.y=.035+.01*p}
+ if(parts.mag){parts.mag.visible=!!c;parts.mag.scale.y=.096+.026*c}
+ if(parts.sight){parts.sight.visible=!!h;parts.sight.scale.x=.098+.014*h}
+ parts.p=p;parts.c=c;parts.h=h
+}
+function take152(equip,expected){
+ const g=G,o=g?.near152;
+ if((expected!==undefined&&expected!==o)||mode!=='play'||!o||!g.gear152?.includes(o)||!reach152(g,o))return false;
+ const k=o.k,parts=gains152(k);if(!parts.length||!WMOD_W.includes(k.key))return false;
+ const before=wmS()[k.key],next={...before};
+ for(const u of parts)next[u.id]=Math.min(u.max,k[u.id]);
+ S.wm[k.key]=next;
+ if(!persist()){
+  if(before)S.wm[k.key]=before;else delete S.wm[k.key];
+  g.banner='SAVE FAILED · TRY AGAIN';g.bannerT=2;return false
+ }
+ g.gear152.splice(g.gear152.indexOf(o),1);g.near152=null;
+ if(equip)selectWeapon(k.key);
+ hudCache.wbar=null;g.banner=WPN[k.key].name+' MK '+(1+wmLevel(k.key))+' · '+(equip?'EQUIPPED':'PARTS FITTED');g.bannerT=2;
+ lootTick152(g);lootHud152(g);A.sfx('pick');return true
+}
+function fieldMesh152(k){
+ const group=new THREE.Group(),model=HW.m[k.key];
+ if(model){const m=new THREE.Mesh(model.g,model.m);m.scale.setScalar(29);if(!S.set.batt&&gfxLevel()>=2)mods153(m,k.key,k);group.add(m)}
+ else{
+  v3P(group,'box','#293441',22,5,4,0,0,0);
+  v3P(group,'box','#494a51',5,7,3,-5,-5,0);
+  v3P(group,'box',k.color,10,2,2,13,1,0)
+ }
+ group.userData.strip153=v3P(group,'box',k.color,32,1.4,3,0,-22,0,{basic:true});return group
+}
+function carry152(g,e,o){
+ const gun=o.userData.hum?.userData.gun;
+ if(!gun||gun.userData.field152)return;
+ const k=kit152(g,e);if(!k)return;
+ const scan=gun.userData.scan,model=HW.m[k.key];
+ if(scan?.isMesh&&model){
+  scan.geometry=model.g;scan.material=model.m;
+  scan.scale.x*=({darts:.76,smg:.89,shotgun:1.08,launcher:1})[k.key];
+  scan.scale.y*=.78
+ }else if(!scan){
+  gun.scale.x*=({darts:.72,smg:.86,shotgun:1.1,launcher:1})[k.key]
+ }
+ const band=scan?.isMesh?scan:gun,unit=band===gun?28:1;
+ if(scan?.isMesh&&model&&gfxLevel()>=2&&!S.set.batt){mods153(scan,k.key,k);gun.userData.field152=true;return}
+ v3P(band,'box',k.color,.12*unit,.055*unit,.13*unit,(.07+k.trim*.016)*unit,.016*unit,0,{basic:true});
+ gun.userData.field152=true
+}
+if(window.__QA)window.__FIELD152={finishPixels154,finish154,seat154,reload154,mods153,lootHud152,cycle153,preview153,suit152,normalizeSave58,kit152,drop152,lootTick152,take152,fire152,carry152,fieldMesh152,killEnemy,wmodW,wmLevel,workshopHTML,skinOf,hskinOf};
+function rank152(){return WMOD_W.reduce((sum,k)=>sum+wmLevel(k),0)}
+function suit152(m,sk){
+ if(!sk.accent||!m?.isMeshStandardMaterial)return;
+ const old=m.onBeforeCompile,key=m.customProgramCacheKey(),color=new THREE.Color(sk.accent).convertSRGBToLinear();
+ m.onBeforeCompile=function(sh,r){
+  old.call(this,sh,r);
+  sh.uniforms.dye152={value:color};
+  sh.fragmentShader='uniform vec3 dye152;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  #if defined(USE_MAP) && defined(USE_UV)
+   float y152=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
+   float panel152=1.-smoothstep(.055,.29,y152);
+   vec2 uv152=vUv*vec2(19.,27.);
+   float shape152=${sk.pattern===1?'fract(uv152.x+uv152.y*.42)':sk.pattern===2?'fract(uv152.y+abs(fract(uv152.x)*2.-1.)*.52)':'fract(uv152.y+.23*sin(uv152.x*2.4))'};
+   float line152=smoothstep(.73,.81,shape152)*(1.-smoothstep(.89,.99,shape152));
+   float near152=1.-smoothstep(160.,590.,length(vViewPosition));
+   diffuseColor.rgb=mix(diffuseColor.rgb,dye152*(.062+y152*1.9),panel152*.61);
+   diffuseColor.rgb+=dye152*line152*near152*panel152*.24;
+  #endif`)
+ };
+ m.customProgramCacheKey=()=>key+'|suit152:'+sk.id;m.needsUpdate=true
+}

@@ -94,7 +94,7 @@ function prjFrame(g,sc,lb,col){const P=prjInit(sc);gfInit(sc);let nt=0,nd=0;cons
   if(b.f&&!b.gren&&(b.r||6)<=9){if(nt>=320){big.push(b);continue}const pel=(b.r||6)<6,ln=tracerSeg573(P,b,spd,ang,Math.min(pel?40:70,spd*(pel?.04:.06)+(pel?10:18))),rd=(pel?.4:.55)*gfNear(P.p);P.s.set(ln,rd,rd);P.m.compose(P.p,P.q,P.s);P.tr.setMatrixAt(nt,P.m);P.c.setRGB(1.5,1.3,1);P.tr.setColorAt(nt,P.c);nt++;gfGlow(P.p,P.q,ln,pel?.8:1.1,.3,.12,.03,!!b.visualStart);track74(cur,b,P.p);continue}
    if(b.f&&b.gren){prjPos(P.p,b,spd);gfGrenade(b,P.p,spd);continue}
   big.push(b)}
- for(const[b,v]of GF.prev)if(!cur.has(b)&&!(v[3]<.03&&!v[4]))gfImpact(v[0],v[1],v[2],b.rifle?9:5,1);GF.next77=GF.prev;GF.prev=cur;
+ for(const[b,v]of GF.prev)if(!b.resolved240&&!cur.has(b)&&!(v[3]<.03&&!v[4]))gfImpact(v[0],v[1],v[2],b.rifle?9:5,1);GF.next77=GF.prev;GF.prev=cur;
  P.tr.count=nt;P.dr.count=nd;P.tr.instanceMatrix.needsUpdate=true;if(P.tr.instanceColor)P.tr.instanceColor.needsUpdate=true;P.dr.instanceMatrix.needsUpdate=true;
  for(const b of big){const c=col(b.f?(b.rifle?'#3ff0ff':(b.col||'#ffb25c')):(b.col||'#ff3d6e'));lb.push([b.x,b.f?40:34,b.y,c])}}
 /* ---------- landmark 3D ---------- */

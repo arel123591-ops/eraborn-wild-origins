@@ -3,7 +3,7 @@ window.addEventListener('keydown',e=>{if(mode==='cut'){if(['Space','Enter','Arro
  if(e.repeat){I.keys[e.code]=true;return}I.keys[e.code]=true;
  if(mode==='play'&&G&&G.snipe){if(e.code==='KeyF'||e.code==='KeyJ'||e.code==='Enter')snipeFire();if(e.code==='KeyC')thermToggle();if(e.code==='Escape'||e.code==='KeyP')pauseGame();if(e.code==='Space')e.preventDefault()}
  else if(mode==='play'&&G&&G.mini){if(e.code==='Escape'||e.code==='KeyP')pauseGame()}
- else if(mode==='play'){if(e.code==='KeyV')cycleView();if(e.code==='KeyR')toggleRifle();{const dm=/^Digit([1-9])$/.exec(e.code);if(dm)selectWeapon(WORDER[+dm[1]-1])}if(e.code==='Space')doJump();if(e.code==='ShiftLeft'||e.code==='ShiftRight')doDash();if(e.code==='KeyC')toggleCrouch();if(e.code==='KeyE')doSonar();if(e.code==='KeyQ')doFrenzy();if(e.code==='KeyG')doHook();if(e.code==='KeyX')doDive();if(e.code==='KeyT'&&G&&G.tf)tfActivate(G,false);if(e.code==='KeyM'||e.code==='Tab'){e.preventDefault();openTac()}if(e.code==='Escape'||e.code==='KeyP')pauseGame()}
+ else if(mode==='play'){if(e.code==='KeyZ')cycle153(G);if(e.code==='KeyB'||e.code==='KeyN')take152(e.code==='KeyB');if(e.code==='KeyV')cycleView();if(e.code==='KeyR')toggleRifle();{const dm=/^Digit([1-9])$/.exec(e.code);if(dm)selectWeapon(WORDER[+dm[1]-1])}if(e.code==='Space')doJump();if(e.code==='ShiftLeft'||e.code==='ShiftRight')doDash();if(e.code==='KeyC')toggleCrouch();if(e.code==='KeyE')doSonar();if(e.code==='KeyQ')doFrenzy();if(e.code==='KeyG')doHook();if(e.code==='KeyX')doDive();if(e.code==='KeyT'&&G&&G.tf)tfActivate(G,false);if(e.code==='KeyM'||e.code==='Tab'){e.preventDefault();openTac()}if(e.code==='Escape'||e.code==='KeyP')pauseGame()}
  else if(mode==='pause'&&(e.code==='Escape'||e.code==='KeyP'||((e.code==='KeyM'||e.code==='Tab')&&!$('#tac').hidden))){e.preventDefault();resume()}});
 window.addEventListener('keyup',e=>{I.keys[e.code]=false});
 window.addEventListener('blur',()=>{resetInput();if(mode==='play')pauseGame()});
@@ -44,3 +44,12 @@ holdBtn('#sFire',snipeFire);holdBtn('#sScan',thermToggle);holdBtn('#sSteady',()=
 $('#cut').addEventListener('click',e=>{if(e.target.closest('button'))return;A.init();A.resume();cutAdvance()});
 cv.addEventListener('pointerdown',e=>{if(mode==='play'&&G&&G.mini==='build')buildTap(e.clientX,e.clientY)});
 document.querySelectorAll('[data-mk]').forEach(b=>{const k=b.dataset.mk;const on=e=>{e.preventDefault();A.init();A.resume();if(G&&G.ctl)G.ctl[k]=true;b.classList.add('held');try{b.setPointerCapture(e.pointerId)}catch(_){}};const off=()=>{if(G&&G.ctl)G.ctl[k]=false;b.classList.remove('held')};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);INPUT_RESET.push(off)});
+for(const id of ['equip152','fit152','next153']){
+ const btn=$('#'+id);
+ if(btn){
+  let held153;
+  btn.addEventListener('pointerdown',e=>{held153=$('#field152').target153||null;e.stopPropagation()});
+  btn.addEventListener('pointercancel',()=>{held153=undefined});
+  btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(id==='next153')cycle153(G);else take152(id==='equip152',held153);held153=undefined})
+ }
+}

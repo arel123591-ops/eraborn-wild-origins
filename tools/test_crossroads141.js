@@ -83,10 +83,13 @@ a.A.ctx=ctx;a.A.master={};
 for(const key of ['relay','echo','boss']){
  a.play135(key);assert.equal(a.A.state69.fx.size,1);
  const v=a.radio135.active;assert(v.clip.level.length>40&&v.clip.level.length<140);
- let peak=0;for(let j=0;j<v.clip.level.length;j++){ctx.currentTime=v.start+j/40;peak=Math.max(peak,a.jaw135())}
+ let peak=0,fox=0;for(let j=0;j<v.clip.level.length;j++){ctx.currentTime=v.start+j/40;peak=Math.max(peak,a.jaw135());fox=Math.max(fox,a.jaw135(true))}
+ assert(key==='boss'?fox>.2:fox===0)
  assert(key==='boss'?peak===0:peak>.2)
 }
-a.stop135();assert.equal(a.A.state69.fx.size,0);ns.S.set.sound=false;a.play135('echo');assert(!a.radio135.active);
+a.stop135();assert.equal(a.jaw135(true),0);assert.equal(a.jaw135(),0);
+console.log('PASS 20.0 isolated Shark and Koko speech, stop');
+assert.equal(a.A.state69.fx.size,0);ns.S.set.sound=false;a.play135('echo');assert(!a.radio135.active);
 assert.deepEqual(errors,[]);console.log('PASS 13.5 three PCM clips, nonzero Shark speech envelope, stop, overlap and mute with mock Web Audio');
 ns.S.set.sound=true;ns.S.set.voice135=false;a.play135('echo');assert(!a.radio135.active);
 for(const side of [1,-1]){

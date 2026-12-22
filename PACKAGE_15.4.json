@@ -1,0 +1,18 @@
+{
+  "version": "15.4.0",
+  "base": "15.3.0",
+  "base_sha256": "3d6d21f0409205de000d474f0119df0ba2cd9a2ce304f3b61dd0198698992fff",
+  "update_files": [
+    "ERABORN-Wild-Origins/PACKAGE_15.4.json",
+    "ERABORN-Wild-Origins/QA_15.4.md",
+    "ERABORN-Wild-Origins/README.md",
+    "ERABORN-Wild-Origins/index.html",
+    "ERABORN-Wild-Origins/package.json",
+    "ERABORN-Wild-Origins/qa_154_results.txt",
+    "ERABORN-Wild-Origins/src/sections/30-3d-view-first-person-third-person.js",
+    "ERABORN-Wild-Origins/src/sections/46-diagnostics.js",
+    "ERABORN-Wild-Origins/src/sections/48-beta.js",
+    "ERABORN-Wild-Origins/src/sections/72-crossroads140.js",
+    "ERABORN-Wild-Origins/tools/test_field152.js"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "version": "19.0.0",
+  "base": "17.0.0",
+  "base_sha256": "3a025758fc8146338940b7c739c5e63a76d04c6412695d0b52874ff9085aad88",
+  "update_files": [
+    "ERABORN-Wild-Origins/PACKAGE_19.0.json",
+    "ERABORN-Wild-Origins/QA_19.0.md",
+    "ERABORN-Wild-Origins/README.md",
+    "ERABORN-Wild-Origins/index.html",
+    "ERABORN-Wild-Origins/package.json",
+    "ERABORN-Wild-Origins/qa_190_results.txt",
+    "ERABORN-Wild-Origins/src/game.js",
+    "ERABORN-Wild-Origins/src/sections/10-game-state.js",
+    "ERABORN-Wild-Origins/src/sections/14-main-update.js",
+    "ERABORN-Wild-Origins/src/sections/18-landmarks.js",
+    "ERABORN-Wild-Origins/src/sections/24-hud.js",
+    "ERABORN-Wild-Origins/src/sections/29-v76-home-screen-cinematic-key-art.js",
+    "ERABORN-Wild-Origins/src/sections/33-v73-urban-warfare-enterable-city-blocks.js",
+    "ERABORN-Wild-Origins/src/sections/46-diagnostics.js",
+    "ERABORN-Wild-Origins/src/sections/48-beta.js",
+    "ERABORN-Wild-Origins/src/sections/54-time-revolution.js",
+    "ERABORN-Wild-Origins/src/sections/58-physics-destruction.js",
+    "ERABORN-Wild-Origins/src/sections/74-interiors190.js",
+    "ERABORN-Wild-Origins/tools/test_graffiti151.js",
+    "ERABORN-Wild-Origins/tools/test_guidance101.js"
+  ]
+}

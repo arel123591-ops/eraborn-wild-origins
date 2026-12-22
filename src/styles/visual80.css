@@ -9,3 +9,7 @@
 .profiles80 small{display:block;font-size:12px;margin-top:4px}
 .labrow78 button[aria-pressed=true],.profiles80 button[aria-pressed=true]{background:#ffce72;border-color:#ffda94;color:#1a2024}
 #meter78{font:13px/1.5 monospace;white-space:pre-line;color:#c6dfef}
+
+#pause .lab78{max-height:82vh;overflow-y:auto;box-sizing:border-box}
+#pause .clock170{width:100%;min-height:44px;margin-top:6px;touch-action:manipulation}
+@media(max-height:450px){#pause .lab78{width:min(590px,98%);padding:6px 12px}#pause .labrow78{margin:3px 0}#pause .clock170{margin:0}}

@@ -1,0 +1,23 @@
+{
+  "version": "15.3.0",
+  "base": "15.2.0",
+  "base_sha256": "dbd369a89b5bf7f57414ffba361437076e0fb9624d3865cf7e95f43b42dbad8d",
+  "update_files": [
+    "ERABORN-Wild-Origins/PACKAGE_15.3.json",
+    "ERABORN-Wild-Origins/QA_15.3.md",
+    "ERABORN-Wild-Origins/README.md",
+    "ERABORN-Wild-Origins/index.html",
+    "ERABORN-Wild-Origins/package.json",
+    "ERABORN-Wild-Origins/qa_153_results.txt",
+    "ERABORN-Wild-Origins/src/index.template.html",
+    "ERABORN-Wild-Origins/src/sections/18-landmarks.js",
+    "ERABORN-Wild-Origins/src/sections/30-3d-view-first-person-third-person.js",
+    "ERABORN-Wild-Origins/src/sections/38-v57-pharaoh-s-guards-the-great-sphinx-christ-the-redeemer-over-co.js",
+    "ERABORN-Wild-Origins/src/sections/39-input.js",
+    "ERABORN-Wild-Origins/src/sections/46-diagnostics.js",
+    "ERABORN-Wild-Origins/src/sections/48-beta.js",
+    "ERABORN-Wild-Origins/src/sections/72-crossroads140.js",
+    "ERABORN-Wild-Origins/src/styles/style-3.css",
+    "ERABORN-Wild-Origins/tools/test_field152.js"
+  ]
+}

@@ -1,38 +1,14 @@
 #!/usr/bin/env python3
 """Optional Linux Mesa EGL/GLES shader compilation/link QA, using the bundled r128 chunks.
 Not a browser test, FPS benchmark, or actual scene render. No external dependencies."""
-import ctypes as C, json, os, re, subprocess, tempfile
-from pathlib import Path
-os.environ.setdefault('EGL_PLATFORM','surfaceless')
-os.environ.setdefault('LIBGL_ALWAYS_SOFTWARE','1')
-R=Path(__file__).resolve().parents[1]
-E=C.CDLL('libEGL.so.1'); G=C.CDLL('libGLESv2.so.2')
-I=C.c_int; U=C.c_uint; P=C.c_void_p; S=C.c_char_p
-def proc(lib,n,ret,*args):
- f=getattr(lib,n); f.restype=ret; f.argtypes=list(args);return f
-get=proc(E,'eglGetDisplay',P,P);init=proc(E,'eglInitialize',U,P,C.POINTER(I),C.POINTER(I))
-d=get(None);ma=I();mi=I();assert d and init(d,C.byref(ma),C.byref(mi)), 'EGL initialization unavailable'
-choose=proc(E,'eglChooseConfig',U,P,C.POINTER(I),C.POINTER(P),I,C.POINTER(I))
-config=P();n=I();attrs=(I*13)(0x3033,1,0x3040,4,0x3024,8,0x3023,8,0x3022,8,0x3021,8,0x3038)
-assert choose(d,attrs,C.byref(config),1,C.byref(n)) and n.value,'No GLES2 pbuffer config'
-assert proc(E,'eglBindAPI',U,U)(0x30A0)
-surface=proc(E,'eglCreatePbufferSurface',P,P,P,C.POINTER(I))(d,config,(I*5)(0x3057,4,0x3056,4,0x3038))
-ctx=proc(E,'eglCreateContext',P,P,P,P,C.POINTER(I))(d,config,None,(I*3)(0x3098,2,0x3038))
-assert surface and ctx and proc(E,'eglMakeCurrent',U,P,P,P,P)(d,surface,surface,ctx)
-print('EGL %s.%s | %s | %s'%(ma.value,mi.value,proc(G,'glGetString',S,U)(0x1F02).decode(),proc(G,'glGetString',S,U)(0x1F01).decode()),flush=True)
-create=proc(G,'glCreateShader',U,U); source=proc(G,'glShaderSource',None,U,I,C.POINTER(S),C.POINTER(I)); compile_=proc(G,'glCompileShader',None,U)
-siv=proc(G,'glGetShaderiv',None,U,U,C.POINTER(I)); slog=proc(G,'glGetShaderInfoLog',None,U,I,C.POINTER(I),P)
-program=proc(G,'glCreateProgram',U); attach=proc(G,'glAttachShader',None,U,U); link=proc(G,'glLinkProgram',None,U)
-piv=proc(G,'glGetProgramiv',None,U,U,C.POINTER(I)); plog=proc(G,'glGetProgramInfoLog',None,U,I,C.POINTER(I),P)
-delete=proc(G,'glDeleteShader',None,U); deletep=proc(G,'glDeleteProgram',None,U)
-def check(id,status,iv,lg,name,src=None):
- v=I();iv(id,status,C.byref(v))
- if not v.value:
-  b=C.create_string_buffer(16384);lg(id,len(b),None,b)
-  if src: Path('/tmp/era64_failed_shader.glsl').write_text(src)
-  raise RuntimeError(name+': '+b.value.decode())
-def shader(kind,src,name):
- sh=create(kind);b=S(src.encode());source(sh,1,C.byref(b),None);compile_(sh);check(sh,0x8B81,siv,slog,name,src);return sh
+import sys
+combat="--combat-clip" in sys.argv
+clip="--storm-clip" in sys.argv or combat
+storm="--storm" in sys.argv or clip
+city="--city" in sys.argv or storm
+portrait="--portraits" in sys.argv
+from egl200 import setup
+globals().update(setup(1280,720,True) if portrait or city else setup(4,4))
 # Read back the actual fused post shader on a tiny deterministic colour tile.
 # The legacy program is used as a control, not as a gameplay screenshot.
 def post_pixels(pg,look,motion=0):
@@ -69,14 +45,22 @@ def post_pixels(pg,look,motion=0):
  return bytes(out)
 readback={}
 with tempfile.TemporaryDirectory() as tmp:
- p=Path(tmp)/'shaders.json';subprocess.run(['node','tools/test_visual_64.js',str(p)],cwd=R,check=True)
+ p=Path(tmp)/'shaders.json';subprocess.run(['node','tools/test_graffiti151.js','--city',str(p),'combat' if combat else 'storm' if storm else 'dry','clip' if clip else 'still'] if city else ['node','tools/test_visual_64.js',str(p)],cwd=R,check=True)
  j=json.loads(p.read_text())
+if city:
+ from city210 import City
+ display=City(G,proc,R,j)
+elif portrait:
+ from portraits200 import Portrait
+ display=Portrait(G,proc,R)
 for q in j['cases']:
+ if portrait and q['name'] not in ('m_hero_face73','m_koko_face73'):continue
  # WebGL1/GLSL ES 1 representative normal/material defines and actual r128 expanded chunks.
  # Three normally substitutes light counts, clipping planes and encoding helpers.
  defs='\n'.join('#define '+d for d in q['defines'])+'\n'
  ids=set(re.findall(r'\b(?:NUM_[A-Z0-9_]+|UNION_CLIPPING_PLANES)\b',q['vertex']+q['fragment']))
  defs+=''.join('#define '+x+' 0\n' for x in sorted(ids))
+ if portrait or city:defs=defs.replace('NUM_DIR_LIGHTS 0','NUM_DIR_LIGHTS 2')
  prefix='precision highp float;\nprecision highp int;\n'+defs
  v=prefix+'''uniform mat4 modelMatrix,modelViewMatrix,projectionMatrix,viewMatrix;
 uniform mat3 normalMatrix;uniform vec3 cameraPosition;uniform bool isOrthographic;
@@ -96,10 +80,18 @@ vec3 toneMapping(vec3 color){return ACESFilmicToneMapping(color);}
 '''+q['fragment']
  vs=shader(0x8B31,v,q['name']+' vertex');fs=shader(0x8B30,f,q['name']+' fragment')
  pg=program();attach(pg,vs);attach(pg,fs);link(pg);check(pg,0x8B82,piv,plog,q['name']+' link')
+ if city:display.draw(pg,q)
+ elif portrait:display.draw(pg,q['name'].replace('_face73',''))
  if q['name']=='fused_post':
   readback['off']=post_pixels(pg,(.55,.06,0));readback['on']=post_pixels(pg,(.55,.06,1));readback['moving']=post_pixels(pg,(.55,.06,1),1)
  if q['name']=='legacy_post':readback['legacy']=post_pixels(pg,(0,0,0))
- deletep(pg);delete(vs);delete(fs);print('PASS GLES compile+link:',q['name'],flush=True)
+ if clip:display.commands.append((pg,q))
+ else:deletep(pg)
+ delete(vs);delete(fs);print('PASS GLES compile+link:',q['name'],flush=True)
+if portrait or city:
+ display.save()
+ if clip:display.movie()
+ sys.exit(0)
 print('PASS %d representative shader pairs (not rendered gameplay)'%len(j['cases']))
 
 assert readback['off']==readback['legacy'],'disabled grade must preserve legacy pixels'

@@ -14,7 +14,7 @@ function gfInit(sc){const T=THREE;if(GF.sc===sc)return GF;GF.sc=sc;
  GF.gl=new T.InstancedMesh(gg,new T.MeshBasicMaterial({color:0xffffff,transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false,side:T.DoubleSide}),320);GF.gl.instanceColor=ic(320);
  const sg=new T.BoxGeometry(1,.22,.22);sg.translate(-.5,0,0);GF.sp=new T.InstancedMesh(sg,new T.MeshBasicMaterial({color:0xffffff,transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}),420);GF.sp.instanceColor=ic(420);
  const ng=new T.CylinderGeometry(2.1,2.1,6.6,12);ng.rotateZ(-Math.PI/2);GF.gr=new T.InstancedMesh(ng,new T.MeshStandardMaterial({color:v3c('#4b5434'),roughness:.55,metalness:.35}),24);GF.gr.castShadow=true;
- const bg=new T.CylinderGeometry(.42,.42,1.9,7);bg.rotateZ(Math.PI/2);GF.br=new T.InstancedMesh(bg,new T.MeshStandardMaterial({color:v3c('#c9a24a'),roughness:.28,metalness:.92,envMapIntensity:1.1}),48);GF.sh=[];GF.lr=0;GF.eu=new T.Euler();
+ const bg=new T.CylinderGeometry(.42,.42,1.9,7);bg.rotateZ(Math.PI/2);GF.br=new T.InstancedMesh(bg,new T.MeshStandardMaterial({color:v3c('#c9a24a'),roughness:.28,metalness:.92,envMapIntensity:1.1}),48);GF.sh=[];GF.free230=[];GF.last74=null;GF.seq74=0;GF.era230=undefined;GF.lr=0;GF.eu=new T.Euler();
  for(const m of[GF.gl,GF.sp,GF.gr,GF.br]){m.frustumCulled=false;m.count=0}GF.gl.renderOrder=4;GF.sp.renderOrder=5;
  GF.mf=new T.Sprite(new T.SpriteMaterial({map:gfFlashTex(),transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false}));GF.mf.visible=false;GF.mf.renderOrder=6;
  sc.add(GF.gl,GF.sp,GF.gr,GF.br,GF.mf);GF.list=[];GF.pp=[];GF.prev=new Map();GF.next77=new Map();GF.big77=[];GF.m=new T.Matrix4();GF.q=new T.Quaternion();GF.p=new T.Vector3();GF.s=new T.Vector3();GF.d=new T.Vector3();GF.x=new T.Vector3(1,0,0);GF.c=new T.Color();GF.ng=0;GF.nl=0;return GF}
@@ -51,9 +51,17 @@ function gfFrame(g,dt){const T=THREE;if(!GF.sc)return;let n=0;const M=GF.m,q=GF.
   if(V3.mlight){V3.mlight.intensity=(shot74?(big?3.1:2.2)*(1-unit77(age74/profile74.flash)):2.2)*(typeof flashK==='function'?flashK():1);V3.mlight.position.copy(S0.muz)}}else if(tp&&V3.mlight)V3.mlight.intensity=Math.max(0,V3.mlight.intensity-dt*40);
  /* v72: brass casings kick out of the ejection port, tumble and bounce */
  const wp=g.P&&g.P.weapon;
- const eject74=shot74?profile74.fx&&shot74.shot>=0&&age74>=0&&age74<.16&&shot74.key===wp&&(GF.last74!==shot74||GF.seq74!==shot74.seq):rec>GF.lr+.25;
+ const era230=g.tf?.era??null;
+ if(GF.era230!==era230||reduceMotion){
+  while(GF.sh.length)GF.free230.push(GF.sh.pop());GF.era230=era230
+ }
+ const eject74=shot74?profile74.fx&&shot74.era===era230&&shot74.shot>=0&&age74>=0&&age74<.16&&shot74.key===wp&&(GF.last74!==shot74||GF.seq74!==shot74.seq):rec>GF.lr+.25;
  GF.last74=shot74;GF.seq74=shot74?.seq;
- if(tp&&H3&&H3.visible&&S0&&S0.muz&&eject74&&wp!=='launcher'&&wp!=='sniper'&&GF.sh.length<48){const d0=S0.muzD,ex=-d0.z,ez=d0.x,sp=rnd(55,85);GF.sh.push({x:S0.muz.x-d0.x*7,y:S0.muz.y+1,z:S0.muz.z-d0.z*7,vx:ex*sp-d0.x*rnd(5,20),vy:rnd(60,95),vz:ez*sp-d0.z*rnd(5,20),rx:rnd(0,6),ry:rnd(0,6),wx:rnd(-24,24),wy:rnd(-18,18),l:2.4,b:0,gy:(g.P.z||0)+.5,big:wp==='shotgun'})}GF.lr=rec;
- let nb=0;const SH=GF.sh;for(let i=SH.length-1;i>=0;i--){const c=SH[i];c.l-=dt;if(c.l<=0){SH.splice(i,1);continue}c.vy-=520*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.z+=c.vz*dt;c.rx+=c.wx*dt;c.ry+=c.wy*dt;const gy=c.gy;if(c.y<gy){c.y=gy;if(c.vy<-25&&c.b<3){c.b++;c.vy*=-.34;c.vx*=.55;c.vz*=.55;c.wx*=.5;c.wy*=.5}else{c.vy=0;c.vx*=Math.exp(-dt*9);c.vz*=Math.exp(-dt*9);c.wx*=Math.exp(-dt*8);c.wy*=Math.exp(-dt*8);c.rx=lerp(c.rx,Math.round(c.rx/Math.PI)*Math.PI,1-Math.exp(-dt*10))}}
+ if(!reduceMotion&&tp&&H3?.visible&&S0?.muz&&S0.muzD&&eject74&&wp!=='launcher'&&wp!=='sniper'&&GF.sh.length<(PERF70.pressure||S.set.batt?12:48))eject230(g,S0,wp,shot74?.seq);
+ GF.lr=rec;
+ let nb=0;const SH=GF.sh;for(let i=SH.length-1;i>=0;i--){
+  const c=SH[i];c.l-=dt;
+  if(c.l<=0){SH[i]=SH[SH.length-1];SH.pop();GF.free230.push(c);continue}
+  casing230(c,dt);
   if(nb<48){pos.set(c.x,c.y,c.z);GF.q.setFromEuler(GF.eu.set(c.rx,c.ry,0));const k2=Math.min(1,c.l/.4);sc.set(c.big?1.5:1,c.big?1.9:1,c.big?1.9:1).multiplyScalar(k2);M.compose(pos,GF.q,sc);GF.br.setMatrixAt(nb++,M)}}
  GF.br.count=nb;GF.br.instanceMatrix.needsUpdate=true}

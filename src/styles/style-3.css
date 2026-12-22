@@ -578,3 +578,17 @@ body.lefty #hud.h3d.tch #h3am{right:auto;left:calc(204px + var(--sal));text-alig
 /* 6.8: quiet, non-animated status colors; labels carry the same meaning without color. */
 #reload.blocked68{color:#82d9ff}#reload.hit68{color:#ecf8e9}
 @media(prefers-reduced-motion:reduce){#reload.empty{animation:none}}
+#field152{pointer-events:auto;position:absolute;z-index:28;bottom:clamp(76px,22%,176px);left:50%;transform:translateX(-50%);width:min(325px,62vw);background:rgba(5,16,24,.96);box-shadow:0 4px 20px #0008;border:1px solid #40dae6;padding:7px;border-radius:12px;text-align:center;color:white;font:600 12px/1.35 system-ui}
+#field152[hidden]{display:none}
+#fieldName152{display:block;margin:0 0 5px}
+#field152 button{pointer-events:auto;touch-action:manipulation;color:#071826;background:#6ef5dc;border:0;border-radius:7px;padding:5px;min-height:42px;width:48%;font:700 12px system-ui}
+#field152 #fit152{background:#e3edfa}
+#field152 #fieldName152{padding-right:32px;text-align:left;line-height:1.25}
+#clock153{float:right;font-variant-numeric:tabular-nums;color:#b8cad8}
+.urgent153 #clock153{color:#ff9865}
+#stats153{display:block;color:#97e9ee;margin-bottom:6px;font-size:11px;font-variant-numeric:tabular-nums}
+#field152 #next153{width:98%;min-height:32px;background:#24384b;color:#fff;margin-bottom:4px}
+#field152 #next153[hidden]{display:none}
+@media(max-height:480px){#field152{bottom:6%;width:min(320px,47vw)}}
+#living60.scan191{color:var(--ink191);border-color:currentColor;padding-bottom:6px;background:linear-gradient(to right,currentColor var(--fill191),#ffffff24 var(--fill191)) bottom/100% 3px no-repeat,rgba(6,14,22,.92)}
+.card.intel details summary{cursor:pointer;color:#ffdb96;padding:9px 0}

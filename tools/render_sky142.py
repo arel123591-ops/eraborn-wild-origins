@@ -4,8 +4,8 @@ from pathlib import Path
 import sys
 W,H=960,360
 root=Path(__file__).resolve().parents[1]
-src=(root/'tools/test_shader_64.py').read_text().split('# Read back')[0]
-exec(src.replace('0x3057,4,0x3056,4','0x3057,W,0x3056,H'))
+from egl200 import setup
+globals().update(setup(W,H))
 info=json.loads(subprocess.check_output(['node','tools/test_sky142.js','--json'],cwd=root))
 vs='attribute vec2 position; varying vec3 ray142;void main(){gl_Position=vec4(position,0.,1.);ray142=vec3(-.575-position.x*.96,.245+position.y*.442,.818-position.x*.68);}'
 fs='precision highp float; uniform sampler2D pano;\n'+info['code']+'''
@@ -32,14 +32,17 @@ idx=proc(G,'glGetAttribLocation',I,U,S)(pg,b'position');proc(G,'glEnableVertexAt
 proc(G,'glVertexAttribPointer',None,U,I,U,C.c_ubyte,I,P)(idx,2,0x1406,0,0,verts)
 loc=proc(G,'glGetUniformLocation',I,U,S)
 proc(G,'glViewport',None,I,I,I,I)(0,0,W,H)
+proc(G,'glUniform1f',None,I,C.c_float)(loc(pg,b'grade170'),1.)
 parts=[]
-for frame in info['frames'][:4]:
+for frame in info['frames'][:4]+[info['frames'][3]]:
+ if len(parts)==4:proc(G,'glUniform1f',None,I,C.c_float)(loc(pg,b'grade170'),0.)
  for k,name in [('dir',b'dir142'),('phase',b'phase142')]:
   vals=frame[k];proc(G,'glUniform%df'%len(vals),None,I,*([C.c_float]*len(vals)))(loc(pg,name),*vals)
  proc(G,'glDrawArrays',None,U,I,I)(5,0,4)
  out=(C.c_ubyte*(W*H*4))();proc(G,'glReadPixels',None,I,I,I,I,U,U,P)(0,0,W,H,0x1908,0x1401,out)
  assert proc(G,'glGetError',U)()==0
  parts.append(bytes(out))
+assert parts.pop()!=parts[3], 'Night grade disabled and enabled pixels must differ'
 assert len(set(parts))==4
 print('PASS sky142 GLES compile, link and four distinct pixel buffers')
 if len(sys.argv)>1:

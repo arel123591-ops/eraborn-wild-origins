@@ -44,7 +44,7 @@ function phys65FragmentCap(){
  return (MOB||I.touch)?12:PHYS65_FRAG;
 }
 function phys65Spawn(g,d,sx,sy){
- const s=g.physics65,k=PHYS65_KINDS[d.kind65],cap=phys65FragmentCap();
+ const s=(g.physics65||g.rooms190),k=PHYS65_KINDS[d.kind65],cap=phys65FragmentCap();
  if(!cap)return;
  const count=Math.min(8,cap),r=mulberry(((g.m.seed||1)+(++s.serial)*913+d.id65*73)>>>0);
  const a=Math.atan2(d.y-sy,d.x-sx),dir=Number.isFinite(a)?a:0;
@@ -56,11 +56,12 @@ function phys65Spawn(g,d,sx,sy){
  s.peak=Math.max(s.peak,s.fragments.length);
 }
 function phys65Hit(g,d,damage,x,y){
- const s=g&&g.physics65;
+ const s=g&&(g.physics65||g.rooms190);
  if(!s||!d||!d.physics65||d.dead65||!s.props.includes(d)||!phys65Finite(damage,x,y)||damage<=0||g.winT>0||g.failT>0)return false;
  d.hp65=Math.max(0,d.hp65-Math.min(damage,40));s.impacts++;s.revision++;
  if(d.hp65<=0){
   d.dead65=true;s.broken++;
+  if(d.room190&&s.near?.d===d){s.hold=0;s.near=null;s.line=""}
   // Replace the array, not just a flag: 6.3 vision caches invalidate on this topology change.
   g.L.decks=g.L.decks.filter(q=>q!==d);
   if(g.aimC)g.aimCT=0;
@@ -69,7 +70,7 @@ function phys65Hit(g,d,damage,x,y){
  return true;
 }
 function phys65Blast(g,x,y,rad,dmg){
- const s=g&&g.physics65;if(!s||!phys65Finite(x,y,rad,dmg)||rad<=0||dmg<=0)return;
+ const s=g&&(g.physics65||g.rooms190);if(!s||!phys65Finite(x,y,rad,dmg)||rad<=0||dmg<=0)return;
  const hits=[];
  for(const d of s.props){
   if(d.dead65)continue;
@@ -141,17 +142,18 @@ function fragment148(g,p,dt){
  p.rot+=p.vr*dt;const drag=Math.exp(-.5*dt);p.vx*=drag;p.vy*=drag;
 }
 function phys65Tick(g,dt){
- const s=g&&g.physics65;if(!s||!Number.isFinite(dt)||dt<=0)return;dt=Math.min(.1,dt);
- phys65KickTick(g,dt);
+ const s=g&&(g.physics65||g.rooms190);if(!s||!Number.isFinite(dt)||dt<=0)return;dt=Math.min(.1,dt);
+ if(g.physics65)phys65KickTick(g,dt);
  const cap=typeof PERF70!=="undefined"&&PERF70.pressure?Math.min(6,phys65FragmentCap()):phys65FragmentCap();while(s.fragments.length>cap)s.fragments.shift();
  // Fixed visual step with capped catch-up, independent of display refresh.
  s.acc=Math.min(PHYS65_STEP*3,s.acc+dt);
  while(s.acc+1e-9>=PHYS65_STEP){s.acc=Math.max(0,s.acc-PHYS65_STEP);for(let i=s.fragments.length-1;i>=0;i--){const p=s.fragments[i];phys65FragmentStep(g,p,PHYS65_STEP);if(p.life<=0||!phys65Finite(p.x,p.y,p.z,p.vx,p.vy,p.vz))s.fragments.splice(i,1)}}
 }
 function phys65Draw2D(g,q,vis){
- const s=g.physics65;if(!s)return;
+ const s=(g.physics65||g.rooms190);if(!s)return;
  q.save();
- for(const d of s.props){if(d.dead65||!vis(d.x,d.y,d.br+25))continue;const k=PHYS65_KINDS[d.kind65];q.save();q.translate(d.x,d.y);q.rotate(Math.atan2(d.s,d.c));q.fillStyle='rgba(0,0,0,.32)';q.fillRect(-d.hw+6,-d.hd+8,k.w,k.d);
+ if(g.rooms190)drawFiles190(g,q,vis);
+ else for(const d of s.props){if(d.dead65||!vis(d.x,d.y,d.br+25))continue;const k=PHYS65_KINDS[d.kind65];q.save();q.translate(d.x,d.y);q.rotate(Math.atan2(d.s,d.c));q.fillStyle='rgba(0,0,0,.32)';q.fillRect(-d.hw+6,-d.hd+8,k.w,k.d);
   q.fillStyle=k.col;q.fillRect(-d.hw,-d.hd,k.w,k.d);q.strokeStyle=k.trim;q.lineWidth=3;q.strokeRect(-d.hw,-d.hd,k.w,k.d);
   for(const x of[-d.hw+7,d.hw-7]){q.fillStyle=k.trim;q.fillRect(x-2,-d.hd,4,k.d)}
   if(d.hp65<d.max65){q.strokeStyle='#352e29';q.lineWidth=2;q.beginPath();q.moveTo(-d.hw,-d.hd*.55);q.lineTo(-4,-2);q.lineTo(4,0);q.lineTo(d.hw,d.hd*.6);q.stroke()}
@@ -163,10 +165,12 @@ function phys65Draw2D(g,q,vis){
  q.restore();
 }
 function phys65Build3D(g,sc){
- const s=g.physics65;if(!s)return null;
+ const s=(g.physics65||g.rooms190);if(!s)return null;
  const T=THREE,geo=new T.BoxGeometry(1,1,1),mat=new T.MeshStandardMaterial({roughness:.87,metalness:0,envMapIntensity:.38});
  if(typeof visual64WrapMaterial==='function')visual64WrapMaterial(mat,.16,.65);
- const blocks=new T.InstancedMesh(geo,mat,PHYS65_MAX*18),debris=new T.InstancedMesh(geo,mat,PHYS65_FRAG);
+ const blocks=new T.InstancedMesh(geo,mat,g.rooms190?s.props.length*38:PHYS65_MAX*18),debris=new T.InstancedMesh(geo,mat,PHYS65_FRAG+(g.rooms190?3:0));
+ // Three r128 allocates instanceColor using the current draw count on first write.
+ for(const mesh of [blocks,debris]){mesh.setColorAt(0,new T.Color(0xffffff));mesh.instanceColor.setUsage(T.DynamicDrawUsage)}
  blocks.count=debris.count=0;blocks.castShadow=blocks.receiveShadow=true;debris.castShadow=false;debris.receiveShadow=true;
  blocks.frustumCulled=debris.frustumCulled=false;blocks.instanceMatrix.setUsage(T.DynamicDrawUsage);debris.instanceMatrix.setUsage(T.DynamicDrawUsage);
  /* 6.7.1: both meshes share one material, so both need an instance colour buffer from the start (r128 compiles one program per material: a mesh without instanceColor then crashed the render) */
@@ -174,14 +178,14 @@ function phys65Build3D(g,sc){
  sc.add(blocks,debris);return {blocks,debris,obj:new T.Object3D(),color:new T.Color(),revision:-1,broken:-1};
 }
 function phys65Frame3D(g,sc){
- const s=g.physics65;if(!s)return;let v=V3.physics65;if(!v){v=V3.physics65=phys65Build3D(g,sc);if(!v)return}
- const o=v.obj,c=v.color;
+ const s=(g.physics65||g.rooms190);if(!s)return;let v=V3.physics65;if(!v){v=V3.physics65=phys65Build3D(g,sc);if(!v)return}
+ if(g.rooms190)trace190(g,sc,v);const o=v.obj,c=v.color;
  const place=(mesh,i,x,y,z,w,h,d,rx,ry,rz,col,shade=1)=>{o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.scale.set(w,h,d);o.updateMatrix();mesh.setMatrixAt(i,o.matrix);c.set(col).convertSRGBToLinear().multiplyScalar(shade);mesh.setColorAt(i,c)};
  const market=typeof market94==='function'&&gfxLevel()>=2&&!S.set.batt&&!!g.m?.site;
  if(v.revision!==s.revision||v.market!==market){
   v.market=market;
   let n=0;
-  for(const d of s.props){if(d.dead65)continue;const k=PHYS65_KINDS[d.kind65],angle=Math.atan2(d.s,d.c),shade=.68+.32*d.hp65/d.max65;
+  for(const d of s.props){if(d.room190){n=furniture190(s,d,n,v.blocks,place,market);continue}if(d.dead65)continue;const k=PHYS65_KINDS[d.kind65],angle=Math.atan2(d.s,d.c),shade=.68+.32*d.hp65/d.max65;
    place(v.blocks,n++,d.x,k.h/2,d.y,k.w,k.h,k.d,0,-angle,0,k.col,shade);
    for(const off of[-(k.w/2-6),k.w/2-6])place(v.blocks,n++,d.x+off*d.c,k.h+.7,d.y+off*d.s,5,1.4,k.d,0,-angle,0,k.trim);
    for(const off of[-(k.d/2-3),k.d/2-3])place(v.blocks,n++,d.x-off*d.s,k.h*.55,d.y+off*d.c,k.w,5,2,0,-angle,0,k.trim,shade);
@@ -190,9 +194,11 @@ function phys65Frame3D(g,sc){
   v.blocks.count=n;v.blocks.instanceMatrix.needsUpdate=true;if(v.blocks.instanceColor)v.blocks.instanceColor.needsUpdate=true;v.revision=s.revision;if(v.broken!==s.broken){v.broken=s.broken;if(V3.r&&V3.r.shadowMap)V3.r.shadowMap.needsUpdate=true;}
  }
  // Avoid resubmitting identical matrices when no debris is visible.
- if(!s.fragments.length&&!v.debris.count)return;
+ const scan=g.rooms190&&!reduceMotion&&!S.set.batt&&!FXLOW&&gfxLevel()>0?progress191(s):0;
+ if(!scan&&!s.fragments.length&&!v.debris.count)return;
  let n=0;
  for(const p of s.fragments){const k=PHYS65_KINDS[p.kind],size=p.size*Math.min(1,p.life/.28);place(v.debris,n++,p.x,p.z,p.y,size,size*(p.kind===1?.33:.63),size*(p.kind===1?.84:.49),p.rot*.6,p.rot,p.rot*.3,k.col)}
+ if(scan)n=sheets191(s,v.debris,n,place,scan);
  v.debris.count=n;if(n){v.debris.instanceMatrix.needsUpdate=true;if(v.debris.instanceColor)v.debris.instanceColor.needsUpdate=true}
 }
 if(window.__QA)window.__PHYS65={plan:phys65Plan,stats:phys65Stats,hit:phys65Hit,blast:phys65Blast,tick:phys65Tick,ceiling:phys65Ceiling,impulse:phys65Impulse,shot:(g,x,y,r,h)=>shotBlock(g,x,y,r,h),move:(g,p,dt)=>movePlayerPhysics(g,p,dt),bullets:dt=>updBullets(dt),ground:(g,p)=>pGround(g,p),view:(g,sc)=>phys65Build3D(g,sc)};

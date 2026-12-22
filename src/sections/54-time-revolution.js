@@ -148,7 +148,7 @@ function tf61Render3D(g,get,t){
   m.scale.set(18,18,18);m.rotation.z=Math.PI/4;m.position.y=44;root.add(m);
   const pad=new THREE.Mesh(v3Geo('pad101'),mat);pad.scale.setScalar(TF61_R);pad.rotation.x=-Math.PI/2;pad.position.y=2;root.add(pad);return root});
   o.position.set(p.x,0,p.y);o.children[0].rotation.y=reduceMotion?0:t*.6;
-  o.children[1].visible=!S.set.batt}
+  o.children[1].visible=!S.set.batt;if(typeof dial190==='function')dial190(o,T,t)}
  const echo=T.revolution.echo;if(echo&&!reduceMotion&&Math.hypot(echo.x-g.P.x,echo.y-g.P.y)<700){const o=get(echo,()=>{const m=new THREE.Mesh(v3Geo('box'),v3Mat('#b7eaff',{basic:true}));return m});const f=Math.max(0,1-(g.t-echo.t)/6);o.scale.set(12*f+.1,3,12*f+.1);o.position.set(echo.x,8,echo.y)}
 }
 function tf61ArchiveHTML(){

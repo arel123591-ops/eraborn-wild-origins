@@ -8,8 +8,41 @@ function v3InstallSunFog(T){try{const C=T.ShaderChunk,mixLine='gl_FragColor.rgb 
  if(!C||C.fog_vertex.includes('vFogDir')||!C.fog_fragment.includes(mixLine))return;
  C.fog_pars_vertex+='\n#ifdef USE_FOG\nvarying vec3 vFogDir;\n#endif\n';
  C.fog_vertex+='\n#ifdef USE_FOG\nvFogDir=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;\n#endif\n';
- C.fog_pars_fragment+='\n#ifdef USE_FOG\nvarying vec3 vFogDir;uniform vec3 fogSunDir;uniform vec3 fogSunCol;\n#endif\n';
- C.fog_fragment=C.fog_fragment.replace(mixLine,'vec3 ray70=normalize(vFogDir);float fogSun=pow(max(dot(ray70,fogSunDir),0.),6.);float haze70=(1.-smoothstep(.0,.35,abs(ray70.y)))*fogFactor;gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor+fogSunCol*(fogSun+.18*haze70),fogFactor);');
- for(const k in T.ShaderLib){const u=T.ShaderLib[k].uniforms;if(u&&u.fogColor){u.fogSunDir={value:SUNFOG.dir};u.fogSunCol={value:SUNFOG.col}}}}catch(e){console.warn('sun fog disabled',e)}}
+ C.fog_pars_fragment+='\n#ifdef USE_FOG\nvarying vec3 vFogDir;uniform vec3 fogSunDir;uniform vec3 fogSunCol;uniform vec3 layer170;uniform vec4 air220;\n#endif\n';
+ C.fog_fragment=C.fog_fragment.replace(mixLine,`
+ vec3 ray70=normalize(vFogDir);
+ float fogSun=pow(max(dot(ray70,fogSunDir),0.),6.);
+ float haze70=(1.-smoothstep(.0,.35,abs(ray70.y)))*fogFactor;
+ float density170=fogFactor;
+ vec3 tint170=fogColor+fogSunCol*(fogSun+.18*haze70);
+ if(layer170.x>.001&&fogDepth>75.){
+  // Integrate a low-lying haze at three fixed points on the visible ray.
+  vec3 alt170=max(vec3(0.),cameraPosition.y+vFogDir.y*vec3(.16667,.5,.83333));
+  vec3 air170=1./(1.+alt170*.006);
+  float column170=dot(air170,vec3(.333333))*layer170.x;
+  float distance170=smoothstep(75.,1450.,fogDepth);
+  density170+=column170*distance170*(1.-density170)*.29;
+  float front220=max(air220.x,air220.y);
+  if(front220>.01){
+   // World anchored banks, evaluated at the near and far parts of each fog ray.
+   vec2 x220=cameraPosition.x+vFogDir.x*vec2(.3,.76);
+   vec2 z220=cameraPosition.z+vFogDir.z*vec2(.3,.76);
+   vec2 drift220=sin(.007*x220+.004*z220-air220.w*.37)+.48*sin(.013*z220-.002*x220+air220.w*.22);
+   float bank220=smoothstep(-.8,1.4,dot(drift220,vec2(.42,.58)));
+   float gain220=front220*bank220*distance170*dot(air170,vec3(.333));
+   density170+=gain220*(1.-density170)*.43;
+   tint170=mix(tint170,vec3(.71,.51,.30),air220.y*.44);
+   tint170+=vec3(.19,.25,.34)*air220.z*(.52+.48*bank220);
+  }
+  if(layer170.y>.001&&fogSun>.008){
+   vec3 axis170=cross(ray70,fogSunDir);
+   float band170=sin(axis170.x*37.+layer170.z+1.7*sin(axis170.z*26.));
+   float fine170=sin(axis170.x*81.+axis170.z*54.-layer170.z);
+   float beam170=smoothstep(-.43,1.22,band170+.42*fine170);
+   gl_FragColor.rgb+=fogSunCol*fogSun*beam170*layer170.y*distance170*.46;
+  }
+ }
+ gl_FragColor.rgb=mix(gl_FragColor.rgb,tint170,density170);`);
+ for(const k in T.ShaderLib){const u=T.ShaderLib[k].uniforms;if(u&&u.fogColor){u.layer170={value:AIR170.layer};u.air220=AIR170.front220;u.fogSunDir={value:SUNFOG.dir};u.fogSunCol={value:SUNFOG.col}}}}catch(e){console.warn('sun fog disabled',e)}}
 /* per scene: point the scatter at the sun and tint it; night and storm skies get little or none */
 function v3SetSunFog(dir,sunHex,gain){const c=v3c(sunHex);SUNFOG.dir.x=dir.x;SUNFOG.dir.y=dir.y;SUNFOG.dir.z=dir.z;SUNFOG.col.x=c.r*gain;SUNFOG.col.y=c.g*gain;SUNFOG.col.z=c.b*gain}
