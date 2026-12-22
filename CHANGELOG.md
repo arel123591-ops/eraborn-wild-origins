@@ -2,6 +2,9 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 25.1.0 — 2026-12-23
+- PlayStation DualSense (PS5) / DualShock 4 (PS4) controller support and console mode (`src/sections/79-gamepad.js`, notes in `CONTROLLER_25.1.md`): connect/disconnect/reconnect detection (disconnect pauses), full play / Sniper Ops / menu mapping, analog triggers, dead zone, sensitivity, response curve, acceleration, smoothing, subtle aim assist, invert Y, rumble, Settings card. Touch and keyboard unchanged.
+
 ## 25.0.1 — sync with the owner's 25.0.0 (2026-12-22)
 
 - **Merged the owner's 15.1–25.0 releases:**

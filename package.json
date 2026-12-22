@@ -1,6 +1,6 @@
 {
   "name": "eraborn-wild-origins",
-  "version": "25.0.1",
+  "version": "25.1.0",
   "private": true,
   "description": "ERABORN: Wild Origins - shark-commando action through history (web build wrapped with Capacitor for iOS and Android).",
   "scripts": {

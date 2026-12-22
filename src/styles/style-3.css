@@ -592,3 +592,6 @@ body.lefty #hud.h3d.tch #h3am{right:auto;left:calc(204px + var(--sal));text-alig
 @media(max-height:480px){#field152{bottom:6%;width:min(320px,47vw)}}
 #living60.scan191{color:var(--ink191);border-color:currentColor;padding-bottom:6px;background:linear-gradient(to right,currentColor var(--fill191),#ffffff24 var(--fill191)) bottom/100% 3px no-repeat,rgba(6,14,22,.92)}
 .card.intel details summary{cursor:pointer;color:#ffdb96;padding:9px 0}
+/* v25.1 controller: console mode hides the touch layout while a pad is in use; focus ring for D-pad menu navigation */
+body.padOn #touch,body.padOn #snipeTouch,body.padOn #stickZone{display:none!important}
+.padFocus,body.padOn .screen button:focus-visible{outline:3px solid #7ff6ff!important;outline-offset:3px;box-shadow:0 0 0 6px rgba(127,246,255,.22)!important}

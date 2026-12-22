@@ -11,6 +11,7 @@ function doSonar(){const g=G;if(!g||mode!=='play'||!hasSonar())return;const P=g.
  for(const e of g.en){if(!combatTarget59(e))continue;if(e.type==='seal'&&hyp(e.x-P.x,e.y-P.y)<R+e.r+120){hitEnemy(e,999);continue}if(hyp(e.x-P.x,e.y-P.y)<R+e.r){e.stun=e.boss?.7:2.2;if(e.type!=='mine')hitEnemy(e,2.5*P.st.dmg)}}}
 function doFrenzy(){const g=G;if(!g||mode!=='play'||!hasFrenzy())return;const P=g.P;if(P.meter<100||P.frenzy>0)return;P.frenzy=6;P.meter=0;A.sfx('frenzy');ring(g,P.x,P.y,80,'#ff8a1f',.5);shake(5)}
 function aimAngle(){const g=G,P=g.P;
+ if(I.padA!=null&&Number.isFinite(I.padA))return{a:I.padA,locked:true};
  if(I.mouseAim&&!I.touch){const wx=(I.mx-W/2)/VS+g.cam.x,wy=(I.my-H/2)/VS+g.cam.y;return{a:Math.atan2(wy-P.y,wx-P.x),locked:true}}
  /* v48: pick the nearest target you can actually hit (open line of fire), re-checked 10x a second, and lead it fully */
  const C=g.aimC;if(C&&!combatAimTarget59(C))g.aimCT=0;
