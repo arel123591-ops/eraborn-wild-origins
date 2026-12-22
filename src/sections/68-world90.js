@@ -51,10 +51,13 @@ function walk90(g,dt){
    }
   }
   const panic=p.alert>g.t;
+  if(!panic&&!storm&&d>120&&Math.sin(g.t*.52+p.ox*.013)>.89){
+   p.angle+=Math.sin(g.t)*dt*.36;p.duck*=Math.exp(-dt*7);continue
+  }
   if(!panic&&g.t>=p.turn){
    p.angle=Math.atan2(p.oy-p.y,p.ox-p.x)+.18*Math.sin(p.phase);p.turn=g.t+3.4
   }
-  const speed=panic?99:storm?51:32,step=Math.min(.08,dt)*speed;
+  const speed=panic?99:storm?51:28+p.coat*4,step=Math.min(.08,dt)*speed;
   const x=p.x+Math.cos(p.angle)*step,y=p.y+Math.sin(p.angle)*step;
   const blocked=!open90(g,x,y);
   if(blocked)p.angle+=1.67;

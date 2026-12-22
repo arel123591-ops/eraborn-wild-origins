@@ -14,12 +14,19 @@ function v3WaterTex(){if(V3.wt)return V3.wt;const N=256,c=document.createElement
 function v3WaterMat(o){const T=THREE;o=o||{};const m=new T.MeshStandardMaterial({color:0xffffff,roughness:o.rough??.06,metalness:0,envMapIntensity:o.env??1,transparent:true,opacity:1,side:o.side||T.FrontSide});
  const U={uT:LIFE.u.uT,uV64:VIS64.strength,uWt:{value:v3WaterTex()},uDeep:{value:v3c(o.deep||'#1d5c7a')},uShal:{value:v3c(o.shal||'#3fa6b5')},uFoamC:{value:v3c(o.foamCol||'#e9e6dc')},
   uP:{value:new T.Vector4(o.foam??.7,o.streak??0,o.alpha??.95,o.alphaEdge??.55)},uQ:{value:new T.Vector4(o.scale||1,o.speed??1,o.str??1,o.swell??1)},uHor:{value:new T.Vector4(...v3c(o.hor||'#000').toArray(),o.hor?1:0)},uR:{value:new T.Vector4(o.cau??.35,o.fres??.9,o.glint??1,o.edgePow||1)}};
+ U.sky146={value:new T.Vector3(.52,.65,.77)};
+ U.sun146={value:new T.Vector3(-.55,.72,-.42)};
+ U.light146={value:new T.Vector3(1,.95,.83)};
+ // Retain live scene objects, never the previous mission's material.
+ if(typeof V3!=='undefined'&&V3.scene?.fog&&V3.sunDir&&V3.sun?.color){
+  U.sky146.value=V3.scene.fog.color;U.sun146.value=V3.sunDir;U.light146.value=V3.sun.color
+ }
  U.gust95=typeof SHOW77==='undefined'?{value:0}:SHOW77.wind;
  m.userData.water=U;
  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aFlow;attribute float aEdge;varying vec2 vWP;varying vec2 vFl;varying float vEdge;')
    .replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.)).xz;vFl=aFlow;vEdge=aEdge;');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT,uV64,gust95;uniform sampler2D uWt;uniform vec3 uDeep,uShal,uFoamC;uniform vec4 uP,uQ,uHor,uR;varying vec2 vWP;varying vec2 vFl;varying float vEdge;')
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT,uV64,gust95;uniform sampler2D uWt;uniform vec3 uDeep,uShal,uFoamC,sky146,sun146,light146;uniform vec4 uP,uQ,uHor,uR;varying vec2 vWP;varying vec2 vFl;varying float vEdge;')
    .replace('#include <color_fragment>',`#include <color_fragment>
  float wRun=length(vFl);vec2 wF=wRun>.01?vFl/wRun:vec2(.8,.6);vec2 wP=vec2(wF.y,-wF.x);float wSp=(wRun>.01?1.:.3)*uQ.y;
  vec2 wq=vec2(dot(vWP,wF),dot(vWP,wP))*uQ.x;
@@ -39,13 +46,13 @@ function v3WaterMat(o){const T=THREE;o=o||{};const m=new T.MeshStandardMaterial(
  if(uV64>0.){
   float wash71=1.-smoothstep(.012,.075,abs(wE-.77-(w3.z-.5)*.24-(w1.z-.5)*.11));
   float bank71=uV64*(1.-wFar64)*uP.x;
-  wFoam=clamp(wFoam+wash71*bank71*smoothstep(.27,.75,w2.z)*.67,0.,1.);
+  wFoam=clamp(wFoam+wash71*bank71*smoothstep(.27,.75,w2.z)*(.64+.27*gust95),0.,1.);
   wC+=vec3(.018,.094,.092)*uV64*wE*(1.-wFoam)*(.45+wCa*.36);
  }
  diffuseColor.rgb=mix(wC,uFoamC,wFoam);
  diffuseColor.a=mix(mix(uP.z,uP.w,smoothstep(.72,1.,wE)),.97,wFoam);`)
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,max(roughnessFactor,.19),wFar64),.82,wFoam);')
-   .replace('#include <tonemapping_fragment>','{float wFacing=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);float wFr=pow(wFacing,3.);if(uV64>0.)wFr=mix(wFr,.02+.98*pow(wFacing,5.),uV64);gl_FragColor.rgb=mix(gl_FragColor.rgb,uHor.rgb*(.91+.18*w2.z),.24*uHor.a*uV64*wFr*(1.-wFoam));gl_FragColor.a=mix(gl_FragColor.a*(1.-uR.y*.35*(1.-wFr)),1.,wFr*uR.y);}\n#include <tonemapping_fragment>')
+   .replace('#include <tonemapping_fragment>','{float wFacing=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);float wFr=pow(wFacing,3.);if(uV64>0.)wFr=mix(wFr,.02+.98*pow(wFacing,5.),uV64);gl_FragColor.rgb=mix(gl_FragColor.rgb,uHor.rgb*(.91+.18*w2.z),.24*uHor.a*uV64*wFr*(1.-wFoam));if(uV64>0.){vec3 ray146=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);float sparkle146=pow(clamp(dot(ray146,sun146),0.,1.),86.);float clear146=uV64*(1.-wFoam);gl_FragColor.rgb=mix(gl_FragColor.rgb,sky146,clear146*wFr*.31);gl_FragColor.rgb+=clear146*light146*light146*sparkle146*(.14+.23*w3.z)*(1.-.62*wFar64);}gl_FragColor.a=mix(gl_FragColor.a*(1.-uR.y*.35*(1.-wFr)),1.,wFr*uR.y);}\n#include <tonemapping_fragment>')
    .replace('#include <lights_fragment_maps>','#include <lights_fragment_maps>\n#if defined(RE_IndirectSpecular)\n{vec3 wR=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);radiance=mix(radiance,uHor.rgb*(.75+.5*w3.z),uHor.a*(1.-smoothstep(.05,.42,wR.y)));}\n#endif')
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  {vec2 wW=(wD.x*wF+wD.y*wP)*(1.-wFoam*.6);normal=normalize((viewMatrix*vec4(normalize(vec3(-wW.x,1.,-wW.y)),0.)).xyz);}`)};

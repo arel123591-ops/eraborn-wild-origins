@@ -46,9 +46,11 @@ vm.runInContext(read('66')+'\n'+read('65')+'\n'+slice(view,'function grassClumpG
 c.TAU=Math.PI*2;c.mulberry=()=>()=>.54;
 const grass=c.v3Grass(new T.Scene(),{L:{}},{bg:['#776655','#779966']},.04);
 const blade=add('grass71',grass.children[0].material,['USE_INSTANCING','USE_COLOR','DOUBLE_SIDED']);
-ok(blade.vertexShader.includes('vWind71'));ok(blade.fragmentShader.includes('vWind71'));
+ok(blade.vertexShader.includes('vWind71'));
+ok(blade.vertexShader.includes('press145'));ok(blade.uniforms.step145);ok(blade.fragmentShader.includes('vWind71'));
 const pane={vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader,uniforms:{}};
 c.glass71(mat()).onBeforeCompile(pane);eq(pane.uniforms.uGlass71,uniform);ok(pane.fragmentShader.includes('recess71'));
+ok(pane.fragmentShader.includes('blind144'));
 cases.push({name:'windows71',vertex:pane.vertexShader,fragment:pane.fragmentShader,defines:['USE_MAP','USE_UV','USE_COLOR']});
 for(const compact of [false,true])for(const biome of ['alpine','med','canyon','arctic','dunes','jungle','country','savanna','aurora']){
  for(const [w,h] of [[12400,10600],[2600,9500],[8000,1700]]){
@@ -77,6 +79,7 @@ for(const kind of ['fur','skin','shark','gun']){
  }else c.surface73(material,kind);
  const sh={vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader,uniforms:{}};
  material.onBeforeCompile(sh);eq(sh.uniforms.weight73,uniform);ok(sh.fragmentShader.includes('rim73'));
+ok(sh.fragmentShader.includes('near143'));
  if(kind==='gun')ok(sh.fragmentShader.includes('uSkinOn'));
  cases.push({name:'material77_'+kind,vertex:sh.vertexShader,fragment:sh.fragmentShader,defines:defs})
 }
@@ -105,7 +108,8 @@ ok(photo.customProgramCacheKey()!==architecture.customProgramCacheKey());
 add('city_masonry',c.visual64WrapMaterial(mat(),.18,.44),['USE_UV','USE_MAP','USE_NORMALMAP','USE_COLOR']);
 add('interior',base,['USE_UV','USE_MAP','USE_NORMALMAP']);
 add('character',c.visual64WrapMaterial(mat(),.12,0),['USE_UV','USE_MAP','USE_NORMALMAP']);
-const wm=c.v3WaterMat({});const ws=add('water',wm);add('water_environment',wm,['USE_ENVMAP','ENVMAP_TYPE_CUBE_UV','ENVMAP_MODE_REFLECTION']);ok(ws.fragmentShader.includes('wFar64'));ok(ws.fragmentShader.includes('wFacing'));
+const wm=c.v3WaterMat({});const ws=add('water',wm);add('water_environment',wm,['USE_ENVMAP','ENVMAP_TYPE_CUBE_UV','ENVMAP_MODE_REFLECTION']);ok(ws.fragmentShader.includes('wFar64'));
+ok(ws.fragmentShader.includes('sparkle146'));ok(ws.uniforms.sky146&&ws.uniforms.light146);ok(ws.fragmentShader.includes('wFacing'));
 eq((ws.fragmentShader.match(/texture2D\(uWt,/g)||[]).length,5,'same wave texture samples');
 ok(ws.fragmentShader.includes('1.-wFar64*.92'));
 const src=view.match(/fragmentShader:visual64GradeShader\('([^']+)'\)/)[1];

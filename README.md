@@ -1,4 +1,4 @@
-# ERABORN: Wild Origins — 11.0.0
+# ERABORN: Wild Origins — 14.1.0
 
 Mobile-oriented original first-/third-person and top-down action game. The web engine is Three.js r128, bundled in `assets/` with the existing models, sounds and visual assets. This repository is the Capacitor-ready web source, not an Expo project or a signed installable app.
 
@@ -125,3 +125,15 @@ Use the full package or apply the patch to 10.0.0. On Red Canyon the arrow besid
 ## 11.0.0 — Expedition
 
 Use Full for a fresh copy or overlay Update_Only on 10.1.0. Run python3 -m http.server 8080 in the root directory and open http://localhost:8080. Try Detail in Rome, and dash straight through a nearby exposed trooper to trigger a single short stagger. Crouching beside breakable cover shows its condition. See QA_11.0.md for test scope and limitations.
+
+## 14.1.0
+See QA_14.1.md for the 11.0 upgrade path, Courier Trail instructions and release limitations. Run npm test and npm run build from this directory.
+
+## 14.2.0
+See QA_14.2.md for lighting changes, checks and installation.
+
+## 15.0.0
+See QA_15.0.md for the cumulative graphics update from 14.2, installation and validation limits.
+
+## 15.1.0
+See QA_15.1.md for street art locations, installation and validation.

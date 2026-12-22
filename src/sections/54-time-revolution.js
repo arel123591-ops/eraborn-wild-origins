@@ -56,7 +56,7 @@ function tf61Init(g){
  // Preview/echo are deliberately transient, bounded state. Replay resets puzzle mechanics.
  T.revolution={relay:null,preview:'',nextPreview:0,echo:null,denied:0};
  const q=tf61Plan(g);if(!q)return;
- T.revolution.relay=q;T.s.era[0].push(q.stone);T.s.era[1].push(q.gate);
+ T.revolution.relay=q;T.s.era[0].push(q.stone);T.s.era[1].push(q.gate);if(typeof open134==="function")open134(g,q);
 }
 function tf61Target(g){
  const T=g&&g.tf,q=T&&T.revolution&&T.revolution.relay;if(!q||q.complete||T.t>=0)return null;
@@ -152,7 +152,7 @@ function tf61Render3D(g,get,t){
  const echo=T.revolution.echo;if(echo&&!reduceMotion&&Math.hypot(echo.x-g.P.x,echo.y-g.P.y)<700){const o=get(echo,()=>{const m=new THREE.Mesh(v3Geo('box'),v3Mat('#b7eaff',{basic:true}));return m});const f=Math.max(0,1-(g.t-echo.t)/6);o.scale.set(12*f+.1,3,12*f+.1);o.position.set(echo.x,8,echo.y)}
 }
 function tf61ArchiveHTML(){
- const rows=M.filter(m=>TF61_SITES[m.tf]&&S.seen['tf61:'+m.id]).map(m=>'<div class="card intel"><span class="ttl">'+esc(m.site)+' · '+esc(TF61_SITES[m.tf].name)+'</span><p>Temporal relay restored in a fictional timeline.'+(S.seen['echo96:'+m.id]?' · Echo trail sealed':'')+'</p></div>');
+ const rows=M.filter(m=>TF61_SITES[m.tf]&&S.seen['tf61:'+m.id]).map(m=>'<div class="card intel"><span class="ttl">'+esc(m.site)+' · '+esc(TF61_SITES[m.tf].name)+'</span><p>Temporal relay restored in a fictional timeline.'+(S.seen['echo96:'+m.id]?' · Echo trail sealed · Past crossing open':'')+'</p></div>');
  return rows.length?'<div class="act"><h3><span>TIME</span>Temporal chronicle</h3><div class="grid2">'+rows.join('')+'</div></div>':'';
 }
 

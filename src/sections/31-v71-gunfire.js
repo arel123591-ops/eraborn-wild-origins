@@ -32,7 +32,12 @@ function gfPart(p,a,c){GF.pp.push(p.x,26+(1-a)*14,p.y,p.vx||0,p.vy||0,a,c.r,c.g,
 function gfFrame(g,dt){const T=THREE;if(!GF.sc)return;let n=0;const M=GF.m,q=GF.q,pos=GF.p,sc=GF.s,d=GF.d,C=GF.c;
  const put=(x,y,z,dx,dy,dz,len,r,gg,b)=>{if(n>=420)return;d.set(dx,dy,dz);const L=d.length();if(L<1e-4)return;d.multiplyScalar(1/L);q.setFromUnitVectors(GF.x,d);pos.set(x,y,z);sc.set(len,1,1);M.compose(pos,q,sc);GF.sp.setMatrixAt(n,M);C.setRGB(r,gg,b);GF.sp.setColorAt(n,C);n++};
  const pp=GF.pp;for(let i=0;i<pp.length;i+=9){const vx=pp[i+3],vz=pp[i+4],a=pp[i+5],sp=Math.hypot(vx,vz);put(pp[i],pp[i+1],pp[i+2],vx,-sp*.25,vz,clamp(sp*.045,2.5,13)*(.4+.6*a),pp[i+6]*a*1.6,pp[i+7]*a*1.6,pp[i+8]*a*1.6)}pp.length=0;
- const L=GF.list;for(let i=L.length-1;i>=0;i--){const s=L[i];s.l-=dt;if(s.l<=0||s.y<0){L[i]=L[L.length-1];L.pop();continue}s.vy-=520*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;const k=s.l/s.m;s.vx+=SHOW77.wind.value*dt*42;const glow74=k*k;put(s.x,s.y,s.z,s.vx,s.vy,s.vz,clamp(Math.hypot(s.vx,s.vy,s.vz)*.03,2,9),(s.w?1.6:1.2)*k,(s.w?.54+.72*glow74:1.15)*k,(s.w?.14+.77*glow74:1.3)*k)}
+ const L=GF.list;for(let i=L.length-1;i>=0;i--){const s=L[i];s.l-=dt;if(s.l<=0||s.y<0){L[i]=L[L.length-1];L.pop();continue}s.vy-=520*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;
+ if(s.y<0){
+  if(s.skip147||!s.w||s.vy>-36||reduceMotion||!VIS64.strength.value){L[i]=L[L.length-1];L.pop();continue}
+  s.skip147=true;s.y=0;s.vy*=-.26;s.vx*=.58;s.vz*=.58;s.l=Math.min(s.l,.095)
+ }
+ const k=s.l/s.m;s.vx+=SHOW77.wind.value*dt*42;const glow74=k*k;put(s.x,s.y,s.z,s.vx,s.vy,s.vz,clamp(Math.hypot(s.vx,s.vy,s.vz)*.03,2,9),(s.w?1.6:1.2)*k,(s.w?.54+.72*glow74:1.15)*k,(s.w?.14+.77*glow74:1.3)*k)}
  GF.sp.count=n;GF.sp.instanceMatrix.needsUpdate=true;if(GF.sp.instanceColor)GF.sp.instanceColor.needsUpdate=true;
  GF.gl.count=GF.nl;GF.gl.instanceMatrix.needsUpdate=true;if(GF.gl.instanceColor)GF.gl.instanceColor.needsUpdate=true;GF.gr.count=GF.ng;GF.gr.instanceMatrix.needsUpdate=true;GF.nl=0;GF.ng=0;
  // third-person muzzle flash + light on the hero's weapon
@@ -40,7 +45,9 @@ function gfFrame(g,dt){const T=THREE;if(!GF.sc)return;let n=0;const M=GF.m,q=GF.
  const profile74=handling68Profile(g.P.weapon);
  const flash74=profile74.fx&&(shot74?shot74.shot>=0&&age74>=0&&age74<profile74.flash&&shot74.key===g.P.weapon&&shot74.era===(g.tf?.era??null):rec>.8);
  const on=tp&&H3&&H3.visible&&S0&&S0.muz&&flash74&&g.P.weapon!=='sniper'&&!reduceMotion;GF.mf.visible=!!on;
- if(on){const big=g.P.weapon==='shotgun'||g.P.weapon==='launcher';GF.mf.position.copy(S0.muz).addScaledVector(S0.muzD,2);const fs=(big?17:11)*(shot74?1-.58*unit77(age74/profile74.flash):1);GF.mf.scale.set(fs*((typeof flashK==='function'?flashK():1)<1?.6:1),fs*((typeof flashK==='function'?flashK():1)<1?.6:1),1);GF.mf.material.rotation=(shot74?.seq||0)*2.4;
+ if(on){const big=g.P.weapon==='shotgun'||g.P.weapon==='launcher';GF.mf.position.copy(S0.muz).addScaledVector(S0.muzD,2);const fs=(big?17:11)*(shot74?1-.58*unit77(age74/profile74.flash):1);
+  const burst147=shot74?VIS64.strength.value*(1.-unit77(age74/profile74.flash)):0;
+  GF.mf.scale.set(fs*(1+.31*burst147)*((typeof flashK==='function'?flashK():1)<1?.6:1),fs*(1-.15*burst147)*((typeof flashK==='function'?flashK():1)<1?.6:1),1);GF.mf.material.rotation=(shot74?.seq||0)*2.4;
   if(V3.mlight){V3.mlight.intensity=(shot74?(big?3.1:2.2)*(1-unit77(age74/profile74.flash)):2.2)*(typeof flashK==='function'?flashK():1);V3.mlight.position.copy(S0.muz)}}else if(tp&&V3.mlight)V3.mlight.intensity=Math.max(0,V3.mlight.intensity-dt*40);
  /* v72: brass casings kick out of the ejection port, tumble and bounce */
  const wp=g.P&&g.P.weapon;

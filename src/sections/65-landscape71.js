@@ -50,6 +50,16 @@ function glass71(m){
   float sky71=smoothstep(.12,.94,pane71.y);
   float recess71=smoothstep(.0,.105,min(pane71.x,1.-pane71.x))*smoothstep(.0,.14,1.-pane71.y);
   diffuseColor.rgb*=mix(1.,.62+.38*recess71,uGlass71);
+  // Depth behind glass shifts with angle. Fade fine slats beyond the facade.
+  float close144=uGlass71*(1.-smoothstep(310.,1060.,length(vViewPosition)));
+  if(close144>.0){
+   vec3 eye144=normalize(vViewPosition);
+   vec2 behind144=pane71+eye144.xy*vec2(.09,.055);
+   float frame144=1.-smoothstep(.009,.03,abs(pane71.x-.5));
+   float blind144=1.-smoothstep(.06,.155,abs(fract(behind144.y*7.)-.5));
+   diffuseColor.rgb*=1.-close144*(.35*frame144+.14*blind144*recess71*(1.-rim71));
+   roughnessFactor=mix(roughnessFactor,.53,frame144*close144);
+  }
   diffuseColor.rgb+=vec3(.095,.15,.21)*sky71*(.19+rim71*rim71)*uGlass71;
   roughnessFactor=mix(roughnessFactor,.14,uGlass71*rim71);
  }

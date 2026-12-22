@@ -1,7 +1,7 @@
 /* 6.2 Cinematic Experience — presentation only. No simulation, damage, input, save
    rewards, time energy, movement or aim changes. Single bounded event/card channel. */
 const CINE62={world:null,prev:null,active:null,age:0,ui:null,visualKey:null,visible:false,fx:false};
-const CINE62_LEN={echo:3.3,deploy:3.1,stage:2.4,boss:2.3,shift:2.5,relay:2.5,complete:2.2};
+const CINE62_LEN={echo:3.3,deploy:3.1,stage:2.4,boss:2.3,shift:2.5,relay:2.95,complete:2.2};
 const CINE62_PRIO={echo:4,deploy:1,stage:2,boss:3,shift:4,relay:4,complete:5};
 function cine62Enabled(){return S.set.cine62!==false}
 function cine62Subject(g){return g.m.site||(ACTS[g.m.act]||{}).name||g.m.name}
@@ -25,7 +25,7 @@ function cine62Ui(){
  return CINE62.ui;
 }
 function cine62Clear(){
- const c=CINE62;c.active=null;c.age=0;
+ if(typeof stop135==="function")stop135();const c=CINE62;c.active=null;c.age=0;
  if(c.visible||c.fx){const ui=cine62Ui();ui.card.hidden=true;ui.fx.hidden=true;ui.card.dataset.motion='off';c.visible=c.fx=false}
  c.visualKey=null;
 }
@@ -35,7 +35,9 @@ function cine62Reset(g){
 function cine62Offer(ev){
  const c=CINE62;if(!ev||!CINE62_LEN[ev.kind])return false;
  if(c.active&&CINE62_PRIO[c.active.kind]>CINE62_PRIO[ev.kind])return false;
- c.active=ev;c.age=0;c.visualKey=null;cine62Cue(ev);return true;
+ c.active=ev;c.age=0;c.visualKey=null;
+ if(typeof play135==='function')try{play135(ev.kind==='boss'&&!ev.sub?.startsWith('Koko')?'':ev.kind)}catch(_){stop135()}
+ cine62Cue(ev);return true;
 }
 function cine62Cue(ev){
  // Existing boss/start, shift and stage effects keep their own cues. Deployment, relay and completion

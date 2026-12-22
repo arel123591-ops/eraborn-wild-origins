@@ -2,6 +2,12 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 15.1.1 — sync with the owner's 15.1.0 (2026-12-22)
+
+- **Merged the owner's 11.0–15.1 releases:** crossroads, voice, lighting and environment, character and graphics passes 14.3–15.0, and city murals 15.1.
+- **That line started from 11.0.0 again, so the 11.0.1 work was re-applied on top.** Claude's temporal distortion and Sniper Ops recon moved to sections `74-temporal-fx.js` and `75-sniper-recon.js`, because 72 and 73 are now the owner's.
+- **The flash setting covers the new muzzle-flash burst**, so Reduce flashing also tones it down.
+
 ## 11.0.1 — sync with the owner's 11.0.0 (2026-12-21)
 
 - **Merged the owner's 6.8–11.0 releases:** weapon presentation, audio director, engine and archive 7.0, landscape 7.1, presentation 7.7, visual lab 8.0, world 9.0, integration 10.0, guidance 10.1 and expedition 11.0.

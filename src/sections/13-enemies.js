@@ -91,7 +91,7 @@ function updKoko(e,dt,dx,dy,d){const g=G,P=g.P,p2=g.bossPhase2;
   case'idle':e.st='strafe';e.stT=3.2;e.cd=1;e.burst=0;break;
   case'strafe':{const dir=e.side||(e.side=Math.random()<.5?1:-1);const tang=Math.atan2(-dy,-dx)+dir*.75*dt*(p2?1.3:1);const want=p2?250:290;const tx=P.x+Math.cos(tang)*want-e.x,ty=P.y+Math.sin(tang)*want-e.y,l=hyp(tx,ty)||1;steer(e,tx/l,ty/l,p2?200:160,dt,3);
    e.cd-=dt;if(e.cd<=0&&e.recover63<=0){eShot(e,e.ang+rnd(-.05,.05),340,9,{col:'#ffd84a',r:6});e.burst++;if(e.burst>=3){e.burst=0;e.cd=(p2?.75:1.05)*FR()}else e.cd=.12}
-   if(p2){e.ringT=(Number.isFinite(e.ringT)?e.ringT:2)-dt;if(e.ringT<=0&&e.recover63<=0){e.ringT=7;for(let i=0;i<16;i++)eShot(e,i*TAU/16,190,8,{col:'#ffb020',r:7});ring(g,e.x,e.y,90,'#ffd84a',.5)}}
+   if(p2){e.ringT=(Number.isFinite(e.ringT)?e.ringT:2)-dt;if(e.ringT<=0&&e.recover63<=0){e.ringT=7;pulse133(e);ring(g,e.x,e.y,90,'#ffd84a',.5)}}
    if(e.stT<=0){e.st='wind';e.stT=ai63Wind(.7,p2);e.lock=e.ang;e.vx*= .2;e.vy*= .2;if(Math.random()<.3)e.side=-e.side}break}
   case'wind':steer(e,0,0,0,dt,8);if(e.stT>.3)e.lock=e.ang;if(e.stT<=0){if(!ai63ClearStart(g,e,e.lock,100)){e.st='strafe';e.stT=1.2;e.recover63=.7;e.cd=Math.max(e.cd,.7);break}e.st='charge';e.stT=.42;A.sfx('dash')}break;
   case'charge':e.vx=Math.cos(e.lock)*640;e.vy=Math.sin(e.lock)*640;if(e.stT<=0){e.st='strafe';e.stT=p2?2.6:3.4;e.recover63=.65;e.cd=Math.max(e.cd,.65);e.vx*= .25;e.vy*= .25}break}}

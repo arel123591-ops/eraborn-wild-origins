@@ -41,6 +41,8 @@ function surface73(m,kind){
   fur:`float nap73=clamp(dot(diffuseColor.rgb,vec3(.21,.72,.07)),0.,1.);
   roughnessFactor=clamp(roughnessFactor-weight73*(.10*nap73+.27*wet73),.3,1.);
   float fiber92=abs(dot(normal,vec3(.0,.8,.6)));
+  float strand112=1.-abs(normal.x*normal.z);
+  diffuseColor.rgb*=1.+weight73*.085*(strand112-.74)*(1.-wet73);
   float guard102=smoothstep(.25,.86,fiber92)*rim73;
   roughnessFactor=clamp(roughnessFactor+.085*weight73*(guard102-.45),.28,1.);
   totalEmissiveRadiance+=weight73*guard102*vec3(.045,.024,.012)*(1.-wet73*.6);
@@ -50,6 +52,8 @@ function surface73(m,kind){
   roughnessFactor=max(.29,roughnessFactor-weight73*(.08*skin73+.16*wet73));
   totalEmissiveRadiance+=weight73*rim73*(.3+.7*rim73)*vec3(.105,.044,.029)*skin73;`,
   shark:`roughnessFactor=mix(roughnessFactor,.48-.18*wet73,weight73);
+  float sheen112=smoothstep(.52,.98,rim73);
+  totalEmissiveRadiance+=weight73*sheen112*vec3(.012,.026,.043);
   float leather102=1.-smoothstep(.03,.23,dot(diffuseColor.rgb,vec3(.21,.72,.07)));
   roughnessFactor=mix(roughnessFactor,.34-.08*wet73,leather102*weight73);
   totalEmissiveRadiance+=weight73*rim73*rim73*vec3(.037,.068,.087)*(1.+.44*leather102);`,
@@ -69,7 +73,28 @@ function surface73(m,kind){
   old.call(this,sh,r);sh.uniforms.weight73=VIS64.strength;sh.uniforms.wet73=SHOW77.rain;sh.uniforms.heat74=SHOW77.heat;
   sh.fragmentShader='uniform float weight73,wet73,heat74;\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
   if(weight73>0.){float rim73=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
-  ${body}}`)
+  ${body}
+  #if defined(USE_MAP) && defined(USE_UV)
+  float near143=weight73*(1.-smoothstep(95.,430.,length(vViewPosition)));
+  if(near143>.001){
+   ${kind==='fur'?`
+   // Strand groups follow the UV chart, attenuated before the silhouette aliases.
+   vec2 coat143=vUv*vec2(185.,58.);
+   float lock143=sin(coat143.x+1.25*sin(coat143.y)+.45*sin(2.7*coat143.x+coat143.y));
+   float tuft143=near143*(1.-wet73*.72)*lock143;
+   diffuseColor.rgb*=1.+.067*tuft143;
+   roughnessFactor=clamp(roughnessFactor+.043*tuft143,.26,1.);
+   totalEmissiveRadiance+=vec3(.044,.027,.012)*near143*rim73*(.5+.5*lock143);`:kind==='gun'?`
+   float brushed147=.5+.5*sin(520.*vUv.y+12.*sin(11.*vUv.x));
+   roughnessFactor=clamp(roughnessFactor+.08*near143*steel74*(brushed147-.5),.17,1.);
+   diffuseColor.rgb+=vec3(.036,.041,.046)*near143*steel74*rim73*brushed147;`:`
+   float pore143=sin(vUv.x*271.+sin(vUv.y*109.))*sin(vUv.y*347.);
+   float hide143=${kind==='skin'?'skin73':'leather102'};
+   roughnessFactor=clamp(roughnessFactor+near143*hide143*.054*pore143,.19,1.);
+   diffuseColor.rgb*=1.+near143*hide143*.039*pore143;`}
+  }
+  #endif
+  }`)
  };
  m.customProgramCacheKey=()=>key+'|77'+kind;SHOW77.hooks.set(m,kind);return m
 }
@@ -80,7 +105,7 @@ function expression73(u,B,blink,rk,t){
   brow.rotation.z=-.22-focus*.69+.20*pain;
   brow.position.y=4.3-focus*.84+.26*effort-.16*pain+.08*effort*Math.sin(t*6)
  }
- if(u.mouth73)u.mouth73.scale.y=.7+.74*pain+effort*(.48+.24*Math.sin(t*6))
+ if(u.mouth73)u.mouth73.scale.y=.7+(typeof jaw135==="function"?jaw135():0)+.74*pain+effort*(.48+.24*Math.sin(t*6))
 }
 // Smooth acceleration, asymmetric banking, and a damped landing. Never move the aim ray in ADS.
 function camera76(g,dt,ads,fp,enabled){
@@ -88,12 +113,20 @@ function camera76(g,dt,ads,fp,enabled){
  let c=g.cam76;
  if(!c||c.serial!==m?.serial||c.fp!==fp)c=g.cam76={serial:m?.serial,fp,air:false,roll:0,drop:0,zoom:0};
  if(!enabled||fp||!m||ads>.01||g.snipe||g.demo||g.fv&&!g.fv.done||p.hp<=0){
-  c.air=false;c.roll=c.drop=c.zoom=0;return c
+  c.air=false;c.force149=0;c.roll=c.drop=c.zoom=0;return c
  }
  const sec=Math.min(.1,Math.max(0,dt)),yaw=g.yaw||0;
  const side=((m.vz||0)*Math.cos(yaw)-(m.vx||0)*Math.sin(yaw))/300;
- if(c.air&&!m.air)c.drop=1;
- c.air=!!m.air;c.drop*=Math.exp(-sec*10);
+ if(c.air&&!m.air){
+  c.elapsed149=0;c.force149=.34+.66*unit77(m.land??1)
+ }
+ c.air=!!m.air;
+ if(c.force149){
+  c.elapsed149+=sec;
+  const t=c.elapsed149;
+  c.drop=c.force149*Math.exp(-t*11)*Math.sin(24*t);
+  if(t>.54||c.air){c.drop=0;c.force149=0}
+ }
  c.roll+=(Math.max(-1,Math.min(1,side))*.016-c.roll)*(1-Math.exp(-sec*6));
  const phase90=g.tf?.t>=0&&typeof TF_CFG!=='undefined'?unit77(g.tf.t/TF_CFG.dur):0;
  const pulse90=Math.sin(Math.PI*phase90);
@@ -196,9 +229,10 @@ function face73Material(m,id){
 }
 function drive73(s,bl,t,phase){
  if(!s.mats||!bl)return;
+ const speech=typeof jaw135==="function"?jaw135():0;
  const close=1-char54Blink(t,phase),hit=unit77(bl.hit),effort=unit77(bl.run);
  for(const mat of s.mats){
   const u=drivers73.get(mat);if(!u)continue;
-  u.value.set(reduceMotion?0:unit77(.08+.52*hit+effort*(.36+.14*Math.sin(t*6))+.16*unit77(bl.reload)),reduceMotion?0:unit77(close+.15*unit77(bl.aim)+.36*hit))
+  u.value.set(reduceMotion?0:unit77(.08+speech+.52*hit+effort*(.36+.14*Math.sin(t*6))+.16*unit77(bl.reload)),reduceMotion?0:unit77(close+.15*unit77(bl.aim)+.36*hit))
  }
 }

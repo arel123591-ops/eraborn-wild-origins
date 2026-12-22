@@ -120,6 +120,12 @@ function phys65KickTick(g,dt){
  }
 }
 function phys65FragmentStep(g,p,dt){
+ // Subdivide only fast lateral travel. Settled fragments still age once per tick.
+ const span=Math.max(Math.abs(p.vx),Math.abs(p.vy))*dt;
+ const steps=p.settled?1:Math.min(3,Math.max(1,Math.ceil(span/Math.max(4,p.size*.7))));
+ for(let i=0;i<steps;i++)fragment148(g,p,dt/steps)
+}
+function fragment148(g,p,dt){
  p.life-=dt;if(p.life<=0||p.settled)return;
  const L=g.L,k=PHYS65_KINDS[p.kind],r=p.size*.3,h=Math.max(p.z,1),ox=p.x,oy=p.y,nx=ox+p.vx*dt,ny=oy+p.vy*dt;
  // Horizontal collision against actual map geometry at the fragment's height.
@@ -127,14 +133,17 @@ function phys65FragmentStep(g,p,dt){
  if(ny<r||ny>L.h-r||coverAt(L,p.x,ny,r,h)){p.vy*=-k.bounce;p.vx*=.86;p.vr*=-.66}else p.y=ny;
  const prev=p.vz;p.vz-=640*dt;const z=p.z+(prev+p.vz)*.5*dt;
  const floor=deckFloor(L,p.x,p.y,p.z-r-DSTEP,0)+r;
- if(z<=floor&&p.vz<=0){p.z=floor;p.vz=-p.vz*k.bounce;const friction=p.kind===0?.59:.69;p.vx*=friction;p.vy*=friction;p.vr*=.6;if(p.vz<18&&Math.hypot(p.vx,p.vy)<20){p.vz=p.vx=p.vy=p.vr=0;p.settled=true}}
+ if(z<=floor&&p.vz<=0){p.z=floor;
+  if(!p.impacts126)p.impacts126=0;
+  if(++p.impacts126>=5){p.vz=p.vx=p.vy=p.vr=0;p.settled=true;return}
+  p.vz=-p.vz*k.bounce;const friction=(p.kind===0?.59:.69)*(1-.045*(p.impacts126-1));p.vx*=friction;p.vy*=friction;p.vr*=.6;if(p.vz<18&&Math.hypot(p.vx,p.vy)<20){p.vz=p.vx=p.vy=p.vr=0;p.settled=true}}
  else p.z=Math.max(r,z);
  p.rot+=p.vr*dt;const drag=Math.exp(-.5*dt);p.vx*=drag;p.vy*=drag;
 }
 function phys65Tick(g,dt){
  const s=g&&g.physics65;if(!s||!Number.isFinite(dt)||dt<=0)return;dt=Math.min(.1,dt);
  phys65KickTick(g,dt);
- const cap=phys65FragmentCap();while(s.fragments.length>cap)s.fragments.shift();
+ const cap=typeof PERF70!=="undefined"&&PERF70.pressure?Math.min(6,phys65FragmentCap()):phys65FragmentCap();while(s.fragments.length>cap)s.fragments.shift();
  // Fixed visual step with capped catch-up, independent of display refresh.
  s.acc=Math.min(PHYS65_STEP*3,s.acc+dt);
  while(s.acc+1e-9>=PHYS65_STEP){s.acc=Math.max(0,s.acc-PHYS65_STEP);for(let i=s.fragments.length-1;i>=0;i--){const p=s.fragments[i];phys65FragmentStep(g,p,PHYS65_STEP);if(p.life<=0||!phys65Finite(p.x,p.y,p.z,p.vx,p.vy,p.vz))s.fragments.splice(i,1)}}
@@ -180,8 +189,10 @@ function phys65Frame3D(g,sc){
   }
   v.blocks.count=n;v.blocks.instanceMatrix.needsUpdate=true;if(v.blocks.instanceColor)v.blocks.instanceColor.needsUpdate=true;v.revision=s.revision;if(v.broken!==s.broken){v.broken=s.broken;if(V3.r&&V3.r.shadowMap)V3.r.shadowMap.needsUpdate=true;}
  }
+ // Avoid resubmitting identical matrices when no debris is visible.
+ if(!s.fragments.length&&!v.debris.count)return;
  let n=0;
- for(const p of s.fragments){const k=PHYS65_KINDS[p.kind],size=p.size*Math.min(1,p.life/.28);place(v.debris,n++,p.x,p.z,p.y,size,size*.6,size*.72,p.rot*.6,p.rot,p.rot*.3,k.col)}
+ for(const p of s.fragments){const k=PHYS65_KINDS[p.kind],size=p.size*Math.min(1,p.life/.28);place(v.debris,n++,p.x,p.z,p.y,size,size*(p.kind===1?.33:.63),size*(p.kind===1?.84:.49),p.rot*.6,p.rot,p.rot*.3,k.col)}
  v.debris.count=n;if(n){v.debris.instanceMatrix.needsUpdate=true;if(v.debris.instanceColor)v.debris.instanceColor.needsUpdate=true}
 }
 if(window.__QA)window.__PHYS65={plan:phys65Plan,stats:phys65Stats,hit:phys65Hit,blast:phys65Blast,tick:phys65Tick,ceiling:phys65Ceiling,impulse:phys65Impulse,shot:(g,x,y,r,h)=>shotBlock(g,x,y,r,h),move:(g,p,dt)=>movePlayerPhysics(g,p,dt),bullets:dt=>updBullets(dt),ground:(g,p)=>pGround(g,p),view:(g,sc)=>phys65Build3D(g,sc)};

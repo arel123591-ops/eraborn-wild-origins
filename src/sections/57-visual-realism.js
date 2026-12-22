@@ -39,6 +39,12 @@ function visual64SurfaceShader(sh,variation,wet){
  diffuseColor.rgb*=1.-damp64*.21;
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(l64)*(1.-damp64*.21),.12*damp64);
  // Local texture contrast with a soft highlight shoulder. No extra samples.
+ #if defined(USE_MAP) && defined(USE_UV)
+  vec2 cell111=fract(vUv*vec2(97.,151.));
+  float weave111=(cell111.x-.5)*(cell111.y-.5);
+  diffuseColor.rgb*=1.+weave111*.13*close64*uV64;
+  roughnessFactor+=weave111*.055*close64*uV64;
+ #endif
  float relief91=(l64-.42)*close64*uV64;
  diffuseColor.rgb*=1.+relief91*(.19-.10*smoothstep(.56,1.,l64));
  roughnessFactor=clamp(roughnessFactor-.08*relief91*(1.-damp64),.14,1.);}`);

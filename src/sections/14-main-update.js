@@ -20,7 +20,7 @@ function update(dt){const g=G;if(g.mini){updMini(dt);return}if(g.snipe){updSnipe
  if(surviving){g.waveT-=dt;if(g.waveT<=0){g.waveT=2.3;const alive=g.en.filter(e=>!e.stat).length;if(alive<14){const types=['drone','drone','trooper','eel'];spawnAround(types[rint(0,3)],2,560)}}}
  const killObj=g.objs.find(o=>o.t==='kill'&&o.have<o.n);
  if(killObj){g.reinf-=dt;if(g.reinf<=0){g.reinf=2.5;const alive=g.en.filter(e=>KILLABLE[e.type]&&!e.stat).length;if(alive<Math.min(4,killObj.n-killObj.have))spawnAround(Math.random()<.75?'drone':'trooper',1,600)}}
- guard('stage',checkStage);guard('living60',()=>livingTick60(g,dt));guard('time61',()=>tf61Tick(g,dt));guard('story66',()=>story66Tick(g,dt));guard('herd60',()=>lw60HerdTick(g,dt));guard('walkers90',()=>walk90(g,dt));
+ guard('stage',checkStage);guard('living60',()=>livingTick60(g,dt));guard('time61',()=>tf61Tick(g,dt));guard('story66',()=>story66Tick(g,dt));guard('herd60',()=>lw60HerdTick(g,dt));guard('walkers90',()=>walk90(g,dt));if(g.L.urb)guard('district121',()=>district121(g,dt));
  guard('parts',()=>updParts(dt));guard('amb',()=>updAmbient(g,dt));guard('cam',()=>updCam(dt));guard('radio',()=>updRadio(dt));
  if(g.bannerT>0)g.bannerT-=dt;if(g.hintT>0)g.hintT-=dt;
  g.pingT-=dt;if(g.pingT<=0){g.pingT=g.boss&&!g.boss.dead?1.6:5.5;A.ping(g.boss&&!g.boss.dead)}

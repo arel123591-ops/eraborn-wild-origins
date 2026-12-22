@@ -82,6 +82,9 @@ assert.equal(a.cover108(g),'Cover damaged');d.dead65=true;assert.equal(a.cover10
 assert.equal(a.choose108(g,far,g.P,null),null);
 const p={x:3,y:30,z:40,size:6,life:1,kind:0,vx:-100,vy:10,vz:1,rot:0,vr:4};
 a.phys65FragmentStep(g,p,1/30);assert(p.vx>0&&p.vr<0&&p.vy<9&&p.x===3);
+const chip15={x:4,y:30,z:40,size:5,life:1,kind:0,vx:-390,vy:0,vz:1,rot:0,vr:3};
+a.phys65FragmentStep(g,chip15,1/30);assert(chip15.vx>0&&chip15.x>4&&Math.abs(chip15.life-29/30)<1e-6);
+console.log('PASS 14.8 fast chip rebounds within step, lifetime conserved');
 const echo={tf:{revolution:{relay:{complete:true}}}},before=a.cine62Snapshot(echo);
 echo.tf.revolution.relay.sealed96=true;const after=a.cine62Snapshot(echo);
 assert.equal(a.cine62Event(echo,before,after).kind,'echo');assert.equal(a.cine62Event(echo,after,after),null);

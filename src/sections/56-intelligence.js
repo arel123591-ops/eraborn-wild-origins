@@ -108,6 +108,7 @@ function ai63BossCue(g,b){
  if(b.type==='crab'&&!b.vol&&b.st==='claw')return 'FAN ATTACK · DODGE SIDEWAYS';
  if(b.type==='crab'&&!b.vol&&b.st==='mortar')return 'SPLIT SHOT INCOMING';
  if(b.type==='crab'&&b.st==='skitter')return 'REPOSITIONING';
+ if(b.type==='koko'&&b.st==='strafe'&&b.ringT>0&&b.ringT<.9)return 'PULSE · WATCH FOR TWO GAPS';
  if(b.type==='koko'&&b.st==='strafe'&&b.recover63>0)return 'RECOVERY WINDOW';
  return '';
 }

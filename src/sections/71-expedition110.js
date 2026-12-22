@@ -44,7 +44,7 @@ function dash108(g,x,y){
   if(!closed){best=forward;target=e}
  }
  if(!target)return;
- p.contact108=true;target.stun=.48;target.aggro=true;target.cd=Math.max(.35,target.cd||0);
+ p.contact108=true;counter131(g,p,target);target.stun=.48;target.aggro=true;target.cd=Math.max(.35,target.cd||0);
  phys65Impulse(g,target,x,y,90);
  ring(g,target.x,target.y,36,'#91e6f5',.23);g.contact108=g.t+.48
 }

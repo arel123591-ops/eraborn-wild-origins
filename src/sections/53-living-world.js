@@ -69,7 +69,7 @@ function lw60Hud(g){
 }
 function lw60JournalHTML(g){
  const s=g.living60,eras=g.tf?[0,1]:[0],site=g.m.site||g.m.name;
- return '<div class="tacSt">FIELD JOURNAL</div><p class="tacBrief">'+esc(site)+' · '+esc(lw60EraLabel(g,lw60Era(g)))+'</p>'+
+ return (g.L?.urb?.routes121?.length?'<div class="tacSt">COURIER TRAIL</div><p class="tacBrief">'+(S.seen['district:'+g.m.id]?'All entrances archived.':'Find the blue frames in order. Stand still without firing for one second at each entrance.')+'</p>':'')+'<div class="tacSt">FIELD JOURNAL</div><p class="tacBrief">'+esc(site)+' · '+esc(lw60EraLabel(g,lw60Era(g)))+'</p>'+
  '<p class="tacBrief">Optional fictional expedition records. Follow the mint diamond on the map, stop moving and firing for 1.5 seconds. No effect on objectives, equipment or rewards.</p>'+
  eras.map(e=>{const points=s&&s.sets[e],saved=[0,1].filter(i=>S.seen[lw60Key(g,e,i)]).length;
  return '<div class="tacSt">'+esc(lw60EraLabel(g,e)||'Current era')+'</div><p class="tacBrief">'+(points?points.filter(p=>p.done).length+' / '+points.length+' surveyed':saved+' recorded · visit era to find sites')+'</p>'+
@@ -80,21 +80,23 @@ function lw60DrawGround(g,q,vis){for(const p of lw60Points(g)){if(p.done||p.bloc
 function lw60DrawTint(g,q,w,h){const a=lw60Atmosphere(g);if(!a||a.fog<=1)return;q.save();q.fillStyle=visual64FogTint(g,Math.min(.10,(a.fog-1)*.32));q.fillRect(0,0,w,h);q.restore()}
 // Existing Serengeti herd stays decorative and follows its original route;
 // proximity makes it accelerate and veer, easing back into the route over time.
-function lw60HerdPos(L,h,t){const a=h.lw60||{extra:0,alert:0};return {x:((h.ox+t*38+a.extra)%(L.w+800))-400,y:110+h.oy+Math.sin(t*.6+h.ph)*10+a.alert*30}}
+function lw60HerdPos(L,h,t){const a=h.lw60||{extra:0,alert:0};return {x:((h.ox+t*38+a.extra)%(L.w+800))-400,y:110+h.oy+Math.sin(t*.6+h.ph)*10+a.alert*(a.side124||1)*30}}
 function lw60HerdTick(g,dt){
  if(!g.L.herd||g.demo||!Number.isFinite(dt)||dt<=0)return;
  dt=Math.min(dt,.1);const P=g.P;for(const h of g.L.herd){
   const a=h.lw60||(h.lw60={extra:0,alert:0}),v=lw60HerdPos(g.L,h,g.t),d=Math.hypot(v.x-P.x,v.y-P.y);
   const shot=P.handling68?.shot;
   if(d<520&&shot>=0&&g.t-shot<.35)a.fleeUntil=g.t+1.75;
+  if(d<210&&a.alert<.15)a.side124=v.y<P.y?-1:1;
   const flee=d<210||a.fleeUntil>g.t;
   a.alert+=(Number(flee)-a.alert)*Math.min(1,dt*(flee?4:1.2));
-  a.extra=(a.extra+dt*64*a.alert)%(g.L.w+800);
+  a.extra=(a.extra+dt*(64+12*Math.sin(h.ph||0))*a.alert)%(g.L.w+800);
  }
 }
 
 function lw60ArchiveHTML(){
  const rows=[];for(const m of M){if(m.kind!=='Mission'||!m.site||!m.era||m.omr||m.nofire)continue;
+  if(S.seen['district:'+m.id])rows.push('<div class="card intel"><span class="ttl">'+esc(m.site)+'</span><p>Courier trail · Four side entrances recorded</p></div>');
   for(const era of m.tf?[0,1]:[0]){const n=[0,1].filter(i=>S.seen[lw60Key({m},era,i)]).length;if(!n)continue;
    const label=m.tf&&typeof tfEra531==='function'?tfEra531({tf:{site:m.tf}},era).yr:m.era;
    rows.push('<div class="card intel"><span class="ttl">'+esc(m.site)+' · '+esc(label)+'</span><p>'+esc(m.name)+' — '+n+' field observation'+(n===1?'':'s')+' recorded.</p></div>');

@@ -29,7 +29,7 @@ function urbSetup(L,m){const st=URB_ST[m.urban.style]||URB_ST.pripyat,r=mulberry
  L.start={x:M0*.45,y:M0+BH+ST/2};
  // street props: wrecked cars along the kerbs, sandbag nests at crossings, market stalls by the shops
  const prop=(k,x,y,a,w,d,top)=>{U.props.push({k,x,y,a});L.decks.push(mkDeck(x,y,w,d,top,a,{abs:1,prop:k}))};
- const clearOf=(x,y,rad)=>!L.decks.some(d=>deckBlock(d,x,y,rad,0))&&hyp(x-L.start.x,y-L.start.y)>260;
+ const clearOf=(x,y,rad)=>!U.routes121?.some(p=>Math.hypot(x-p.x,y-p.y)<rad+112)&&!L.decks.some(d=>deckBlock(d,x,y,rad,0))&&hyp(x-L.start.x,y-L.start.y)>260;
  for(let i=0;i<=nc;i++)for(let j=0;j<nr;j++){/* vertical street segments */const sx=i===0?M0/2:i===nc?L.w-M0/2:M0+i*(BW+ST)-ST/2,y0=M0+j*(BH+ST);
   if(st.cars&&r()<.7){const x=sx+(r()<.5?-1:1)*(i===0||i===nc?50:105),y=y0+BH*(.2+r()*.6);if(clearOf(x,y,110))prop('ucar',x,y,Math.PI/2+(r()-.5)*.25,200,84,60)}}
  for(let j=0;j<=nr;j++)for(let i=0;i<nc;i++){const sy=j===0?M0/2:j===nr?L.h-M0/2:M0+j*(BH+ST)-ST/2,x0=M0+i*(BW+ST);
@@ -56,6 +56,7 @@ function urbBuild(L,U,st,r,x0,y0,x1,y1){
  let nd=0;const order=ext.slice().sort(()=>r()-.5);
  if(r()<st.shop){for(const w of order){const s=spans(w).sort((p,q)=>(q[1]-q[0])-(p[1]-p[0]))[0];if(!s||s[1]-s[0]<250)continue;const c=door(w,s,170);if(c!==false){w.shopG=w.gaps[w.gaps.length-1];b.shop={x:w.v?w.c:c,y:w.v?c:w.c,nx:w.nx,ny:w.ny,w};nd++;break}}}
  for(const w of order){for(const sp of spans(w)){if(w.gaps.some(g=>g[0]>=sp[0]&&g[1]<=sp[1]))continue;if(r()<.45||nd<2){if(door(w,sp,U_DW)!==false)nd++}}}
+ alley121(U,b,ext,spans);
  b.walls=all;
  for(const w of all){w.gaps.sort((p,q)=>p[0]-q[0]);w.pieces=[];let s=w.a;for(const g of w.gaps){if(g[0]-s>1)w.pieces.push([s,g[0]]);s=g[1]}if(w.b-s>1)w.pieces.push([s,w.b]);
   for(const[p0,p1]of w.pieces){const c=(p0+p1)/2,len=p1-p0+U_T;L.decks.push(w.v?mkDeck(w.c,c,U_T,len,1e6,0,{abs:1,solid:1,wall:1}):mkDeck(c,w.c,len,U_T,1e6,0,{abs:1,solid:1,wall:1}))}}
@@ -66,6 +67,8 @@ function urbBuild(L,U,st,r,x0,y0,x1,y1){
    else{const xb=s.nx<0?q.x1-30:q.x0+30;b.furn.push({k:'shelf',x:xb,y:cy0,w:22,d:Math.min(h-80,220),h:110});b.furn.push({k:'counter',x:cx0+(s.nx<0?20:-20),y:q.y0+h*.3,w:34,d:110,h:48})}}
   else if(w>170&&h>150&&r()<.75){const top=r()<.5;const y=top?q.y0+U_T/2+26:q.y1-U_T/2-26;const x=q.x0+w*(.3+r()*.4);if(!b.walls.some(o=>!o.v&&Math.abs(o.c-y)<40&&o.gaps.some(g=>x>g[0]-60&&x<g[1]+60)))b.furn.push({k:'sofa',x,y,a:top?0:Math.PI,w:95,d:42,h:40})}
   if(!isShop&&w>200&&h>180&&r()<.5)b.furn.push({k:'table',x:cx0+(r()-.5)*w*.2,y:cy0+(r()-.5)*h*.2,w:70,d:46,h:34})}
+ if(U.routes121)b.furn=b.furn.filter(f=>!U.routes121.some(p=>p.building===b&&
+  Math.abs(p.x-f.x)<f.w/2+26+Math.abs(p.nx)*68&&Math.abs(p.y-f.y)<f.d/2+26+Math.abs(p.ny)*68));
  for(const f of b.furn){const vert=f.a!==undefined&&Math.abs(Math.sin(f.a))>.5;L.decks.push(mkDeck(f.x,f.y,vert?f.d:f.w,vert?f.w:f.d,f.h>=100?1e6:f.h,0,{abs:1,furn:f.k}))}
  return b}
 function urbIn(L,x,y){const U=L.urb;if(!U)return null;for(const b of U.bld)if(x>b.x0&&x<b.x1&&y>b.y0&&y<b.y1)return b;return null}
@@ -219,6 +222,51 @@ function urbMats(st){const T=THREE,M={},S=o=>new T.MeshStandardMaterial(Object.a
  for(const k of ['fac_brick','fac_plaster','fac_concrete','fac_marble','tile','trim','roof','road','sand','walk'])visual64WrapMaterial(M[k],.18,['road','walk','sand','roof'].includes(k)?1:.44);
  for(const k of ['in_wall','in_plaster','floor_parq','floor_tile','ceil','wood','base'])visual64WrapMaterial(M[k],.12,0);
  return M}
+// Paint only continuous solid wall. Coordinates along each face are in world units.
+// No simulation random draws, collision bodies, or changes to the town layout.
+function streetArt151(U,seed,limit){
+ if(!['pripyat','hashima','kolman','humber'].includes(U.style)||limit<=0)return [];
+ const rand=mulberry((seed^0x1fab0151)>>>0),out=[],extra=[];
+ let tile={pripyat:0,hashima:1,kolman:2,humber:3}[U.style];
+ for(const b of U.bld){
+  const candidates=[];
+  for(const w of b.walls){
+   if(!w.ext)continue;
+   const nx=w.v?w.nx:0,nz=w.v?0:w.ny;
+   for(const [lo,hi] of w.pieces){
+    const span=hi-lo;
+    if(span<104||b.shop&&span>230&&w!==b.shop.w)continue;
+    const count=Math.max(0,Math.floor((span-40)/170));
+    let start=lo+25;
+    const consider=end=>{
+     const width=Math.min(100,end-start);
+     if(width<62)return;
+     const center=(start+end)/2;
+     const x=w.v?w.c+nx*(U_T/2+.42):center;
+     const z=w.v?center:w.c+nz*(U_T/2+.42);
+     const near=(U.routes121||[]).some(p=>Math.hypot(x-p.x,z-p.y)<215);
+     candidates.push({x,z,nx,nz,width,bottom:28+rand()*6,score:width+rand()*25+(near?70:0),w,lo,hi})
+    };
+    for(let j=0;j<count;j++){
+     const mid=lo+20+(j+.5)*(span-40)/count;
+     consider(mid-41);start=mid+41
+    }
+    consider(hi-25)
+   }
+  }
+  candidates.sort((a,b)=>b.score-a.score);
+  if(candidates.length){
+   const best=candidates[0];out.push(best);
+   const other=candidates.find(p=>p.w!==best.w);
+   if(other&&rand()<.55)extra.push(other)
+  }
+ }
+ const picks=out.concat(extra).slice(0,limit);
+ for(const p of picks){p.tile=tile++%4;p.tone=.78+rand()*.21}
+ return picks
+}
+const ART151_UV=[[.005,.511,.483,.995],[.512,.508,.996,.995],[.01,.006,.472,.5],[.478,.013,.996,.469]];
+
 function v3City(g,sc){const T=THREE,L=g.L,U=L.urb,st=U.st,M=urbMats(st),G={};
  let tint=[1,1,1],aoF=null;/* aoF(y) -> brightness for the vertex at height y (baked contact shadow) */
  const geo=k=>G[k]||(G[k]={p:[],n:[],u:[],c:[],i:[]});
@@ -293,6 +341,11 @@ function v3City(g,sc){const T=THREE,L=g.L,U=L.urb,st=U.st,M=urbMats(st),G={};
   const e=U_T/2;
   // floors (darker along the walls), ceilings, roof
   for(const q of b.rooms){const sv=tint;tint=[1,1,1];hfAO(q.shop?'floor_tile':'floor_parq',q.x0+e,q.y0+e,q.x1-e,q.y1-e,1.2,true,q.shop?180:160,22,.58);hfAO('ceil',q.x0+e,q.y0+e,q.x1-e,q.y1-e,U_CEIL,false,260,18,.62);
+   if(gfxLevel()>=2&&q.shop){
+    const x=(q.x0+q.x1)/2,z=(q.y0+q.y1)/2;
+    for(const off of [-1,1])box('base',x,z+off*42,q.x1-q.x0-18,5,U_CEIL-8,U_CEIL,40);
+    for(let j=-2;j<=2;j++)box('metal',x+j*14,z,3,31,U_CEIL-10,U_CEIL-7,20)
+   }
    // ceiling lamp
    box('metal',(q.x0+q.x1)/2,(q.y0+q.y1)/2,16,16,U_CEIL-6,U_CEIL,20,true);hf('winIn',(q.x0+q.x1)/2-7,(q.y0+q.y1)/2-7,(q.x0+q.x1)/2+7,(q.y0+q.y1)/2+7,U_CEIL-6.2,false,1000);tint=sv}
   if(st.sand)for(const q of b.rooms){const e2=U_T/2,d=60+wr()*70,h=18+wr()*22,sd=Math.floor(wr()*4);let A,B2,C,D;
@@ -342,9 +395,21 @@ function v3City(g,sc){const T=THREE,L=g.L,U=L.urb,st=U.st,M=urbMats(st),G={};
   else{const a=[X0,yb,Z0],b2=[X1,yb,Z0],c=[X1,yb,Z1],dd=[X0,yb,Z1],r0=[(X0+X1)/2,yb+rh,Z0+inset],r1=[(X0+X1)/2,yb+rh,Z1-inset];
    quad('tile',dd,a,r0,r1,[-.7,.7,0],[0,0],[d/90,0],[(d-inset)/90,inset/90],[inset/90,inset/90]);quad('tile',b2,c,r1,r0,[.7,.7,0],[0,0],[d/90,0],[(d-inset)/90,inset/90],[inset/90,inset/90]);
    quad('tile',a,b2,r0,r0,[0,.7,-.7],[0,0],[w/90,0],[w/180,inset/90],[w/180,inset/90]);quad('tile',c,dd,r1,r1,[0,.7,.7],[0,0],[w/90,0],[w/180,inset/90],[w/180,inset/90])}}
+ // One atlas and one transparent draw for the entire district.
+ const paint151=streetArt151(U,g.m.seed,S.set.batt||gfxLevel()===0?8:gfxLevel()===1?18:36);
+ if(paint151.length){
+  const texture=urbTex('graffiti151');
+  M.paint151=new T.MeshStandardMaterial({map:texture,vertexColors:true,roughness:.96,metalness:0,transparent:true,opacity:.91,alphaTest:.09,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+  aoF=null;
+  for(const p of paint151){
+   tint=[p.tone,p.tone,p.tone];
+   vf('paint151',p.x,p.z,p.width/2,p.bottom,p.bottom+p.width*(p.tile===3?.83:1),p.nx,p.nz,1,1,ART151_UV[p.tile])
+  }
+  tint=[1,1,1]
+ }
  // emit merged meshes, one per material
  for(const k in G){const q=G[k],bg=new T.BufferGeometry();bg.setAttribute('position',new T.Float32BufferAttribute(q.p,3));bg.setAttribute('normal',new T.Float32BufferAttribute(q.n,3));bg.setAttribute('uv',new T.Float32BufferAttribute(q.u,2));bg.setAttribute('color',new T.Float32BufferAttribute(q.c,3));bg.setIndex(q.i);bg.computeBoundingSphere();
-  const m=new T.Mesh(bg,M[k]);m.castShadow=!/^(win|sign|shop|walk|floor_|ceil|base)/.test(k);m.receiveShadow=true;sc.add(m)}
+  const m=new T.Mesh(bg,M[k]);if(k==='paint151')m.name='Street Art 15.1';m.castShadow=!/^(paint151|win|sign|shop|walk|floor_|ceil|base)/.test(k);m.receiveShadow=true;sc.add(m)}
  // rubble and debris: broken concrete chunks along walls, in the street and in rooms (not in the living cities)
  if(!st.clean){const rr=mulberry(g.m.seed*13+7),n=st.paved?220:120,ge=new T.IcosahedronGeometry(1,0),mt=new T.MeshStandardMaterial({map:urbTex('concrete'),color:v3c(st.paved?'#9a958c':'#c8a878'),roughness:.95,flatShading:true});
   const im=new T.InstancedMesh(ge,mt,n),o3=new T.Object3D();let k=0;
@@ -357,7 +422,7 @@ function v3City(g,sc){const T=THREE,L=g.L,U=L.urb,st=U.st,M=urbMats(st),G={};
  if(st.skyline&&!st.lm){const R=Math.max(L.w,L.h)*.5+2600,Hs=R*.42,c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#000');gr.addColorStop(.42,'#000');gr.addColorStop(.62,'#fff');gr.addColorStop(1,'#fff');x.fillStyle=gr;x.fillRect(0,0,4,256);
   const tx=urbTex('skyline');const m=new T.MeshBasicMaterial({map:tx,alphaMap:new T.CanvasTexture(c),transparent:true,side:T.BackSide,fog:false,depthWrite:false,toneMapped:false,color:v3c('#b8b0a4')});tx.repeat.set(3,1);
   const cy=new T.Mesh(new T.CylinderGeometry(R,R,Hs,64,1,true),m);cy.position.set(L.w/2,Hs/2-60,L.h/2);cy.renderOrder=-4;sc.add(cy)}
- urbProps(g,sc)}
+ routeFrames121(g,sc);urbProps(g,sc)}
 const UGLB={ucar:{L:200,y:0},ubags:{L:150,y:0},usofa:{L:95,y:0},ustall:{L:150,y:0}};const UGLBM={};
 function urbProps(g,sc){const T=THREE,L=g.L,U=L.urb,list={};for(const p of U.props)(list[p.k]||(list[p.k]=[])).push(p);
  for(const b of U.bld)for(const f of b.furn)if(f.k==='sofa')(list.usofa||(list.usofa=[])).push({x:f.x,y:f.y,a:f.a+Math.PI});

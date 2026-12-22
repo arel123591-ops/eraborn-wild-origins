@@ -19,6 +19,7 @@ function market94(place,mesh,n,d,k,angle,shade,act){
 // 9.5 Four-minute light cycle sampled by the existing atmosphere clock.
 function sky95(g,v,s,act){
  const u=v.sky?.material?.uniforms;
+ if(v.sky?.material?.userData?.phase142&&v.solar142?.scene===v.scene){const s=v.solar142;v.sun.intensity*=1-.64*s.n-.18*s.dusk;v.scene.fog.density*=1+.13*s.dusk+.09*s.n;return}
  if(!u?.night||!u.top||!u.hz||!u.sun||!v.scene.fog.color)return;
  const b=s.original95||(s.original95={top:u.top.value.clone(),hz:u.hz.value.clone(),sun:u.sun.value.clone(),
   fog:v.scene.fog.color.clone(),blue:new THREE.Color(.018,.037,.095),dusk:new THREE.Color(.89,.32,.115)});
@@ -29,7 +30,10 @@ function sky95(g,v,s,act){
  u.sun.value.copy(b.sun).lerp(b.dusk,dusk*.7).multiplyScalar(1-.87*night);
  u.night.value=night;
  v.scene.fog.color.copy(b.fog).lerp(b.dusk,dusk*.35).lerp(b.blue,night*.81);
- v.scene.fog.density*=1+.18*dusk+.08*night;
+ const haze=weather125(g)*strength;
+ v.scene.fog.density*=1+.18*dusk+.08*night+.32*haze;
+ if(act.base===1)v.scene.fog.color.lerp(b.dusk,.29*haze);
+ if(act.base===2)v.scene.fog.color.lerp(b.hz,.34*haze);
  if(v.sun.shadow){
   if(b.radius===undefined)b.radius=v.sun.shadow.radius||1;
   v.sun.shadow.radius=b.radius*(1+.65*dusk+.22*night)
@@ -65,6 +69,7 @@ function echo96Tick(g,q,dt){
  if(q.step96<3){tfMsg(g,q.step96===1?'ECHO CAPTURED · CROSS THE OPEN GATE':'RETURN TO THE PAST · SEAL THE ECHO',2);return}
  q.sealed96=true;const key='echo96:'+g.m.id;
  if(!S.seen[key]){S.seen[key]=1;q.pending96=!persist()}
+ if(typeof open134==="function")open134(g,q);
  tfMsg(g,echo96Text(g,q),3)
 }
 // 9.7 Read only fresh, visible samples. Losing sight forgets the movement trend.
@@ -88,3 +93,85 @@ function dolly98(g){
  return (kind==='deploy'?2.6:-2.2)*Math.sin(Math.PI*t)**2
 }
 if(window.__QA)window.__TEST100={weaponRoll93,market94,sky95,observe97,echo96Target,echo96Tick,echo96Text,tf61MapPoint,tf61ArchiveHTML,tf61JournalHTML,worldTick52,VIS64,dolly98,CINE62,phys65Frame3D};
+
+// 14.2: keep the photographic panorama in the same lighting cycle as the world.
+// Reuse the existing sky pass and linear map sample. No extra render target.
+const skyCode142=`
+uniform vec4 phase142;
+uniform vec3 dir142;
+varying vec3 ray142;
+float noise142(vec2 p){
+ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+ vec4 a=vec4(i.x,i.x+1.,i.x,i.x+1.);
+ vec4 b=vec4(i.y,i.y,i.y+1.,i.y+1.);
+ a=fract(a*.1031);b=fract(b*.11369);
+ vec4 k=a*(b+33.33)+b*(a+33.33);
+ vec4 h=fract((a+b+2.*k)*(b+k));
+ return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);
+}
+vec3 sky142(vec3 c,vec3 d){
+ if(phase142.w<=0.)return c;
+ float n=phase142.x, sunset=phase142.y;
+ float h=smoothstep(-.035,.12,d.y), rim=1.-smoothstep(-.12,.49,abs(d.y));
+ float facing=max(0.,dot(dir142,d));
+ vec2 p=d.xz/(.18+max(0.,d.y))*2.35+vec2(phase142.z,.17*phase142.z);
+ float wisps=smoothstep(.39,.82,.64*noise142(p)+.36*noise142(p*3.1+11.));
+ float l=dot(c,vec3(.2126,.7152,.0722));
+ vec3 veil=mix(vec3(.29,.38,.56),vec3(1.,.96,.88),smoothstep(.18,.92,l));
+ c=mix(c,veil,phase142.w*.26*h*wisps);
+ vec3 amber=mix(vec3(.17,.14,.32),vec3(1.24,.41,.103),rim*(.52+.48*facing));
+ c=mix(c,c*amber+amber*(.09+.32*l)+vec3(.4,.14,.035)*pow(facing,14.),sunset);
+ c=mix(c,vec3(.005,.012,.04)+vec3(.064,.112,.205)*(l*.68+rim*.19),n);
+ float edge=1.-.65*wisps;
+ c+=vec3(1.,.72,.44)*phase142.w*h*edge*(1.-n)*(.17*pow(facing,24.));
+ return c;
+}`;
+function photoSky142(m,sd){
+ const phase=new THREE.Vector4(0,0,0,0);
+ m.userData.phase142=phase;
+ m.onBeforeCompile=sh=>{
+  sh.uniforms.phase142={value:phase};sh.uniforms.dir142={value:sd};
+  sh.vertexShader='varying vec3 ray142;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nray142=mat3(modelMatrix)*transformed;');
+  sh.fragmentShader=skyCode142+'\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb=sky142(diffuseColor.rgb,normalize(ray142));')
+ };
+ m.customProgramCacheKey=()=>'panorama142'
+}
+function solar142(g,v,act){
+ const m=v.sky?.material,sd=v.sunDir;
+ if(!m||!sd||!v.hemi||act.dark||act.base===3||g.L.carve)return;
+ let s=v.solar142;
+ if(!s||s.scene!==v.scene){
+  s=v.solar142={scene:v.scene,dir:sd.clone(),
+   scatter:{...SUNFOG.col}}
+ }
+ if(s.m!==m){
+  s.m=m;s.hemi=v.hemi.color.clone();s.fog=v.scene.fog.color.clone()
+ }
+ const f=g.demo||g.snipe?0:VIS64.strength.value;
+ const h=Math.cos(g.t*Math.PI/120),n=unit77(.5-h)*f,dusk=Math.max(0,1-Math.abs(h)*3)*f;
+ const phase=m.userData.phase142;
+ if(phase){
+  phase.set(n,dusk,reduceMotion?0:g.t*.012,f);
+  const c=s.fog;
+  v.scene.fog.color.setRGB(c.r*(1-.88*n)+.23*dusk,c.g*(1-.81*n)-.08*dusk*c.g,c.b*(1-.69*n)-.31*dusk*c.b);
+ }
+ const a=s.dir;
+ sd.set(a.x,a.y*(1-.73*dusk-.23*n),a.z).normalize();
+ SUNFOG.dir.x=sd.x;SUNFOG.dir.y=sd.y;SUNFOG.dir.z=sd.z;
+ const k=1-.86*n;
+ SUNFOG.col.x=s.scatter.x*k;SUNFOG.col.y=s.scatter.y*k*(1-.45*dusk);SUNFOG.col.z=s.scatter.z*k*(1-.72*dusk);
+ const b=s.hemi;
+ v.hemi.color.setRGB(b.r*(1-.64*n)+.12*dusk,b.g*(1-.50*n),b.b*(1-.27*n-.20*dusk));
+ s.n=n;s.dusk=dusk
+}
+function bounce142(v){
+ const s=v.solar142;if(!s||s.scene!==v.scene)return;
+ const c=v.sun.color,n=s.n,d=s.dusk;
+ c.r*=1+.13*d-.58*n;c.g*=1-.26*d-.36*n;c.b*=1-.54*d+.08*n
+}
+// Longitude of the broad light source on the mirrored equirectangular sphere.
+// Leave diffuse, night and storm skies at their authored orientation.
+function skyYaw142(key,dir){
+ const col={med:181,arctic:199,canyon:202,dunes:128}[key];
+ return col===undefined?0:col*(2*Math.PI/256)-Math.atan2(dir.z,dir.x)
+}

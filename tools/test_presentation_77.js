@@ -49,7 +49,11 @@ function tick(n=1){for(let i=0;i<n;i++){clock+=50;ns.update(.05)}}
  p.weapon='smg';p.hp=100;g.snipe=false;g.t=4;v.scene=sc;v.sun=new T.DirectionalLight(0xffd6bb,2);v.r={};v.drs=1;v.cam=new T.PerspectiveCamera();v.hero=new T.Group();v.mlight=new T.PointLight();
  v.hero.userData.sold={muz:new T.Vector3(5,21,6),muzD:new T.Vector3(1,0,0)};
  h.gfInit(sc);h.visual64Frame(g,.016);h.lighting72(g,.016);w.shot(g,p);h.gfFrame(g,.016);
- assert(h.GF.mf.visible);assert.equal(h.GF.mf.position.x,7);assert.equal(h.GF.sh.length,1);
+ assert(h.GF.mf.visible);assert.equal(h.GF.mf.position.x,7);
+ assert(h.GF.mf.scale.x>h.GF.mf.scale.y);
+ const fleck={x:4,y:.05,z:3,vx:10,vy:-80,vz:12,w:true,l:.33,m:.42};
+ h.GF.list.push(fleck);h.gfFrame(g,.01);assert(fleck.skip147&&fleck.vy>0&&fleck.y===0);
+ fleck.vy=-80;h.gfFrame(g,.01);assert(!h.GF.list.includes(fleck));assert.equal(h.GF.sh.length,1);
  h.lighting72(g,.016);assert(h.SHOW77.heat.value>0);
  h.gfFrame(g,.016);assert.equal(h.GF.sh.length,1);
  g.t+=.10;h.gfFrame(g,.016);assert(!h.GF.mf.visible);w.shot(g,p);h.gfFrame(g,.016);assert.equal(h.GF.sh.length,2);
@@ -68,6 +72,16 @@ function tick(n=1){for(let i=0;i<n;i++){clock+=50;ns.update(.05)}}
  assert.equal(h.climate75(12,null,3,true,1).rain,0);assert.equal(h.climate75(12,null,3,false,0).wind,0);
  ns.S.set.batt=true;h.visual64Frame(g,.016);h.lighting72(g,.016);assert.equal(h.SHOW77.heat.value,0);assert(v.sun.color.equals(v.show77.base));
  const bank=[];
+ const land15=(force,hz)=>{
+  const m={serial:1,air:true,land:force},o={P:{hp:1,motion67:m}};
+  h.camera76(o,.01,0,false,true);m.air=false;
+  for(let i=0;i<hz/10;i++)h.camera76(o,1/hz,0,false,true);
+  const x=o.cam76.drop;
+  for(let i=0;i<hz;i++)h.camera76(o,1/hz,0,false,true);
+  assert.equal(o.cam76.drop,0);return x
+ };
+ assert(land15(1,60)>land15(.3,60));assert(Math.abs(land15(1,30)-land15(1,120))<1e-6);
+ console.log('PASS 15.0 muzzle width, one spark rebound, touchdown intensity, camera reset and 30/120 Hz agreement');
  for(const hz of [30,60,120]){
   const x={P:{hp:1,motion67:{serial:2,vx:0,vz:260,spd:280,air:true}},yaw:0};
   for(let j=0;j<hz;j++)h.camera76(x,1/hz,0,false,true);
