@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>ERABORN • Archive</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08121c;color:#eee;font:15px system-ui;display:grid;grid-template-rows:auto 1fr auto;height:100dvh}
+header,footer{display:flex;align-items:center;gap:10px;padding:10px 14px;flex-wrap:wrap}header{padding-right:66px}strong{letter-spacing:.17em;color:#ffc783;font-size:12px}
+select,button{font:inherit;color:white;background:#1c3040;border:1px solid #405264;border-radius:8px;padding:10px;cursor:pointer}select{flex:1;min-width:100px}
+main{position:relative;min-height:0;background:radial-gradient(ellipse at 50% 46%,#364757,#0b1822 75%);overflow:hidden}
+video,canvas{width:100%;height:100%;object-fit:contain;touch-action:none}output{position:absolute;top:45%;left:10%;width:80%;text-align:center;pointer-events:none}footer{justify-content:center}small{color:#afc5d5}button:disabled{opacity:.4}
+</style>
+<header><strong>ERABORN</strong><select id="pick" aria-label="Select film or model"></select></header>
+<main><video controls muted playsinline></video><canvas hidden></canvas><output></output></main>
+<footer><button id="prev" aria-label="Previous">‹</button><button id="play">Play</button><button id="next" aria-label="Next">›</button><small></small></footer>
+<script src="../vendor/three/three.min.js"></script><script src="../vendor/three/loaders/GLTFLoader.js"></script><script src="files.js"></script>
+<script>
+const $=s=>document.querySelector(s),pick=$('select'),vid=$('video'),cv=$('canvas'),msg=$('output'),play=$('#play'),T=THREE;
+const labels={column:'Roman column',bag:'Dispatch case',gate:'Gateway',scarab:'Scarab',key:'Key',watch:'Timepiece',carbine:'Carbine',darts:'Time dart pistol',crossbow:'Crossbow',rome:'Rome • The threshold',egypt:'Egypt • Stone and light',archive:'The watch',hero:'Shark',koko:'Koko',beret:'Red beret',helm:'Sentinel',walk:'Walk',run:'Sprint',stop:'Run to walk',shoot:'Run and shoot',reload:'Running reload',roll:'Roll into cover',vault:'Vault',counter:'Dodge and counter',stride:'Confident walk',hit:'Hit reaction',crouch:'Crouch walk',stumble:'Running hit'};
+for(const f of [...FILES380].sort((a,b)=>Number(b.endsWith('mp4'))-Number(a.endsWith('mp4')))){
+ const k=f.split('.')[0],base=k.replace(/Skin$/,'');pick.add(new Option((['column','bag','gate','watch','key','scarab','carbine','darts','crossbow'].includes(k)?'Studio • ':'')+(labels[base]||base)+(base!==k?' • PBR':''),f))}
+let renderer,scene,cam,model,mixer,active=false,seq=0,last=0,drag=null;
+function dispose390(root){
+ const res=new Set();root.traverse(o=>{res.add(o.geometry);res.add(o.skeleton);for(const m of [].concat(o.material||[])){res.add(m);for(const t of Object.values(m))if(t?.isTexture)res.add(t)}});res.forEach(r=>r?.dispose?.())
+}
+// Skinned meshes ignore their node scale, so measure the posed vertices instead of the raw geometry box.
+function bounds401(root){
+ root.updateMatrixWorld(true);const b=new T.Box3(),v=new T.Vector3();
+ root.traverse(o=>{if(!o.isMesh)return;
+  if(!o.isSkinnedMesh){o.geometry.computeBoundingBox();b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));return}
+  const n=o.geometry.attributes.position.count,step=Math.max(1,Math.floor(n/3000));
+  for(let i=0;i<n;i+=step)b.expandByPoint(o.boneTransform(i,v).applyMatrix4(o.matrixWorld))});
+ return b.isEmpty()?new T.Box3().setFromObject(root):b
+}
+// Clips with root motion walk out of the frame: hold the hips over the turntable (preview only).
+let hips401=null;
+function centre401(){
+ if(!hips401)return;const{bone,pivot,x,z,at}=hips401;model.updateMatrixWorld(true);
+ bone.getWorldPosition(at);pivot.worldToLocal(at);pivot.position.x=-at.x+x;pivot.position.z=-at.z+z
+}
+function clear(){
+ hips401=null;
+ active=false;mixer?.stopAllAction();mixer=null;
+ if(model){const res=new Set();model.traverse(o=>{res.add(o.geometry);res.add(o.skeleton);for(const m of [].concat(o.material||[])){res.add(m);for(const t of Object.values(m))if(t?.isTexture)res.add(t)}});scene.remove(model);res.forEach(r=>r?.dispose?.());model=null}
+ vid.pause();vid.removeAttribute('src');vid.load()
+}
+function draw(){
+ if(!model)return;
+ const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+ renderer.setSize(w,h,false);cam.aspect=w/h;cam.position.z=3.7/Math.min(1,cam.aspect);cam.updateProjectionMatrix();renderer.render(scene,cam)
+}
+function frame(t){if(active&&model&&!document.hidden){const dt=Math.min(.05,(t-last)/1000);if(mixer){mixer.update(dt);centre401()}else if(drag===null)model.rotation.y+=dt*.38;draw()}last=t;requestAnimationFrame(frame)}
+requestAnimationFrame(frame);window.onresize=draw;
+cv.onpointerdown=e=>{drag=e.clientX;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(drag!==null&&model){model.rotation.y+=(e.clientX-drag)*.012;drag=e.clientX;draw()}};cv.onlostpointercapture=()=>drag=null;
+function label(){play.textContent=(vid.hidden?active:!vid.paused)?'Pause':'Play'}
+vid.onplay=vid.onpause=vid.onended=label;
+async function show(){
+ const n=++seq;clear();label();const f=pick.value,film=f.endsWith('.mp4');vid.hidden=!film;cv.hidden=film;msg.textContent='';$('small').textContent=film?'Short film':'Drag to turn';play.disabled=false;
+ if(film){vid.src=f;vid.play().catch(()=>{});return}
+ msg.textContent='Loading…';play.disabled=true;
+ try{
+ renderer??=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true});renderer.outputEncoding=T.sRGBEncoding;
+ const gl=await new T.GLTFLoader().loadAsync(f);if(seq!==n){dispose390(gl.scene);return;}
+ scene=new T.Scene();cam=new T.PerspectiveCamera(36,1,.01,100);
+ scene.add(new T.HemisphereLight(0xe9f4ff,0x705546,1.3));
+ for(const [color,x,y,z] of [[0xffdfb0,-3,4,4],[0x8dcaff,2,2,-3]]){let lamp=new T.DirectionalLight(color,1.55);lamp.position.set(x,y,z);scene.add(lamp)}
+ model=new T.Group();scene.add(model);const b=bounds401(gl.scene),v=b.getSize(new T.Vector3()),k=1.75/Math.max(v.x,v.y,v.z);
+ const pivot=new T.Group();pivot.add(gl.scene);pivot.position.copy(b.getCenter(new T.Vector3())).negate();model.add(pivot);model.scale.setScalar(k);
+ if(gl.animations.length){mixer=new T.AnimationMixer(gl.scene);mixer.clipAction(gl.animations[0]).play();
+  let bone=null;gl.scene.traverse(o=>{o.frustumCulled=false;if(!bone&&o.isBone&&/hips/i.test(o.name))bone=o});
+  if(bone){model.updateMatrixWorld(true);const at=pivot.worldToLocal(bone.getWorldPosition(new T.Vector3()));hips401={bone,pivot,x:at.x+pivot.position.x,z:at.z+pivot.position.z,at}}}
+ msg.textContent='';active=!matchMedia('(prefers-reduced-motion: reduce)').matches;play.disabled=false;label();draw()
+ }catch(e){console.error(e);if(seq===n)msg.textContent='3D preview unavailable. Try another item.'}
+}
+play.onclick=()=>{if(vid.hidden){active=!active;label()}else if(vid.paused)vid.play();else vid.pause()};
+for(const [id,d] of [['#prev',-1],['#next',1]])$(id).onclick=()=>{pick.selectedIndex=(pick.selectedIndex+d+pick.length)%pick.length;show()};
+pick.onchange=show;window.onpagehide=()=>{seq++;clear();renderer?.dispose()};show()
+</script></html>

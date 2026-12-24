@@ -16,8 +16,10 @@ function anchor230(mesh,k,point,hand=false,travel=0){
 function recoil230(state,t){
  if(!state||state.shot<0||state.loading||state.equipPose>0)return 0;
  const age=t-state.shot;if(!(age>=0&&age<.30))return 0;
- const scale=state.key==='shotgun'?1:state.key==='smg'?.46:state.key==='darts'?.72:0;
- return scale*Math.sin(age*31)*Math.exp(-age*12)*(1-age/.30)
+ const profile=HAND68[state.key];
+ if(!profile)return 0;
+ const speed=profile.settle;
+ return profile.kick*Math.sin(age*(18+speed))*Math.exp(-age*speed)*(1-age/.30)
 }
 function pump230(state,t){
  if(state?.key!=='shotgun'||state.shot<0||state.loading)return 0;
@@ -83,13 +85,22 @@ function record240(g,kind,x,y,z,vx,vz,radius){
  e.kind=kind;e.r=kind===3?Math.max(24,Math.min(165,radius)):1;
  e.id=++s.serial;e.life=kind===3?1.48:.56;a.push(e);s.rev++
 }
-function react240(g,e,vx,vz,power,head=false){
+function react240(g,e,vx,vz,power,head=false,height=null){
  if(!g.v3||!e||e.dead||reduceMotion||S.set.shake===false)return;
  const l=Math.hypot(vx,vz);
  if(!(l>.001)||!Number.isFinite(l+power+g.t))return;
  const h=HIT240.get(e)||{};
  h.dx=vx/l;h.dz=vz/l;h.era=g.tf?.era??null;h.t=g.t;
  h.weight=Math.min(1,.36+power*.17)*(e.boss?.48:1);h.head=head;
+ // Classify visuals separately from authoritative damage and headshot rules.
+ h.zone=head?'head':'chest';
+ if(!head&&Number.isFinite(height)){
+  const v=KC._v||(KC._v=new THREE.Vector3()),r=hsHeadPos(e,v);
+  if(r){
+   const below=(v.y-height)/r.s;
+   h.zone=below>30?'legs':below>18?'abdomen':'chest'
+  }
+ }
  HIT240.set(e,h)
 }
 function lean240(g,e,yaw,hum){
@@ -99,6 +110,22 @@ function lean240(g,e,yaw,hum){
  const u=hum.userData,side=h.dz*Math.cos(yaw)-h.dx*Math.sin(yaw);
  const front=h.dx*Math.cos(yaw)+h.dz*Math.sin(yaw);
  const amp=h.weight*Math.sin(age*14.5)*Math.exp(-age*7)*(1-age/.36);
+ const brace=h.weight*Math.sin(Math.PI*age/.36)*Math.exp(-age*3);
+ if(h.zone==='legs'&&u.legs){
+  const pair=u.legs[side<0?0:1];
+  if(pair){
+   pair[0].rotation.z+=.31*brace;
+   pair[1].rotation.z-=.59*brace;
+   pair[2].rotation.z+=.28*brace
+  }
+  if(u.torso)u.torso.rotation.x+=.17*brace*(side<0?-1:1)
+ }else if(h.zone==='abdomen'&&u.torso){
+  u.torso.rotation.z-=.36*brace;
+  if(u.head)u.head.rotation.z+=.17*brace
+ }else if(h.zone==='chest'&&u.arms){
+  const arm=u.arms[side<0?0:1];
+  if(arm)arm[0].rotation.z-=.29*brace
+ }
  if(u.chest){u.chest.rotation.x+=side*.23*amp;u.chest.rotation.z-=front*.16*amp;u.chest.rotation.y+=side*.18*amp}
  if(u.head){u.head.rotation.x+=side*(h.head?.32:.12)*amp;u.head.rotation.z-=front*(h.head?.26:.10)*amp}
 }

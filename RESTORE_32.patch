@@ -1,0 +1,593 @@
+diff --git a/README.md b/README.md
+index 3fcabf5..775c59c 100644
+--- a/README.md
++++ b/README.md
+@@ -1,4 +1,4 @@
+-# ERABORN: Wild Origins — 38.0.0
++# ERABORN: Wild Origins — 32.0.0
+ 
+ Mobile-oriented original first-/third-person and top-down action game. The web engine is Three.js r128, bundled in `assets/` with the existing models, sounds and visual assets. This repository is the Capacitor-ready web source, not an Expo project or a signed installable app.
+ 
+diff --git a/index.html b/index.html
+index 1eb3ea6..098db8a 100644
+--- a/index.html
++++ b/index.html
+@@ -765,7 +765,6 @@ body.cine #cine62FX,body.kcon #cine62FX,body.dive #cine62FX,body.downed #cine62F
+       <button class="btn ghost" id="diffBtn">Difficulty</button>       <button class="btn ghost" id="howBtn">Controls</button>
+     </div>
+     <button class="btn ghost" id="betaOpen47">Quick start / Beta feedback</button>
+-    <button class="btn ghost" id="open380" style="position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:15;padding:9px 14px;font-size:12px">Film archive</button>
+     <div class="title-foot" id="saveNote"></div>
+   </section>
+ 
+@@ -777,9 +776,8 @@ body.cine #cine62FX,body.kcon #cine62FX,body.dive #cine62FX,body.downed #cine62F
+   <section id="debrief" class="screen modal" hidden></section>
+ </div>
+ 
+-<dialog id="museum380" style="width:96vw;height:90dvh;max-width:1200px;padding:0;border:1px solid #796746;background:#09131c;border-radius:16px;margin:auto"><button aria-label="Close archive" style="position:absolute;right:12px;top:10px;z-index:2;width:40px;height:40px;background:#21303e;color:white;border-radius:22px;border:0;font-size:26px">×</button></dialog>
+ <dialog id="beta47" aria-labelledby="betaHeading47" style="color:#eaf5fa;background:#14232e;border:1px solid #64899c;border-radius:12px;width:min(90vw,520px);max-height:85dvh;overflow:auto;padding:18px">
+-<h2 id="betaHeading47">Welcome to ERABORN · 38 preview</h2><p>New player? Choose Recruit difficulty, review Controls, then Start story. Follow mission objectives and use cover. Your progress is saved locally.</p>
++<h2 id="betaHeading47">Welcome to ERABORN · Beta 4.7</h2><p>New player? Choose Recruit difficulty, review Controls, then Start story. Follow mission objectives and use cover. Your progress is saved locally.</p>
+ <button class="btn" id="betaControls47">Review controls</button><hr><h3>Beta feedback</h3><p>Describe the issue and steps to reproduce it. Do not include personal information. Nothing is sent automatically; copy the generated report and share it with your beta coordinator.</p>
+ <label for="betaCategory47">Category</label><select id="betaCategory47"><option>Gameplay</option><option>Performance</option><option>Controls</option><option>Visuals</option><option>Other</option></select><br>
+ <label for="betaComment47">Feedback</label><textarea id="betaComment47" maxlength="2000" rows="3" style="width:100%;box-sizing:border-box"></textarea><br>
+@@ -797,7 +795,7 @@ body.cine #cine62FX,body.kcon #cine62FX,body.dive #cine62FX,body.downed #cine62F
+   "script-src "+self+" https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/ https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/",
+   "style-src "+self+" 'unsafe-inline' https:","font-src "+self+" https: data:",
+   "img-src "+self+" https: data: blob:","connect-src "+self+" https: data: blob:","media-src "+self+" https: data: blob:",
+-  "worker-src 'none'","object-src 'none'","frame-src 'self'","base-uri 'none'","form-action 'none'","manifest-src 'none'"].join('; ');
++  "worker-src 'none'","object-src 'none'","frame-src 'none'","base-uri 'none'","form-action 'none'","manifest-src 'none'"].join('; ');
+  const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';m.content=policy;document.head.appendChild(m);
+  addEventListener('securitypolicyviolation',e=>{console.warn('CSP blocked',e.violatedDirective,e.blockedURI)})}catch(e){}})();
+ /* app icon (user artwork) for browser tabs and phone home screens; added to <head> like the CSP above */
+@@ -5891,7 +5889,7 @@ function hskinOf(){return HSKINS.find(s=>s.id===S.heroSkin&&(!s.need||s.need()))
+ function hskinsNew(){const seen=S.hskinSeen||(S.hskinSeen=[]);const out=[];for(const s of HSKINS)if(s.need&&s.need()&&!seen.includes(s.id)){seen.push(s.id);out.push(s)}return out}
+ function heroLoad(){const f=hskinOf().f;if(HERO.f!==f&&!HERO.loading){HERO.f=f;HERO.src=null;HERO.fail=false}
+  if(HERO.src||HERO.loading||HERO.fail||S.set.photo===false||!THREE.GLTFLoader||!THREE.SkeletonUtils)return;HERO.loading=true;
+- character380('assets/'+f+'.json',gl=>{HERO.loading=false;if(hskinOf().f!==f){HERO.f=null;HERO.src=null;heroLoad();return}let sk=null;gl.scene.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});if(!sk){HERO.fail=true;return}
++ assetLoad44('assets/'+f+'.json',gl=>{HERO.loading=false;if(hskinOf().f!==f){HERO.f=null;HERO.src=null;heroLoad();return}let sk=null;gl.scene.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});if(!sk){HERO.fail=true;return}
+   gl.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;const m=o.material;if(m){m.envMapIntensity=.55;if(m.map){m.map.encoding=THREE.sRGBEncoding;m.map.anisotropy=v3Aniso(8)}m.side=THREE.FrontSide;m.userData.keep=true}}});
+   HERO.src=gl.scene;V3.heroDirty=1},undefined,e=>{HERO.loading=false;HERO.fail=true;console.warn('hero',e&&e.message||e)})}
+ /* third-person weapons scanned from the first-person art: one model per weapon, normalised to length 1 along +x (muzzle), top at y=0 */
+@@ -5914,7 +5912,7 @@ function heroAttach(){const h=V3.hero;if(!h||!HERO.src||h.userData.sold||HERO.fa
+ /* v44: Koko the Fox — the villain, scanned (Tripo H3.1) + auto-rigged to the hero skeleton; watches every boss fight from a hover platform */
+ const KOKO={src:null,loading:false,fail:false};
+ function kokoLoad(){if(KOKO.src||KOKO.loading||KOKO.fail||S.set.photo===false||!THREE.GLTFLoader||!THREE.SkeletonUtils)return;KOKO.loading=true;
+- character380('assets/m_koko.json',gl=>{KOKO.loading=false;let sk=null;gl.scene.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});if(!sk){KOKO.fail=true;return}
++ assetLoad44('assets/m_koko.json',gl=>{KOKO.loading=false;let sk=null;gl.scene.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});if(!sk){KOKO.fail=true;return}
+   gl.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;const m=o.material;if(m){m.envMapIntensity=.6;if(m.map){m.map.encoding=THREE.sRGBEncoding;m.map.anisotropy=v3Aniso(8)}m.side=THREE.FrontSide;m.userData.keep=true}}});
+   KOKO.src=gl.scene},undefined,e=>{KOKO.loading=false;KOKO.fail=true;console.warn('koko',e&&e.message||e)})}
+ function kokoWanted(g){return!!(g&&g.m&&!g.snipe&&!g.mini&&g.m.koko)}
+@@ -6258,7 +6256,7 @@ function vilGear(h,S0,V){const T=THREE,C=VIL_LOOK[V.look],B=S0.B,root=S0.root;h.
+    (cane, war-fan, tank staff, gavel), so the proxy rifle is hidden. If a scan fails to load they fall back to the old look. */
+ const SCANV={};
+ function scanLoad(k){const S0=SCANV[k]||(SCANV[k]={src:null,loading:false,fail:false});if(S0.src||S0.loading||S0.fail||S.set.photo===false||!THREE.GLTFLoader||!THREE.SkeletonUtils){if(S.set.photo===false)S0.fail=true;return S0}S0.loading=true;
+- character380(`assets/m_${k}.json`,gl=>{S0.loading=false;let sk=null;gl.scene.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});if(!sk){S0.fail=true;return}
++ assetLoad44(`assets/m_${k}.json`,gl=>{S0.loading=false;let sk=null;gl.scene.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});if(!sk){S0.fail=true;return}
+   gl.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;const m=o.material;if(m){m.envMapIntensity=.6;m.roughness=.8;m.metalness=0;if(m.map){m.map.encoding=THREE.sRGBEncoding;m.map.anisotropy=v3Aniso(8)}m.side=THREE.DoubleSide;m.userData.keep=true}}});
+   S0.src=gl.scene},undefined,e=>{S0.loading=false;S0.fail=true;console.warn('scan',k,e&&e.message||e)});return S0}
+ function vilScanAttach(h,e,V){const S0=scanLoad(V.scan);if(!S0.src)return false;
+@@ -9031,7 +9029,7 @@ const DIAG43=(()=>{
+   if(!auto){slow=fast=0;return 0}slow=p95>budget*1.65?slow+1:0;fast=p95<budget*1.15?fast+1:0;
+   if(slow>=3){slow=fast=0;return -1}if(fast>=12){slow=fast=0;return 1}return 0;
+  }
+- return {tick,event,reset,snapshot:()=>({version:'38.0.0',atmosphere:typeof report170==='function'?report170():null,performance70:typeof perf70Stats==='function'?perf70Stats():null,frame:latest&&{...latest},events:events.map(e=>({...e})),loadMs:loads.slice(),scriptInitMs:Math.round(boot43),ai:typeof G!=='undefined'&&typeof ai63Stats==='function'?ai63Stats(G):null,audio:typeof A!=='undefined'&&typeof audio69Stats==='function'?audio69Stats(A):null,weapon:typeof G!=='undefined'&&typeof handling68Stats==='function'?handling68Stats(G):null,motion:typeof G!=='undefined'&&typeof motion67Stats==='function'?motion67Stats(G):null,story:typeof G!=='undefined'&&typeof story66Stats==='function'?story66Stats(G):null,physics:typeof G!=='undefined'&&typeof phys65Stats==='function'?phys65Stats(G):null})};
++ return {tick,event,reset,snapshot:()=>({version:'32.0.0',atmosphere:typeof report170==='function'?report170():null,performance70:typeof perf70Stats==='function'?perf70Stats():null,frame:latest&&{...latest},events:events.map(e=>({...e})),loadMs:loads.slice(),scriptInitMs:Math.round(boot43),ai:typeof G!=='undefined'&&typeof ai63Stats==='function'?ai63Stats(G):null,audio:typeof A!=='undefined'&&typeof audio69Stats==='function'?audio69Stats(A):null,weapon:typeof G!=='undefined'&&typeof handling68Stats==='function'?handling68Stats(G):null,motion:typeof G!=='undefined'&&typeof motion67Stats==='function'?motion67Stats(G):null,story:typeof G!=='undefined'&&typeof story66Stats==='function'?story66Stats(G):null,physics:typeof G!=='undefined'&&typeof phys65Stats==='function'?phys65Stats(G):null})};
+ })();
+ const boot43=performance.now();
+ let diagPanel43=null,diagDraw43=0;
+@@ -9039,7 +9037,7 @@ function diagToggle43(){if(!diagPanel43){const p=document.createElement('pre');p
+ function diagFrame43(now,iv,js){const active=mode==='play'&&!!G&&!G.mini&&!document.hidden,holding=!!(active&&gateEl&&!gateEl.hidden),auto=active&&G.v3&&gfxAuto()&&resMode()===0&&!window.__noAutoFx;const budget=1000/Math.min(60,REFRESH,gfxCap()||REFRESH);const action=DIAG43.tick(now,iv,js,holding,active,budget,auto);
+  // Existing controller owns recovery; tail latency only adds a conservative reduction.
+  if(action<0&&auto)DIAG43.event('quality-pressure'); // main frame controller is the sole resolution writer
+- if(diagPanel43&&!diagPanel43.hidden&&now-diagDraw43>=1000){diagDraw43=now;const s=DIAG43.snapshot(),m=V3.r&&V3.r.info.memory;diagPanel43.textContent=`ERABORN 38.0 | ${mode}\n${s.frame?`${s.frame.fps} FPS | p95 ${s.frame.p95Ms} ms\nHeap ${s.frame.heapMB??'n/a'} MB`:'Waiting for gameplay'}\nResolution ${Math.round((V3.drs||1)*100)}% | GPU objects ${m?m.geometries+'/'+m.textures:'n/a'}${s.atmosphere&&G?.v3?'\nHaze '+s.atmosphere.haze.toFixed(2)+' | Lamps '+s.atmosphere.light.toFixed(2)+' | EV gain '+s.atmosphere.adapt.toFixed(2):''}\nLoads ${s.loadMs.length} | Events ${s.events.length}${s.ai?'\nAI sight '+s.ai.used+'/'+s.ai.limit+' | peak '+s.ai.peak+' | deferred '+s.ai.deferred:''}${s.audio?'\nAudio '+s.audio.track+' | '+s.audio.scene+' | voices '+s.audio.voices+' | dropped '+s.audio.dropped:''}${s.weapon?'\nWeapon '+s.weapon.weapon+' | shots '+s.weapon.shots+' | reload '+s.weapon.progress+'%':''}${s.motion?'\nMotion '+s.motion.state+' | speed '+s.motion.speed+' | steps '+s.motion.steps:''}${s.physics?'\nCover '+s.physics.cover+' | broken '+s.physics.broken+' | fragments '+s.physics.fragments+'/'+s.physics.peak:''}`}
++ if(diagPanel43&&!diagPanel43.hidden&&now-diagDraw43>=1000){diagDraw43=now;const s=DIAG43.snapshot(),m=V3.r&&V3.r.info.memory;diagPanel43.textContent=`ERABORN 32.0 | ${mode}\n${s.frame?`${s.frame.fps} FPS | p95 ${s.frame.p95Ms} ms\nHeap ${s.frame.heapMB??'n/a'} MB`:'Waiting for gameplay'}\nResolution ${Math.round((V3.drs||1)*100)}% | GPU objects ${m?m.geometries+'/'+m.textures:'n/a'}${s.atmosphere&&G?.v3?'\nHaze '+s.atmosphere.haze.toFixed(2)+' | Lamps '+s.atmosphere.light.toFixed(2)+' | EV gain '+s.atmosphere.adapt.toFixed(2):''}\nLoads ${s.loadMs.length} | Events ${s.events.length}${s.ai?'\nAI sight '+s.ai.used+'/'+s.ai.limit+' | peak '+s.ai.peak+' | deferred '+s.ai.deferred:''}${s.audio?'\nAudio '+s.audio.track+' | '+s.audio.scene+' | voices '+s.audio.voices+' | dropped '+s.audio.dropped:''}${s.weapon?'\nWeapon '+s.weapon.weapon+' | shots '+s.weapon.shots+' | reload '+s.weapon.progress+'%':''}${s.motion?'\nMotion '+s.motion.state+' | speed '+s.motion.speed+' | steps '+s.motion.steps:''}${s.physics?'\nCover '+s.physics.cover+' | broken '+s.physics.broken+' | fragments '+s.physics.fragments+'/'+s.physics.peak:''}`}
+ }
+ window.addEventListener('keydown',e=>{if(e.code==='F8'&&!e.repeat){e.preventDefault();diagToggle43()}});
+ document.addEventListener('visibilitychange',()=>{DIAG43.reset();DIAG43.event(document.hidden?'background':'foreground')});
+@@ -9706,7 +9704,7 @@ function tfBuild(g){const T3=THREE,s=g.tf.s,K={anc:new T3.Group(),fut:new T3.Gro
+  const corn=[],clad=[],cyan=[],gold=[];
+  for(const d of s.common){const ry=-Math.atan2(d.s,d.c),L2=Math.max(d.hw,d.hd)*2;box(K.com,stoneM(L2,118),d.hw*2,118,d.hd*2,d.x,0,d.y,ry);corn.push([d.hw*2+8,10,d.hd*2+10,d.x,118,d.y,ry]);
+   clad.push([d.hw*2+2,22,d.hd*2+4,d.x,52,d.y,ry]);cyan.push([d.hw*2+3,2.2,d.hd*2+6,d.x,74,d.y,ry]);gold.push([d.hw*2+3,1.6,d.hd*2+6,d.x,128,d.y,ry])}
+- for(const sx of[-1,1]){box(K.com,stoneM(52,190),40,190,52,ax+sx*(gw/2+14),0,gy);for(const [y,w,h] of [[0,52,9],[9,46,7],[172,45,5],[180,48,10],[190,52,12]])corn.push([w,h,w+8,ax+sx*(gw/2+14),y,gy,0])}
++ for(const sx of[-1,1]){box(K.com,stoneM(52,190),40,190,52,ax+sx*(gw/2+14),0,gy);corn.push([52,12,60,ax+sx*(gw/2+14),190,gy,0])}
+  inst(K.com,stoneM(400,40),corn,true);
+  /* 80 CE: barred iron gate, bronze lock plate, burgundy banners on the piers */
+  const bars=[];for(let i=0;i<=10;i++)bars.push([6,170,6,ax-gw/2+6+i*(gw-12)/10,0,gy,0]);for(const y of[30,90,150])bars.push([gw,7,8,ax,y,gy,0]);inst(K.anc,iron,bars,true);
+@@ -9777,7 +9775,7 @@ function v3TfFrame(g,get,DT,t){const T=g.tf;if(!T)return;
+  tfWatch(g,t)}
+ function tfWatch(g,t){const h=V3.hero,S0=h&&h.userData.sold;if(!S0||!S0.armL||!S0.armL.ha)return;const T=g.tf;let w=S0.tfWatch;
+  if(!w){const T3=THREE;w=new T3.Group();const case_=new T3.Mesh(new T3.CylinderGeometry(2.6,2.6,1.4,24),v3S('#9a7a3a',{rough:.35,metal:.9}));case_.rotation.z=Math.PI/2;w.add(case_);
+-  const face=new T3.Mesh(new T3.CircleGeometry(2.2,24),new T3.MeshBasicMaterial({map:tfTex('XII'),color:0x7ff6ff,toneMapped:false,transparent:true}));face.rotation.y=Math.PI/2;face.position.x=.75;w.add(face);const bezel=new T3.Mesh(new T3.TorusGeometry(2.33,.16,6,28),case_.material);bezel.rotation.y=Math.PI/2;bezel.position.x=.74;w.add(bezel);
++  const face=new T3.Mesh(new T3.CircleGeometry(2.2,24),new T3.MeshBasicMaterial({map:tfTex('XII'),color:0x7ff6ff,toneMapped:false,transparent:true}));face.rotation.y=Math.PI/2;face.position.x=.75;w.add(face);
+   const strap=new T3.Mesh(new T3.TorusGeometry(2.3,.7,6,18),v3S('#2a221c',{rough:.8}));strap.rotation.y=Math.PI/2;w.add(strap);w.userData.face=face;
+   S0.armL.ha.add(w);w.scale.setScalar(1/(S0.armL.ha.getWorldScale(new T3.Vector3()).x||1));S0.tfWatch=w}
+  w.visible=!!T;if(!T)return;const k=T.t>=0?1:(T.energy>=tfCost(g)?.45:.15);w.userData.face.material.color.setRGB(.5+.5*k,.85+.15*k,1);w.userData.face.rotation.x=T.t>=0?t*12:0}
+@@ -9818,7 +9816,7 @@ function nativeSuspend41(){if(typeof A!=='undefined'&&A.suspend69)A.suspend69('n
+ /* 4.7: optional onboarding and user-controlled beta report. */
+ function betaReport47(category,comment,includeMetrics){
+  const allowed=['Gameplay','Performance','Controls','Visuals','Other'];
+- const report={version:'38.0.0',category:allowed.includes(category)?category:'Other',comment:String(comment||'').slice(0,2000)};
++ const report={version:'32.0.0',category:allowed.includes(category)?category:'Other',comment:String(comment||'').slice(0,2000)};
+  if(includeMetrics){const s=window.ERABORN_DIAGNOSTICS?.snapshot();if(s)report.metrics={frame:s.frame,loadMs:s.loadMs,events:s.events,performance:s.performance70,display:typeof display90==="function"?display90():undefined};const assets=window.ERABORN_ASSETS?.snapshot();if(assets)report.assets=assets;}
+  return JSON.stringify(report,null,2);
+ }
+@@ -11270,7 +11268,7 @@ function archive70Model(T){
+  for(let j=-10;j<=10;j++)box(2,0xa68658,j,1.33,6.59,.59,.12,.08);
+  box(1,gold,0,6.4,6.7,7,3,.5,.22);
+  box(1,0x231912,0,6.4,7,5.9,2.1,.2);
+- for(const side of [-1,1]){box(1,gold,0,6.4+side*.78,7.16,2.25,.19,.2);box(1,gold,0,6.4,7.16,.21,2.36,.2,0,side*.85)}
++ for(let j=-2;j<=2;j++)box(1,gold,j,6.4,7.16,.49,j===0?1.55:.8,.2);
+  box(2,0xb2905f,7,15,0,18,13,.35,0,-.22);
+  box(2,0xf9e9c5,6,16,.55,16,13,.25,0,-.13);
+  box(2,0xe4c78c,-6,15,1,19,12,.25,0,.16);
+@@ -13768,24 +13766,6 @@ function carry270(g,s,m,dt){
+  s.cover270+=(cover-s.cover270)*(1-Math.exp(-dt*rate))
+ }
+ if(window.__QA)window.__FOOT270={ground270,carry270};
+-// The native game keeps its existing humanoid rig and IK sockets.
+-function character380(url,ok,progress,fail){
+- const enabled=S.set.photo!==false&&!S.set.batt&&gfxLevel()>0;
+- if(!enabled||!/^assets\/m_(hero|koko|merc_beret|merc_helm)\.json$/.test(url))return assetLoad44(url,ok,progress,fail);
+- return assetLoad44(url.replace('assets/','assets/era38/'),ok,progress,()=>assetLoad44(url,ok,progress,fail))
+-}
+-function open380(){
+- const panel=document.getElementById('museum380');
+- if(panel.open)return;
+- const iframe=document.createElement('iframe');
+- iframe.title='ERABORN • Archive';iframe.src='assets/era38/index.html';
+- iframe.style.cssText='width:100%;height:100%;border:none;display:block';
+- panel.appendChild(iframe);
+- panel.onclose=()=>{iframe.remove();document.getElementById('open380').focus()};
+- panel.showModal()
+-}
+-document.getElementById('open380').addEventListener('click',open380);
+-document.querySelector('#museum380 button').addEventListener('click',()=>document.getElementById('museum380').close());
+ /* All modules must share this private engine scope. */
+ goTitle();requestAnimationFrame(frame);
+ })();
+diff --git a/package.json b/package.json
+index 37162f9..30aaead 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "eraborn-wild-origins",
+-  "version": "38.0.0",
++  "version": "32.0.0",
+   "private": true,
+   "engines": {
+     "node": ">=22"
+diff --git a/src/game.js b/src/game.js
+index 20e530d..ceb3e2d 100644
+--- a/src/game.js
++++ b/src/game.js
+@@ -10,7 +10,7 @@
+   "script-src "+self+" https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/ https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/",
+   "style-src "+self+" 'unsafe-inline' https:","font-src "+self+" https: data:",
+   "img-src "+self+" https: data: blob:","connect-src "+self+" https: data: blob:","media-src "+self+" https: data: blob:",
+-  "worker-src 'none'","object-src 'none'","frame-src 'self'","base-uri 'none'","form-action 'none'","manifest-src 'none'"].join('; ');
++  "worker-src 'none'","object-src 'none'","frame-src 'none'","base-uri 'none'","form-action 'none'","manifest-src 'none'"].join('; ');
+  const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';m.content=policy;document.head.appendChild(m);
+  addEventListener('securitypolicyviolation',e=>{console.warn('CSP blocked',e.violatedDirective,e.blockedURI)})}catch(e){}})();
+ /* app icon (user artwork) for browser tabs and phone home screens; added to <head> like the CSP above */
+@@ -111,7 +111,6 @@
+ /* @include sections/76-combat250.js */
+ /* @include sections/77-direction260.js */
+ /* @include sections/78-footwork270.js */
+-/* @include sections/80-gallery380.js */
+ /* All modules must share this private engine scope. */
+ goTitle();requestAnimationFrame(frame);
+ })();
+diff --git a/src/index.template.html b/src/index.template.html
+index 6f105c9..dbcf877 100644
+--- a/src/index.template.html
++++ b/src/index.template.html
+@@ -68,7 +68,6 @@
+       <button class="btn ghost" id="diffBtn">Difficulty</button>       <button class="btn ghost" id="howBtn">Controls</button>
+     </div>
+     <button class="btn ghost" id="betaOpen47">Quick start / Beta feedback</button>
+-    <button class="btn ghost" id="open380" style="position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:15;padding:9px 14px;font-size:12px">Film archive</button>
+     <div class="title-foot" id="saveNote"></div>
+   </section>
+ 
+@@ -80,9 +79,8 @@
+   <section id="debrief" class="screen modal" hidden></section>
+ </div>
+ 
+-<dialog id="museum380" style="width:96vw;height:90dvh;max-width:1200px;padding:0;border:1px solid #796746;background:#09131c;border-radius:16px;margin:auto"><button aria-label="Close archive" style="position:absolute;right:12px;top:10px;z-index:2;width:40px;height:40px;background:#21303e;color:white;border-radius:22px;border:0;font-size:26px">×</button></dialog>
+ <dialog id="beta47" aria-labelledby="betaHeading47" style="color:#eaf5fa;background:#14232e;border:1px solid #64899c;border-radius:12px;width:min(90vw,520px);max-height:85dvh;overflow:auto;padding:18px">
+-<h2 id="betaHeading47">Welcome to ERABORN · 38 preview</h2><p>New player? Choose Recruit difficulty, review Controls, then Start story. Follow mission objectives and use cover. Your progress is saved locally.</p>
++<h2 id="betaHeading47">Welcome to ERABORN · Beta 4.7</h2><p>New player? Choose Recruit difficulty, review Controls, then Start story. Follow mission objectives and use cover. Your progress is saved locally.</p>
+ <button class="btn" id="betaControls47">Review controls</button><hr><h3>Beta feedback</h3><p>Describe the issue and steps to reproduce it. Do not include personal information. Nothing is sent automatically; copy the generated report and share it with your beta coordinator.</p>
+ <label for="betaCategory47">Category</label><select id="betaCategory47"><option>Gameplay</option><option>Performance</option><option>Controls</option><option>Visuals</option><option>Other</option></select><br>
+ <label for="betaComment47">Feedback</label><textarea id="betaComment47" maxlength="2000" rows="3" style="width:100%;box-sizing:border-box"></textarea><br>
+diff --git a/src/sections/30-3d-view-first-person-third-person.js b/src/sections/30-3d-view-first-person-third-person.js
+index 3d0c3e0..220a099 100644
+--- a/src/sections/30-3d-view-first-person-third-person.js
++++ b/src/sections/30-3d-view-first-person-third-person.js
+@@ -957,7 +957,7 @@ function hskinOf(){return HSKINS.find(s=>s.id===S.heroSkin&&(!s.need||s.need()))
+ function hskinsNew(){const seen=S.hskinSeen||(S.hskinSeen=[]);const out=[];for(const s of HSKINS)if(s.need&&s.need()&&!seen.includes(s.id)){seen.push(s.id);out.push(s)}return out}
+ function heroLoad(){const f=hskinOf().f;if(HERO.f!==f&&!HERO.loading){HERO.f=f;HERO.src=null;HERO.fail=false}
+  if(HERO.src||HERO.loading||HERO.fail||S.set.photo===false||!THREE.GLTFLoader||!THREE.SkeletonUtils)return;HERO.loading=true;
+- character380('assets/'+f+'.json',gl=>{HERO.loading=false;if(hskinOf().f!==f){HERO.f=null;HERO.src=null;heroLoad();return}let sk=null;gl.scene.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});if(!sk){HERO.fail=true;return}
++ assetLoad44('assets/'+f+'.json',gl=>{HERO.loading=false;if(hskinOf().f!==f){HERO.f=null;HERO.src=null;heroLoad();return}let sk=null;gl.scene.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});if(!sk){HERO.fail=true;return}
+   gl.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;const m=o.material;if(m){m.envMapIntensity=.55;if(m.map){m.map.encoding=THREE.sRGBEncoding;m.map.anisotropy=v3Aniso(8)}m.side=THREE.FrontSide;m.userData.keep=true}}});
+   HERO.src=gl.scene;V3.heroDirty=1},undefined,e=>{HERO.loading=false;HERO.fail=true;console.warn('hero',e&&e.message||e)})}
+ /* third-person weapons scanned from the first-person art: one model per weapon, normalised to length 1 along +x (muzzle), top at y=0 */
+@@ -980,7 +980,7 @@ function heroAttach(){const h=V3.hero;if(!h||!HERO.src||h.userData.sold||HERO.fa
+ /* v44: Koko the Fox — the villain, scanned (Tripo H3.1) + auto-rigged to the hero skeleton; watches every boss fight from a hover platform */
+ const KOKO={src:null,loading:false,fail:false};
+ function kokoLoad(){if(KOKO.src||KOKO.loading||KOKO.fail||S.set.photo===false||!THREE.GLTFLoader||!THREE.SkeletonUtils)return;KOKO.loading=true;
+- character380('assets/m_koko.json',gl=>{KOKO.loading=false;let sk=null;gl.scene.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});if(!sk){KOKO.fail=true;return}
++ assetLoad44('assets/m_koko.json',gl=>{KOKO.loading=false;let sk=null;gl.scene.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});if(!sk){KOKO.fail=true;return}
+   gl.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;const m=o.material;if(m){m.envMapIntensity=.6;if(m.map){m.map.encoding=THREE.sRGBEncoding;m.map.anisotropy=v3Aniso(8)}m.side=THREE.FrontSide;m.userData.keep=true}}});
+   KOKO.src=gl.scene},undefined,e=>{KOKO.loading=false;KOKO.fail=true;console.warn('koko',e&&e.message||e)})}
+ function kokoWanted(g){return!!(g&&g.m&&!g.snipe&&!g.mini&&g.m.koko)}
+@@ -1324,7 +1324,7 @@ function vilGear(h,S0,V){const T=THREE,C=VIL_LOOK[V.look],B=S0.B,root=S0.root;h.
+    (cane, war-fan, tank staff, gavel), so the proxy rifle is hidden. If a scan fails to load they fall back to the old look. */
+ const SCANV={};
+ function scanLoad(k){const S0=SCANV[k]||(SCANV[k]={src:null,loading:false,fail:false});if(S0.src||S0.loading||S0.fail||S.set.photo===false||!THREE.GLTFLoader||!THREE.SkeletonUtils){if(S.set.photo===false)S0.fail=true;return S0}S0.loading=true;
+- character380(`assets/m_${k}.json`,gl=>{S0.loading=false;let sk=null;gl.scene.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});if(!sk){S0.fail=true;return}
++ assetLoad44(`assets/m_${k}.json`,gl=>{S0.loading=false;let sk=null;gl.scene.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});if(!sk){S0.fail=true;return}
+   gl.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;const m=o.material;if(m){m.envMapIntensity=.6;m.roughness=.8;m.metalness=0;if(m.map){m.map.encoding=THREE.sRGBEncoding;m.map.anisotropy=v3Aniso(8)}m.side=THREE.DoubleSide;m.userData.keep=true}}});
+   S0.src=gl.scene},undefined,e=>{S0.loading=false;S0.fail=true;console.warn('scan',k,e&&e.message||e)});return S0}
+ function vilScanAttach(h,e,V){const S0=scanLoad(V.scan);if(!S0.src)return false;
+diff --git a/src/sections/44-v80-time-fracture-system.js b/src/sections/44-v80-time-fracture-system.js
+index 1347cb2..0fe64be 100644
+--- a/src/sections/44-v80-time-fracture-system.js
++++ b/src/sections/44-v80-time-fracture-system.js
+@@ -135,7 +135,7 @@ function tfBuild(g){const T3=THREE,s=g.tf.s,K={anc:new T3.Group(),fut:new T3.Gro
+  const corn=[],clad=[],cyan=[],gold=[];
+  for(const d of s.common){const ry=-Math.atan2(d.s,d.c),L2=Math.max(d.hw,d.hd)*2;box(K.com,stoneM(L2,118),d.hw*2,118,d.hd*2,d.x,0,d.y,ry);corn.push([d.hw*2+8,10,d.hd*2+10,d.x,118,d.y,ry]);
+   clad.push([d.hw*2+2,22,d.hd*2+4,d.x,52,d.y,ry]);cyan.push([d.hw*2+3,2.2,d.hd*2+6,d.x,74,d.y,ry]);gold.push([d.hw*2+3,1.6,d.hd*2+6,d.x,128,d.y,ry])}
+- for(const sx of[-1,1]){box(K.com,stoneM(52,190),40,190,52,ax+sx*(gw/2+14),0,gy);for(const [y,w,h] of [[0,52,9],[9,46,7],[172,45,5],[180,48,10],[190,52,12]])corn.push([w,h,w+8,ax+sx*(gw/2+14),y,gy,0])}
++ for(const sx of[-1,1]){box(K.com,stoneM(52,190),40,190,52,ax+sx*(gw/2+14),0,gy);corn.push([52,12,60,ax+sx*(gw/2+14),190,gy,0])}
+  inst(K.com,stoneM(400,40),corn,true);
+  /* 80 CE: barred iron gate, bronze lock plate, burgundy banners on the piers */
+  const bars=[];for(let i=0;i<=10;i++)bars.push([6,170,6,ax-gw/2+6+i*(gw-12)/10,0,gy,0]);for(const y of[30,90,150])bars.push([gw,7,8,ax,y,gy,0]);inst(K.anc,iron,bars,true);
+@@ -206,7 +206,7 @@ function v3TfFrame(g,get,DT,t){const T=g.tf;if(!T)return;
+  tfWatch(g,t)}
+ function tfWatch(g,t){const h=V3.hero,S0=h&&h.userData.sold;if(!S0||!S0.armL||!S0.armL.ha)return;const T=g.tf;let w=S0.tfWatch;
+  if(!w){const T3=THREE;w=new T3.Group();const case_=new T3.Mesh(new T3.CylinderGeometry(2.6,2.6,1.4,24),v3S('#9a7a3a',{rough:.35,metal:.9}));case_.rotation.z=Math.PI/2;w.add(case_);
+-  const face=new T3.Mesh(new T3.CircleGeometry(2.2,24),new T3.MeshBasicMaterial({map:tfTex('XII'),color:0x7ff6ff,toneMapped:false,transparent:true}));face.rotation.y=Math.PI/2;face.position.x=.75;w.add(face);const bezel=new T3.Mesh(new T3.TorusGeometry(2.33,.16,6,28),case_.material);bezel.rotation.y=Math.PI/2;bezel.position.x=.74;w.add(bezel);
++  const face=new T3.Mesh(new T3.CircleGeometry(2.2,24),new T3.MeshBasicMaterial({map:tfTex('XII'),color:0x7ff6ff,toneMapped:false,transparent:true}));face.rotation.y=Math.PI/2;face.position.x=.75;w.add(face);
+   const strap=new T3.Mesh(new T3.TorusGeometry(2.3,.7,6,18),v3S('#2a221c',{rough:.8}));strap.rotation.y=Math.PI/2;w.add(strap);w.userData.face=face;
+   S0.armL.ha.add(w);w.scale.setScalar(1/(S0.armL.ha.getWorldScale(new T3.Vector3()).x||1));S0.tfWatch=w}
+  w.visible=!!T;if(!T)return;const k=T.t>=0?1:(T.energy>=tfCost(g)?.45:.15);w.userData.face.material.color.setRGB(.5+.5*k,.85+.15*k,1);w.userData.face.rotation.x=T.t>=0?t*12:0}
+diff --git a/src/sections/46-diagnostics.js b/src/sections/46-diagnostics.js
+index bba7d5f..d284801 100644
+--- a/src/sections/46-diagnostics.js
++++ b/src/sections/46-diagnostics.js
+@@ -16,7 +16,7 @@ const DIAG43=(()=>{
+   if(!auto){slow=fast=0;return 0}slow=p95>budget*1.65?slow+1:0;fast=p95<budget*1.15?fast+1:0;
+   if(slow>=3){slow=fast=0;return -1}if(fast>=12){slow=fast=0;return 1}return 0;
+  }
+- return {tick,event,reset,snapshot:()=>({version:'38.0.0',atmosphere:typeof report170==='function'?report170():null,performance70:typeof perf70Stats==='function'?perf70Stats():null,frame:latest&&{...latest},events:events.map(e=>({...e})),loadMs:loads.slice(),scriptInitMs:Math.round(boot43),ai:typeof G!=='undefined'&&typeof ai63Stats==='function'?ai63Stats(G):null,audio:typeof A!=='undefined'&&typeof audio69Stats==='function'?audio69Stats(A):null,weapon:typeof G!=='undefined'&&typeof handling68Stats==='function'?handling68Stats(G):null,motion:typeof G!=='undefined'&&typeof motion67Stats==='function'?motion67Stats(G):null,story:typeof G!=='undefined'&&typeof story66Stats==='function'?story66Stats(G):null,physics:typeof G!=='undefined'&&typeof phys65Stats==='function'?phys65Stats(G):null})};
++ return {tick,event,reset,snapshot:()=>({version:'32.0.0',atmosphere:typeof report170==='function'?report170():null,performance70:typeof perf70Stats==='function'?perf70Stats():null,frame:latest&&{...latest},events:events.map(e=>({...e})),loadMs:loads.slice(),scriptInitMs:Math.round(boot43),ai:typeof G!=='undefined'&&typeof ai63Stats==='function'?ai63Stats(G):null,audio:typeof A!=='undefined'&&typeof audio69Stats==='function'?audio69Stats(A):null,weapon:typeof G!=='undefined'&&typeof handling68Stats==='function'?handling68Stats(G):null,motion:typeof G!=='undefined'&&typeof motion67Stats==='function'?motion67Stats(G):null,story:typeof G!=='undefined'&&typeof story66Stats==='function'?story66Stats(G):null,physics:typeof G!=='undefined'&&typeof phys65Stats==='function'?phys65Stats(G):null})};
+ })();
+ const boot43=performance.now();
+ let diagPanel43=null,diagDraw43=0;
+@@ -24,7 +24,7 @@ function diagToggle43(){if(!diagPanel43){const p=document.createElement('pre');p
+ function diagFrame43(now,iv,js){const active=mode==='play'&&!!G&&!G.mini&&!document.hidden,holding=!!(active&&gateEl&&!gateEl.hidden),auto=active&&G.v3&&gfxAuto()&&resMode()===0&&!window.__noAutoFx;const budget=1000/Math.min(60,REFRESH,gfxCap()||REFRESH);const action=DIAG43.tick(now,iv,js,holding,active,budget,auto);
+  // Existing controller owns recovery; tail latency only adds a conservative reduction.
+  if(action<0&&auto)DIAG43.event('quality-pressure'); // main frame controller is the sole resolution writer
+- if(diagPanel43&&!diagPanel43.hidden&&now-diagDraw43>=1000){diagDraw43=now;const s=DIAG43.snapshot(),m=V3.r&&V3.r.info.memory;diagPanel43.textContent=`ERABORN 38.0 | ${mode}\n${s.frame?`${s.frame.fps} FPS | p95 ${s.frame.p95Ms} ms\nHeap ${s.frame.heapMB??'n/a'} MB`:'Waiting for gameplay'}\nResolution ${Math.round((V3.drs||1)*100)}% | GPU objects ${m?m.geometries+'/'+m.textures:'n/a'}${s.atmosphere&&G?.v3?'\nHaze '+s.atmosphere.haze.toFixed(2)+' | Lamps '+s.atmosphere.light.toFixed(2)+' | EV gain '+s.atmosphere.adapt.toFixed(2):''}\nLoads ${s.loadMs.length} | Events ${s.events.length}${s.ai?'\nAI sight '+s.ai.used+'/'+s.ai.limit+' | peak '+s.ai.peak+' | deferred '+s.ai.deferred:''}${s.audio?'\nAudio '+s.audio.track+' | '+s.audio.scene+' | voices '+s.audio.voices+' | dropped '+s.audio.dropped:''}${s.weapon?'\nWeapon '+s.weapon.weapon+' | shots '+s.weapon.shots+' | reload '+s.weapon.progress+'%':''}${s.motion?'\nMotion '+s.motion.state+' | speed '+s.motion.speed+' | steps '+s.motion.steps:''}${s.physics?'\nCover '+s.physics.cover+' | broken '+s.physics.broken+' | fragments '+s.physics.fragments+'/'+s.physics.peak:''}`}
++ if(diagPanel43&&!diagPanel43.hidden&&now-diagDraw43>=1000){diagDraw43=now;const s=DIAG43.snapshot(),m=V3.r&&V3.r.info.memory;diagPanel43.textContent=`ERABORN 32.0 | ${mode}\n${s.frame?`${s.frame.fps} FPS | p95 ${s.frame.p95Ms} ms\nHeap ${s.frame.heapMB??'n/a'} MB`:'Waiting for gameplay'}\nResolution ${Math.round((V3.drs||1)*100)}% | GPU objects ${m?m.geometries+'/'+m.textures:'n/a'}${s.atmosphere&&G?.v3?'\nHaze '+s.atmosphere.haze.toFixed(2)+' | Lamps '+s.atmosphere.light.toFixed(2)+' | EV gain '+s.atmosphere.adapt.toFixed(2):''}\nLoads ${s.loadMs.length} | Events ${s.events.length}${s.ai?'\nAI sight '+s.ai.used+'/'+s.ai.limit+' | peak '+s.ai.peak+' | deferred '+s.ai.deferred:''}${s.audio?'\nAudio '+s.audio.track+' | '+s.audio.scene+' | voices '+s.audio.voices+' | dropped '+s.audio.dropped:''}${s.weapon?'\nWeapon '+s.weapon.weapon+' | shots '+s.weapon.shots+' | reload '+s.weapon.progress+'%':''}${s.motion?'\nMotion '+s.motion.state+' | speed '+s.motion.speed+' | steps '+s.motion.steps:''}${s.physics?'\nCover '+s.physics.cover+' | broken '+s.physics.broken+' | fragments '+s.physics.fragments+'/'+s.physics.peak:''}`}
+ }
+ window.addEventListener('keydown',e=>{if(e.code==='F8'&&!e.repeat){e.preventDefault();diagToggle43()}});
+ document.addEventListener('visibilitychange',()=>{DIAG43.reset();DIAG43.event(document.hidden?'background':'foreground')});
+diff --git a/src/sections/48-beta.js b/src/sections/48-beta.js
+index e952130..2cdc652 100644
+--- a/src/sections/48-beta.js
++++ b/src/sections/48-beta.js
+@@ -1,7 +1,7 @@
+ /* 4.7: optional onboarding and user-controlled beta report. */
+ function betaReport47(category,comment,includeMetrics){
+  const allowed=['Gameplay','Performance','Controls','Visuals','Other'];
+- const report={version:'38.0.0',category:allowed.includes(category)?category:'Other',comment:String(comment||'').slice(0,2000)};
++ const report={version:'32.0.0',category:allowed.includes(category)?category:'Other',comment:String(comment||'').slice(0,2000)};
+  if(includeMetrics){const s=window.ERABORN_DIAGNOSTICS?.snapshot();if(s)report.metrics={frame:s.frame,loadMs:s.loadMs,events:s.events,performance:s.performance70,display:typeof display90==="function"?display90():undefined};const assets=window.ERABORN_ASSETS?.snapshot();if(assets)report.assets=assets;}
+  return JSON.stringify(report,null,2);
+ }
+diff --git a/src/sections/64-archive70.js b/src/sections/64-archive70.js
+index da76c8f..f6a0305 100644
+--- a/src/sections/64-archive70.js
++++ b/src/sections/64-archive70.js
+@@ -40,7 +40,7 @@ function archive70Model(T){
+  for(let j=-10;j<=10;j++)box(2,0xa68658,j,1.33,6.59,.59,.12,.08);
+  box(1,gold,0,6.4,6.7,7,3,.5,.22);
+  box(1,0x231912,0,6.4,7,5.9,2.1,.2);
+- for(const side of [-1,1]){box(1,gold,0,6.4+side*.78,7.16,2.25,.19,.2);box(1,gold,0,6.4,7.16,.21,2.36,.2,0,side*.85)}
++ for(let j=-2;j<=2;j++)box(1,gold,j,6.4,7.16,.49,j===0?1.55:.8,.2);
+  box(2,0xb2905f,7,15,0,18,13,.35,0,-.22);
+  box(2,0xf9e9c5,6,16,.55,16,13,.25,0,-.13);
+  box(2,0xe4c78c,-6,15,1,19,12,.25,0,.16);
+diff --git a/src/sections/80-gallery380.js b/src/sections/80-gallery380.js
+deleted file mode 100644
+index 7e71874..0000000
+--- a/src/sections/80-gallery380.js
++++ /dev/null
+@@ -1,18 +0,0 @@
+-// The native game keeps its existing humanoid rig and IK sockets.
+-function character380(url,ok,progress,fail){
+- const enabled=S.set.photo!==false&&!S.set.batt&&gfxLevel()>0;
+- if(!enabled||!/^assets\/m_(hero|koko|merc_beret|merc_helm)\.json$/.test(url))return assetLoad44(url,ok,progress,fail);
+- return assetLoad44(url.replace('assets/','assets/era38/'),ok,progress,()=>assetLoad44(url,ok,progress,fail))
+-}
+-function open380(){
+- const panel=document.getElementById('museum380');
+- if(panel.open)return;
+- const iframe=document.createElement('iframe');
+- iframe.title='ERABORN • Archive';iframe.src='assets/era38/index.html';
+- iframe.style.cssText='width:100%;height:100%;border:none;display:block';
+- panel.appendChild(iframe);
+- panel.onclose=()=>{iframe.remove();document.getElementById('open380').focus()};
+- panel.showModal()
+-}
+-document.getElementById('open380').addEventListener('click',open380);
+-document.querySelector('#museum380 button').addEventListener('click',()=>document.getElementById('museum380').close());
+diff --git a/tools/browser38.py b/tools/browser38.py
+deleted file mode 100644
+index a58a6f9..0000000
+--- a/tools/browser38.py
++++ /dev/null
+@@ -1,23 +0,0 @@
+-from playwright.sync_api import sync_playwright
+-from pathlib import Path
+-with sync_playwright() as w:
+- b=w.chromium.launch(executable_path=__import__('shutil').which('chromium'),args=['--no-sandbox','--enable-unsafe-swiftshader','--disable-dev-shm-usage'])
+- p=b.new_page(viewport=dict(width=940,height=560))
+- p.on('pageerror',lambda e: print('ERROR',e,flush=True))
+- p.goto('http://localhost:8399/',wait_until='domcontentloaded');p.wait_for_timeout(1500)
+- p.screenshot(path='/tmp/title38.jpg')
+- p.locator('#open380').click(timeout=5000)
+- f=p.frame_locator('iframe');s=f.locator('select')
+- s.wait_for(timeout=6000)
+- for n in s.locator('option').evaluate_all('os=>os.map(o=>o.value)'):
+-  s.select_option(n)
+-  if n.endswith('mp4'):
+-   f.locator('video').evaluate('v=>new Promise((ok,bad)=>{if(v.readyState>=2)return ok();v.onloadeddata=ok;v.onerror=bad;setTimeout(bad,9000)})')
+-  else:
+-   f.locator('#play:enabled').wait_for(timeout=12000)
+-   assert f.locator('#play').is_enabled()
+-  print('PASS',n,flush=True)
+-  if n in ('hero.glb','walk.glb','counter.glb','rome.mp4','heroSkin.glb','bag.glb','gate.glb'):p.screenshot(path='/tmp/'+n+'.jpg')
+- p.locator('#museum380 button').click();assert not p.locator('iframe').count()
+- print('PASS close')
+- b.close()
+diff --git a/tools/export38.py b/tools/export38.py
+deleted file mode 100644
+index 92234c6..0000000
+--- a/tools/export38.py
++++ /dev/null
+@@ -1,19 +0,0 @@
+-"""Pack original game rigs and UV maps into self-contained GLB references."""
+-import json,base64,struct,pathlib
+-P=pathlib.Path
+-def chunk(k,b):
+- b+= (b' ' if k==b'JSON' else b'\0')*(-len(b)%4)
+- return struct.pack('<I4s',len(b),k)+b
+-for name in ('m_hero','m_koko','m_merc_beret','m_merc_helm'):
+- d=json.loads(P('assets',name+'.json').read_text())
+- assert len(d['buffers'])==1
+- b=base64.b64decode(d['buffers'][0].pop('uri').split(',')[1])
+- for im in d['images']:
+-  data=P('assets',im.pop('uri')).read_bytes()
+-  b+=b'\0'*(-len(b)%4)
+-  im['bufferView']=len(d['bufferViews'])
+-  d['bufferViews'].append(dict(buffer=0,byteOffset=len(b),byteLength=len(data)))
+-  b+=data
+- d['buffers'][0]['byteLength']=len(b)
+- body=chunk(b'JSON',json.dumps(d).encode())+chunk(b'BIN\0',b)
+- P('production',name+'.glb').write_bytes(struct.pack('<4sII',b'glTF',2,len(body)+12)+body)
+diff --git a/tools/inspect38.py b/tools/inspect38.py
+deleted file mode 100644
+index 68121bf..0000000
+--- a/tools/inspect38.py
++++ /dev/null
+@@ -1,23 +0,0 @@
+-import struct,json,sys
+-from pathlib import Path
+-import numpy as np
+-def parse(f):
+- raw=Path(f).read_bytes()
+- assert raw[:4]==b'glTF' and len(raw)==struct.unpack_from('<I',raw,8)[0]
+- end=20+struct.unpack_from('<I',raw,12)[0]
+- return json.loads(raw[20:end]),raw[end+8:]
+-def attr(j,b,i):
+- a=j['accessors'][i];v=j['bufferViews'][a['bufferView']]
+- return np.frombuffer(b,dtype={5126:'<f4',5123:'<u2',5125:'<u4'}[a['componentType']],count=a['count']*dict(VEC3=3,VEC2=2,SCALAR=1)[a['type']],offset=v.get('byteOffset',0)+a.get('byteOffset',0)).reshape(a['count'],-1)
+-def uv(f):
+- j,b=parse(f);p=j['meshes'][0]['primitives'][0];a=p['attributes']
+- pos=attr(j,b,a['POSITION']);u=attr(j,b,a['TEXCOORD_0']);pos=(pos-pos.min(0))/np.ptp(pos,axis=0)
+- return np.hstack([pos,u])
+-if __name__=='__main__':
+- for f in Path('production/results').glob('*.glb'):
+-  j,b=parse(f);print(f.stem,len(j.get('animations',[])),len(j.get('skins',[])),len(j.get('images',[])))
+-  if f.stem.endswith('Skin'):
+-   name=dict(hero='hero',koko='koko',helm='merc_helm',beret='merc_beret')[f.stem[:-4]]
+-   a,c=uv('production/m_'+name+'.glb'),uv(f)
+-   def pts(x):return set(map(tuple,np.round(x*1000).astype(int)))
+-   print('coverage',len(pts(a)&pts(c))/len(pts(a)))
+diff --git a/tools/props38.js b/tools/props38.js
+deleted file mode 100644
+index a58de55..0000000
+--- a/tools/props38.js
++++ /dev/null
+@@ -1,74 +0,0 @@
+-// Build locally when remote geometry is unavailable. One triangle batch per relic.
+-const fs=require('fs'),T=require('../assets/vendor/three/three.min.js'),dir='assets/era38/';
+-const gold=0xd59b51,dark=0x242435,blue=0x2cd9cd,stone=0xd8b784,red=0x954337;
+-let p=[],n=[],c=[];
+-function add(g,col,x=0,y=0,z=0,a=0){
+- if(g.index)g=g.toNonIndexed();g.rotateZ(a);g.translate(x,y,z);
+- const v=g.attributes;p.push(...v.position.array);n.push(...v.normal.array);
+- if(v.color)c.push(...v.color.array);else{const q=new T.Color(col).convertSRGBToLinear();for(let i=0;i<v.position.count;i++)c.push(q.r,q.g,q.b)}
+-}
+-const box=(col,x,y,z,w,h,d,a)=>add(new T.BoxGeometry(w,h,d),col,x,y,z,a),
+- ring=(col,x,y,z,r,t)=>add(new T.TorusGeometry(r,t,8,40),col,x,y,z),
+- disc=(col,x,y,z,r,d)=>add(new T.CylinderGeometry(r,r,d,36).rotateX(Math.PI/2),col,x,y,z);
+-function write(name){
+- const f=name+'.glb',data=Buffer.from(new Float32Array([...p,...n,...c]).buffer);
+- const q=new T.Box3().setFromArray(p),l=p.length*4;
+- const gl={asset:{version:'2.0',generator:'ERABORN local'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0}],meshes:[{primitives:[{attributes:{POSITION:0,NORMAL:1,COLOR_0:2},material:0}]}],materials:[{pbrMetallicRoughness:{metallicFactor:.25,roughnessFactor:.58}}],buffers:[{byteLength:data.length}],bufferViews:[0,1,2].map(i=>({buffer:0,byteOffset:i*l,byteLength:l})),accessors:[0,1,2].map(i=>({bufferView:i,componentType:5126,count:p.length/3,type:'VEC3'}))};
+- Object.assign(gl.accessors[0],{min:q.min.toArray(),max:q.max.toArray()});
+- let s=JSON.stringify(gl);while(s.length%4)s+=' ';
+- const words=(...a)=>Buffer.from(new Uint32Array(a).buffer);
+- if(!fs.existsSync('production/results/'+f))fs.writeFileSync(dir+f,Buffer.concat([words(0x46546c67,2,28+s.length+data.length,s.length,0x4e4f534a),Buffer.from(s),words(data.length,0x004e4942),data]));
+- p=[];n=[];c=[];
+-}
+-const bag=new Function('THREE',fs.readFileSync('src/sections/64-archive70.js','utf8').split('function archive70Release')[0]+';return archive70Model(THREE)')(T);
+-bag.children.forEach(m=>add(m.geometry));write('bag');
+-for(let i=0;i<6;i++)add(new T.CylinderGeometry(.85-i*.025,.87-i*.025,.985,24),i%2?stone:0xc7a276,0,i);
+-for(const s of [-1,1]){
+- box(stone,0,2.5+s*3.4,0,2.4,.35,2.4);
+- for(let i=0;i<3;i++)add(new T.CylinderGeometry(.92+.08*i,.9+.08*i,.15,24),i===1?gold:stone,0,2.5+s*(3+i*.13))
+-}
+-write('column');
+-for(const s of [-1,1]){
+- add(new T.CylinderGeometry(1,1.4,6,4).rotateY(Math.PI/4),stone,3*s);
+- for(let i=-2;i<=2;i++){box(red,3*s,i,.89,.51,.51,.12,.785);disc(gold,3*s,i,1,.15,.1)}
+- for(let i=0;i<7;i++)box(i%2?gold:blue,s*(.68+i*.31),2.52+i*.05,1,.28,.65-.06*i,.14,-s*.21)
+-}
+-box(stone,0,2.7,0,7.7,1,1.8);box(gold,0,3.29,0,8,.22,2);disc(red,0,2.66,1,.56,.25);ring(gold,0,2.66,1.13,.52,.07);write('gate');
+-for(const side of [-1,1]){
+- box(0x503323,0,side*2.85,-.18,1.88,2.52,.32);
+- for(let i=0;i<5;i++)for(const e of [-1,1])box(stone,e*.76,side*(2.23+.37*i),0,.055,.18,.04);
+- disc(gold,side*1.9,.85,0,.27,.45)
+-}
+-disc(gold,0,0,0,2,.55);disc(dark,0,0,.3,1.84,.1);ring(gold,0,0,.36,1.87,.1);ring(blue,0,0,.38,1.44,.03);
+-for(let i=0;i<60;i++){let a=i*Math.PI/30;box(i%5?stone:gold,1.64*Math.sin(a),1.64*Math.cos(a),.4,.05,i%5?.1:.3,.06,-a)}
+-box(gold,.49,.49,.46,.11,1.47,.1,-.785);box(blue,-.32,.27,.52,.1,.93,.1,.87);disc(gold,0,0,.6,.16,.1);ring(gold,0,2.21,0,.38,.09);write('watch');
+-ring(gold,0,2,0,1,.22);box(gold,0,-.68,0,.32,3.6,.35);box(gold,0,2,0,1,1,.28,.785);disc(red,0,2,.2,.5,.18);
+-for(const s of [-1,1]){
+- box(gold,0,2,.32,.064,.83,.07,s*.62);box(gold,0,2+s*.35,.32,.55,.06,.07);
+- for(let i=0;i<4;i++){const a=i*.45-.6;box(gold,s*1.23*Math.cos(a),1.94+1.23*Math.sin(a),.09,.19,.45,.15,s*(a-.6))}
+-}
+-for(let i=0;i<3;i++)box(gold,.39,-2.32+i*.41,0,i===1?.5:1,.23,.34);write('key');
+-add(new T.SphereGeometry(1,24,14).scale(1,1.38,.62),gold);
+-for(const s of [-1,1]){
+- add(new T.SphereGeometry(1,24,16).scale(.49,1,.54),0x157577,s*.49,-.31,.25,-s*.14);
+- for(let i=-1;i<=1;i++){box(gold,s*1.2,i*.74,0,.99,.13,.19,s*i*.58);box(gold,s*1.66,i*.94,0,.12,.55,.15,s*.3)}
+-}
+-disc(dark,0,1,.38,.51,.3);disc(blue,0,1,.58,.32,.16);write('scarab');
+-box(dark,-1,-1,0,.86,2.3,.63,-.32);box(gold,0,.21,0,3.7,.95,.75);
+-box(dark,.24,.27,.39,2.5,.64,.08);box(blue,.24,.27,.45,1.9,.38,.12);
+-for(const x of [-.68,1.14])box(gold,x,.27,.52,.14,.6,.12);
+-disc(dark,-1.39,.19,.39,.5,.12);ring(gold,-1.39,.19,.51,.36,.055);
+-box(dark,2.03,.24,0,.52,.66,.65);box(blue,2.34,.24,0,.12,.5,.52);
+-ring(gold,-.08,-.48,0,.46,.08);
+-for(let i=0;i<4;i++)box(red,-.94-.1*i,-.85-i*.28,.32,.68,.09,.05,-.32);
+-write('darts');
+-for(const bow of [false,true]){
+- box(dark,0,0,0,4,.82,.64);box(red,-2.44,-.21,0,1.6,.78,.56,.2);box(dark,-1,-.79,0,.48,1.1,.46,-.28);
+- box(gold,.8,0,.34,2,.27,.08);box(dark,2.6,.1,0,2,.34,.31);
+- for(let i=0;i<5;i++)box(bow?blue:0xff9b27,i*.3,0,.4,.12,.13,.08);
+- if(bow){for(const s of [-1,1]){
+- box(gold,1.54,s*1.35,0,.21,3,.33,s*.44);box(stone,.02,s*1.35,0,.035,3.3,.05,-s*.57)
+- }}else{box(dark,.62,-.85,0,.65,1.1,.45,.22);box(gold,-.44,.6,0,1.46,.34,.4);box(dark,3.36,.1,0,.48,.51,.47)}
+- write(bow?'crossbow':'carbine')
+-}
+-fs.writeFileSync(dir+'files.js','const FILES380='+JSON.stringify(fs.readdirSync(dir).filter(x=>/\.(glb|mp4)$/.test(x)))+';\n')
+diff --git a/tools/stage38.py b/tools/stage38.py
+deleted file mode 100644
+index 01c68cc..0000000
+--- a/tools/stage38.py
++++ /dev/null
+@@ -1,41 +0,0 @@
+-from inspect38 import *
+-from PIL import Image
+-from io import BytesIO
+-import subprocess
+-out=Path('assets/era38');out.mkdir(exist_ok=True)
+-files=[]
+-def encode(data,limit):
+- im=Image.open(BytesIO(data)).convert('RGB');im.thumbnail((limit,limit),Image.Resampling.LANCZOS)
+- stream=BytesIO();im.save(stream,'JPEG',quality=90,optimize=True);return stream.getvalue()
+-def chunk(k,b):
+- b+=(b' ' if k==b'JSON' else b'\0')*(-len(b)%4)
+- return struct.pack('<I4s',len(b),k)+b
+-for f in sorted(Path('production/results').glob('*')):
+- if f.suffix not in ('.glb','.mp4'):continue
+- dest=out/f.name
+- if f.suffix=='.mp4':
+-  subprocess.run(['ffmpeg','-loglevel','error','-y','-i',str(f),'-an','-c:v','libx264','-threads','4','-preset','veryfast','-crf','19','-pix_fmt','yuv420p','-movflags','+faststart',str(dest)],check=True)
+-  files.append(f.name);continue
+- if dest.exists():files.append(f.name);continue
+- j,b=parse(f);images={im['bufferView']:im for im in j.get('images',[])}
+- packed=bytearray()
+- for i,v in enumerate(j['bufferViews']):
+-  off=v.get('byteOffset',0);data=b[off:off+v['byteLength']]
+-  if i in images:
+-   data=encode(data,1024 if not j.get('animations') else 512)
+-   images[i]['mimeType']='image/jpeg'
+-  packed.extend(b'\0'*(-len(packed)%4));v.update(byteOffset=len(packed),byteLength=len(data));packed.extend(data)
+- j['buffers'][0]['byteLength']=len(packed)
+- body=chunk(b'JSON',json.dumps(j).encode())+chunk(b'BIN\0',bytes(packed))
+- dest.write_bytes(struct.pack('<4sII',b'glTF',2,len(body)+12)+body);parse(dest);files.append(f.name)
+- if f.stem.endswith('Skin'):
+-  name=dict(hero='hero',koko='koko',helm='merc_helm',beret='merc_beret')[f.stem[:-4]]
+-  src=Path('assets/m_'+name+'.json');d=json.loads(src.read_text())
+-  def pts(x):return set(map(tuple,np.round(x*1000).astype(int)))
+-  a=pts(uv('production/m_'+name+'.glb'));c=pts(uv(f));assert len(a&c)/len(a)>.995
+-  mat=j['materials'][0];p=mat['pbrMetallicRoughness']
+-  for idx,ref in enumerate([mat['normalTexture'],p['baseColorTexture'],p['metallicRoughnessTexture']]):
+-   im=j['images'][j['textures'][ref['index']]['source']];v=j['bufferViews'][im['bufferView']];off=v['byteOffset']
+-   tex=f.stem+str(idx)+'.jpg';(out/tex).write_bytes(packed[off:off+v['byteLength']]);d['images'][idx]['uri']=tex
+-  (out/src.name).write_text(json.dumps(d,separators=(',',':')))
+-Path('assets/era38/files.js').write_text('const FILES380='+json.dumps(files)+';\n')
+diff --git a/tools/test38-routing.js b/tools/test38-routing.js
+deleted file mode 100644
+index 80ffe24..0000000
+--- a/tools/test38-routing.js
++++ /dev/null
+@@ -1,20 +0,0 @@
+-const fs=require('fs'),vm=require('vm'),assert=require('assert');
+-let level=1,calls=[],fail=false,loaded,frame,clicked,closed;
+-const panel={open:false,showModal(){this.open=true},appendChild(f){frame=f},close(){this.open=false;this.onclose()}};
+-const btn={focus(){},addEventListener(_,f){clicked=f}};
+-const ctx={S:{set:{photo:true,batt:false}},gfxLevel:()=>level,
+- assetLoad44(url,ok,_,bad){calls.push(url);if(fail&&url.includes('/era38/'))return bad();ok(url)},
+- document:{getElementById:id=>id==='open380'?btn:panel,createElement:()=>({style:{},remove(){frame=null}}),querySelector:()=>({addEventListener(_,f){closed=f}})}};
+-vm.runInNewContext(fs.readFileSync('src/sections/80-gallery380.js','utf8'),ctx);
+-function run(k,rich,count=1){
+- const path='assets/'+k+'.json';calls=[];loaded=null;
+- ctx.character380(path,url=>loaded=url);
+- assert.equal(loaded,rich?'assets/era38/'+k+'.json':path);assert(fs.existsSync(loaded));assert.equal(calls.length,count)
+-}
+-for(let k of ['m_hero','m_koko','m_merc_beret','m_merc_helm']){
+- run(k,true);level=0;run(k,false);level=1;ctx.S.set.batt=true;run(k,false);ctx.S.set.batt=false;
+- ctx.S.set.photo=false;run(k,false);ctx.S.set.photo=true;fail=true;run(k,false,2);fail=false;
+-}
+-run('m_hero2',false);run('m_hero3',false);
+-for(let i=0;i<10;i++){clicked();assert(panel.open&&fs.existsSync(frame.src));let old=frame;clicked();assert.strictEqual(frame,old);closed();assert(!panel.open&&!frame)}
+-console.log('PASS 22 material routes and 10 archive lifecycles in mocked DOM')
+diff --git a/tools/test38.js b/tools/test38.js
+deleted file mode 100644
+index a51afdc..0000000
+--- a/tools/test38.js
++++ /dev/null
+@@ -1,22 +0,0 @@
+-// Real r128 GLTFLoader and mixer. Node texture stub (images verified separately).
+-const fs=require('fs'),assert=require('assert'),T=global.THREE=require('../assets/vendor/three/three.min.js');
+-global.self=global;global.navigator??={userAgent:'node'};global.window=global;
+-T.TextureLoader.prototype.load=function(url,ok){let t=new T.Texture();queueMicrotask(()=>ok(t));return t};
+-require('../assets/vendor/three/loaders/GLTFLoader.js');
+-(async()=>{
+- let animated=0,models=0,skins=0;
+- for(const f of fs.readdirSync('assets/era38').filter(f=>/\.(glb|json)$/.test(f))){
+- const bytes=fs.readFileSync('assets/era38/'+f);
+- const gl=await new Promise((ok,bad)=>new T.GLTFLoader().parse(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'',ok,bad));
+- const bounds=new T.Box3().setFromObject(gl.scene);assert(Number.isFinite(bounds.min.x)&&!bounds.isEmpty());
+- let sk;gl.scene.traverse(o=>{if(o.isSkinnedMesh)sk=o});
+- if(f.endsWith('.json')){assert(sk);skins++}else models++;
+- if(gl.animations.length){
+- assert(sk);const m=new T.AnimationMixer(gl.scene),clip=gl.animations[0];m.clipAction(clip).play();
+- const pose=()=>{gl.scene.updateMatrixWorld(true);return sk.skeleton.bones.flatMap(b=>b.matrixWorld.elements)};
+- m.update(.001);let a=pose();m.update(clip.duration*.37);let b=pose();assert(b.every(Number.isFinite)&&a.some((x,i)=>Math.abs(x-b[i])>.00001));animated++;
+- }
+- console.log('PASS',f,gl.animations.length);
+- }
+- assert.deepStrictEqual([models,skins,animated],[29,4,12]);console.log('PASS',models,skins,animated)
+-})().catch(e=>{console.error(e);process.exitCode=1})

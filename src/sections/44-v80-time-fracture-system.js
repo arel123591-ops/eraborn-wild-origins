@@ -135,14 +135,14 @@ function tfBuild(g){const T3=THREE,s=g.tf.s,K={anc:new T3.Group(),fut:new T3.Gro
  const corn=[],clad=[],cyan=[],gold=[];
  for(const d of s.common){const ry=-Math.atan2(d.s,d.c),L2=Math.max(d.hw,d.hd)*2;box(K.com,stoneM(L2,118),d.hw*2,118,d.hd*2,d.x,0,d.y,ry);corn.push([d.hw*2+8,10,d.hd*2+10,d.x,118,d.y,ry]);
   clad.push([d.hw*2+2,22,d.hd*2+4,d.x,52,d.y,ry]);cyan.push([d.hw*2+3,2.2,d.hd*2+6,d.x,74,d.y,ry]);gold.push([d.hw*2+3,1.6,d.hd*2+6,d.x,128,d.y,ry])}
- for(const sx of[-1,1]){box(K.com,stoneM(52,190),40,190,52,ax+sx*(gw/2+14),0,gy);corn.push([52,12,60,ax+sx*(gw/2+14),190,gy,0])}
+ for(const sx of[-1,1]){box(K.com,stoneM(52,190),40,190,52,ax+sx*(gw/2+14),0,gy);for(const [y,w,h] of [[0,52,9],[9,46,7],[172,45,5],[180,48,10],[190,52,12]])corn.push([w,h,w+8,ax+sx*(gw/2+14),y,gy,0])}
  inst(K.com,stoneM(400,40),corn,true);
  /* 80 CE: barred iron gate, bronze lock plate, burgundy banners on the piers */
  const bars=[];for(let i=0;i<=10;i++)bars.push([6,170,6,ax-gw/2+6+i*(gw-12)/10,0,gy,0]);for(const y of[30,90,150])bars.push([gw,7,8,ax,y,gy,0]);inst(K.anc,iron,bars,true);
- box(K.anc,bronze,40,26,12,ax,84,gy-8);for(const sx of[-1,1]){const f=tfBanner(T3,44,120,'#6e1424');f.position.set(ax+sx*(gw/2+14),186,gy-30);K.anc.add(f);K.flags.push(f)}
+ box(K.anc,bronze,40,26,12,ax,84,gy-8);if(typeof eraProp400==='function'){eraProp400(K.anc,'key',[15,28,4],[ax,97,gy-17]);for(const sx of [-1,1])eraProp400(K.com,'column',[47,194,12],[ax+sx*(gw/2+14),97,gy-28])}for(const sx of[-1,1]){const f=tfBanner(T3,44,120,'#6e1424');f.position.set(ax+sx*(gw/2+14),186,gy-30);K.anc.add(f);K.flags.push(f)}
  /* 2380: the gate is gone, a holographic arch frames the opening; the security grid and its emitters stand inside */
  inst(K.fut,metal,clad,false);inst(K.fut,neon('#3ff0ff'),cyan.concat([[4,170,4,ax-gw/2-4,0,gy-2,0],[4,170,4,ax+gw/2+4,0,gy-2,0]]),false);inst(K.fut,neon('#ffcf6a'),gold,false);
- {const arch=new T3.Mesh(new T3.TorusGeometry(gw/2+4,3.2,8,40,Math.PI),neon('#3ff0ff'));arch.position.set(ax,170,gy);K.fut.add(arch);
+ {const arch=new T3.Mesh(new T3.TorusGeometry(gw/2+4,3.2,8,40,Math.PI),neon('#3ff0ff'));arch.position.set(ax,170,gy);K.fut.add(arch);if(typeof eraProp400==='function')eraProp400(K.fut,'gate',[gw+14,32,12],[ax,208,gy-3]);
   const hp=new T3.Mesh(new T3.PlaneGeometry(gw-10,150),new T3.MeshBasicMaterial({map:tfTex('holo'),transparent:true,opacity:.35,depthWrite:false,side:T3.DoubleSide,toneMapped:false,blending:T3.AdditiveBlending}));hp.position.set(ax,85,gy);hp.rotation.y=Math.PI;K.fut.add(hp);K.holo.push(hp)}
  const posts=[],beams=[],pyl=[],pglass=[],pcore=[],pband=[];
  for(const d of s.era[1]){if(d.k==='laser'){const w=d.hw*2;for(const sx of[-1,1])posts.push([22,120,22,d.x+sx*(w/2-4),0,d.y,0]);for(const y of[18,40,62,84,106])beams.push([w-20,2.4,2.4,d.x,y,d.y,0]);
@@ -179,16 +179,17 @@ function tfBuild(g){const T3=THREE,s=g.tf.s,K={anc:new T3.Group(),fut:new T3.Gro
  /* every era prop remembers where it stands, so the wave can reveal the new era as it sweeps past */
  for(const[grp,e]of[[K.anc,0],[K.fut,1]])for(const c of grp.children){let x,z;if(c.userData.at){[x,z]=c.userData.at}else{c.updateMatrixWorld(true);const p=new T3.Vector3();c.getWorldPosition(p);x=p.x;z=p.z}K.items.push({o:c,e,x,z})}
  const root=new T3.Group();root.add(K.com,K.anc,K.fut);root.userData.K=K;return root}
-function v3TfFrame(g,get,DT,t){const T=g.tf;if(!T)return;if(T.s.regional){tf61Render3D(g,get,t);tfWatch(g,t);return}const root=get(T,()=>tfBuild(g)),K=root.userData.K,P=g.P,low=reduceMotion||FXLOW;
+function v3TfFrame(g,get,DT,t){const T=g.tf;if(!T)return;
+ ruinFrame260(g,get,t,reduceMotion||FXLOW);if(T.s.regional){tf61Render3D(g,get,t);tfWatch(g,t);return}const root=get(T,()=>tfBuild(g)),K=root.userData.K,P=g.P,low=reduceMotion||FXLOW;
  /* era props: the wave reveals the new era as it passes (instant with reduced motion) */
- const W=T.wave,wr=W&&!low?Math.pow(Math.min(1,W.t/1.1),.8)*5200:1e9;const prev=1-T.era,collapse=T.phase>=3;
+ const W=T.wave,wr=W&&!low?wave260(W.t)+Math.max(0,W.t-1.1)*30000:1e9;const prev=1-T.era,collapse=T.phase>=3;
  for(const it of K.items){let vis;if(it.e===T.era)vis=!W||hyp(it.x-W.x,it.z-W.y)<wr;else vis=!!(W&&hyp(it.x-W.x,it.z-W.y)>=wr);
   if(collapse&&!low&&it.e!==T.era)vis=vis||((Math.sin(t*3.1+it.x*.01)+Math.sin(t*1.7+it.z*.013))>1.2);if(it.o.visible!==vis)it.o.visible=vis}
  K.anc.visible=K.fut.visible=true;
  if(T.era===0||W)for(let i=0;i<K.flags.length;i++)if(K.flags[i].visible&&(i<2||hyp(K.flags[i].position.x-P.x,K.flags[i].position.z-P.y)<2600))tfFlag(K.flags[i],t,i*1.3);
  for(const b of K.beams)b.material.color.setRGB(1,.24+.1*Math.sin(t*20),.35);for(const h of K.holo)if(h.material.opacity!==undefined&&h.material.map)h.material.opacity=.3+.12*Math.sin(t*2.3+h.position.x);
  /* ground wave and the "time wall" that sweeps the world into the new era */
- if(W&&!low){const k=Math.min(1,W.t/1.1),r=Math.max(10,Math.pow(k,.8)*5200);K.wave.visible=K.wall.visible=true;K.wave.position.set(W.x,2,W.y);K.wave.scale.set(r,r,r);K.wave.material.opacity=1-k;
+ if(W&&!low){const k=Math.min(1,W.t/1.1),r=Math.max(10,wave260(W.t));K.wave.visible=K.wall.visible=true;K.wave.position.set(W.x,2,W.y);K.wave.scale.set(r,r,r);K.wave.material.opacity=1-k;
   K.wall.position.set(W.x,170,W.y);K.wall.scale.set(r,340,r);K.wall.material.opacity=.55*(1-k);K.wall.material.color.setHSL(T.era?.52:.11,.9,.6)}else{K.wave.visible=K.wall.visible=false}
  /* charge: particles spiral up round the hero, the twelve numerals orbit and light one by one */
  const ch=T.t>=0?T.t/TF_CFG.dur:-1;
@@ -205,10 +206,10 @@ function v3TfFrame(g,get,DT,t){const T=g.tf;if(!T)return;if(T.s.regional){tf61Re
  tfWatch(g,t)}
 function tfWatch(g,t){const h=V3.hero,S0=h&&h.userData.sold;if(!S0||!S0.armL||!S0.armL.ha)return;const T=g.tf;let w=S0.tfWatch;
  if(!w){const T3=THREE;w=new T3.Group();const case_=new T3.Mesh(new T3.CylinderGeometry(2.6,2.6,1.4,24),v3S('#9a7a3a',{rough:.35,metal:.9}));case_.rotation.z=Math.PI/2;w.add(case_);
-  const face=new T3.Mesh(new T3.CircleGeometry(2.2,24),new T3.MeshBasicMaterial({map:tfTex('XII'),color:0x7ff6ff,toneMapped:false,transparent:true}));face.rotation.y=Math.PI/2;face.position.x=.75;w.add(face);
+  const face=new T3.Mesh(new T3.CircleGeometry(2.2,24),new T3.MeshBasicMaterial({map:tfTex('XII'),color:0x7ff6ff,toneMapped:false,transparent:true}));face.rotation.y=Math.PI/2;face.position.x=.75;w.add(face);const bezel=new T3.Mesh(new T3.TorusGeometry(2.33,.16,6,28),case_.material);bezel.rotation.y=Math.PI/2;bezel.position.x=.74;w.add(bezel);w.userData.bezel=bezel;
   const strap=new T3.Mesh(new T3.TorusGeometry(2.3,.7,6,18),v3S('#2a221c',{rough:.8}));strap.rotation.y=Math.PI/2;w.add(strap);w.userData.face=face;
-  S0.armL.ha.add(w);w.scale.setScalar(1/(S0.armL.ha.getWorldScale(new T3.Vector3()).x||1));S0.tfWatch=w}
- w.visible=!!T;if(!T)return;const k=T.t>=0?1:(T.energy>=tfCost(g)?.45:.15);w.userData.face.material.color.setRGB(.5+.5*k,.85+.15*k,1);w.userData.face.rotation.x=T.t>=0?t*12:0}
+  S0.armL.ha.add(w);w.scale.setScalar(1/(S0.armL.ha.getWorldScale(new T3.Vector3()).x||1));S0.tfWatch=w;if(typeof prop400==='function')prop400(w,'watch',[5.4,6.5,1.4],[-.18,0,0],Math.PI/2,()=>{case_.visible=false;strap.visible=false})}
+ w.visible=!!T;if(!T)return;const k=T.t>=0?1:(T.energy>=tfCost(g)?.45:.15);w.userData.face.material.color.setRGB(.5+.5*k,.85+.15*k,1);w.userData.face.rotation.x=T.t>=0&&!reduceMotion?t*12:0;if(w.userData.bezel&&!reduceMotion){const b=w.userData.bezel;b.scale.setScalar(1+.045*k*(.5+.5*Math.sin(t*7)))}}
 
 {const _pg=pauseGame;pauseGame=function(){const r=_pg.apply(this,arguments);const w=document.getElementById('tfw');if(w)w.hidden=true;return r}}
 {const _gh=goHub;goHub=function(){tfClear();return _gh.apply(this,arguments)}}

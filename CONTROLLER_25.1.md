@@ -1,6 +1,6 @@
 # ERABORN 25.1.0 — PlayStation controller support / console mode
 
-Source: `src/sections/79-gamepad.js` (+ one-line hooks: `aimAngle` in `12-player.js` reads `I.padA`; the hub Settings page in `29-…js` renders `padSettingsHTML()`; CSS at the end of `styles/style-3.css`).
+Source: `src/sections/86-gamepad.js` (+ one-line hooks: `aimAngle` in `12-player.js` reads `I.padA`; the hub Settings page in `29-…js` renders `padSettingsHTML()`; CSS at the end of `styles/style-3.css`).
 
 ## How it works
 - Browser **Gamepad API** only. On iPadOS, Safari/WKWebView receives DualSense (PS5) and DualShock 4 (PS4) through Apple's Game Controller framework, so no Capacitor plugin, permission or new origin is needed.

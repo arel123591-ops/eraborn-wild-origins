@@ -1,0 +1,23 @@
+{
+  "version": "27.0.0",
+  "base": "26.0.0",
+  "base_sha256": "1bface68a3c74b20f9e43dd613f7ee0b0c8d48454756bb123da3364a44ec0007",
+  "update_files": [
+    "ERABORN-Wild-Origins/ERABORN_27.0_Steps.mp4",
+    "ERABORN-Wild-Origins/ERABORN_27.0_Steps.png",
+    "ERABORN-Wild-Origins/PACKAGE_27.0.json",
+    "ERABORN-Wild-Origins/QA_27.0.md",
+    "ERABORN-Wild-Origins/README.md",
+    "ERABORN-Wild-Origins/RESTORE_26.patch",
+    "ERABORN-Wild-Origins/index.html",
+    "ERABORN-Wild-Origins/package.json",
+    "ERABORN-Wild-Origins/qa_270_results.txt",
+    "ERABORN-Wild-Origins/src/game.js",
+    "ERABORN-Wild-Origins/src/sections/30-3d-view-first-person-third-person.js",
+    "ERABORN-Wild-Origins/src/sections/46-diagnostics.js",
+    "ERABORN-Wild-Origins/src/sections/48-beta.js",
+    "ERABORN-Wild-Origins/src/sections/78-footwork270.js",
+    "ERABORN-Wild-Origins/tools/render260.py",
+    "ERABORN-Wild-Origins/tools/test_rig26.js"
+  ]
+}

@@ -144,7 +144,8 @@ function attention155(out,b,t,phase,fox=false,still=reduceMotion){
   bound155(.64*aim+.42*hit-.32*load+.12*quiet*scan,-1,1))
 }
 function expression73(u,B,blink,rk,t){
- const effort=unit77(B.run),pain=unit77(B.hit),focus=unit77(B.aim)*.14+unit77(rk)*.12;
+ const tension=reduceMotion?0:unit77(.38*unit77(B.threat300)+.18*unit77(B.land67));
+ const effort=unit77(B.run),pain=unit77(B.hit),focus=tension+unit77(B.aim)*.14+unit77(rk)*.12;
  const gaze=attention155(u.gaze155||(u.gaze155=new THREE.Vector3()),B,t,0);
  for(const eye of u.eyes){
   eye.scale.y=eye.userData.openY*blink*(1-focus-.32*pain);
@@ -275,7 +276,29 @@ function face73Material(m,id){
  drivers73.set(m,control);
  m.onBeforeCompile=function(sh,r){
   old.call(this,sh,r);sh.uniforms.strain200=control.strain;sh.uniforms.face73=control;sh.uniforms.look155=control.look;
-  sh.vertexShader='uniform vec2 strain200;uniform vec2 face73;uniform vec3 look155;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  // Compress hot highlights in linear space and separate cool fill from warm grazing light.
+  sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>',`
+   if(close310>.001 && key200.w>0.){
+    vec3 N320=(vec4(normal,0.)*viewMatrix).xyz;
+    float side320=smoothstep(-.54,.65,dot(N320,key200.xyz));
+    float edge320=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+    vec3 fill320=mix(vec3(.51,.65,.83),vec3(1.08,.99,.88),side320);
+    vec3 diffuse320=gl_FragColor.rgb*fill320;
+    vec3 rim320=${control.fox?'vec3(.47,.19,.055)':'vec3(.045,.19,.28)'};
+    diffuse320+=rim320*edge320*edge320*(.28+.72*side320)*(1.-relief310.x);
+    vec3 high320=max(diffuse320-vec3(.55),vec3(0.));
+    vec3 roll320=min(diffuse320,vec3(.55))+high320/(1.+1.85*high320);
+    gl_FragColor.rgb=mix(gl_FragColor.rgb,roll320,clamp(close310*key200.w,0.,1.));
+   }
+   #include <tonemapping_fragment>`);
+  sh.fragmentShader='varying vec3 relief310;\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+  // Socket occlusion, wet lower lids and jaw crease in bind coordinates.
+  float close310=weight73*(1.-smoothstep(115.,390.,length(vViewPosition)));
+  diffuseColor.rgb*=1.-close310*(.39*relief310.x+.23*relief310.z);
+  roughnessFactor=mix(roughnessFactor,.22,close310*relief310.y);
+  totalEmissiveRadiance+=close310*relief310.y*vec3(.023,.031,.038);`);
+  sh.vertexShader='varying vec3 relief310;uniform vec2 strain200;uniform vec2 face73;uniform vec3 look155;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  relief310=vec3(0.);
   vec3 bind73=position/${height.toFixed(3)};
   if(bind73.y>.74 && abs(bind73.x)<.12 && bind73.z>0.){
    float lip73=${lip}-bind73.y;
@@ -288,6 +311,13 @@ function face73Material(m,id){
    float brow155=1.-smoothstep(.04,.78,dot(arch155,arch155));
    // Draw the brows inward on impact. The near eyelid narrows as the stock rises.
    float side200=sign(bind73.x);
+   float orbit310=1.-smoothstep(.22,3.4,dot(eye73,eye73));
+   relief310=vec3(orbit310,lid73*(1.-face73.y),jaw73);
+   float effort310=strain200.y*(1.-face73.x);
+   float corner310=jaw73*smoothstep(.008,.04,abs(bind73.x));
+   transformed.y+=${height.toFixed(3)}*(.005*corner310*effort310-.002*cheek102*face73.x);
+   transformed.z+=${height.toFixed(3)}*.003*cheek102*effort310;
+   transformed.x+=${height.toFixed(3)}*.003*corner310*side200*face73.x;
    float brace200=strain200.x*(.72+.28*side200)*(1.-face73.y);
    transformed.y-=${height.toFixed(3)}*(.0028*lid73*brace200+.0019*brow155*strain200.y);
    transformed.x-=${height.toFixed(3)}*.0023*side200*brow155*strain200.y;
@@ -299,17 +329,28 @@ function face73Material(m,id){
    transformed.y-=${height.toFixed(3)}*(jaw73*.009*face73.x+lid73*(bind73.y-${y})*.72*face73.y);
   }`)
  };
- m.customProgramCacheKey=()=>key+'|face73:'+id
+ m.customProgramCacheKey=()=>key+'|face320:'+id
 }
-function drive73(s,bl,t,phase){
+function drive73(s,bl,t,phase,watch=0){
  if(!s.mats||!bl)return;
+ // Gaze precedes the chin on a watch raise. Smooth independently of render rate.
+ const dt=t-(s.gazeAt300??t);
+ const target=reduceMotion?0:unit77(watch);
+ const prev=s.watch300||0;
+ s.watch300=reduceMotion||dt<0||dt>.2?target:prev+(target-prev)*(1-Math.exp(-dt*(target>prev?19:11)));
+ s.gazeAt300=t;
+ const squint=unit77(.24*unit77(bl.land67)+.16*unit77(bl.dash67)+.12*s.watch300+.10*unit77(bl.clip390?.weight)*Math.abs(bl.clip390?.pose[4]||0));
  const speech=typeof jaw135==="function"?jaw135(false):0;
  const foxSpeech=typeof jaw135==="function"?jaw135(true):0;
- const close=1-char54Blink(t,phase),hit=unit77(bl.hit),effort=unit77(bl.run);
+ const close=1-char54Blink(t,phase),hit=unit77(bl.hit),effort=unit77(Math.max(bl.run||0,bl.mass260?.breath||0));
  for(const mat of s.mats){
   const u=drivers73.get(mat);if(!u)continue;
   attention155(u.look.value,bl,t,phase,u.fox);
-  u.strain.value.set(reduceMotion?0:unit77(bl.brace200),reduceMotion?0:unit77(hit+.35*effort));
-  u.value.set(reduceMotion?0:unit77(.08+(u.fox?foxSpeech:speech)+.52*hit+effort*(.36+.14*Math.sin(t*6))+.16*unit77(bl.reload)),reduceMotion?0:unit77(close+.15*unit77(bl.aim)+.36*hit))
+  if(!u.fox&&s.watch300>0){
+   u.look.value.y+=(-.75-u.look.value.y)*s.watch300;
+   u.look.value.x+=(-.28-u.look.value.x)*s.watch300
+  }
+  u.strain.value.set(reduceMotion?0:unit77((bl.brace200||0)+.24*(bl.mass260?.shoulder||0)),reduceMotion?0:unit77(hit+.35*effort));
+  u.value.set(reduceMotion?0:unit77(.08+(u.fox?foxSpeech:speech)+.52*hit+effort*(.36+.14*Math.sin(t*6))+.16*unit77(bl.reload)),reduceMotion?0:unit77(close+squint+.15*unit77(bl.aim)+.36*hit))
  }
 }

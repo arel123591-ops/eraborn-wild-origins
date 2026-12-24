@@ -1,0 +1,208 @@
+diff --git a/README.md b/README.md
+index 775c59c..bcfd3ca 100644
+--- a/README.md
++++ b/README.md
+@@ -1,4 +1,4 @@
+-# ERABORN: Wild Origins — 32.0.0
++# ERABORN: Wild Origins — 30.0.0
+ 
+ Mobile-oriented original first-/third-person and top-down action game. The web engine is Three.js r128, bundled in `assets/` with the existing models, sounds and visual assets. This repository is the Capacitor-ready web source, not an Expo project or a signed installable app.
+ 
+@@ -201,7 +201,3 @@ For rollback keep a copy of the original 26 archive. On a clean 27 tree use git
+ Apply the cumulative update to a clean copy of 27.0.0 or extract the full archive in a new folder. Use npm test and npm run build from this directory. The staged review can be reproduced with python3 tools/render260.py --review --clip on the configured EGL test host.
+ 
+ Checkpoints 28 and 29 are development snapshots. The diagnostic panel version was synchronized in 30. From the clean 30 source tree run git apply --check RESTORE_27.patch then git apply RESTORE_27.patch to revert source and generated index to 27. For intermediate snapshots apply FROM_27_TO_28.patch and then FROM_28_TO_29.patch on the restored tree. New logs and review media can remain. Use the unmodified original 27 archive for a byte-identical clean installation.
+-
+-## 32.0.0 • Character close-ups
+-
+-Apply the cumulative patch to a clean copy of 30.0.0 or extract the full project separately. See QA_32.0.md for test conditions. The three portrait renders share a camera, pose and lighting setup. On a clean tree use git apply --check RESTORE_30.patch followed by git apply RESTORE_30.patch for the previous source. Apply FROM_30_TO_31.patch to restored sources to inspect the intermediate checkpoint. Additional documentation and renders can remain.
+diff --git a/index.html b/index.html
+index 098db8a..9a272d4 100644
+--- a/index.html
++++ b/index.html
+@@ -9029,7 +9029,7 @@ const DIAG43=(()=>{
+   if(!auto){slow=fast=0;return 0}slow=p95>budget*1.65?slow+1:0;fast=p95<budget*1.15?fast+1:0;
+   if(slow>=3){slow=fast=0;return -1}if(fast>=12){slow=fast=0;return 1}return 0;
+  }
+- return {tick,event,reset,snapshot:()=>({version:'32.0.0',atmosphere:typeof report170==='function'?report170():null,performance70:typeof perf70Stats==='function'?perf70Stats():null,frame:latest&&{...latest},events:events.map(e=>({...e})),loadMs:loads.slice(),scriptInitMs:Math.round(boot43),ai:typeof G!=='undefined'&&typeof ai63Stats==='function'?ai63Stats(G):null,audio:typeof A!=='undefined'&&typeof audio69Stats==='function'?audio69Stats(A):null,weapon:typeof G!=='undefined'&&typeof handling68Stats==='function'?handling68Stats(G):null,motion:typeof G!=='undefined'&&typeof motion67Stats==='function'?motion67Stats(G):null,story:typeof G!=='undefined'&&typeof story66Stats==='function'?story66Stats(G):null,physics:typeof G!=='undefined'&&typeof phys65Stats==='function'?phys65Stats(G):null})};
++ return {tick,event,reset,snapshot:()=>({version:'30.0.0',atmosphere:typeof report170==='function'?report170():null,performance70:typeof perf70Stats==='function'?perf70Stats():null,frame:latest&&{...latest},events:events.map(e=>({...e})),loadMs:loads.slice(),scriptInitMs:Math.round(boot43),ai:typeof G!=='undefined'&&typeof ai63Stats==='function'?ai63Stats(G):null,audio:typeof A!=='undefined'&&typeof audio69Stats==='function'?audio69Stats(A):null,weapon:typeof G!=='undefined'&&typeof handling68Stats==='function'?handling68Stats(G):null,motion:typeof G!=='undefined'&&typeof motion67Stats==='function'?motion67Stats(G):null,story:typeof G!=='undefined'&&typeof story66Stats==='function'?story66Stats(G):null,physics:typeof G!=='undefined'&&typeof phys65Stats==='function'?phys65Stats(G):null})};
+ })();
+ const boot43=performance.now();
+ let diagPanel43=null,diagDraw43=0;
+@@ -9037,7 +9037,7 @@ function diagToggle43(){if(!diagPanel43){const p=document.createElement('pre');p
+ function diagFrame43(now,iv,js){const active=mode==='play'&&!!G&&!G.mini&&!document.hidden,holding=!!(active&&gateEl&&!gateEl.hidden),auto=active&&G.v3&&gfxAuto()&&resMode()===0&&!window.__noAutoFx;const budget=1000/Math.min(60,REFRESH,gfxCap()||REFRESH);const action=DIAG43.tick(now,iv,js,holding,active,budget,auto);
+  // Existing controller owns recovery; tail latency only adds a conservative reduction.
+  if(action<0&&auto)DIAG43.event('quality-pressure'); // main frame controller is the sole resolution writer
+- if(diagPanel43&&!diagPanel43.hidden&&now-diagDraw43>=1000){diagDraw43=now;const s=DIAG43.snapshot(),m=V3.r&&V3.r.info.memory;diagPanel43.textContent=`ERABORN 32.0 | ${mode}\n${s.frame?`${s.frame.fps} FPS | p95 ${s.frame.p95Ms} ms\nHeap ${s.frame.heapMB??'n/a'} MB`:'Waiting for gameplay'}\nResolution ${Math.round((V3.drs||1)*100)}% | GPU objects ${m?m.geometries+'/'+m.textures:'n/a'}${s.atmosphere&&G?.v3?'\nHaze '+s.atmosphere.haze.toFixed(2)+' | Lamps '+s.atmosphere.light.toFixed(2)+' | EV gain '+s.atmosphere.adapt.toFixed(2):''}\nLoads ${s.loadMs.length} | Events ${s.events.length}${s.ai?'\nAI sight '+s.ai.used+'/'+s.ai.limit+' | peak '+s.ai.peak+' | deferred '+s.ai.deferred:''}${s.audio?'\nAudio '+s.audio.track+' | '+s.audio.scene+' | voices '+s.audio.voices+' | dropped '+s.audio.dropped:''}${s.weapon?'\nWeapon '+s.weapon.weapon+' | shots '+s.weapon.shots+' | reload '+s.weapon.progress+'%':''}${s.motion?'\nMotion '+s.motion.state+' | speed '+s.motion.speed+' | steps '+s.motion.steps:''}${s.physics?'\nCover '+s.physics.cover+' | broken '+s.physics.broken+' | fragments '+s.physics.fragments+'/'+s.physics.peak:''}`}
++ if(diagPanel43&&!diagPanel43.hidden&&now-diagDraw43>=1000){diagDraw43=now;const s=DIAG43.snapshot(),m=V3.r&&V3.r.info.memory;diagPanel43.textContent=`ERABORN 30.0 | ${mode}\n${s.frame?`${s.frame.fps} FPS | p95 ${s.frame.p95Ms} ms\nHeap ${s.frame.heapMB??'n/a'} MB`:'Waiting for gameplay'}\nResolution ${Math.round((V3.drs||1)*100)}% | GPU objects ${m?m.geometries+'/'+m.textures:'n/a'}${s.atmosphere&&G?.v3?'\nHaze '+s.atmosphere.haze.toFixed(2)+' | Lamps '+s.atmosphere.light.toFixed(2)+' | EV gain '+s.atmosphere.adapt.toFixed(2):''}\nLoads ${s.loadMs.length} | Events ${s.events.length}${s.ai?'\nAI sight '+s.ai.used+'/'+s.ai.limit+' | peak '+s.ai.peak+' | deferred '+s.ai.deferred:''}${s.audio?'\nAudio '+s.audio.track+' | '+s.audio.scene+' | voices '+s.audio.voices+' | dropped '+s.audio.dropped:''}${s.weapon?'\nWeapon '+s.weapon.weapon+' | shots '+s.weapon.shots+' | reload '+s.weapon.progress+'%':''}${s.motion?'\nMotion '+s.motion.state+' | speed '+s.motion.speed+' | steps '+s.motion.steps:''}${s.physics?'\nCover '+s.physics.cover+' | broken '+s.physics.broken+' | fragments '+s.physics.fragments+'/'+s.physics.peak:''}`}
+ }
+ window.addEventListener('keydown',e=>{if(e.code==='F8'&&!e.repeat){e.preventDefault();diagToggle43()}});
+ document.addEventListener('visibilitychange',()=>{DIAG43.reset();DIAG43.event(document.hidden?'background':'foreground')});
+@@ -9816,7 +9816,7 @@ function nativeSuspend41(){if(typeof A!=='undefined'&&A.suspend69)A.suspend69('n
+ /* 4.7: optional onboarding and user-controlled beta report. */
+ function betaReport47(category,comment,includeMetrics){
+  const allowed=['Gameplay','Performance','Controls','Visuals','Other'];
+- const report={version:'32.0.0',category:allowed.includes(category)?category:'Other',comment:String(comment||'').slice(0,2000)};
++ const report={version:'30.0.0',category:allowed.includes(category)?category:'Other',comment:String(comment||'').slice(0,2000)};
+  if(includeMetrics){const s=window.ERABORN_DIAGNOSTICS?.snapshot();if(s)report.metrics={frame:s.frame,loadMs:s.loadMs,events:s.events,performance:s.performance70,display:typeof display90==="function"?display90():undefined};const assets=window.ERABORN_ASSETS?.snapshot();if(assets)report.assets=assets;}
+  return JSON.stringify(report,null,2);
+ }
+@@ -11785,29 +11785,7 @@ function face73Material(m,id){
+  drivers73.set(m,control);
+  m.onBeforeCompile=function(sh,r){
+   old.call(this,sh,r);sh.uniforms.strain200=control.strain;sh.uniforms.face73=control;sh.uniforms.look155=control.look;
+-  // Compress hot highlights in linear space and separate cool fill from warm grazing light.
+-  sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>',`
+-   if(close310>.001 && key200.w>0.){
+-    vec3 N320=(vec4(normal,0.)*viewMatrix).xyz;
+-    float side320=smoothstep(-.54,.65,dot(N320,key200.xyz));
+-    float edge320=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+-    vec3 fill320=mix(vec3(.51,.65,.83),vec3(1.08,.99,.88),side320);
+-    vec3 diffuse320=gl_FragColor.rgb*fill320;
+-    vec3 rim320=${control.fox?'vec3(.47,.19,.055)':'vec3(.045,.19,.28)'};
+-    diffuse320+=rim320*edge320*edge320*(.28+.72*side320)*(1.-relief310.x);
+-    vec3 high320=max(diffuse320-vec3(.55),vec3(0.));
+-    vec3 roll320=min(diffuse320,vec3(.55))+high320/(1.+1.85*high320);
+-    gl_FragColor.rgb=mix(gl_FragColor.rgb,roll320,clamp(close310*key200.w,0.,1.));
+-   }
+-   #include <tonemapping_fragment>`);
+-  sh.fragmentShader='varying vec3 relief310;\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+-  // Socket occlusion, wet lower lids and jaw crease in bind coordinates.
+-  float close310=weight73*(1.-smoothstep(115.,390.,length(vViewPosition)));
+-  diffuseColor.rgb*=1.-close310*(.39*relief310.x+.23*relief310.z);
+-  roughnessFactor=mix(roughnessFactor,.22,close310*relief310.y);
+-  totalEmissiveRadiance+=close310*relief310.y*vec3(.023,.031,.038);`);
+-  sh.vertexShader='varying vec3 relief310;uniform vec2 strain200;uniform vec2 face73;uniform vec3 look155;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+-  relief310=vec3(0.);
++  sh.vertexShader='uniform vec2 strain200;uniform vec2 face73;uniform vec3 look155;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   vec3 bind73=position/${height.toFixed(3)};
+   if(bind73.y>.74 && abs(bind73.x)<.12 && bind73.z>0.){
+    float lip73=${lip}-bind73.y;
+@@ -11820,13 +11798,6 @@ function face73Material(m,id){
+    float brow155=1.-smoothstep(.04,.78,dot(arch155,arch155));
+    // Draw the brows inward on impact. The near eyelid narrows as the stock rises.
+    float side200=sign(bind73.x);
+-   float orbit310=1.-smoothstep(.22,3.4,dot(eye73,eye73));
+-   relief310=vec3(orbit310,lid73*(1.-face73.y),jaw73);
+-   float effort310=strain200.y*(1.-face73.x);
+-   float corner310=jaw73*smoothstep(.008,.04,abs(bind73.x));
+-   transformed.y+=${height.toFixed(3)}*(.005*corner310*effort310-.002*cheek102*face73.x);
+-   transformed.z+=${height.toFixed(3)}*.003*cheek102*effort310;
+-   transformed.x+=${height.toFixed(3)}*.003*corner310*side200*face73.x;
+    float brace200=strain200.x*(.72+.28*side200)*(1.-face73.y);
+    transformed.y-=${height.toFixed(3)}*(.0028*lid73*brace200+.0019*brow155*strain200.y);
+    transformed.x-=${height.toFixed(3)}*.0023*side200*brow155*strain200.y;
+@@ -11838,7 +11809,7 @@ function face73Material(m,id){
+    transformed.y-=${height.toFixed(3)}*(jaw73*.009*face73.x+lid73*(bind73.y-${y})*.72*face73.y);
+   }`)
+  };
+- m.customProgramCacheKey=()=>key+'|face320:'+id
++ m.customProgramCacheKey=()=>key+'|face73:'+id
+ }
+ function drive73(s,bl,t,phase,watch=0){
+  if(!s.mats||!bl)return;
+diff --git a/package.json b/package.json
+index 30aaead..8fcd4cd 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "eraborn-wild-origins",
+-  "version": "32.0.0",
++  "version": "30.0.0",
+   "private": true,
+   "engines": {
+     "node": ">=22"
+diff --git a/src/sections/46-diagnostics.js b/src/sections/46-diagnostics.js
+index d284801..36ca1ff 100644
+--- a/src/sections/46-diagnostics.js
++++ b/src/sections/46-diagnostics.js
+@@ -16,7 +16,7 @@ const DIAG43=(()=>{
+   if(!auto){slow=fast=0;return 0}slow=p95>budget*1.65?slow+1:0;fast=p95<budget*1.15?fast+1:0;
+   if(slow>=3){slow=fast=0;return -1}if(fast>=12){slow=fast=0;return 1}return 0;
+  }
+- return {tick,event,reset,snapshot:()=>({version:'32.0.0',atmosphere:typeof report170==='function'?report170():null,performance70:typeof perf70Stats==='function'?perf70Stats():null,frame:latest&&{...latest},events:events.map(e=>({...e})),loadMs:loads.slice(),scriptInitMs:Math.round(boot43),ai:typeof G!=='undefined'&&typeof ai63Stats==='function'?ai63Stats(G):null,audio:typeof A!=='undefined'&&typeof audio69Stats==='function'?audio69Stats(A):null,weapon:typeof G!=='undefined'&&typeof handling68Stats==='function'?handling68Stats(G):null,motion:typeof G!=='undefined'&&typeof motion67Stats==='function'?motion67Stats(G):null,story:typeof G!=='undefined'&&typeof story66Stats==='function'?story66Stats(G):null,physics:typeof G!=='undefined'&&typeof phys65Stats==='function'?phys65Stats(G):null})};
++ return {tick,event,reset,snapshot:()=>({version:'30.0.0',atmosphere:typeof report170==='function'?report170():null,performance70:typeof perf70Stats==='function'?perf70Stats():null,frame:latest&&{...latest},events:events.map(e=>({...e})),loadMs:loads.slice(),scriptInitMs:Math.round(boot43),ai:typeof G!=='undefined'&&typeof ai63Stats==='function'?ai63Stats(G):null,audio:typeof A!=='undefined'&&typeof audio69Stats==='function'?audio69Stats(A):null,weapon:typeof G!=='undefined'&&typeof handling68Stats==='function'?handling68Stats(G):null,motion:typeof G!=='undefined'&&typeof motion67Stats==='function'?motion67Stats(G):null,story:typeof G!=='undefined'&&typeof story66Stats==='function'?story66Stats(G):null,physics:typeof G!=='undefined'&&typeof phys65Stats==='function'?phys65Stats(G):null})};
+ })();
+ const boot43=performance.now();
+ let diagPanel43=null,diagDraw43=0;
+@@ -24,7 +24,7 @@ function diagToggle43(){if(!diagPanel43){const p=document.createElement('pre');p
+ function diagFrame43(now,iv,js){const active=mode==='play'&&!!G&&!G.mini&&!document.hidden,holding=!!(active&&gateEl&&!gateEl.hidden),auto=active&&G.v3&&gfxAuto()&&resMode()===0&&!window.__noAutoFx;const budget=1000/Math.min(60,REFRESH,gfxCap()||REFRESH);const action=DIAG43.tick(now,iv,js,holding,active,budget,auto);
+  // Existing controller owns recovery; tail latency only adds a conservative reduction.
+  if(action<0&&auto)DIAG43.event('quality-pressure'); // main frame controller is the sole resolution writer
+- if(diagPanel43&&!diagPanel43.hidden&&now-diagDraw43>=1000){diagDraw43=now;const s=DIAG43.snapshot(),m=V3.r&&V3.r.info.memory;diagPanel43.textContent=`ERABORN 32.0 | ${mode}\n${s.frame?`${s.frame.fps} FPS | p95 ${s.frame.p95Ms} ms\nHeap ${s.frame.heapMB??'n/a'} MB`:'Waiting for gameplay'}\nResolution ${Math.round((V3.drs||1)*100)}% | GPU objects ${m?m.geometries+'/'+m.textures:'n/a'}${s.atmosphere&&G?.v3?'\nHaze '+s.atmosphere.haze.toFixed(2)+' | Lamps '+s.atmosphere.light.toFixed(2)+' | EV gain '+s.atmosphere.adapt.toFixed(2):''}\nLoads ${s.loadMs.length} | Events ${s.events.length}${s.ai?'\nAI sight '+s.ai.used+'/'+s.ai.limit+' | peak '+s.ai.peak+' | deferred '+s.ai.deferred:''}${s.audio?'\nAudio '+s.audio.track+' | '+s.audio.scene+' | voices '+s.audio.voices+' | dropped '+s.audio.dropped:''}${s.weapon?'\nWeapon '+s.weapon.weapon+' | shots '+s.weapon.shots+' | reload '+s.weapon.progress+'%':''}${s.motion?'\nMotion '+s.motion.state+' | speed '+s.motion.speed+' | steps '+s.motion.steps:''}${s.physics?'\nCover '+s.physics.cover+' | broken '+s.physics.broken+' | fragments '+s.physics.fragments+'/'+s.physics.peak:''}`}
++ if(diagPanel43&&!diagPanel43.hidden&&now-diagDraw43>=1000){diagDraw43=now;const s=DIAG43.snapshot(),m=V3.r&&V3.r.info.memory;diagPanel43.textContent=`ERABORN 30.0 | ${mode}\n${s.frame?`${s.frame.fps} FPS | p95 ${s.frame.p95Ms} ms\nHeap ${s.frame.heapMB??'n/a'} MB`:'Waiting for gameplay'}\nResolution ${Math.round((V3.drs||1)*100)}% | GPU objects ${m?m.geometries+'/'+m.textures:'n/a'}${s.atmosphere&&G?.v3?'\nHaze '+s.atmosphere.haze.toFixed(2)+' | Lamps '+s.atmosphere.light.toFixed(2)+' | EV gain '+s.atmosphere.adapt.toFixed(2):''}\nLoads ${s.loadMs.length} | Events ${s.events.length}${s.ai?'\nAI sight '+s.ai.used+'/'+s.ai.limit+' | peak '+s.ai.peak+' | deferred '+s.ai.deferred:''}${s.audio?'\nAudio '+s.audio.track+' | '+s.audio.scene+' | voices '+s.audio.voices+' | dropped '+s.audio.dropped:''}${s.weapon?'\nWeapon '+s.weapon.weapon+' | shots '+s.weapon.shots+' | reload '+s.weapon.progress+'%':''}${s.motion?'\nMotion '+s.motion.state+' | speed '+s.motion.speed+' | steps '+s.motion.steps:''}${s.physics?'\nCover '+s.physics.cover+' | broken '+s.physics.broken+' | fragments '+s.physics.fragments+'/'+s.physics.peak:''}`}
+ }
+ window.addEventListener('keydown',e=>{if(e.code==='F8'&&!e.repeat){e.preventDefault();diagToggle43()}});
+ document.addEventListener('visibilitychange',()=>{DIAG43.reset();DIAG43.event(document.hidden?'background':'foreground')});
+diff --git a/src/sections/48-beta.js b/src/sections/48-beta.js
+index 2cdc652..dbc4b46 100644
+--- a/src/sections/48-beta.js
++++ b/src/sections/48-beta.js
+@@ -1,7 +1,7 @@
+ /* 4.7: optional onboarding and user-controlled beta report. */
+ function betaReport47(category,comment,includeMetrics){
+  const allowed=['Gameplay','Performance','Controls','Visuals','Other'];
+- const report={version:'32.0.0',category:allowed.includes(category)?category:'Other',comment:String(comment||'').slice(0,2000)};
++ const report={version:'30.0.0',category:allowed.includes(category)?category:'Other',comment:String(comment||'').slice(0,2000)};
+  if(includeMetrics){const s=window.ERABORN_DIAGNOSTICS?.snapshot();if(s)report.metrics={frame:s.frame,loadMs:s.loadMs,events:s.events,performance:s.performance70,display:typeof display90==="function"?display90():undefined};const assets=window.ERABORN_ASSETS?.snapshot();if(assets)report.assets=assets;}
+  return JSON.stringify(report,null,2);
+ }
+diff --git a/src/sections/66-presentation77.js b/src/sections/66-presentation77.js
+index 2821a1e..fcc072f 100644
+--- a/src/sections/66-presentation77.js
++++ b/src/sections/66-presentation77.js
+@@ -276,29 +276,7 @@ function face73Material(m,id){
+  drivers73.set(m,control);
+  m.onBeforeCompile=function(sh,r){
+   old.call(this,sh,r);sh.uniforms.strain200=control.strain;sh.uniforms.face73=control;sh.uniforms.look155=control.look;
+-  // Compress hot highlights in linear space and separate cool fill from warm grazing light.
+-  sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>',`
+-   if(close310>.001 && key200.w>0.){
+-    vec3 N320=(vec4(normal,0.)*viewMatrix).xyz;
+-    float side320=smoothstep(-.54,.65,dot(N320,key200.xyz));
+-    float edge320=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+-    vec3 fill320=mix(vec3(.51,.65,.83),vec3(1.08,.99,.88),side320);
+-    vec3 diffuse320=gl_FragColor.rgb*fill320;
+-    vec3 rim320=${control.fox?'vec3(.47,.19,.055)':'vec3(.045,.19,.28)'};
+-    diffuse320+=rim320*edge320*edge320*(.28+.72*side320)*(1.-relief310.x);
+-    vec3 high320=max(diffuse320-vec3(.55),vec3(0.));
+-    vec3 roll320=min(diffuse320,vec3(.55))+high320/(1.+1.85*high320);
+-    gl_FragColor.rgb=mix(gl_FragColor.rgb,roll320,clamp(close310*key200.w,0.,1.));
+-   }
+-   #include <tonemapping_fragment>`);
+-  sh.fragmentShader='varying vec3 relief310;\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+-  // Socket occlusion, wet lower lids and jaw crease in bind coordinates.
+-  float close310=weight73*(1.-smoothstep(115.,390.,length(vViewPosition)));
+-  diffuseColor.rgb*=1.-close310*(.39*relief310.x+.23*relief310.z);
+-  roughnessFactor=mix(roughnessFactor,.22,close310*relief310.y);
+-  totalEmissiveRadiance+=close310*relief310.y*vec3(.023,.031,.038);`);
+-  sh.vertexShader='varying vec3 relief310;uniform vec2 strain200;uniform vec2 face73;uniform vec3 look155;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+-  relief310=vec3(0.);
++  sh.vertexShader='uniform vec2 strain200;uniform vec2 face73;uniform vec3 look155;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   vec3 bind73=position/${height.toFixed(3)};
+   if(bind73.y>.74 && abs(bind73.x)<.12 && bind73.z>0.){
+    float lip73=${lip}-bind73.y;
+@@ -311,13 +289,6 @@ function face73Material(m,id){
+    float brow155=1.-smoothstep(.04,.78,dot(arch155,arch155));
+    // Draw the brows inward on impact. The near eyelid narrows as the stock rises.
+    float side200=sign(bind73.x);
+-   float orbit310=1.-smoothstep(.22,3.4,dot(eye73,eye73));
+-   relief310=vec3(orbit310,lid73*(1.-face73.y),jaw73);
+-   float effort310=strain200.y*(1.-face73.x);
+-   float corner310=jaw73*smoothstep(.008,.04,abs(bind73.x));
+-   transformed.y+=${height.toFixed(3)}*(.005*corner310*effort310-.002*cheek102*face73.x);
+-   transformed.z+=${height.toFixed(3)}*.003*cheek102*effort310;
+-   transformed.x+=${height.toFixed(3)}*.003*corner310*side200*face73.x;
+    float brace200=strain200.x*(.72+.28*side200)*(1.-face73.y);
+    transformed.y-=${height.toFixed(3)}*(.0028*lid73*brace200+.0019*brow155*strain200.y);
+    transformed.x-=${height.toFixed(3)}*.0023*side200*brow155*strain200.y;
+@@ -329,7 +300,7 @@ function face73Material(m,id){
+    transformed.y-=${height.toFixed(3)}*(jaw73*.009*face73.x+lid73*(bind73.y-${y})*.72*face73.y);
+   }`)
+  };
+- m.customProgramCacheKey=()=>key+'|face320:'+id
++ m.customProgramCacheKey=()=>key+'|face73:'+id
+ }
+ function drive73(s,bl,t,phase,watch=0){
+  if(!s.mats||!bl)return;

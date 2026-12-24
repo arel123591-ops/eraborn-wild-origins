@@ -1,0 +1,21 @@
+{
+  "version": "32.0.0",
+  "base": "30.0.0",
+  "base_sha256": "5008dae43da7b53f81e08b89dbb2ba026dc22cba4d4e6d1676c0cd209dda50d9",
+  "update_files": [
+    "ERABORN-Wild-Origins/ERABORN_30.0_Base.png",
+    "ERABORN-Wild-Origins/ERABORN_31.0_Face.png",
+    "ERABORN-Wild-Origins/ERABORN_32.0_Light.png",
+    "ERABORN-Wild-Origins/FROM_30_TO_31.patch",
+    "ERABORN-Wild-Origins/PACKAGE_32.0.json",
+    "ERABORN-Wild-Origins/QA_32.0.md",
+    "ERABORN-Wild-Origins/README.md",
+    "ERABORN-Wild-Origins/RESTORE_30.patch",
+    "ERABORN-Wild-Origins/index.html",
+    "ERABORN-Wild-Origins/package.json",
+    "ERABORN-Wild-Origins/qa_320_results.txt",
+    "ERABORN-Wild-Origins/src/sections/46-diagnostics.js",
+    "ERABORN-Wild-Origins/src/sections/48-beta.js",
+    "ERABORN-Wild-Origins/src/sections/66-presentation77.js"
+  ]
+}

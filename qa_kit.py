@@ -64,7 +64,7 @@ def main():
     open(os.path.join(a.out, "qa.html"), "w", encoding="utf-8").write(page)
     if os.path.isdir(a.assets):
         dst = os.path.join(a.out, "assets")
-        if not os.path.exists(dst): shutil.copytree(a.assets, dst)
+        shutil.copytree(a.assets, dst, dirs_exist_ok=True)  # always refresh: a reused --out folder may hold old assets
     port = free_port(); H = functools.partial(http.server.SimpleHTTPRequestHandler, directory=a.out)
     H.log_message = lambda *x: None
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), H); threading.Thread(target=srv.serve_forever, daemon=True).start()

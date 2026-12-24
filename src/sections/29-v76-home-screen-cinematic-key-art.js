@@ -114,7 +114,7 @@ function showBrief(i){const m=M[i];showOnly('#brief');try{phPreload(m.act)}catch
  <div class="ctrlhelp">${ctrlHelp()}</div>
  <div class="row mono" style="font-size:.8rem;color:var(--muted)"><span>Difficulty: ${DIFF[S.set.diff].name}</span><span>Ally: ${S.equip?esc(ALLIES.find(a=>a.id===S.equip).name):'None'}</span><span>Reward: ${S.cleared[m.id]?Math.round(m.reward*.4)+' (replay)':m.reward} scrap</span></div>
  <div class="actions"><button class="btn ghost" data-act="${wd?'world':'hub'}">Back</button><button class="btn primary" data-start="${i}">Deploy</button></div></div>`;
- $('#brief').querySelectorAll('canvas.lmprev').forEach(drawLmPreview);
+ $('#brief').querySelectorAll('canvas.lmprev').forEach(drawLmPreview);if(typeof briefFilm400==='function')briefFilm400(m);
  setTimeout(()=>{const b=$('#brief [data-start]');b&&b.focus({preventScroll:true})},50)}
 /* fq: quick-setting key whose button keeps keyboard focus after the sheet re-renders; otherwise Resume gets focus */
 function pauseGame(fq){if(mode!=='play')return;if(document.pointerLockElement)document.exitPointerLock();mode='pause';resetInput();showOnly('#pause');

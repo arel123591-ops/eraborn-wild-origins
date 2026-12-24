@@ -1,0 +1,294 @@
+diff --git a/README.md b/README.md
+index a46d5d4..d91387c 100644
+--- a/README.md
++++ b/README.md
+@@ -1,4 +1,4 @@
+-# ERABORN: Wild Origins — 28.0.0
++# ERABORN: Wild Origins — 29.0.0
+ 
+ Mobile-oriented original first-/third-person and top-down action game. The web engine is Three.js r128, bundled in `assets/` with the existing models, sounds and visual assets. This repository is the Capacitor-ready web source, not an Expo project or a signed installable app.
+ 
+diff --git a/index.html b/index.html
+index c891af8..edb496d 100644
+--- a/index.html
++++ b/index.html
+@@ -9029,7 +9029,7 @@ const DIAG43=(()=>{
+   if(!auto){slow=fast=0;return 0}slow=p95>budget*1.65?slow+1:0;fast=p95<budget*1.15?fast+1:0;
+   if(slow>=3){slow=fast=0;return -1}if(fast>=12){slow=fast=0;return 1}return 0;
+  }
+- return {tick,event,reset,snapshot:()=>({version:'28.0.0',atmosphere:typeof report170==='function'?report170():null,performance70:typeof perf70Stats==='function'?perf70Stats():null,frame:latest&&{...latest},events:events.map(e=>({...e})),loadMs:loads.slice(),scriptInitMs:Math.round(boot43),ai:typeof G!=='undefined'&&typeof ai63Stats==='function'?ai63Stats(G):null,audio:typeof A!=='undefined'&&typeof audio69Stats==='function'?audio69Stats(A):null,weapon:typeof G!=='undefined'&&typeof handling68Stats==='function'?handling68Stats(G):null,motion:typeof G!=='undefined'&&typeof motion67Stats==='function'?motion67Stats(G):null,story:typeof G!=='undefined'&&typeof story66Stats==='function'?story66Stats(G):null,physics:typeof G!=='undefined'&&typeof phys65Stats==='function'?phys65Stats(G):null})};
++ return {tick,event,reset,snapshot:()=>({version:'29.0.0',atmosphere:typeof report170==='function'?report170():null,performance70:typeof perf70Stats==='function'?perf70Stats():null,frame:latest&&{...latest},events:events.map(e=>({...e})),loadMs:loads.slice(),scriptInitMs:Math.round(boot43),ai:typeof G!=='undefined'&&typeof ai63Stats==='function'?ai63Stats(G):null,audio:typeof A!=='undefined'&&typeof audio69Stats==='function'?audio69Stats(A):null,weapon:typeof G!=='undefined'&&typeof handling68Stats==='function'?handling68Stats(G):null,motion:typeof G!=='undefined'&&typeof motion67Stats==='function'?motion67Stats(G):null,story:typeof G!=='undefined'&&typeof story66Stats==='function'?story66Stats(G):null,physics:typeof G!=='undefined'&&typeof phys65Stats==='function'?phys65Stats(G):null})};
+ })();
+ const boot43=performance.now();
+ let diagPanel43=null,diagDraw43=0;
+@@ -9816,7 +9816,7 @@ function nativeSuspend41(){if(typeof A!=='undefined'&&A.suspend69)A.suspend69('n
+ /* 4.7: optional onboarding and user-controlled beta report. */
+ function betaReport47(category,comment,includeMetrics){
+  const allowed=['Gameplay','Performance','Controls','Visuals','Other'];
+- const report={version:'28.0.0',category:allowed.includes(category)?category:'Other',comment:String(comment||'').slice(0,2000)};
++ const report={version:'29.0.0',category:allowed.includes(category)?category:'Other',comment:String(comment||'').slice(0,2000)};
+  if(includeMetrics){const s=window.ERABORN_DIAGNOSTICS?.snapshot();if(s)report.metrics={frame:s.frame,loadMs:s.loadMs,events:s.events,performance:s.performance70,display:typeof display90==="function"?display90():undefined};const assets=window.ERABORN_ASSETS?.snapshot();if(assets)report.assets=assets;}
+  return JSON.stringify(report,null,2);
+ }
+@@ -13419,7 +13419,7 @@ function ruins260(g){
+  const box=new T.BoxGeometry(1,1,1),round=new T.SphereGeometry(.5,7,5),leaf=new T.OctahedronGeometry(.5),v=new T.Vector3(),mat=new T.Color();
+  const rnd=mulberry((g.m.seed||1)^260);
+  function piece(x,y,z,w,h,d,hex,type,seed=rnd(),ang=0){
+-  const shape=type===1?leaf:type===2&&w>2?round:box;
++  const shape=type===1||type===6?leaf:type===2&&w>2?round:box;
+   const offset=pos.length/3;
+   mat.setHex(hex).convertSRGBToLinear();
+   const c=Math.cos(ang),sn=Math.sin(ang);
+@@ -13483,6 +13483,17 @@ function ruins260(g){
+    piece(x+Math.sin(i*1.5)*2,(regional?66:128)-i*6,z,9+rnd()*6,15,6,moss[i%3],1,rnd(),rnd()*3)
+   }
+  }
++ // Tail of the existing index buffer. No draw outside a live high-detail pulse.
++ const resting=indices.length;
++ for(let i=0;i<(regional?24:96);i++){
++  const d=relay?.stone;
++  if(regional&&!d)break;
++  const span=(rnd()-.5)*98;
++  const x=regional?d.x+span*d.c:s.ax+(i%2?1:-1)*(154+rnd()*467);
++  const z=regional?d.y+span*d.s:s.y0-24-rnd()*21;
++  const size=1.7+rnd()*4;
++  piece(x,(regional?68:139)+rnd()*12,z,size,size*1.45,size*.8,stone[i%4],6,rnd(),rnd()*3)
++ }
+  box.dispose();round.dispose();leaf.dispose();
+  const geo=new T.BufferGeometry();geo.setIndex(indices);
+  for(const [key,values,stride] of [['position',pos,3],['normal',normal,3],['anchor26',pivot,3],['part26',style,2],['tone26',color,3]])
+@@ -13496,7 +13507,7 @@ function ruins260(g){
+    uniform vec2 boss26;
+    uniform float wind26;
+    varying vec3 rgb26;
+-   varying float heat26;
++
+    void main(){
+     float t=clock26.x,k=part26.x,h=part26.y;
+     float range26=length(anchor26.xz-wave26.xy);
+@@ -13504,7 +13515,18 @@ function ruins260(g){
+     float f=mix(1.-clock26.y,clock26.y,p);
+     vec3 center=anchor26,local=position,n=normal;
+     float scale=1.,light=0.;
+-    if(k<.5||k>3.5){
++    if(k>5.5){
++     // Fragments follow the front locally and reassemble in reverse on return.
++     float life=smoothstep(0.,.98,(wave26.z-range26)/(520.+h*470.));
++     float age=mix(1.-life,life,clock26.y);
++     float arc=4.*age*(1.-age);
++     float a=h*31.+age*6.;
++     mat2 rot=mat2(cos(a),sin(a),-sin(a),cos(a));
++     local.xy=rot*local.xy;n.xy=rot*n.xy;
++     center.xz+=vec2(sin(h*74.)*65.,-40.-h*90.)*age;
++     center.y+=arc*(8.+36.*h)-age*age*(center.y-2.);
++     scale=arc;light=arc*(.5+h);
++    }else if(k<.5||k>3.5){
+      float collapse=k<.5?f:(k<4.5?max(f,boss26.x):max(1.-f,boss26.y));
+      float u=smoothstep(.02+.20*h,.94,collapse);
+      float a=u*(h-.5)*4.;
+@@ -13522,26 +13544,29 @@ function ruins260(g){
+      center.x+=clock26.w*max(0.,center.y-158.)*.049*sin(t*1.4+h*10.);
+      center.y+=clock26.w*.52*sin(t*2.2+h*6.);
+     }
+-    if(scale<.001){gl_Position=vec4(2.,2.,2.,1.);rgb26=vec3(0.);heat26=0.;return;}
++    if(scale<.001){gl_Position=vec4(2.,2.,2.,1.);rgb26=vec3(0.);return;}
+     vec3 world=center+scale*local;
+     float sun=max(0.,dot(n,normalize(vec3(-.55,.82,-.45))));
+     vec3 tint=mix(vec3(1.,.89,.76),vec3(.53,.8,1.),clock26.z);
+     rgb26=tone26*tint*(.38+.88*sun);
+     rgb26=mix(rgb26,vec3(.17,.21,.28),smoothstep(680.,2900.,distance(cameraPosition,world)));
+-    heat26=light;
++    float edge=1.-smoothstep(0.,105.,abs(wave26.z-range26-110.));
++    vec3 glow=mix(vec3(.64,.25,.035),vec3(.035,.32,.5),clock26.y);
++    rgb26+=glow*(edge*.85+light);
++    
+     gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
+    }`,
+   fragmentShader:`
+    varying vec3 rgb26;
+-   varying float heat26;
++
+    void main(){
+-    gl_FragColor=vec4(rgb26+vec3(.035,.32,.5)*heat26,1.);
++    gl_FragColor=vec4(rgb26,1.);
+     #include <tonemapping_fragment>
+     #include <encodings_fragment>
+    }`
+  });
+  const mesh=new T.Mesh(geo,material);
+- mesh.frustumCulled=false;mesh.name='Timeline 26';mesh.userData.primary=primary;
++ mesh.frustumCulled=false;mesh.name='Timeline 26';mesh.userData.primary=primary;mesh.userData.resting=resting;
+  return mesh
+ }
+ function ruinFrame260(g,get,t,low){
+@@ -13549,8 +13574,8 @@ function ruinFrame260(g,get,t,low){
+  if(T.s.regional&&!q)return;
+  const m=get(T.s,()=>ruins260(g)),u=m.material.uniforms,d=m.userData;
+  const simple=low||S.set.batt,compact=simple||PERF70.pressure||gfxLevel()<1;
+- m.geometry.setDrawRange(0,compact?d.primary:m.geometry.index.count);
+  const w=T.wave;
++ m.geometry.setDrawRange(0,compact?d.primary:w?m.geometry.index.count:d.resting);
+  u.clock26.value.set(t,T.era,future260(T,simple),simple?0:1);
+  // Once the pulse has crossed the nearby level, distant scenery must also converge.
+  const radius=w&&!simple?wave260(w.t)+Math.max(0,w.t-1.1)*30000:1e6;
+diff --git a/package.json b/package.json
+index 8c764e8..f24c413 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "eraborn-wild-origins",
+-  "version": "28.0.0",
++  "version": "29.0.0",
+   "private": true,
+   "engines": {
+     "node": ">=22"
+diff --git a/src/sections/46-diagnostics.js b/src/sections/46-diagnostics.js
+index 2ab15b1..9a2d4b7 100644
+--- a/src/sections/46-diagnostics.js
++++ b/src/sections/46-diagnostics.js
+@@ -16,7 +16,7 @@ const DIAG43=(()=>{
+   if(!auto){slow=fast=0;return 0}slow=p95>budget*1.65?slow+1:0;fast=p95<budget*1.15?fast+1:0;
+   if(slow>=3){slow=fast=0;return -1}if(fast>=12){slow=fast=0;return 1}return 0;
+  }
+- return {tick,event,reset,snapshot:()=>({version:'28.0.0',atmosphere:typeof report170==='function'?report170():null,performance70:typeof perf70Stats==='function'?perf70Stats():null,frame:latest&&{...latest},events:events.map(e=>({...e})),loadMs:loads.slice(),scriptInitMs:Math.round(boot43),ai:typeof G!=='undefined'&&typeof ai63Stats==='function'?ai63Stats(G):null,audio:typeof A!=='undefined'&&typeof audio69Stats==='function'?audio69Stats(A):null,weapon:typeof G!=='undefined'&&typeof handling68Stats==='function'?handling68Stats(G):null,motion:typeof G!=='undefined'&&typeof motion67Stats==='function'?motion67Stats(G):null,story:typeof G!=='undefined'&&typeof story66Stats==='function'?story66Stats(G):null,physics:typeof G!=='undefined'&&typeof phys65Stats==='function'?phys65Stats(G):null})};
++ return {tick,event,reset,snapshot:()=>({version:'29.0.0',atmosphere:typeof report170==='function'?report170():null,performance70:typeof perf70Stats==='function'?perf70Stats():null,frame:latest&&{...latest},events:events.map(e=>({...e})),loadMs:loads.slice(),scriptInitMs:Math.round(boot43),ai:typeof G!=='undefined'&&typeof ai63Stats==='function'?ai63Stats(G):null,audio:typeof A!=='undefined'&&typeof audio69Stats==='function'?audio69Stats(A):null,weapon:typeof G!=='undefined'&&typeof handling68Stats==='function'?handling68Stats(G):null,motion:typeof G!=='undefined'&&typeof motion67Stats==='function'?motion67Stats(G):null,story:typeof G!=='undefined'&&typeof story66Stats==='function'?story66Stats(G):null,physics:typeof G!=='undefined'&&typeof phys65Stats==='function'?phys65Stats(G):null})};
+ })();
+ const boot43=performance.now();
+ let diagPanel43=null,diagDraw43=0;
+diff --git a/src/sections/48-beta.js b/src/sections/48-beta.js
+index c23ce38..fb8c773 100644
+--- a/src/sections/48-beta.js
++++ b/src/sections/48-beta.js
+@@ -1,7 +1,7 @@
+ /* 4.7: optional onboarding and user-controlled beta report. */
+ function betaReport47(category,comment,includeMetrics){
+  const allowed=['Gameplay','Performance','Controls','Visuals','Other'];
+- const report={version:'28.0.0',category:allowed.includes(category)?category:'Other',comment:String(comment||'').slice(0,2000)};
++ const report={version:'29.0.0',category:allowed.includes(category)?category:'Other',comment:String(comment||'').slice(0,2000)};
+  if(includeMetrics){const s=window.ERABORN_DIAGNOSTICS?.snapshot();if(s)report.metrics={frame:s.frame,loadMs:s.loadMs,events:s.events,performance:s.performance70,display:typeof display90==="function"?display90():undefined};const assets=window.ERABORN_ASSETS?.snapshot();if(assets)report.assets=assets;}
+  return JSON.stringify(report,null,2);
+ }
+diff --git a/src/sections/77-direction260.js b/src/sections/77-direction260.js
+index 1fdc5e6..2929c56 100644
+--- a/src/sections/77-direction260.js
++++ b/src/sections/77-direction260.js
+@@ -49,7 +49,7 @@ function ruins260(g){
+  const box=new T.BoxGeometry(1,1,1),round=new T.SphereGeometry(.5,7,5),leaf=new T.OctahedronGeometry(.5),v=new T.Vector3(),mat=new T.Color();
+  const rnd=mulberry((g.m.seed||1)^260);
+  function piece(x,y,z,w,h,d,hex,type,seed=rnd(),ang=0){
+-  const shape=type===1?leaf:type===2&&w>2?round:box;
++  const shape=type===1||type===6?leaf:type===2&&w>2?round:box;
+   const offset=pos.length/3;
+   mat.setHex(hex).convertSRGBToLinear();
+   const c=Math.cos(ang),sn=Math.sin(ang);
+@@ -113,6 +113,17 @@ function ruins260(g){
+    piece(x+Math.sin(i*1.5)*2,(regional?66:128)-i*6,z,9+rnd()*6,15,6,moss[i%3],1,rnd(),rnd()*3)
+   }
+  }
++ // Tail of the existing index buffer. No draw outside a live high-detail pulse.
++ const resting=indices.length;
++ for(let i=0;i<(regional?24:96);i++){
++  const d=relay?.stone;
++  if(regional&&!d)break;
++  const span=(rnd()-.5)*98;
++  const x=regional?d.x+span*d.c:s.ax+(i%2?1:-1)*(154+rnd()*467);
++  const z=regional?d.y+span*d.s:s.y0-24-rnd()*21;
++  const size=1.7+rnd()*4;
++  piece(x,(regional?68:139)+rnd()*12,z,size,size*1.45,size*.8,stone[i%4],6,rnd(),rnd()*3)
++ }
+  box.dispose();round.dispose();leaf.dispose();
+  const geo=new T.BufferGeometry();geo.setIndex(indices);
+  for(const [key,values,stride] of [['position',pos,3],['normal',normal,3],['anchor26',pivot,3],['part26',style,2],['tone26',color,3]])
+@@ -126,7 +137,7 @@ function ruins260(g){
+    uniform vec2 boss26;
+    uniform float wind26;
+    varying vec3 rgb26;
+-   varying float heat26;
++
+    void main(){
+     float t=clock26.x,k=part26.x,h=part26.y;
+     float range26=length(anchor26.xz-wave26.xy);
+@@ -134,7 +145,18 @@ function ruins260(g){
+     float f=mix(1.-clock26.y,clock26.y,p);
+     vec3 center=anchor26,local=position,n=normal;
+     float scale=1.,light=0.;
+-    if(k<.5||k>3.5){
++    if(k>5.5){
++     // Fragments follow the front locally and reassemble in reverse on return.
++     float life=smoothstep(0.,.98,(wave26.z-range26)/(520.+h*470.));
++     float age=mix(1.-life,life,clock26.y);
++     float arc=4.*age*(1.-age);
++     float a=h*31.+age*6.;
++     mat2 rot=mat2(cos(a),sin(a),-sin(a),cos(a));
++     local.xy=rot*local.xy;n.xy=rot*n.xy;
++     center.xz+=vec2(sin(h*74.)*65.,-40.-h*90.)*age;
++     center.y+=arc*(8.+36.*h)-age*age*(center.y-2.);
++     scale=arc;light=arc*(.5+h);
++    }else if(k<.5||k>3.5){
+      float collapse=k<.5?f:(k<4.5?max(f,boss26.x):max(1.-f,boss26.y));
+      float u=smoothstep(.02+.20*h,.94,collapse);
+      float a=u*(h-.5)*4.;
+@@ -152,26 +174,29 @@ function ruins260(g){
+      center.x+=clock26.w*max(0.,center.y-158.)*.049*sin(t*1.4+h*10.);
+      center.y+=clock26.w*.52*sin(t*2.2+h*6.);
+     }
+-    if(scale<.001){gl_Position=vec4(2.,2.,2.,1.);rgb26=vec3(0.);heat26=0.;return;}
++    if(scale<.001){gl_Position=vec4(2.,2.,2.,1.);rgb26=vec3(0.);return;}
+     vec3 world=center+scale*local;
+     float sun=max(0.,dot(n,normalize(vec3(-.55,.82,-.45))));
+     vec3 tint=mix(vec3(1.,.89,.76),vec3(.53,.8,1.),clock26.z);
+     rgb26=tone26*tint*(.38+.88*sun);
+     rgb26=mix(rgb26,vec3(.17,.21,.28),smoothstep(680.,2900.,distance(cameraPosition,world)));
+-    heat26=light;
++    float edge=1.-smoothstep(0.,105.,abs(wave26.z-range26-110.));
++    vec3 glow=mix(vec3(.64,.25,.035),vec3(.035,.32,.5),clock26.y);
++    rgb26+=glow*(edge*.85+light);
++    
+     gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
+    }`,
+   fragmentShader:`
+    varying vec3 rgb26;
+-   varying float heat26;
++
+    void main(){
+-    gl_FragColor=vec4(rgb26+vec3(.035,.32,.5)*heat26,1.);
++    gl_FragColor=vec4(rgb26,1.);
+     #include <tonemapping_fragment>
+     #include <encodings_fragment>
+    }`
+  });
+  const mesh=new T.Mesh(geo,material);
+- mesh.frustumCulled=false;mesh.name='Timeline 26';mesh.userData.primary=primary;
++ mesh.frustumCulled=false;mesh.name='Timeline 26';mesh.userData.primary=primary;mesh.userData.resting=resting;
+  return mesh
+ }
+ function ruinFrame260(g,get,t,low){
+@@ -179,8 +204,8 @@ function ruinFrame260(g,get,t,low){
+  if(T.s.regional&&!q)return;
+  const m=get(T.s,()=>ruins260(g)),u=m.material.uniforms,d=m.userData;
+  const simple=low||S.set.batt,compact=simple||PERF70.pressure||gfxLevel()<1;
+- m.geometry.setDrawRange(0,compact?d.primary:m.geometry.index.count);
+  const w=T.wave;
++ m.geometry.setDrawRange(0,compact?d.primary:w?m.geometry.index.count:d.resting);
+  u.clock26.value.set(t,T.era,future260(T,simple),simple?0:1);
+  // Once the pulse has crossed the nearby level, distant scenery must also converge.
+  const radius=w&&!simple?wave260(w.t)+Math.max(0,w.t-1.1)*30000:1e6;
+diff --git a/tools/test_rig26.js b/tools/test_rig26.js
+index 228e173..b694e6e 100644
+--- a/tools/test_rig26.js
++++ b/tools/test_rig26.js
+@@ -128,6 +128,13 @@ if(process.argv[2]==='--rig'){
+  const mm=map.get(s),un=mm.material.uniforms;
+  const max=mm.geometry.index.count;
+  assert(max>mm.userData.primary&&max<12000);
++ assert.equal(mm.geometry.drawRange.count,mm.userData.resting);
++ assert.equal(max-mm.userData.resting,96*8*3);
++ const savedWave=g.tf.wave;g.tf.wave={x:ax,y:y0,t:.4};
++ d.ruinFrame260(g,take,.4,false);assert.equal(mm.geometry.drawRange.count,max);
++ ns.S.set.batt=true;d.ruinFrame260(g,take,.41,false);assert.equal(mm.geometry.drawRange.count,mm.userData.primary);
++ ns.S.set.batt=false;g.tf.wave=savedWave;
++ console.log('PASS 29 triangles resting/pulse/battery',mm.userData.resting/3,max/3,mm.userData.primary/3);
+  d.ruinFrame260(g,take,0,true);assert.equal(mm.geometry.drawRange.count,mm.userData.primary);
+  const out={sky:data(new T.Mesh(new T.SphereGeometry(3200,48,32))),origin:[ax,y0],frames:[],gate:data(mm),hero:data(sk),vertex:mm.material.vertexShader,fragment:mm.material.fragmentShader,static:[],hand:[]};
+  console.log('PASS 26 timeline geometry',max/3,mm.userData.primary/3,'triangles full/low');

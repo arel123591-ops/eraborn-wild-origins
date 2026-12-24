@@ -64,7 +64,7 @@ function updBullets(dt){const g=G,P=g.P;if(!Number.isFinite(dt)||dt<=0)return;
      try{hd=!!(g.v3&&(!e.boss||vilH)&&!b.gren&&hsIsHead(e,h3?bh(ht):b.hv1))}catch(_){}
      const prev=curRifle;try{curRifle=!!b.rifle;damaged=hitEnemy(e,b.dmg*(hd?(e.boss?1.5:2):1),b.weapon)===true}finally{curRifle=prev}
      if(g.v3&&typeof react240==='function'){
-      if(damaged)react240(g,e,b.vx,b.vy,b.dmg,hd);
+      if(damaged)react240(g,e,b.vx,b.vy,b.dmg,hd,b.gren?null:(h3?bh(ht):b.hv1));
       else if(!b.gren)record240(g,2,x,bh(ht)??40,y,b.vx,b.vy,1)
      }
      if(!damaged)A.sfx('blocked69',x,y);

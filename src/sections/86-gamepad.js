@@ -92,8 +92,10 @@ function padMenu(st){const {down,up,L}=st;if(up[9]&&PAD.mapFired){PAD.mapFired=f
  if(dir){if(dir!==PAD.repDir){PAD.repDir=dir;PAD.rep=.38;padNav(dir)}else{PAD.rep-=st.dt;if(PAD.rep<=0){PAD.rep=.12;padNav(dir)}}}else PAD.repDir='';
  if(down[0]){const el=padFocusEl();if(el){el.classList.remove('padFocus');padCall(()=>el.click())}else padNav('d')}
  if(down[1])padBack();
- if(up[9]&&mode==='menu'&&typeof goHub==='function')padCall(()=>goHub('settings'))}
-function padScreen(){const vis=[...document.querySelectorAll('.screen')].filter(s=>!s.hidden&&s.offsetParent!==null);return vis.find(s=>s.classList.contains('modal'))||vis.find(s=>s.id==='tac')||vis[vis.length-1]||null}
+ if(up[9]&&mode==='menu'&&!padDialog()&&typeof goHub==='function')padCall(()=>goHub('settings'))}
+/* 40.0: native <dialog>s (film archive, mission film, beta notes) sit above every screen */
+function padDialog(){const d=[...document.querySelectorAll('dialog[open]')];return d[d.length-1]||null}
+function padScreen(){const dlg=padDialog();if(dlg)return dlg;const vis=[...document.querySelectorAll('.screen')].filter(s=>!s.hidden&&s.offsetParent!==null);return vis.find(s=>s.classList.contains('modal'))||vis.find(s=>s.id==='tac')||vis[vis.length-1]||null}
 function padItems(){const sc=padScreen();if(!sc)return[];return[...sc.querySelectorAll('button,a[href],summary,[tabindex]:not([tabindex="-1"])')].filter(el=>{if(el.disabled||el.closest('[hidden]'))return false;const r=el.getBoundingClientRect();return r.width>4&&r.height>4&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth})}
 function padFocusEl(){const a=document.activeElement;return a&&a!==document.body&&padItems().includes(a)?a:null}
 function padSetFocus(el){for(const o of document.querySelectorAll('.padFocus'))o.classList.remove('padFocus');if(!el)return;el.classList.add('padFocus');try{el.focus({preventScroll:true})}catch(_){}try{el.scrollIntoView({block:'nearest',inline:'nearest'})}catch(_){}try{A.sfx('ui')}catch(_){}}
@@ -102,7 +104,7 @@ function padNav(dir){const items=padItems();if(!items.length)return;const cur=pa
  for(const el of items){if(el===cur)continue;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,dx=x-ax,dy=y-ay;
   const along=dir==='u'?-dy:dir==='d'?dy:dir==='l'?-dx:dx,across=dir==='u'||dir==='d'?Math.abs(dx):Math.abs(dy);if(along<=2)continue;const s=along+across*2.2;if(s<bs){bs=s;best=el}}
  if(best)padSetFocus(best)}
-function padBack(){if(mode==='play')return;const tac=document.getElementById('tac');if(tac&&!tac.hidden&&mode==='pause'){padCall(resume);return}
+function padBack(){if(mode==='play')return;const dlg=padDialog();if(dlg){padCall(()=>dlg.close());return}const tac=document.getElementById('tac');if(tac&&!tac.hidden&&mode==='pause'){padCall(resume);return}
  const sc=padScreen();if(!sc)return;const cand=[...sc.querySelectorAll('button,a[href]')].find(b=>!b.closest('[hidden]')&&(b.matches('[data-act="back"],[data-back],.back,[aria-label="Back"],[aria-label="Close"]')||/^\s*(‹|←|✕|×)?\s*(back|close|done|continue)\b/i.test(b.textContent||'')));if(cand)padCall(()=>cand.click())}
 /* the controller card in Settings (rendered by the hub settings page) */
 function padSettingsHTML(){const s=S.set||{},seg=(k,names,def)=>`<div class="seg">${names.map((n,i)=>`<button aria-pressed="${(Number.isInteger(s[k])?s[k]:def)===i}" data-padset="${k}:${i}">${n}</button>`).join('')}</div>`,

@@ -2,8 +2,17 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 40.0.1 Preview — 2026-12-24
+- Merged the owner's cumulative 26.0 -> 40.0.0 Preview kit onto 25.1.0 with a three-way merge (ancestor 25.0.0). The repo never had 26.0: its sources were restored from the kit's 26.0 `index.html` and verified against the manifest SHA-256.
+- New from 26-40: weight and lean (`77-direction260`), foot placement on slopes (`78-footwork270`), film archive (`80-gallery380`, `assets/era38/`), baked motion blending (`81`/`82-motion390`), era props and mission films (`83-props400`), hit-direction reactions, HUD compass, boss camera shots, PBR textures for MerfShark, Koko and the mercenaries.
+- All 25.1.0 work kept. Section files renumbered: temporal fx 84, sniper recon 85, controller 86.
+- Weapon hold: 40.0's closer first-person/neutral hold is used; third person still ends on the right-shoulder line.
+- Fixed: archive showed animated characters about 100x too large, and running clips left the frame.
+- Fixed: the controller can navigate and close the new dialogs (Circle closes).
+- Tests: `test_lighting170.js` loads the 26.0 era-lighting helper (26.0's own version was not in the kit); `qa_kit.py` refreshes its asset copy so a reused output folder cannot report false 404s.
+
 ## 25.1.0 — 2026-12-23
-- PlayStation DualSense (PS5) / DualShock 4 (PS4) controller support and console mode (`src/sections/79-gamepad.js`, notes in `CONTROLLER_25.1.md`): connect/disconnect/reconnect detection (disconnect pauses), full play / Sniper Ops / menu mapping, analog triggers, dead zone, sensitivity, response curve, acceleration, smoothing, subtle aim assist, invert Y, rumble, Settings card. Touch and keyboard unchanged.
+- PlayStation DualSense (PS5) / DualShock 4 (PS4) controller support and console mode (`src/sections/86-gamepad.js`, notes in `CONTROLLER_25.1.md`): connect/disconnect/reconnect detection (disconnect pauses), full play / Sniper Ops / menu mapping, analog triggers, dead zone, sensitivity, response curve, acceleration, smoothing, subtle aim assist, invert Y, rumble, Settings card. Touch and keyboard unchanged.
 
 ## 25.0.1 — sync with the owner's 25.0.0 (2026-12-22)
 

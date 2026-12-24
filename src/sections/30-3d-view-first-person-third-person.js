@@ -613,16 +613,24 @@ function v3AnimHuman2(o,m,dt,t,face,rk,s,st){const u=o.userData,B=u.bl;if(!B)ret
  let rel=0,dir=1;if(spd>8){rel=Math.atan2(char541Finite(m.vz),char541Finite(m.vx))-face;rel=((rel+Math.PI)%TAU+TAU)%TAU-Math.PI;if(Math.abs(rel)>Math.PI/2+.25){dir=-1;rel=rel>0?rel-Math.PI:rel+Math.PI}}
  m.hip=angLerp(char541Finite(m.hip),clamp(rel,-1.1,1.1)*mov,1-Math.exp(-dt*9));
  B.vs=(B.vs??spd)+(spd-(B.vs??spd))*k;const stride=motion67Stride(B.vs,s,B.bend);m.ph=Number.isFinite(m.simPhase)?m.simPhase:motion67Wrap(m.ph+dir*(Number.isFinite(m.d)?Math.max(0,m.d):0)/stride+(mov<.2?Math.abs(B.turn)*dt*.18:0));const th=m.ph*TAU,stepAmt=Math.max(mov,mov<.2?clamp(Math.abs(B.turn)*.35,0,.5):0);
+ const mass=weight260(B,m,dt,face,s,rk,reset200,reduceMotion);
+ // Blend lateral dodges in facing space, including the trailing leg on recovery.
+ const dodge280=reduceMotion?0:B.dash67*(1-B.air67)*(1-B.climb67);
+ const lateral280=dodge280*clamp(((m.vz||0)*Math.cos(face)-(m.vx||0)*Math.sin(face))/240,-1,1);
+ const clip390=typeof motion390==='function'?motion390(u,B,m,dt,st,rk,spd,reset200,reduceMotion,(typeof S!=='undefined'&&S.set.batt)||(typeof PERF70!=='undefined'&&PERF70.pressure)):null;
  const W=GAIT.walk,R=GAIT.run,TL=13.5*s,SL=13*s;let hMax=0;
  u.legs.forEach(([up,kn,ft],i)=>{const p=m.ph+i*.5,hip=lerp(gaitS(W.hip,p),gaitS(R.hip,p),run)*stepAmt,baseKnee=lerp(gaitS(W.knee,p),gaitS(R.knee,p),run)*stepAmt+.04+.05*run*mov,ank=lerp(gaitS(W.ank,p),gaitS(R.ank,p),run)*stepAmt;
-  const cp=Math.sin(char541Finite(st.climbPh)*TAU+i*Math.PI),a=lerp(lerp(hip+.06*run*mov,i===0?.46:-.12,B.air67),.38+cp*.32,B.climb67),knee=lerp(lerp(baseKnee,i===0?.95:.62,B.air67),.56+Math.max(0,cp)*.58,B.climb67);up.rotation.z=a;kn.rotation.z=-Math.max(0,knee);ft.rotation.z=clamp(ank-a+Math.max(0,knee),-.85,.85);
-  const bn=clamp((B.bend||0)+B.land67*.16+B.dash67*.12,0,1);if(bn>0){up.rotation.z+=1.25*bn;kn.rotation.z-=2.2*bn;ft.rotation.z+=.95*bn}
+  const cp=Math.sin(char541Finite(st.climbPh)*TAU+i*Math.PI);let a=lerp(lerp(hip+.06*run*mov,i===0?.46:-.12,B.air67),.38+cp*.32,B.climb67),knee=lerp(lerp(baseKnee,i===0?.95:.62,B.air67),.56+Math.max(0,cp)*.58,B.climb67);const blend390=clip390&&B.air67<.08&&B.climb67<.08&&B.land67<.12?clip390.weight*(1-.85*B.bend)*(1-B.dash67)*.65:0;
+  const hip390=blend390?lerp(a,clamp(clip390.pose[i],-.65,.85),blend390):a;
+  const knee390=blend390?lerp(knee,clamp(clip390.pose[2+i],0,1.65),blend390):knee;
+  a=hip390;knee=knee390;up.rotation.z=a;kn.rotation.z=-Math.max(0,knee);ft.rotation.z=clamp(ank-a+Math.max(0,knee),-.85,.85);
+  const bn=clamp((B.bend||0)+B.land67*.16+B.dash67*.12+mass.sink,0,1);if(bn>0){up.rotation.z+=1.25*bn;kn.rotation.z-=2.2*bn;ft.rotation.z+=.95*bn}
   if(!reduceMotion){
    const swing=Math.max(0,Math.sin(p*TAU))*mov*(1-B.air67)*(1-B.climb67);
    const lift113=swing*swing*(.06+.09*run);
    up.rotation.z+=lift113*.46;kn.rotation.z-=lift113;
-   ft.rotation.z+=lift113*.54-swing*swing*(.07+.11*run);
-   up.rotation.x=(i?-1:1)*(.038*B.land67+.024*swing);
+   ft.rotation.z+=lift113*.54-swing*swing*(.07+.11*run)-mass.heel*Math.max(0,Math.cos(p*TAU));
+   up.rotation.x=-.21*lateral280+(i?-1:1)*(.11*dodge280+.038*B.land67+.024*swing);
   }else up.rotation.x=0;
   hMax=Math.max(hMax,TL*Math.cos(up.rotation.z)+SL*Math.cos(up.rotation.z+kn.rotation.z))});
  const fly=run*mov*.9*s*Math.max(0,Math.cos((m.ph-.37)*TAU*2)),drop=(TL+SL)-hMax;
@@ -630,14 +638,15 @@ function v3AnimHuman2(o,m,dt,t,face,rk,s,st){const u=o.userData,B=u.bl;if(!B)ret
  pel.rotation.y=-m.hip+Math.sin(th)*.12*mov;pel.rotation.x=Math.sin(th)*.05*mov;pel.position.y=u.hy+bob;pel.position.z=Math.sin(th)*.7*s*mov*(1-run*.5);
  tor.position.y=u.ty+bob;tor.position.z=pel.position.z*.6;const accLean=clamp(B.turn*.04,-.18,.18);const accel=clamp((spd-(B.prevSpd??spd))/Math.max(dt,.008)/s,-450,450);B.prevSpd=spd;B.accLean=lerp(B.accLean||0,accel/450*.07,1-Math.exp(-dt*8));
  const spring200=brace200(B,rk,dt,reset200||reduceMotion);
- tor.rotation.z=-(.03+.2*run)*mov*Math.cos(rel)-B.accLean*mov+rk*.14-B.hit*.18-B.bend*.32-B.land67*.12-B.dash67*.16;tor.rotation.x=-.1*run*Math.sin(rel)*mov-accLean*mov+Math.sin(t*.6+m.gr)*.015*(1-mov);
- ch.rotation.y=-Math.sin(th)*.1*mov*(1-B.aim*.6)-m.hip*.35+B.hit*.25*Math.sin(t*30);ch.rotation.z=rk*.08+spring200*.052-(reduceMotion?0:.038*B.land67);
+ tor.rotation.z=-(.03+.2*run)*mov*Math.cos(rel)-B.accLean*mov+rk*.14-B.hit*.18-B.bend*.32-B.land67*.12-B.dash67*.16+mass.pitch;tor.rotation.x=.24*lateral280+mass.roll+-.1*run*Math.sin(rel)*mov-accLean*mov+Math.sin(t*.6+m.gr)*.015*(1-mov);
+ ch.rotation.y=-.17*lateral280+.094*(mass.shoulder-mass.follow)-Math.sin(th)*.1*mov*(1-B.aim*.6)-m.hip*.35+B.hit*.25*Math.sin(t*30);ch.rotation.z=.065*mass.shoulder+rk*.08+spring200*.052-(reduceMotion?0:.038*B.land67);
+ if(clip390){tor.rotation.z-=clamp(clip390.pose[4],-.3,.3)*clip390.weight*.35;ch.rotation.z+=clamp(clip390.pose[5],-.25,.25)*clip390.weight*.35;}
  const free90=reduceMotion?0:(1-B.aim)*(1-B.climb67);
  ch.rotation.x=spring200*.032+(reduceMotion?0:.055*B.hit*Math.cos(t*11))+free90*(Math.sin(th+.43)*mov*.045-B.land67*.035);
- ch.scale.x=1+free90*(.013*Math.sin(t*profile[0]+m.gr+.3)*(1-mov)+.028*B.land67);ch.scale.y=1+Math.sin(t*profile[0]+m.gr)*profile[1]*(1-mov);
+ ch.scale.x=1+free90*(.013*Math.sin(t*profile[0]+m.gr+.3)*(1-mov)+.028*B.land67);ch.scale.y=1+Math.sin(t*profile[0]+m.gr)*(profile[1]+.013*mass.breath)*(1-mov);
  // arms: blend aim/low-ready/relaxed, add swing when relaxed
  const ap=u.aimPose,lp=st.low?u.lowPose:u.relPose,w=B.aim;u.arms.forEach(([up,lo,hd],i)=>{const a=ap[i],b=lp[i];const sw=Math.sin(th+(i?0:Math.PI))*(.3+.35*run)*mov*(1-w);
-  up.rotation.set(lerp(b[0],a[0],w)+sw*.15*(i?1:-1),lerp(b[1],a[1],w),lerp(b[2],a[2],w)+sw+Math.sin(th+(i?0:Math.PI))*.04*mov*w-rk*.2);up.rotation.z-=B.equip68*.24;lo.rotation.z=lerp(b[4],a[4],w)+(.35*run*mov*(1-w))-rk*.25+(i===1?.9*B.reload:0);hd.rotation.z=lerp(b[5]||0,a[5]||0,w)});
+  up.rotation.set(lerp(b[0],a[0],w)+sw*.15*(i?1:-1),lerp(b[1],a[1],w),lerp(b[2],a[2],w)+sw+Math.sin(th+(i?0:Math.PI))*.04*mov*w-rk*.2);up.rotation.z-=B.equip68*.24+mass.shoulder*(i?.085:.05);lo.rotation.z=lerp(b[4],a[4],w)+(.35*run*mov*(1-w))-rk*.25+(i===1?.9*B.reload:0);hd.rotation.z=lerp(b[5]||0,a[5]||0,w)});
  if(u.arms[1]){u.arms[1][0].rotation.z-=.5*B.reload;u.arms[1][0].rotation.x+=.3*B.reload}
  if(u.mag114){
   const draw=reduceMotion?0:B.reload*B.reload;
@@ -868,7 +877,7 @@ function bossFx(g,dt,t,cam){if(!V3.scene)return;const T=THREE,b=g.boss;
  if(!BFX.skipBound){BFX.skipBound=true;const sk=ev=>{if(document.body.classList.contains('cine')){bfxSkip();ev.preventDefault&&ev.preventDefault()}};addEventListener('pointerdown',sk,true);addEventListener('keydown',sk,true)}
  // intro cinematic: orbit camera around the boss, letterbox, name card
  let cine=false;if(mode==='play'&&b&&!b.dead&&b.intro>0&&!g.snipe&&!reduceMotion){if(!b.cineSet){b.cineSet=1;b.intro=Math.max(b.intro,3.4);b.cineDur=b.intro;const c=$('#cineName');if(c){c.querySelector('b').textContent=b.bname||(ET[b.type]&&ET[b.type].boss)||'BOSS';c.querySelector('span').textContent=(b.villain&&b.villain.tag)||({hammer:'IRON FANG ASSAULT UNIT RT-4 · WEAK POINT: REAR FUEL CELLS',crab:'SIX-LEGGED SIEGE WALKER · WATCH FOR THE RED FAN AND MORTAR RINGS',vex:'CLOAKING GUNSHIP · IT REAPPEARS INSIDE THE RED RING',crown:'STORM ENGINE · DESTROY THE NODES TO EXPOSE THE CORE',koko:'THE FOX KING · DODGE THE DASH WHEN HIS LIGHT FLASHES'})[b.type]||'KOKO\'S HEAVY UNIT'}}
-  cine=true;const bo3=V3.dyn&&V3.dyn.get(b),by=bo3?bo3.position.y:0,R=Math.max(40,b.villain?b.villain.size*30:(b.r||46)),u=clamp(1-b.intro/b.cineDur,0,1),p=cine62Enabled()?u*u*(3-2*u):u,a0=(b.ang||0)+Math.PI*.75,an=a0+p*1.15,rad=lerp(4,2.6,p)*R+40,h=by+(b.villain?b.villain.size*lerp(16,30,p):lerp(1.05,.6,p)*R);
+  cine=true;const bo3=V3.dyn&&V3.dyn.get(b),by=bo3?bo3.position.y:0,R=Math.max(40,b.villain?b.villain.size*30:(b.r||46)),u=clamp(1-b.intro/b.cineDur,0,1),p=cine62Enabled()?u*u*(3-2*u):u,a0=(b.ang||0)+Math.PI*.75,profile=cine62Enabled()&&SHOTS260[b.type],an=a0+p*(profile?profile[0]:1.15),rad=lerp(4,2.6,p)*R+40,h=by+R*(profile?lerp(profile[1]-1,profile[2]-1,p):0)+(b.villain?b.villain.size*lerp(16,30,p):lerp(1.05,.6,p)*R);
   const n=cam.position.clone(),nq=cam.quaternion.clone();cam.position.set(b.x+Math.cos(an)*rad,Math.max(12,h),b.y+Math.sin(an)*rad);cam.lookAt(b.x,by+(b.villain?b.villain.size*44:R*.35),b.y);const bo=clamp((.45-b.intro)/.45,0,1);if(bo>0){cam.position.lerp(n,bo*bo*(3-2*bo));cam.quaternion.slerp(nq,bo*bo*(3-2*bo))}}
  if(cine!==!!BFX.cineOn){BFX.cineOn=cine;resetInput()}document.body.classList.toggle('cine',cine);
  // telegraph lane for the Ram Tank's charge
@@ -955,7 +964,7 @@ function hskinOf(){return HSKINS.find(s=>s.id===S.heroSkin&&(!s.need||s.need()))
 function hskinsNew(){const seen=S.hskinSeen||(S.hskinSeen=[]);const out=[];for(const s of HSKINS)if(s.need&&s.need()&&!seen.includes(s.id)){seen.push(s.id);out.push(s)}return out}
 function heroLoad(){const f=hskinOf().f;if(HERO.f!==f&&!HERO.loading){HERO.f=f;HERO.src=null;HERO.fail=false}
  if(HERO.src||HERO.loading||HERO.fail||S.set.photo===false||!THREE.GLTFLoader||!THREE.SkeletonUtils)return;HERO.loading=true;
- assetLoad44('assets/'+f+'.json',gl=>{HERO.loading=false;if(hskinOf().f!==f){HERO.f=null;HERO.src=null;heroLoad();return}let sk=null;gl.scene.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});if(!sk){HERO.fail=true;return}
+ character380('assets/'+f+'.json',gl=>{HERO.loading=false;if(hskinOf().f!==f){HERO.f=null;HERO.src=null;heroLoad();return}let sk=null;gl.scene.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});if(!sk){HERO.fail=true;return}
   gl.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;const m=o.material;if(m){m.envMapIntensity=.55;if(m.map){m.map.encoding=THREE.sRGBEncoding;m.map.anisotropy=v3Aniso(8)}m.side=THREE.FrontSide;m.userData.keep=true}}});
   HERO.src=gl.scene;V3.heroDirty=1},undefined,e=>{HERO.loading=false;HERO.fail=true;console.warn('hero',e&&e.message||e)})}
 /* third-person weapons scanned from the first-person art: one model per weapon, normalised to length 1 along +x (muzzle), top at y=0 */
@@ -978,7 +987,7 @@ function heroAttach(){const h=V3.hero;if(!h||!HERO.src||h.userData.sold||HERO.fa
 /* v44: Koko the Fox — the villain, scanned (Tripo H3.1) + auto-rigged to the hero skeleton; watches every boss fight from a hover platform */
 const KOKO={src:null,loading:false,fail:false};
 function kokoLoad(){if(KOKO.src||KOKO.loading||KOKO.fail||S.set.photo===false||!THREE.GLTFLoader||!THREE.SkeletonUtils)return;KOKO.loading=true;
- assetLoad44('assets/m_koko.json',gl=>{KOKO.loading=false;let sk=null;gl.scene.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});if(!sk){KOKO.fail=true;return}
+ character380('assets/m_koko.json',gl=>{KOKO.loading=false;let sk=null;gl.scene.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});if(!sk){KOKO.fail=true;return}
   gl.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;const m=o.material;if(m){m.envMapIntensity=.6;if(m.map){m.map.encoding=THREE.sRGBEncoding;m.map.anisotropy=v3Aniso(8)}m.side=THREE.FrontSide;m.userData.keep=true}}});
   KOKO.src=gl.scene},undefined,e=>{KOKO.loading=false;KOKO.fail=true;console.warn('koko',e&&e.message||e)})}
 function kokoWanted(g){return!!(g&&g.m&&!g.snipe&&!g.mini&&g.m.koko)}
@@ -1023,8 +1032,18 @@ function soldAttach(h,ent,opt){const SRC=opt?opt.src:SOLD.src,FAIL=()=>{if(opt)o
  const pb=new T.Box3();h.traverse(o=>{if(o.isMesh&&!soldInGun(o,u.gun)){const b=new T.Box3().setFromObject(o).applyMatrix4(hw);pb.union(b)}});
  wrap.rotation.y=(opt&&opt.yaw!==undefined)?opt.yaw:(SOLD.yaw??Math.PI/2);h.updateMatrixWorld(true);const B0=soldBones(root);const top=root.getObjectByName('head_end')||B0.head,toe=B0.lft||B0.rft;
  const lp=o=>{o.getWorldPosition(_v1);return h.worldToLocal(_v1).clone()};if(!top||!toe||!B0.hips){wrap.parent.remove(wrap);FAIL();return false}
- const hb=lp(top).y-lp(toe).y+0.0001;const sc=(pb.max.y-pb.min.y)*(opt&&opt.hScale||.93)/Math.max(1e-4,hb);{const bv=opt?null:soldBuild(ent);wrap.scale.set(sc*(bv?bv.w:1),sc*(bv?bv.h:1),sc*(bv?bv.w:1))}h.updateMatrixWorld(true);
- const hp=lp(B0.hips),pp=lp(u.pelvis),ty=lp(toe).y,ankle=(pb.max.y-pb.min.y)*.035;wrap.position.set(pp.x-hp.x,pb.min.y+ankle-ty,pp.z-hp.z);
+ const hb=lp(top).y-lp(toe).y+0.0001;// Calibrate scanned boots against their local bind bounds, not the ankle pivot or tail.
+ let fit260=null;
+ if(u.characterRole==='hero'&&opt)root.traverse(o=>{
+  if(o.isSkinnedMesh&&!fit260){
+   if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+   // The bundled detached bind skeleton is in metres. Scene-node units differ between exporters.
+   fit260=o.geometry.boundingBox
+  }
+ });
+ const boots=fit260&&fit260.max.y-fit260.min.y>.1;
+ const sc=boots?pb.max.y/(fit260.max.y-fit260.min.y):(pb.max.y-pb.min.y)*(opt&&opt.hScale||.93)/Math.max(1e-4,hb);{const bv=opt?null:soldBuild(ent);wrap.scale.set(sc*(bv?bv.w:1),sc*(bv?bv.h:1),sc*(bv?bv.w:1))}h.updateMatrixWorld(true);
+ const hp=lp(B0.hips),pp=lp(u.pelvis),ty=lp(toe).y,ankle=(pb.max.y-pb.min.y)*.035;wrap.position.set(pp.x-hp.x,boots?(.35+(HERO.f==='m_hero2'?.87:HERO.f==='m_hero3'?1.35:0))-fit260.min.y*sc:pb.min.y+ankle-ty,pp.z-hp.z);
  h.updateMatrixWorld(true);const B=soldBones(root);if(!B.hips||!B.lth||!B.rth||!B.lua||!B.rua){wrap.parent.remove(wrap);FAIL();console.warn('soldier: bones not recognised',Object.keys(B));return false}
  const spine=B.spine||[];const chain=[];const rest=new Map();root.traverse(o=>{if(o.isBone)rest.set(o,o.quaternion.clone())});
  const P=u.pelvis,TO=u.torso,CH=u.chest,HD=u.head;const prx=(o)=>o?soldHQ(o,inv,new T.Quaternion()):null;
@@ -1162,7 +1181,7 @@ function soldGear(h,S0,ent){const T=THREE,L=soldLook(ent),r=L.r,B=S0.B,root=S0.r
   const g=new T.SphereGeometry(rad,20,14,Math.PI-.95,1.9,Math.PI/2-.7,1.38);const me=new T.Mesh(g,sgFaceTex(L));me.position.set(cx,ey-.6*u,(sr+sl)/2);me.scale.set(1,1.05,hw*1.05/rad);me.frustumCulled=false;me.receiveShadow=true;h.add(me);B.head.attach(me);meshes.push(me)}}
  S0.gear=meshes}
 function soldGearFree(S0){if(S0&&S0.vgear){for(const m of S0.vgear)if(m.geometry)m.geometry.dispose();S0.vgear=null}if(!S0||!S0.gear)return;for(const m of S0.gear)if(m.geometry)m.geometry.dispose();S0.gear=null}
-function soldGearLod(h,cp){const S0=h.userData.sold,me=h.matrixWorld.elements,on=Math.hypot(me[12]-cp.x,me[14]-cp.z)<(MOB?450:650);if(S0.gearOn===on)return;S0.gearOn=on;for(const m of S0.gear)m.visible=on}
+function soldGearLod(h,cp){const S0=h.userData.sold,me=h.matrixWorld.elements,on=Math.hypot(me[12]-cp.x,me[14]-cp.z)<(MOB?450:650)+(S0.gearOn?45:0);if(S0.gearOn===on)return;S0.gearOn=on;for(const m of S0.gear)m.visible=on}
 /* uniform wear: grime variation, mud on boots and lower legs, scuffed knees; per-soldier seed */
 function soldWear(m,o,th){if(!o.geometry||!o.geometry.attributes.position)return;const T=THREE,geo=o.geometry;let W=SGEAR.wear&&SGEAR.wear.geo===geo?SGEAR.wear:null;
  if(!W){o.updateMatrixWorld(true);const up=new T.Vector3(0,1,0).transformDirection(new T.Matrix4().copy(o.matrixWorld).invert());const p=geo.attributes.position;let lo=1e9,hi=-1e9;for(let i=0;i<p.count;i+=3){const d=p.getX(i)*up.x+p.getY(i)*up.y+p.getZ(i)*up.z;if(d<lo)lo=d;if(d>hi)hi=d}W=SGEAR.wear={geo,up,lo,hi}}
@@ -1312,7 +1331,7 @@ function vilGear(h,S0,V){const T=THREE,C=VIL_LOOK[V.look],B=S0.B,root=S0.root;h.
    (cane, war-fan, tank staff, gavel), so the proxy rifle is hidden. If a scan fails to load they fall back to the old look. */
 const SCANV={};
 function scanLoad(k){const S0=SCANV[k]||(SCANV[k]={src:null,loading:false,fail:false});if(S0.src||S0.loading||S0.fail||S.set.photo===false||!THREE.GLTFLoader||!THREE.SkeletonUtils){if(S.set.photo===false)S0.fail=true;return S0}S0.loading=true;
- assetLoad44(`assets/m_${k}.json`,gl=>{S0.loading=false;let sk=null;gl.scene.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});if(!sk){S0.fail=true;return}
+ character380(`assets/m_${k}.json`,gl=>{S0.loading=false;let sk=null;gl.scene.traverse(o=>{if(o.isSkinnedMesh&&!sk)sk=o});if(!sk){S0.fail=true;return}
   gl.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;const m=o.material;if(m){m.envMapIntensity=.6;m.roughness=.8;m.metalness=0;if(m.map){m.map.encoding=THREE.sRGBEncoding;m.map.anisotropy=v3Aniso(8)}m.side=THREE.DoubleSide;m.userData.keep=true}}});
   S0.src=gl.scene},undefined,e=>{S0.loading=false;S0.fail=true;console.warn('scan',k,e&&e.message||e)});return S0}
 function vilScanAttach(h,e,V){const S0=scanLoad(V.scan);if(!S0.src)return false;
@@ -1378,18 +1397,22 @@ function vil2D(c,e,t,fl){const V=e.villain,C=VIL_LOOK[V.look],R=e.r,k=R/40,W='#f
 
 function soldInGun(o,gun){while(o){if(o===gun)return true;o=o.parent}return false}
 function soldInObj(o,p){while(o){if(o===p)return true;o=o.parent}return false}
-function soldPose(h){const S0=h.userData.sold;if(!S0)return;soldFlash(S0);if(S0.hero)drive73(S0,h.userData.bl,char541Finite(G&&G.t),h.id*.37);if(S0.face541&&S0.face541.length)char541FaceTick(S0.face541,char541Finite(G&&G.t),h.id*.37);const T=THREE,{B,rest,pr,br,dirs}=S0;for(const[b,q]of rest)b.quaternion.copy(q);if(S0.wy0!==undefined&&S0.P)S0.wrap.position.y=S0.wy0+(S0.P.position.y-S0.py0);h.updateMatrixWorld(true);
+function soldPose(h){const S0=h.userData.sold;if(!S0)return;soldFlash(S0);if(S0.hero)drive73(S0,h.userData.bl,char541Finite(G&&G.t),h.id*.37,h===V3.hero?G?.tf?.raise:0);if(S0.face541&&S0.face541.length)char541FaceTick(S0.face541,char541Finite(G&&G.t),h.id*.37);const T=THREE,{B,rest,pr,br,dirs}=S0;for(const[b,q]of rest)b.quaternion.copy(q);if(S0.wy0!==undefined&&S0.P)S0.wrap.position.y=S0.wy0+(S0.P.position.y-S0.py0);h.updateMatrixWorld(true);
  const inv=h.getWorldQuaternion(S0.inv).invert();const hq=o=>soldHQ(o,inv,_q1);
- const setHQ=(b,q)=>{const par=b.parent;const pq=soldHQ(par,inv,_q2);b.quaternion.copy(pq.invert().multiply(q));b.updateMatrixWorld(true)};
- const dl=(o,r0)=>new T.Quaternion().copy(hq(o)).multiply(_q3.copy(r0).invert());// proxy delta in hum space
+ // Retargeting reads each next joint through getWorldPosition/Quaternion, which
+ // refresh the ancestor chain. Hero IK then refreshes the entire hierarchy once.
+ const refresh260=b=>S0.hero?b.updateWorldMatrix(false,false):b.updateMatrixWorld(true);
+ const setHQ=(b,q)=>{const par=b.parent;const pq=soldHQ(par,inv,_q2);b.quaternion.copy(pq.invert().multiply(q));refresh260(b)};
+ const pool=S0.q260||(S0.q260=Array.from({length:5},()=>new T.Quaternion()));let slot=0;
+ const dl=(o,r0)=>pool[slot++].copy(hq(o)).multiply(_q3.copy(r0).invert());// proxy delta in hum space
  // hips follow the pelvis, spine shares the chest delta, head follows the head
- const dP=dl(S0.P,pr.pel);setHQ(B.hips,new T.Quaternion().copy(dP).multiply(br.hips));
- if(S0.spine.length){const dC=dl(S0.CH,pr.ch);const n=S0.spine.length;S0.spine.forEach((b,i)=>{const w=(i+1)/n;const q=new T.Quaternion().copy(dP).slerp(dC,w);setHQ(b,q.multiply(br.sp[i]))})}
+ const dP=dl(S0.P,pr.pel);setHQ(B.hips,pool[3].copy(dP).multiply(br.hips));
+ if(S0.spine.length){const dC=dl(S0.CH,pr.ch);const n=S0.spine.length;S0.spine.forEach((b,i)=>{const w=(i+1)/n;const q=pool[3].copy(dP).slerp(dC,w);setHQ(b,q.multiply(br.sp[i]))})}
  if(B.head&&S0.HD){setHQ(B.head,dl(S0.HD,pr.hd).multiply(br.hd))}
  // limbs: swing each bone so its direction matches the proxy segment
- for(let di=0;di<dirs.length;di++){if(S0.keepArms&&di>=4&&di<8)continue;const[b,c,pa,pb]=dirs[di];pa.getWorldPosition(_v1);pb.getWorldPosition(_v2);_v3.subVectors(_v2,_v1).normalize();
+ for(let di=0;di<dirs.length;di++){if(S0.keepArms&&di>=4&&di<8)continue;const[b,c,pa,pb]=dirs[di];_v1.setFromMatrixPosition(pa.matrixWorld);_v2.setFromMatrixPosition(pb.matrixWorld);_v3.subVectors(_v2,_v1).normalize();
   /* scanned hero: calmer, grounded stride (the proxy gait is tuned for small soldiers; on the long coat it kicked the heel up) */ if(S0.calm&&di<4){const k=lerp(di%2?.42:.6,1,clamp(S0.cr||0,0,1));_v3.multiplyScalar(k);_v3.y-=1-k;_v3.normalize()}b.getWorldPosition(_v1);c.getWorldPosition(_v2);_v4.subVectors(_v2,_v1).normalize();if(_v4.lengthSq()<.5||_v3.lengthSq()<.5)continue;
-  const sw=_q1.setFromUnitVectors(_v4,_v3);const wq=b.getWorldQuaternion(_q2);const nw=new T.Quaternion().copy(sw).multiply(wq);const pw=b.parent.getWorldQuaternion(new T.Quaternion());b.quaternion.copy(pw.invert().multiply(nw));b.updateMatrixWorld(true)}
+  const sw=_q1.setFromUnitVectors(_v4,_v3);const wq=b.getWorldQuaternion(_q2);const nw=pool[3].copy(sw).multiply(wq);const pw=b.parent.getWorldQuaternion(pool[4]);b.quaternion.copy(pw.invert().multiply(nw));refresh260(b)}
  if(S0.vil)try{vilLife(h,S0)}catch(e){if(!S0.vlErr){S0.vlErr=1;console.warn('vilLife',e)}}
  // feet/hands keep the proxy's foot/hand delta for ground contact
  if(!S0.hero){if(!S0.keepArms)try{soldHands(S0)}catch(_){}try{soldMuzzle(S0)}catch(_){}}else if(G&&G.fv&&!G.fv.done){/* footvolley: no hands on a weapon */if(S0.gun&&S0.gun.visible){S0.gun.visible=false;S0.fvHid=1}}else try{if(S0.fvHid&&S0.gun){S0.gun.visible=true;S0.fvHid=0}heroWeapons(S0);heroIK(h,S0)}catch(e){if(!S0.ikErr){S0.ikErr=1;console.warn('heroIK',e)}}}
@@ -1442,20 +1465,21 @@ function grip155(h,gun,k,target,progress,tmp){
 }
 function heroIK(h,S0){const T=THREE,g=G,P=g&&g.P;if(!P||!S0.armL||!S0.armR||!S0.armR.ha||!S0.armL.ha)return;if(!_hik.a){_hik.a=1;for(const k of['s','e','h','d','m','E','T','c','w','x','y','z','u'])_hik[k]=new T.Vector3();for(const k of['q','q2','q3','q4','q5'])_hik[k]=new T.Quaternion()}
  const v=_hik,dt=char54Dt(V3.dt)||.016,k=P.weapon,wr=curW(P),pistol=k==='darts'||!!(WPN[k]&&WPN[k].relic),wh=handling68View(g),rk=clamp(wh?wh.kick:V3.recoil||0,0,1.4),hm=h.userData.mo;
+ if(h===V3.hero)ground270(g,h,S0,dt);
  h.updateMatrixWorld(true);const hq=h.getWorldQuaternion(v.q5),toW=(x,y,z,o)=>o.set(x,y,z).applyMatrix4(h.matrixWorld),dirW=(x,y,z,o)=>o.set(x,y,z).applyQuaternion(hq);
  const loc=o=>h.worldToLocal(v.u.setFromMatrixPosition(o.matrixWorld)).clone();const RS=loc(S0.armR.ua),LS=loc(S0.armL.ua);
  const A=RS.distanceTo(loc(S0.armR.fa))+loc(S0.armR.fa).distanceTo(loc(S0.armR.ha));
  // aim pitch, recoil climb, reload tilt, sprint carry (all smoothed)
- const shotAgo=g.t-(P.lastShotT??-9),sprint=hm&&hm.spd>205&&shotAgo>.45&&!(P.reloadT>0)?1:0;S0.sp=(S0.sp||0)+(sprint-(S0.sp||0))*(1-Math.exp(-dt*6));
+ if(h===V3.hero)carry270(g,S0,hm,dt);else S0.sp=S0.cover270=0;
  const rl=wh?wh.reloadPose:P.reloadT>0&&wr.rl?Math.sin(clamp(1-P.reloadT/wr.rl,0,1)*Math.PI):0;S0.rl=(S0.rl||0)+(rl-(S0.rl||0))*(1-Math.exp(-dt*12));
  const pt=clamp(g.pitch||0,-.75,.75);S0.ap=S0.ap===undefined?pt:S0.ap+(pt-S0.ap)*(1-Math.exp(-dt*14));
  const lift230=reduceMotion||S.set.shake===false?0:recoil230(wh,g.t);
- const th=S0.ap+lift230*.047+rk*(pistol?.16:.09)-S0.rl*.55-S0.sp*.62-(wh?.equipPose||0)*.23,c=Math.cos(th),sn=Math.sin(th);const d=[c,sn,0],up=[-sn,c,0];
- const pt3=(b,f,u,r)=>[b.x+d[0]*f+up[0]*u,b.y+d[1]*f+up[1]*u,b.z+r];const kick=-A*(.07*rk+.024*lift230);let RH,LH,G0;
+ const th=S0.ap+lift230*.047+rk*(pistol?.16:.09)-S0.rl*.55-S0.sp*.62-S0.cover270*.31-(wh?.equipPose||0)*.23,c=Math.cos(th),sn=Math.sin(th);const d=[c,sn,0],up=[-sn,c,0];
+ const pt3=(b,f,u,r)=>[b.x+d[0]*f+up[0]*u,b.y+d[1]*f+up[1]*u,b.z+r];const kick=-A*(.07*rk+.024*lift230+.085*S0.cover270);let RH,LH,G0;
  /* 6.8: in third person the hands carry the weapon out on the right-shoulder line (instead of the chest centre), so the over-the-shoulder camera sees the barrel and the shot leaving it */
  const tpK=viewMode()==='tp'&&!g.snipe?1:0;S0.tpK=(S0.tpK??tpK)+(tpK-(S0.tpK??tpK))*(1-Math.exp(-dt*8));
  if(pistol){const C={x:(RS.x+LS.x)/2,y:(RS.y+LS.y)/2,z:(RS.z+LS.z)/2+((RS.z-LS.z)/2+A*.16)*S0.tpK};const reach=A*(.8-S0.sp*.25)+kick;RH=pt3(C,reach,-A*.1,A*.05);LH=pt3(C,reach-A*.03,-A*.15,A*.0);G0=RH}
- else{const K={x:RS.x+A*.04,y:RS.y-A*.1,z:RS.z-A*.2+A*.34*S0.tpK};RH=pt3(K,A*.32+kick,-A*.1,0);const fe=(k==='launcher'?.6:k==='smg'?.6:.72);LH=pt3(K,A*fe+kick,-A*.05,-A*.04);G0=RH}
+ else{const K={x:RS.x+A*.04,y:RS.y-A*.1,z:RS.z-A*.34+A*.48*S0.tpK};RH=pt3(K,A*.47+kick,-A*.1,0);const fe=(k==='launcher'?.6:k==='smg'?.6:.72);LH=pt3(K,A*fe+kick,-A*.05,-A*.04);G0=RH}
  if(S0.rl>.02){const mw=pt3({x:RH[0],y:RH[1],z:RH[2]},A*.04,-A*.16,-A*.03);for(let i=0;i<3;i++)LH[i]=lerp(LH[i],mw[i],S0.rl)}
  // arms: elbows down and out to the side
  hikArm(S0.armR,toW(RH[0],RH[1],RH[2],v.x),dirW(-.25,-1,.75,v.y).normalize());hikArm(S0.armL,toW(LH[0],LH[1],LH[2],v.x),dirW(-.25,-1,-.75,v.y).normalize());
@@ -1473,7 +1497,7 @@ function heroIK(h,S0){const T=THREE,g=G,P=g&&g.P;if(!P||!S0.armL||!S0.armR||!S0.
  if(!pistol){const fo={smg:.72,shotgun:.7,launcher:.62}[k],hm=HW.m[k];if(fo&&hm){const gb=hm.g.boundingBox||(hm.g.computeBoundingBox(),hm.g.boundingBox),Hh=Math.max(.05,-gb.min.y);const ox=gx-d[0]*L*cfg.x*.55,oy=gy-d[1]*L*cfg.x*.55,lx=L*(cfg.x-.5+fo)-5,ly=L*cfg.y-Hh*L*.5-2.5;const F=[ox+d[0]*lx+up[0]*ly,oy+d[1]*lx+up[1]*ly,gz-2];
   const source230=gun.userData.hw?.[k];
   if(anchor230(source230,k,v.u,true,reduceMotion?0:pump230(wh,g.t))){
-   h.worldToLocal(v.u);F[0]=v.u.x;F[1]=v.u.y-1.8;F[2]=v.u.z-1.4
+   h.worldToLocal(v.u);F[0]=v.u.x-d[0]*2.4;F[1]=v.u.y-1.8-d[1]*2.4;F[2]=v.u.z-1.4
   }
   if(S0.rl>.02){const mw=pt3({x:RH[0],y:RH[1],z:RH[2]},A*.04,-A*.16,-A*.03);for(let i=0;i<3;i++)F[i]=lerp(F[i],mw[i],S0.rl)}
   grip155(h,gun,k,F,progress155,v.u);
@@ -1487,7 +1511,7 @@ function heroIK(h,S0){const T=THREE,g=G,P=g&&g.P;if(!P||!S0.armL||!S0.armR||!S0.
  S0.muz=S0.muz||new T.Vector3();gun.updateWorldMatrix(true,true);const mesh=gun.userData.hw&&gun.userData.hw[k];if(mesh&&mesh.visible&&mesh.geometry.boundingBox){const bb=mesh.geometry.boundingBox;S0.muz.set(bb.max.x,bb.max.y-(bb.max.y-bb.min.y)*.18,0);mesh.localToWorld(S0.muz)}else{toW(gx+d[0]*L*(cfg.x*.45+.5),gy+d[1]*L*(cfg.x*.45+.5)+up[1]*L*cfg.y*.4,gz,S0.muz)}S0.port230=S0.port230||new T.Vector3();S0.portKey230=anchor230(mesh,k,S0.port230)?k:null;S0.muzKey=k;S0.muzGame=g;S0.muzT=g.t;S0.muzEra=g.tf?.era??null;S0.muzD=S0.muzD||new T.Vector3();dirW(d[0],d[1],0,S0.muzD)}
 /* scanned hero: the blaster rides the scanned right hand (grip in the palm), keeping the proxy's aim orientation */
 function heroGun(S0){try{heroWeapons(S0)}catch(_){}const g=S0.gun,hb=g&&(S0.haR||S0.haL);if(!hb||!g.parent)return;hb.getWorldPosition(_v1);g.parent.worldToLocal(_v1);g.position.set(_v1.x-2,_v1.y+2.2,_v1.z)}
-function soldFrame(){if(!SOLD.list.size||window.__noSoldPose)return;const cp=V3.cam&&V3.cam.getWorldPosition?V3.cam.getWorldPosition(SOLD.cp||(SOLD.cp=new THREE.Vector3())):null;SOLD.fn=(SOLD.fn||0)+1;for(const h of SOLD.list){if(!h.parent||!soldRooted(h)){SOLD.list.delete(h);soldGearFree(h.userData.sold);continue}if(cp&&h.userData.posed){const me=h.matrixWorld.elements,d=Math.hypot(me[12]-cp.x,me[14]-cp.z),k=h.userData.sold.vil?1:d<900?1:d<2000?2:4;if(k>1&&(SOLD.fn+h.id)%k)continue}if(h===V3.hero&&!V3.hero.visible)continue;h.userData.posed=1;if(cp&&h.userData.sold.gear)soldGearLod(h,cp);try{soldPose(h)}catch(e){SOLD.list.delete(h);console.warn('soldPose',e)}}}
+function soldFrame(){if(!SOLD.list.size||window.__noSoldPose)return;const cp=V3.cam&&V3.cam.getWorldPosition?V3.cam.getWorldPosition(SOLD.cp||(SOLD.cp=new THREE.Vector3())):null;SOLD.fn=(SOLD.fn||0)+1;for(const h of SOLD.list){if(!h.parent||!soldRooted(h)){SOLD.list.delete(h);soldGearFree(h.userData.sold);continue}if(cp&&h.userData.posed){const me=h.matrixWorld.elements,d=Math.hypot(me[12]-cp.x,me[14]-cp.z),k=cadence300(h.userData.sold,d,h===V3.hero||h.userData.sold.vil||h.userData.sold.e?.boss||h.userData.sold.e?.flash>0||HIT240.has(h.userData.sold.e),PERF70.pressure,S.set.batt);if(k>1&&(SOLD.fn+h.id)%k)continue}if(h===V3.hero&&!V3.hero.visible)continue;h.userData.posed=1;if(cp&&h.userData.sold.gear)soldGearLod(h,cp);try{soldPose(h)}catch(e){SOLD.list.delete(h);console.warn('soldPose',e)}}}
 function soldRooted(o){while(o.parent)o=o.parent;return o===V3.scene}
 /* ---------- v24: weapon workshop (per-weapon mods) + weapon finishes ---------- */
 const WMOD=[{id:'p',name:'Power',desc:'+15% damage',max:3,cost:ECON.wmod.p},{id:'c',name:'Extended mag',desc:'+25% magazine',max:2,cost:ECON.wmod.c},{id:'h',name:'Handling',desc:'−12% reload · −15% spread',max:3,cost:ECON.wmod.h}];

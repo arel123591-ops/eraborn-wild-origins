@@ -19,7 +19,7 @@
       <div class="vitals">
         <div class="hpline"><span>ARMOR</span><div class="hptrack" id="hpTrack"><i id="hpFill"></i></div><span id="hpNum">100</span></div>
         <div class="subline"><span id="scrapHud">0 SCRAP</span><span id="shellPip" class="shellpip" hidden>SHELL</span><span id="frzHud" class="frz" hidden></span><span id="ammoHud" hidden></span><span id="wpnHud" hidden></span></div><div class="subline"><span id="pwHud" hidden></span></div>
-        <div id="h3mis" hidden><span>MISSION:</span> <b id="h3misN"></b></div><ul id="objs"></ul><div id="living60" hidden></div><div id="time61" hidden></div><div id="story66" hidden></div><button id="radarBtn" type="button" aria-label="Open the map: objectives, weapon upgrades and skins"></button>
+        <span id="bearing260" aria-label="Heading"></span><div id="h3mis" hidden><span>MISSION:</span> <b id="h3misN"></b></div><ul id="objs"></ul><div id="living60" hidden></div><div id="time61" hidden></div><div id="story66" hidden></div><button id="radarBtn" type="button" aria-label="Open the map: objectives, weapon upgrades and skins"></button>
       </div>
       <button id="viewBtn" aria-label="Change camera view">2D</button>
       <button id="pauseBtn" aria-label="Pause">II</button>
@@ -69,6 +69,7 @@
       <button class="btn ghost" id="diffBtn">Difficulty</button>       <button class="btn ghost" id="howBtn">Controls</button>
     </div>
     <button class="btn ghost" id="betaOpen47">Quick start / Beta feedback</button>
+    <button class="btn ghost" id="open380" style="position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));z-index:15;padding:9px 14px;font-size:12px">Film archive</button>
     <div class="title-foot" id="saveNote"></div>
   </section>
 
@@ -80,8 +81,10 @@
   <section id="debrief" class="screen modal" hidden></section>
 </div>
 
+<dialog id="film400" aria-label="Mission atmosphere" style="width:min(94vw,900px);max-height:90dvh;margin:auto;padding:16px;background:#101a22;color:white;border:1px solid #806b48;border-radius:12px"><button class="btn ghost" id="film400Close">Close</button><video controls playsinline muted preload="none" style="display:block;width:100%;max-height:70dvh;margin-top:10px"></video></dialog>
+<dialog id="museum380" style="width:96vw;height:90dvh;max-width:1200px;padding:0;border:1px solid #796746;background:#09131c;border-radius:16px;margin:auto"><button aria-label="Close archive" style="position:absolute;right:12px;top:10px;z-index:2;width:40px;height:40px;background:#21303e;color:white;border-radius:22px;border:0;font-size:26px">×</button></dialog>
 <dialog id="beta47" aria-labelledby="betaHeading47" style="color:#eaf5fa;background:#14232e;border:1px solid #64899c;border-radius:12px;width:min(90vw,520px);max-height:85dvh;overflow:auto;padding:18px">
-<h2 id="betaHeading47">Welcome to ERABORN · Beta 4.7</h2><p>New player? Choose Recruit difficulty, review Controls, then Start story. Follow mission objectives and use cover. Your progress is saved locally.</p>
+<h2 id="betaHeading47">Welcome to ERABORN · 40.0 preview</h2><p>New player? Choose Recruit difficulty, review Controls, then Start story. Follow mission objectives and use cover. Your progress is saved locally.</p>
 <button class="btn" id="betaControls47">Review controls</button><hr><h3>Beta feedback</h3><p>Describe the issue and steps to reproduce it. Do not include personal information. Nothing is sent automatically; copy the generated report and share it with your beta coordinator.</p>
 <label for="betaCategory47">Category</label><select id="betaCategory47"><option>Gameplay</option><option>Performance</option><option>Controls</option><option>Visuals</option><option>Other</option></select><br>
 <label for="betaComment47">Feedback</label><textarea id="betaComment47" maxlength="2000" rows="3" style="width:100%;box-sizing:border-box"></textarea><br>

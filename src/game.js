@@ -10,7 +10,7 @@
   "script-src "+self+" https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/ https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/",
   "style-src "+self+" 'unsafe-inline' https:","font-src "+self+" https: data:",
   "img-src "+self+" https: data: blob:","connect-src "+self+" https: data: blob:","media-src "+self+" https: data: blob:",
-  "worker-src 'none'","object-src 'none'","frame-src 'none'","base-uri 'none'","form-action 'none'","manifest-src 'none'"].join('; ');
+  "worker-src 'none'","object-src 'none'","frame-src 'self'","base-uri 'none'","form-action 'none'","manifest-src 'none'"].join('; ');
  const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';m.content=policy;document.head.appendChild(m);
  addEventListener('securitypolicyviolation',e=>{console.warn('CSP blocked',e.violatedDirective,e.blockedURI)})}catch(e){}})();
 /* app icon (user artwork) for browser tabs and phone home screens; added to <head> like the CSP above */
@@ -109,9 +109,15 @@
 /* @include sections/74-interiors190.js */
 /* @include sections/75-weather220.js */
 /* @include sections/76-combat250.js */
-/* @include sections/77-temporal-fx.js */
-/* @include sections/78-sniper-recon.js */
-/* @include sections/79-gamepad.js */
+/* @include sections/77-direction260.js */
+/* @include sections/78-footwork270.js */
+/* @include sections/80-gallery380.js */
+/* @include sections/81-motion390-data.js */
+/* @include sections/82-motion390.js */
+/* @include sections/83-props400.js */
+/* @include sections/84-temporal-fx.js */
+/* @include sections/85-sniper-recon.js */
+/* @include sections/86-gamepad.js */
 /* All modules must share this private engine scope. */
 goTitle();requestAnimationFrame(frame);
 })();

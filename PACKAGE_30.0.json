@@ -1,0 +1,28 @@
+{
+  "version": "30.0.0",
+  "base": "27.0.0",
+  "base_sha256": "42a0f695904c3b59af8fe9bc32e420ee94e33fd32482b9552b9668cef737ebb5",
+  "update_files": [
+    "ERABORN-Wild-Origins/ERABORN_30.0_Pulse.mp4",
+    "ERABORN-Wild-Origins/ERABORN_30.0_Pulse.png",
+    "ERABORN-Wild-Origins/FROM_27_TO_28.patch",
+    "ERABORN-Wild-Origins/FROM_28_TO_29.patch",
+    "ERABORN-Wild-Origins/PACKAGE_30.0.json",
+    "ERABORN-Wild-Origins/QA_30.0.md",
+    "ERABORN-Wild-Origins/README.md",
+    "ERABORN-Wild-Origins/RESTORE_27.patch",
+    "ERABORN-Wild-Origins/index.html",
+    "ERABORN-Wild-Origins/package.json",
+    "ERABORN-Wild-Origins/qa_300_results.txt",
+    "ERABORN-Wild-Origins/src/sections/14-main-update.js",
+    "ERABORN-Wild-Origins/src/sections/30-3d-view-first-person-third-person.js",
+    "ERABORN-Wild-Origins/src/sections/46-diagnostics.js",
+    "ERABORN-Wild-Origins/src/sections/48-beta.js",
+    "ERABORN-Wild-Origins/src/sections/66-presentation77.js",
+    "ERABORN-Wild-Origins/src/sections/76-combat250.js",
+    "ERABORN-Wild-Origins/src/sections/77-direction260.js",
+    "ERABORN-Wild-Origins/src/sections/78-footwork270.js",
+    "ERABORN-Wild-Origins/tools/render260.py",
+    "ERABORN-Wild-Origins/tools/test_rig26.js"
+  ]
+}

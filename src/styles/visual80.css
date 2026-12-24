@@ -13,3 +13,13 @@
 #pause .lab78{max-height:82vh;overflow-y:auto;box-sizing:border-box}
 #pause .clock170{width:100%;min-height:44px;margin-top:6px;touch-action:manipulation}
 @media(max-height:450px){#pause .lab78{width:min(590px,98%);padding:6px 12px}#pause .labrow78{margin:3px 0}#pause .clock170{margin:0}}
+
+/* Quiet traversal keeps the objective and watch legible and never blocks touch. */
+#bearing260{display:none}
+#hud.h3d #bearing260{display:inline-block;align-self:flex-start;letter-spacing:.11em;color:#ffdf93;font:600 .76rem var(--f-mono,monospace);padding:3px 6px;background:rgba(8,17,20,.38);text-shadow:0 1px 2px #000;border-left:2px solid currentColor;pointer-events:none}
+#hud.h3d #h3hp,#hud.h3d #h3am{transition:opacity .17s ease}
+#hud.h3d.quiet260 #h3hp:not(.low),#hud.h3d.quiet260 #h3am{opacity:.52;transition-duration:.45s}
+#hud.h3d.quiet260 #objs li.done,#hud.h3d.quiet260 #h3mis{display:none}
+#hud.h3d.quiet260 #radio{backdrop-filter:none;background:rgba(7,15,23,.64)}
+@media (max-height:460px){#hud.h3d #bearing260{font-size:.65rem;padding:1px 4px}}
+@media (prefers-reduced-motion:reduce){#hud.h3d #h3hp,#hud.h3d #h3am{transition:none}}

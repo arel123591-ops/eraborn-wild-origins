@@ -1,0 +1,431 @@
+diff --git a/README.md b/README.md
+index 05110af..d0738ce 100644
+--- a/README.md
++++ b/README.md
+@@ -1,4 +1,4 @@
+-# ERABORN: Wild Origins — 27.0.0
++# ERABORN: Wild Origins — 26.0.0
+ 
+ Mobile-oriented original first-/third-person and top-down action game. The web engine is Three.js r128, bundled in `assets/` with the existing models, sounds and visual assets. This repository is the Capacitor-ready web source, not an Expo project or a signed installable app.
+ 
+@@ -187,11 +187,3 @@ Use the third-person camera to see the new body motion. Approach the time gate i
+ For QA, run npm test, then npm run build. The optional Mesa review runs with `python3 tools/render260.py --clip`. It uses a controlled camera, lighting and movement sequence with the shipped rig and gate. To compare local CPU pose time, run `python3 tools/rig_compare260.py /path/to/ERABORN_25.0.0_Full.zip`. This does not measure game FPS.
+ 
+ A reverse patch restores the code and generated web entry point on a clean copy of the 26.0 project. Check with `git apply --check RESTORE_25.patch` before applying `git apply RESTORE_25.patch`. The release-specific video, report, manifest and test log remain as independent records.
+-
+-## 27.0.0 • Ground contact and weapon handling
+-
+-The third-person scanned player reuses the existing two-link solver and deckFloor collision data for each foot. Ordinary sampling is capped at 40 Hz or 20 Hz under load. Fire, peek and aim take priority over the new eased sprint and cover poses.
+-
+-From the project root run npm test and npm run build. For the staged Colosseum steps capture use python3 tools/render260.py --steps --clip with the existing EGL test environment. See QA_27.0.md for scope.
+-
+-For rollback keep a copy of the original 26 archive. On a clean 27 tree use git apply --check RESTORE_26.patch followed by git apply RESTORE_26.patch to revert source and index. The additional release documentation, captures and logs can stay in place.
+diff --git a/index.html b/index.html
+index db45fce..4ee10a7 100644
+--- a/index.html
++++ b/index.html
+@@ -6387,17 +6387,16 @@ function grip155(h,gun,k,target,progress,tmp){
+ }
+ function heroIK(h,S0){const T=THREE,g=G,P=g&&g.P;if(!P||!S0.armL||!S0.armR||!S0.armR.ha||!S0.armL.ha)return;if(!_hik.a){_hik.a=1;for(const k of['s','e','h','d','m','E','T','c','w','x','y','z','u'])_hik[k]=new T.Vector3();for(const k of['q','q2','q3','q4','q5'])_hik[k]=new T.Quaternion()}
+  const v=_hik,dt=char54Dt(V3.dt)||.016,k=P.weapon,wr=curW(P),pistol=k==='darts'||!!(WPN[k]&&WPN[k].relic),wh=handling68View(g),rk=clamp(wh?wh.kick:V3.recoil||0,0,1.4),hm=h.userData.mo;
+- if(h===V3.hero)ground270(g,h,S0,dt);
+  h.updateMatrixWorld(true);const hq=h.getWorldQuaternion(v.q5),toW=(x,y,z,o)=>o.set(x,y,z).applyMatrix4(h.matrixWorld),dirW=(x,y,z,o)=>o.set(x,y,z).applyQuaternion(hq);
+  const loc=o=>h.worldToLocal(v.u.setFromMatrixPosition(o.matrixWorld)).clone();const RS=loc(S0.armR.ua),LS=loc(S0.armL.ua);
+  const A=RS.distanceTo(loc(S0.armR.fa))+loc(S0.armR.fa).distanceTo(loc(S0.armR.ha));
+  // aim pitch, recoil climb, reload tilt, sprint carry (all smoothed)
+- if(h===V3.hero)carry270(g,S0,hm,dt);else S0.sp=S0.cover270=0;
++ const shotAgo=g.t-(P.lastShotT??-9),sprint=hm&&hm.spd>205&&shotAgo>.45&&!(P.reloadT>0)?1:0;S0.sp=(S0.sp||0)+(sprint-(S0.sp||0))*(1-Math.exp(-dt*6));
+  const rl=wh?wh.reloadPose:P.reloadT>0&&wr.rl?Math.sin(clamp(1-P.reloadT/wr.rl,0,1)*Math.PI):0;S0.rl=(S0.rl||0)+(rl-(S0.rl||0))*(1-Math.exp(-dt*12));
+  const pt=clamp(g.pitch||0,-.75,.75);S0.ap=S0.ap===undefined?pt:S0.ap+(pt-S0.ap)*(1-Math.exp(-dt*14));
+  const lift230=reduceMotion||S.set.shake===false?0:recoil230(wh,g.t);
+- const th=S0.ap+lift230*.047+rk*(pistol?.16:.09)-S0.rl*.55-S0.sp*.62-S0.cover270*.31-(wh?.equipPose||0)*.23,c=Math.cos(th),sn=Math.sin(th);const d=[c,sn,0],up=[-sn,c,0];
+- const pt3=(b,f,u,r)=>[b.x+d[0]*f+up[0]*u,b.y+d[1]*f+up[1]*u,b.z+r];const kick=-A*(.07*rk+.024*lift230+.085*S0.cover270);let RH,LH,G0;
++ const th=S0.ap+lift230*.047+rk*(pistol?.16:.09)-S0.rl*.55-S0.sp*.62-(wh?.equipPose||0)*.23,c=Math.cos(th),sn=Math.sin(th);const d=[c,sn,0],up=[-sn,c,0];
++ const pt3=(b,f,u,r)=>[b.x+d[0]*f+up[0]*u,b.y+d[1]*f+up[1]*u,b.z+r];const kick=-A*(.07*rk+.024*lift230);let RH,LH,G0;
+  if(pistol){const C={x:(RS.x+LS.x)/2,y:(RS.y+LS.y)/2,z:(RS.z+LS.z)/2};const reach=A*(.8-S0.sp*.25)+kick;RH=pt3(C,reach,-A*.1,A*.05);LH=pt3(C,reach-A*.03,-A*.15,A*.0);G0=RH}
+  else{const K={x:RS.x+A*.04,y:RS.y-A*.1,z:RS.z-A*.34};RH=pt3(K,A*.47+kick,-A*.1,0);const fe=(k==='launcher'?.6:k==='smg'?.6:.72);LH=pt3(K,A*fe+kick,-A*.05,-A*.04);G0=RH}
+  if(S0.rl>.02){const mw=pt3({x:RH[0],y:RH[1],z:RH[2]},A*.04,-A*.16,-A*.03);for(let i=0;i<3;i++)LH[i]=lerp(LH[i],mw[i],S0.rl)}
+@@ -6417,7 +6416,7 @@ function heroIK(h,S0){const T=THREE,g=G,P=g&&g.P;if(!P||!S0.armL||!S0.armR||!S0.
+  if(!pistol){const fo={smg:.72,shotgun:.7,launcher:.62}[k],hm=HW.m[k];if(fo&&hm){const gb=hm.g.boundingBox||(hm.g.computeBoundingBox(),hm.g.boundingBox),Hh=Math.max(.05,-gb.min.y);const ox=gx-d[0]*L*cfg.x*.55,oy=gy-d[1]*L*cfg.x*.55,lx=L*(cfg.x-.5+fo)-5,ly=L*cfg.y-Hh*L*.5-2.5;const F=[ox+d[0]*lx+up[0]*ly,oy+d[1]*lx+up[1]*ly,gz-2];
+   const source230=gun.userData.hw?.[k];
+   if(anchor230(source230,k,v.u,true,reduceMotion?0:pump230(wh,g.t))){
+-   h.worldToLocal(v.u);F[0]=v.u.x-d[0]*2.4;F[1]=v.u.y-1.8-d[1]*2.4;F[2]=v.u.z-1.4
++   h.worldToLocal(v.u);F[0]=v.u.x;F[1]=v.u.y-1.8;F[2]=v.u.z-1.4
+   }
+   if(S0.rl>.02){const mw=pt3({x:RH[0],y:RH[1],z:RH[2]},A*.04,-A*.16,-A*.03);for(let i=0;i<3;i++)F[i]=lerp(F[i],mw[i],S0.rl)}
+   grip155(h,gun,k,F,progress155,v.u);
+@@ -9026,7 +9025,7 @@ const DIAG43=(()=>{
+   if(!auto){slow=fast=0;return 0}slow=p95>budget*1.65?slow+1:0;fast=p95<budget*1.15?fast+1:0;
+   if(slow>=3){slow=fast=0;return -1}if(fast>=12){slow=fast=0;return 1}return 0;
+  }
+- return {tick,event,reset,snapshot:()=>({version:'27.0.0',atmosphere:typeof report170==='function'?report170():null,performance70:typeof perf70Stats==='function'?perf70Stats():null,frame:latest&&{...latest},events:events.map(e=>({...e})),loadMs:loads.slice(),scriptInitMs:Math.round(boot43),ai:typeof G!=='undefined'&&typeof ai63Stats==='function'?ai63Stats(G):null,audio:typeof A!=='undefined'&&typeof audio69Stats==='function'?audio69Stats(A):null,weapon:typeof G!=='undefined'&&typeof handling68Stats==='function'?handling68Stats(G):null,motion:typeof G!=='undefined'&&typeof motion67Stats==='function'?motion67Stats(G):null,story:typeof G!=='undefined'&&typeof story66Stats==='function'?story66Stats(G):null,physics:typeof G!=='undefined'&&typeof phys65Stats==='function'?phys65Stats(G):null})};
++ return {tick,event,reset,snapshot:()=>({version:'26.0.0',atmosphere:typeof report170==='function'?report170():null,performance70:typeof perf70Stats==='function'?perf70Stats():null,frame:latest&&{...latest},events:events.map(e=>({...e})),loadMs:loads.slice(),scriptInitMs:Math.round(boot43),ai:typeof G!=='undefined'&&typeof ai63Stats==='function'?ai63Stats(G):null,audio:typeof A!=='undefined'&&typeof audio69Stats==='function'?audio69Stats(A):null,weapon:typeof G!=='undefined'&&typeof handling68Stats==='function'?handling68Stats(G):null,motion:typeof G!=='undefined'&&typeof motion67Stats==='function'?motion67Stats(G):null,story:typeof G!=='undefined'&&typeof story66Stats==='function'?story66Stats(G):null,physics:typeof G!=='undefined'&&typeof phys65Stats==='function'?phys65Stats(G):null})};
+ })();
+ const boot43=performance.now();
+ let diagPanel43=null,diagDraw43=0;
+@@ -9034,7 +9033,7 @@ function diagToggle43(){if(!diagPanel43){const p=document.createElement('pre');p
+ function diagFrame43(now,iv,js){const active=mode==='play'&&!!G&&!G.mini&&!document.hidden,holding=!!(active&&gateEl&&!gateEl.hidden),auto=active&&G.v3&&gfxAuto()&&resMode()===0&&!window.__noAutoFx;const budget=1000/Math.min(60,REFRESH,gfxCap()||REFRESH);const action=DIAG43.tick(now,iv,js,holding,active,budget,auto);
+  // Existing controller owns recovery; tail latency only adds a conservative reduction.
+  if(action<0&&auto)DIAG43.event('quality-pressure'); // main frame controller is the sole resolution writer
+- if(diagPanel43&&!diagPanel43.hidden&&now-diagDraw43>=1000){diagDraw43=now;const s=DIAG43.snapshot(),m=V3.r&&V3.r.info.memory;diagPanel43.textContent=`ERABORN 27.0 | ${mode}\n${s.frame?`${s.frame.fps} FPS | p95 ${s.frame.p95Ms} ms\nHeap ${s.frame.heapMB??'n/a'} MB`:'Waiting for gameplay'}\nResolution ${Math.round((V3.drs||1)*100)}% | GPU objects ${m?m.geometries+'/'+m.textures:'n/a'}${s.atmosphere&&G?.v3?'\nHaze '+s.atmosphere.haze.toFixed(2)+' | Lamps '+s.atmosphere.light.toFixed(2)+' | EV gain '+s.atmosphere.adapt.toFixed(2):''}\nLoads ${s.loadMs.length} | Events ${s.events.length}${s.ai?'\nAI sight '+s.ai.used+'/'+s.ai.limit+' | peak '+s.ai.peak+' | deferred '+s.ai.deferred:''}${s.audio?'\nAudio '+s.audio.track+' | '+s.audio.scene+' | voices '+s.audio.voices+' | dropped '+s.audio.dropped:''}${s.weapon?'\nWeapon '+s.weapon.weapon+' | shots '+s.weapon.shots+' | reload '+s.weapon.progress+'%':''}${s.motion?'\nMotion '+s.motion.state+' | speed '+s.motion.speed+' | steps '+s.motion.steps:''}${s.physics?'\nCover '+s.physics.cover+' | broken '+s.physics.broken+' | fragments '+s.physics.fragments+'/'+s.physics.peak:''}`}
++ if(diagPanel43&&!diagPanel43.hidden&&now-diagDraw43>=1000){diagDraw43=now;const s=DIAG43.snapshot(),m=V3.r&&V3.r.info.memory;diagPanel43.textContent=`ERABORN 26.0 | ${mode}\n${s.frame?`${s.frame.fps} FPS | p95 ${s.frame.p95Ms} ms\nHeap ${s.frame.heapMB??'n/a'} MB`:'Waiting for gameplay'}\nResolution ${Math.round((V3.drs||1)*100)}% | GPU objects ${m?m.geometries+'/'+m.textures:'n/a'}${s.atmosphere&&G?.v3?'\nHaze '+s.atmosphere.haze.toFixed(2)+' | Lamps '+s.atmosphere.light.toFixed(2)+' | EV gain '+s.atmosphere.adapt.toFixed(2):''}\nLoads ${s.loadMs.length} | Events ${s.events.length}${s.ai?'\nAI sight '+s.ai.used+'/'+s.ai.limit+' | peak '+s.ai.peak+' | deferred '+s.ai.deferred:''}${s.audio?'\nAudio '+s.audio.track+' | '+s.audio.scene+' | voices '+s.audio.voices+' | dropped '+s.audio.dropped:''}${s.weapon?'\nWeapon '+s.weapon.weapon+' | shots '+s.weapon.shots+' | reload '+s.weapon.progress+'%':''}${s.motion?'\nMotion '+s.motion.state+' | speed '+s.motion.speed+' | steps '+s.motion.steps:''}${s.physics?'\nCover '+s.physics.cover+' | broken '+s.physics.broken+' | fragments '+s.physics.fragments+'/'+s.physics.peak:''}`}
+ }
+ window.addEventListener('keydown',e=>{if(e.code==='F8'&&!e.repeat){e.preventDefault();diagToggle43()}});
+ document.addEventListener('visibilitychange',()=>{DIAG43.reset();DIAG43.event(document.hidden?'background':'foreground')});
+@@ -9813,7 +9812,7 @@ function nativeSuspend41(){if(typeof A!=='undefined'&&A.suspend69)A.suspend69('n
+ /* 4.7: optional onboarding and user-controlled beta report. */
+ function betaReport47(category,comment,includeMetrics){
+  const allowed=['Gameplay','Performance','Controls','Visuals','Other'];
+- const report={version:'27.0.0',category:allowed.includes(category)?category:'Other',comment:String(comment||'').slice(0,2000)};
++ const report={version:'26.0.0',category:allowed.includes(category)?category:'Other',comment:String(comment||'').slice(0,2000)};
+  if(includeMetrics){const s=window.ERABORN_DIAGNOSTICS?.snapshot();if(s)report.metrics={frame:s.frame,loadMs:s.loadMs,events:s.events,performance:s.performance70,display:typeof display90==="function"?display90():undefined};const assets=window.ERABORN_ASSETS?.snapshot();if(assets)report.assets=assets;}
+  return JSON.stringify(report,null,2);
+ }
+@@ -13587,73 +13586,6 @@ function hud260(g,enabled){
+  setT('#bearing260',d+'  '+String(b).padStart(3,'0')+'°')
+ }
+ if(window.__QA)window.__DIRECT26={weight260,interval260,ruins260,ruinFrame260,wave260,future260,boss260,tfActivate,tfTick,hud260,SHOTS260};
+-// Reuse the two-link solver on the scanned player's legs. Positions are world-space,
+-// the knee pole follows the character, and only render transforms are modified.
+-function ground270(g,h,s,dt){
+- const p=g.P,L=g.L,B=s.B,T=THREE;
+- if(!g.v3||g.snipe||g.demo||p.climb||p.motion67?.air||p.dash>0||p.hook||!L||
+-    (!L.ring&&!L.decks?.length)||!B.lft||!B.rft||!B.lsn||!B.rsn){
+-  if(s.feet270)s.feet270.valid=false;
+-  return
+- }
+- let state=s.feet270;
+- if(!state){
+-  const leg=(ua,fa,ha)=>({ua,fa,ha,point:new T.Vector3(),rot:new T.Quaternion(),lift:0,angle:0,target:0,pitch:0});
+-  state=s.feet270={valid:false,dir:new T.Vector3(),axis:new T.Vector3(),q:new T.Quaternion(),
+-   parent:new T.Quaternion(),legs:[leg(B.lth,B.lsn,B.lft),leg(B.rth,B.rsn,B.rft)]}
+- }
+- const f=state,era=g.tf?.era??-1,serial=p.motion67?.serial||0,z=p.z||0;
+- const reset=!f.valid||era!==f.era||serial!==f.serial||g.t<f.time||g.t-f.time>.15||
+-  Math.abs(z-f.z)>DSTEP||Math.hypot(p.x-f.x,p.y-f.y)>45;
+- const low=PERF70.pressure||S.set.batt||gfxLevel()<1;
+- const dz=reset?0:z-f.z;
+- const sample=reset||g.t>=f.next||Math.abs(dz)>1;
+- // Compensate the physical step in both ankles before blending to their next supports.
+- if(dz)for(const leg of f.legs)leg.lift=clamp(leg.lift-dz,-7,12);
+- f.valid=true;f.time=g.t;f.era=era;f.serial=serial;f.z=z;f.x=p.x;f.y=p.y;
+- if(sample)f.next=g.t+(low?1/20:1/40);
+- if(!sample&&!f.active&&!dz)return;
+- const dir=f.dir.set(1,0,0).applyQuaternion(h.quaternion);dir.y=0;dir.normalize();
+- f.axis.set(-dir.z,0,dir.x);f.active=false;
+- let lower=0;
+- for(const l of f.legs){
+-  const pos=l.ha.getWorldPosition(l.point);
+-  if(sample){
+-   const y=deckFloor(L,pos.x,pos.z,z,0)-z;
+-   const front=low?y:deckFloor(L,pos.x+dir.x*9,pos.z+dir.z*9,z,0)-z;
+-   // Don't bend over cliff edges or mistake a tall step for a continuous incline.
+-   const incline=Math.abs(front-y)<=4&&Math.abs(front)<=DSTEP;
+-   l.target=Math.abs(y)<=DSTEP?clamp(y,-7,12):0;
+-   l.pitch=incline?Math.atan2(front-y,9):0
+-  }
+-  const k=reset?1:1-Math.exp(-dt*(l.target>l.lift?28:19));
+-  l.lift+=(l.target-l.lift)*k;l.angle+=(l.pitch-l.angle)*k;
+-  lower=Math.min(lower,l.lift);
+-  if(Math.abs(l.lift)>.025||Math.abs(l.angle)>.002)f.active=true
+- }
+- if(!f.active)return;
+- if(lower<0){s.wrap.position.y+=lower;s.wrap.updateMatrixWorld(true)}
+- for(const l of f.legs){
+-  l.ha.getWorldQuaternion(l.rot);
+-  if(l.lift-lower>.025){l.point.y+=l.lift;hikArm(l,l.point,dir)}
+-  f.q.setFromAxisAngle(f.axis,l.angle).multiply(l.rot);
+-  l.ha.quaternion.copy(l.ha.parent.getWorldQuaternion(f.parent).invert().multiply(f.q));
+-  l.ha.updateMatrixWorld(true)
+- }
+-}
+-function carry270(g,s,m,dt){
+- const p=g.P,speed=m?.spd||0;
+- const alert=p.fireHeld59||g.t-(p.lastShotT??-10)<.46||V3.ads>.1||p.peekT>0;
+- const available=!alert&&!(p.reloadT>0)&&!(g.tf?.raise>.01)&&!p.climb;
+- const sprint=available?clamp((speed-155)/78,0,1):0;
+- const cover=available&&p.crouchOn&&cover108(g)?1:0;
+- const serial=p.motion67?.serial||0,era=g.tf?.era??-1;
+- if(s.serial270!==serial||s.era270!==era){s.sp=s.cover270=0;s.lhF=null;s.serial270=serial;s.era270=era}
+- const rate=alert?24:9;
+- s.sp+=(sprint*sprint*(3-2*sprint)-s.sp)*(1-Math.exp(-dt*rate));
+- s.cover270+=(cover-s.cover270)*(1-Math.exp(-dt*rate))
+-}
+-if(window.__QA)window.__FOOT270={ground270,carry270};
+ /* All modules must share this private engine scope. */
+ goTitle();requestAnimationFrame(frame);
+ })();
+diff --git a/package.json b/package.json
+index 8bdaf39..2582bb3 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "eraborn-wild-origins",
+-  "version": "27.0.0",
++  "version": "26.0.0",
+   "private": true,
+   "engines": {
+     "node": ">=22"
+diff --git a/src/game.js b/src/game.js
+index ceb3e2d..fc8b34d 100644
+--- a/src/game.js
++++ b/src/game.js
+@@ -110,7 +110,6 @@
+ /* @include sections/75-weather220.js */
+ /* @include sections/76-combat250.js */
+ /* @include sections/77-direction260.js */
+-/* @include sections/78-footwork270.js */
+ /* All modules must share this private engine scope. */
+ goTitle();requestAnimationFrame(frame);
+ })();
+diff --git a/src/sections/30-3d-view-first-person-third-person.js b/src/sections/30-3d-view-first-person-third-person.js
+index 8be7e62..066bc43 100644
+--- a/src/sections/30-3d-view-first-person-third-person.js
++++ b/src/sections/30-3d-view-first-person-third-person.js
+@@ -1455,17 +1455,16 @@ function grip155(h,gun,k,target,progress,tmp){
+ }
+ function heroIK(h,S0){const T=THREE,g=G,P=g&&g.P;if(!P||!S0.armL||!S0.armR||!S0.armR.ha||!S0.armL.ha)return;if(!_hik.a){_hik.a=1;for(const k of['s','e','h','d','m','E','T','c','w','x','y','z','u'])_hik[k]=new T.Vector3();for(const k of['q','q2','q3','q4','q5'])_hik[k]=new T.Quaternion()}
+  const v=_hik,dt=char54Dt(V3.dt)||.016,k=P.weapon,wr=curW(P),pistol=k==='darts'||!!(WPN[k]&&WPN[k].relic),wh=handling68View(g),rk=clamp(wh?wh.kick:V3.recoil||0,0,1.4),hm=h.userData.mo;
+- if(h===V3.hero)ground270(g,h,S0,dt);
+  h.updateMatrixWorld(true);const hq=h.getWorldQuaternion(v.q5),toW=(x,y,z,o)=>o.set(x,y,z).applyMatrix4(h.matrixWorld),dirW=(x,y,z,o)=>o.set(x,y,z).applyQuaternion(hq);
+  const loc=o=>h.worldToLocal(v.u.setFromMatrixPosition(o.matrixWorld)).clone();const RS=loc(S0.armR.ua),LS=loc(S0.armL.ua);
+  const A=RS.distanceTo(loc(S0.armR.fa))+loc(S0.armR.fa).distanceTo(loc(S0.armR.ha));
+  // aim pitch, recoil climb, reload tilt, sprint carry (all smoothed)
+- if(h===V3.hero)carry270(g,S0,hm,dt);else S0.sp=S0.cover270=0;
++ const shotAgo=g.t-(P.lastShotT??-9),sprint=hm&&hm.spd>205&&shotAgo>.45&&!(P.reloadT>0)?1:0;S0.sp=(S0.sp||0)+(sprint-(S0.sp||0))*(1-Math.exp(-dt*6));
+  const rl=wh?wh.reloadPose:P.reloadT>0&&wr.rl?Math.sin(clamp(1-P.reloadT/wr.rl,0,1)*Math.PI):0;S0.rl=(S0.rl||0)+(rl-(S0.rl||0))*(1-Math.exp(-dt*12));
+  const pt=clamp(g.pitch||0,-.75,.75);S0.ap=S0.ap===undefined?pt:S0.ap+(pt-S0.ap)*(1-Math.exp(-dt*14));
+  const lift230=reduceMotion||S.set.shake===false?0:recoil230(wh,g.t);
+- const th=S0.ap+lift230*.047+rk*(pistol?.16:.09)-S0.rl*.55-S0.sp*.62-S0.cover270*.31-(wh?.equipPose||0)*.23,c=Math.cos(th),sn=Math.sin(th);const d=[c,sn,0],up=[-sn,c,0];
+- const pt3=(b,f,u,r)=>[b.x+d[0]*f+up[0]*u,b.y+d[1]*f+up[1]*u,b.z+r];const kick=-A*(.07*rk+.024*lift230+.085*S0.cover270);let RH,LH,G0;
++ const th=S0.ap+lift230*.047+rk*(pistol?.16:.09)-S0.rl*.55-S0.sp*.62-(wh?.equipPose||0)*.23,c=Math.cos(th),sn=Math.sin(th);const d=[c,sn,0],up=[-sn,c,0];
++ const pt3=(b,f,u,r)=>[b.x+d[0]*f+up[0]*u,b.y+d[1]*f+up[1]*u,b.z+r];const kick=-A*(.07*rk+.024*lift230);let RH,LH,G0;
+  if(pistol){const C={x:(RS.x+LS.x)/2,y:(RS.y+LS.y)/2,z:(RS.z+LS.z)/2};const reach=A*(.8-S0.sp*.25)+kick;RH=pt3(C,reach,-A*.1,A*.05);LH=pt3(C,reach-A*.03,-A*.15,A*.0);G0=RH}
+  else{const K={x:RS.x+A*.04,y:RS.y-A*.1,z:RS.z-A*.34};RH=pt3(K,A*.47+kick,-A*.1,0);const fe=(k==='launcher'?.6:k==='smg'?.6:.72);LH=pt3(K,A*fe+kick,-A*.05,-A*.04);G0=RH}
+  if(S0.rl>.02){const mw=pt3({x:RH[0],y:RH[1],z:RH[2]},A*.04,-A*.16,-A*.03);for(let i=0;i<3;i++)LH[i]=lerp(LH[i],mw[i],S0.rl)}
+@@ -1485,7 +1484,7 @@ function heroIK(h,S0){const T=THREE,g=G,P=g&&g.P;if(!P||!S0.armL||!S0.armR||!S0.
+  if(!pistol){const fo={smg:.72,shotgun:.7,launcher:.62}[k],hm=HW.m[k];if(fo&&hm){const gb=hm.g.boundingBox||(hm.g.computeBoundingBox(),hm.g.boundingBox),Hh=Math.max(.05,-gb.min.y);const ox=gx-d[0]*L*cfg.x*.55,oy=gy-d[1]*L*cfg.x*.55,lx=L*(cfg.x-.5+fo)-5,ly=L*cfg.y-Hh*L*.5-2.5;const F=[ox+d[0]*lx+up[0]*ly,oy+d[1]*lx+up[1]*ly,gz-2];
+   const source230=gun.userData.hw?.[k];
+   if(anchor230(source230,k,v.u,true,reduceMotion?0:pump230(wh,g.t))){
+-   h.worldToLocal(v.u);F[0]=v.u.x-d[0]*2.4;F[1]=v.u.y-1.8-d[1]*2.4;F[2]=v.u.z-1.4
++   h.worldToLocal(v.u);F[0]=v.u.x;F[1]=v.u.y-1.8;F[2]=v.u.z-1.4
+   }
+   if(S0.rl>.02){const mw=pt3({x:RH[0],y:RH[1],z:RH[2]},A*.04,-A*.16,-A*.03);for(let i=0;i<3;i++)F[i]=lerp(F[i],mw[i],S0.rl)}
+   grip155(h,gun,k,F,progress155,v.u);
+diff --git a/src/sections/46-diagnostics.js b/src/sections/46-diagnostics.js
+index 55dd34f..f524f28 100644
+--- a/src/sections/46-diagnostics.js
++++ b/src/sections/46-diagnostics.js
+@@ -16,7 +16,7 @@ const DIAG43=(()=>{
+   if(!auto){slow=fast=0;return 0}slow=p95>budget*1.65?slow+1:0;fast=p95<budget*1.15?fast+1:0;
+   if(slow>=3){slow=fast=0;return -1}if(fast>=12){slow=fast=0;return 1}return 0;
+  }
+- return {tick,event,reset,snapshot:()=>({version:'27.0.0',atmosphere:typeof report170==='function'?report170():null,performance70:typeof perf70Stats==='function'?perf70Stats():null,frame:latest&&{...latest},events:events.map(e=>({...e})),loadMs:loads.slice(),scriptInitMs:Math.round(boot43),ai:typeof G!=='undefined'&&typeof ai63Stats==='function'?ai63Stats(G):null,audio:typeof A!=='undefined'&&typeof audio69Stats==='function'?audio69Stats(A):null,weapon:typeof G!=='undefined'&&typeof handling68Stats==='function'?handling68Stats(G):null,motion:typeof G!=='undefined'&&typeof motion67Stats==='function'?motion67Stats(G):null,story:typeof G!=='undefined'&&typeof story66Stats==='function'?story66Stats(G):null,physics:typeof G!=='undefined'&&typeof phys65Stats==='function'?phys65Stats(G):null})};
++ return {tick,event,reset,snapshot:()=>({version:'26.0.0',atmosphere:typeof report170==='function'?report170():null,performance70:typeof perf70Stats==='function'?perf70Stats():null,frame:latest&&{...latest},events:events.map(e=>({...e})),loadMs:loads.slice(),scriptInitMs:Math.round(boot43),ai:typeof G!=='undefined'&&typeof ai63Stats==='function'?ai63Stats(G):null,audio:typeof A!=='undefined'&&typeof audio69Stats==='function'?audio69Stats(A):null,weapon:typeof G!=='undefined'&&typeof handling68Stats==='function'?handling68Stats(G):null,motion:typeof G!=='undefined'&&typeof motion67Stats==='function'?motion67Stats(G):null,story:typeof G!=='undefined'&&typeof story66Stats==='function'?story66Stats(G):null,physics:typeof G!=='undefined'&&typeof phys65Stats==='function'?phys65Stats(G):null})};
+ })();
+ const boot43=performance.now();
+ let diagPanel43=null,diagDraw43=0;
+@@ -24,7 +24,7 @@ function diagToggle43(){if(!diagPanel43){const p=document.createElement('pre');p
+ function diagFrame43(now,iv,js){const active=mode==='play'&&!!G&&!G.mini&&!document.hidden,holding=!!(active&&gateEl&&!gateEl.hidden),auto=active&&G.v3&&gfxAuto()&&resMode()===0&&!window.__noAutoFx;const budget=1000/Math.min(60,REFRESH,gfxCap()||REFRESH);const action=DIAG43.tick(now,iv,js,holding,active,budget,auto);
+  // Existing controller owns recovery; tail latency only adds a conservative reduction.
+  if(action<0&&auto)DIAG43.event('quality-pressure'); // main frame controller is the sole resolution writer
+- if(diagPanel43&&!diagPanel43.hidden&&now-diagDraw43>=1000){diagDraw43=now;const s=DIAG43.snapshot(),m=V3.r&&V3.r.info.memory;diagPanel43.textContent=`ERABORN 27.0 | ${mode}\n${s.frame?`${s.frame.fps} FPS | p95 ${s.frame.p95Ms} ms\nHeap ${s.frame.heapMB??'n/a'} MB`:'Waiting for gameplay'}\nResolution ${Math.round((V3.drs||1)*100)}% | GPU objects ${m?m.geometries+'/'+m.textures:'n/a'}${s.atmosphere&&G?.v3?'\nHaze '+s.atmosphere.haze.toFixed(2)+' | Lamps '+s.atmosphere.light.toFixed(2)+' | EV gain '+s.atmosphere.adapt.toFixed(2):''}\nLoads ${s.loadMs.length} | Events ${s.events.length}${s.ai?'\nAI sight '+s.ai.used+'/'+s.ai.limit+' | peak '+s.ai.peak+' | deferred '+s.ai.deferred:''}${s.audio?'\nAudio '+s.audio.track+' | '+s.audio.scene+' | voices '+s.audio.voices+' | dropped '+s.audio.dropped:''}${s.weapon?'\nWeapon '+s.weapon.weapon+' | shots '+s.weapon.shots+' | reload '+s.weapon.progress+'%':''}${s.motion?'\nMotion '+s.motion.state+' | speed '+s.motion.speed+' | steps '+s.motion.steps:''}${s.physics?'\nCover '+s.physics.cover+' | broken '+s.physics.broken+' | fragments '+s.physics.fragments+'/'+s.physics.peak:''}`}
++ if(diagPanel43&&!diagPanel43.hidden&&now-diagDraw43>=1000){diagDraw43=now;const s=DIAG43.snapshot(),m=V3.r&&V3.r.info.memory;diagPanel43.textContent=`ERABORN 26.0 | ${mode}\n${s.frame?`${s.frame.fps} FPS | p95 ${s.frame.p95Ms} ms\nHeap ${s.frame.heapMB??'n/a'} MB`:'Waiting for gameplay'}\nResolution ${Math.round((V3.drs||1)*100)}% | GPU objects ${m?m.geometries+'/'+m.textures:'n/a'}${s.atmosphere&&G?.v3?'\nHaze '+s.atmosphere.haze.toFixed(2)+' | Lamps '+s.atmosphere.light.toFixed(2)+' | EV gain '+s.atmosphere.adapt.toFixed(2):''}\nLoads ${s.loadMs.length} | Events ${s.events.length}${s.ai?'\nAI sight '+s.ai.used+'/'+s.ai.limit+' | peak '+s.ai.peak+' | deferred '+s.ai.deferred:''}${s.audio?'\nAudio '+s.audio.track+' | '+s.audio.scene+' | voices '+s.audio.voices+' | dropped '+s.audio.dropped:''}${s.weapon?'\nWeapon '+s.weapon.weapon+' | shots '+s.weapon.shots+' | reload '+s.weapon.progress+'%':''}${s.motion?'\nMotion '+s.motion.state+' | speed '+s.motion.speed+' | steps '+s.motion.steps:''}${s.physics?'\nCover '+s.physics.cover+' | broken '+s.physics.broken+' | fragments '+s.physics.fragments+'/'+s.physics.peak:''}`}
+ }
+ window.addEventListener('keydown',e=>{if(e.code==='F8'&&!e.repeat){e.preventDefault();diagToggle43()}});
+ document.addEventListener('visibilitychange',()=>{DIAG43.reset();DIAG43.event(document.hidden?'background':'foreground')});
+diff --git a/src/sections/48-beta.js b/src/sections/48-beta.js
+index ce5c595..01dc314 100644
+--- a/src/sections/48-beta.js
++++ b/src/sections/48-beta.js
+@@ -1,7 +1,7 @@
+ /* 4.7: optional onboarding and user-controlled beta report. */
+ function betaReport47(category,comment,includeMetrics){
+  const allowed=['Gameplay','Performance','Controls','Visuals','Other'];
+- const report={version:'27.0.0',category:allowed.includes(category)?category:'Other',comment:String(comment||'').slice(0,2000)};
++ const report={version:'26.0.0',category:allowed.includes(category)?category:'Other',comment:String(comment||'').slice(0,2000)};
+  if(includeMetrics){const s=window.ERABORN_DIAGNOSTICS?.snapshot();if(s)report.metrics={frame:s.frame,loadMs:s.loadMs,events:s.events,performance:s.performance70,display:typeof display90==="function"?display90():undefined};const assets=window.ERABORN_ASSETS?.snapshot();if(assets)report.assets=assets;}
+  return JSON.stringify(report,null,2);
+ }
+diff --git a/src/sections/78-footwork270.js b/src/sections/78-footwork270.js
+deleted file mode 100644
+index 2fae43b..0000000
+--- a/src/sections/78-footwork270.js
++++ /dev/null
+@@ -1,67 +0,0 @@
+-// Reuse the two-link solver on the scanned player's legs. Positions are world-space,
+-// the knee pole follows the character, and only render transforms are modified.
+-function ground270(g,h,s,dt){
+- const p=g.P,L=g.L,B=s.B,T=THREE;
+- if(!g.v3||g.snipe||g.demo||p.climb||p.motion67?.air||p.dash>0||p.hook||!L||
+-    (!L.ring&&!L.decks?.length)||!B.lft||!B.rft||!B.lsn||!B.rsn){
+-  if(s.feet270)s.feet270.valid=false;
+-  return
+- }
+- let state=s.feet270;
+- if(!state){
+-  const leg=(ua,fa,ha)=>({ua,fa,ha,point:new T.Vector3(),rot:new T.Quaternion(),lift:0,angle:0,target:0,pitch:0});
+-  state=s.feet270={valid:false,dir:new T.Vector3(),axis:new T.Vector3(),q:new T.Quaternion(),
+-   parent:new T.Quaternion(),legs:[leg(B.lth,B.lsn,B.lft),leg(B.rth,B.rsn,B.rft)]}
+- }
+- const f=state,era=g.tf?.era??-1,serial=p.motion67?.serial||0,z=p.z||0;
+- const reset=!f.valid||era!==f.era||serial!==f.serial||g.t<f.time||g.t-f.time>.15||
+-  Math.abs(z-f.z)>DSTEP||Math.hypot(p.x-f.x,p.y-f.y)>45;
+- const low=PERF70.pressure||S.set.batt||gfxLevel()<1;
+- const dz=reset?0:z-f.z;
+- const sample=reset||g.t>=f.next||Math.abs(dz)>1;
+- // Compensate the physical step in both ankles before blending to their next supports.
+- if(dz)for(const leg of f.legs)leg.lift=clamp(leg.lift-dz,-7,12);
+- f.valid=true;f.time=g.t;f.era=era;f.serial=serial;f.z=z;f.x=p.x;f.y=p.y;
+- if(sample)f.next=g.t+(low?1/20:1/40);
+- if(!sample&&!f.active&&!dz)return;
+- const dir=f.dir.set(1,0,0).applyQuaternion(h.quaternion);dir.y=0;dir.normalize();
+- f.axis.set(-dir.z,0,dir.x);f.active=false;
+- let lower=0;
+- for(const l of f.legs){
+-  const pos=l.ha.getWorldPosition(l.point);
+-  if(sample){
+-   const y=deckFloor(L,pos.x,pos.z,z,0)-z;
+-   const front=low?y:deckFloor(L,pos.x+dir.x*9,pos.z+dir.z*9,z,0)-z;
+-   // Don't bend over cliff edges or mistake a tall step for a continuous incline.
+-   const incline=Math.abs(front-y)<=4&&Math.abs(front)<=DSTEP;
+-   l.target=Math.abs(y)<=DSTEP?clamp(y,-7,12):0;
+-   l.pitch=incline?Math.atan2(front-y,9):0
+-  }
+-  const k=reset?1:1-Math.exp(-dt*(l.target>l.lift?28:19));
+-  l.lift+=(l.target-l.lift)*k;l.angle+=(l.pitch-l.angle)*k;
+-  lower=Math.min(lower,l.lift);
+-  if(Math.abs(l.lift)>.025||Math.abs(l.angle)>.002)f.active=true
+- }
+- if(!f.active)return;
+- if(lower<0){s.wrap.position.y+=lower;s.wrap.updateMatrixWorld(true)}
+- for(const l of f.legs){
+-  l.ha.getWorldQuaternion(l.rot);
+-  if(l.lift-lower>.025){l.point.y+=l.lift;hikArm(l,l.point,dir)}
+-  f.q.setFromAxisAngle(f.axis,l.angle).multiply(l.rot);
+-  l.ha.quaternion.copy(l.ha.parent.getWorldQuaternion(f.parent).invert().multiply(f.q));
+-  l.ha.updateMatrixWorld(true)
+- }
+-}
+-function carry270(g,s,m,dt){
+- const p=g.P,speed=m?.spd||0;
+- const alert=p.fireHeld59||g.t-(p.lastShotT??-10)<.46||V3.ads>.1||p.peekT>0;
+- const available=!alert&&!(p.reloadT>0)&&!(g.tf?.raise>.01)&&!p.climb;
+- const sprint=available?clamp((speed-155)/78,0,1):0;
+- const cover=available&&p.crouchOn&&cover108(g)?1:0;
+- const serial=p.motion67?.serial||0,era=g.tf?.era??-1;
+- if(s.serial270!==serial||s.era270!==era){s.sp=s.cover270=0;s.lhF=null;s.serial270=serial;s.era270=era}
+- const rate=alert?24:9;
+- s.sp+=(sprint*sprint*(3-2*sprint)-s.sp)*(1-Math.exp(-dt*rate));
+- s.cover270+=(cover-s.cover270)*(1-Math.exp(-dt*rate))
+-}
+-if(window.__QA)window.__FOOT270={ground270,carry270};
+diff --git a/tools/render260.py b/tools/render260.py
+index 98a5a21..a304db1 100644
+--- a/tools/render260.py
++++ b/tools/render260.py
+@@ -4,10 +4,6 @@ from egl200 import setup
+ import base64,sys,math,hashlib
+ import numpy as np
+ from PIL import Image
+-import os
+-steps='--steps' in sys.argv
+-if steps:os.environ['STEPS270']='1'
+-stem='ERABORN_27.0_Steps' if steps else 'ERABORN_26.0_Shift'
+ W,H=1152,648
+ globals().update(setup(W,H,True))
+ F=C.c_float
+@@ -133,11 +129,11 @@ count=96;seen=set()
+ # W and player origins are exported in world and relative coordinates respectively.
+ ax,az=scene['origin']
+ movie='--clip' in sys.argv
+-if movie:video=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',f'{W}x{H}','-r','24','-i','-','-an','-c:v','libx264','-crf','16','-threads','3','-pix_fmt','yuv420p','-movflags','+faststart',str(R/(stem+'.mp4'))],stdin=subprocess.PIPE)
++if movie:video=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',f'{W}x{H}','-r','24','-i','-','-an','-c:v','libx264','-crf','16','-threads','3','-pix_fmt','yuv420p','-movflags','+faststart',str(R/'ERABORN_26.0_Shift.mp4')],stdin=subprocess.PIPE)
+ for i in (range(count) if movie else [19,38,70]):
+  current=None;q=scene['frames'][int(i*2.5)];f=q['clock'][2];x=q['x'];z=q['z']
+  eye=np.array([x+89-i*.56,43.+7*math.cos(i*.04),z-126.-17*math.sin(i*.04)])
+- target=np.array([x*.81+23.,54 if steps else 44,z+24]);v=eye-target;v/=np.linalg.norm(v)
++ target=np.array([x*.81+23.,44,z+24]);v=eye-target;v/=np.linalg.norm(v)
+  side=np.cross([0,1,0],v);side/=np.linalg.norm(side)
+  view=np.eye(4);view[:3,:3]=np.array([side,np.cross(v,side),v]);view[:3,3]=-view[:3,:3]@eye
+  gl('ClearColor',F,F,F,F)(.65-.49*f,.59-.28*f,.55-.14*f,1);gl('Clear',U)(0x4100)
+@@ -151,7 +147,7 @@ for i in (range(count) if movie else [19,38,70]):
+  gl('ReadPixels',I,I,I,I,U,U,P)(0,0,W,H,6408,5121,pix.ctypes.data)
+  assert not proc(G,'glGetError',U)()
+  rgb=pix[::-1].tobytes();seen.add(hashlib.sha256(rgb).digest())
+- if i in [19,38,70]:Image.fromarray(pix[::-1,:,:3]).save(R/(stem+'.png') if i==19 else Path('/tmp')/('shift%d.png'%i))
++ if i in [19,38,70]:Image.fromarray(pix[::-1,:,:3]).save(R/'ERABORN_26.0_Shift.png' if i==19 else Path('/tmp')/('shift%d.png'%i))
+  if movie:video.stdin.write(rgb)
+ if movie:
+  video.stdin.close();assert video.wait()==0 and len(seen)==96
+diff --git a/tools/test_rig26.js b/tools/test_rig26.js
+index c70cf98..e5fa491 100644
+--- a/tools/test_rig26.js
++++ b/tools/test_rig26.js
+@@ -125,16 +125,6 @@ if(process.argv[2]==='--rig'){
+  if(gun)gun.traverseVisible(o=>{if(o.isMesh){hands.push(o);out.hand.push({...data(o),scan:o===gun.userData.hw?.smg,color:o.material.color.toArray()})}});
+  const offset=new T.Matrix4().makeTranslation(-ax,0,-y0);
+  Object.assign(g.P,{x:ax-170,y:y0-205,z:0});const hp=g.P.hp;
+- const steps=process.env.STEPS270==='1';
+- if(steps){
+-  const geometry=new T.BoxGeometry(1,1,1);
+-  for(let j=0;j<7;j++){
+-   const x=(j-3)*34,top=6*Math.min(j+1,7-j);
+-   g.L.decks.push({x:ax+x,y:y0-205,hw:17,hd:59,c:1,s:0,br:62,top,bot:0});
+-   const matrix=new T.Matrix4().makeScale(34,top,118).setPosition(x,top/2,-205);
+-   out.static.push({...data({geometry}),matrix:matrix.toArray(),color:[.61,.54,.46],era:-1,tex:1})
+-  }
+- }
+  let first=null,last=null;
+  for(let i=0;i<240;i++){
+   g.t=i*dt;
+@@ -143,8 +133,7 @@ if(process.argv[2]==='--rig'){
+   if(i===43){assert(d.tfActivate(g,false));first=g.P.x}
+   d.tfTick(g,dt);if(i===115)last=g.P.x;
+   d.ruinFrame260(g,take,g.t,false);
+-  if(steps)g.P.z=ns.deckFloor(g.L,g.P.x,g.P.y,g.P.z,0);
+-  H.position.set(g.P.x,g.P.z,g.P.y);H.rotation.y=steps?.12:.48;H.userData.mo=m;m.vx=m.spd=speed;m.d=speed*dt;
++  H.position.set(g.P.x,0,g.P.y);H.rotation.y=.48;H.userData.mo=m;m.vx=m.spd=speed;m.d=speed*dt;
+   st.air=0;st.land=0;
+   R.v3AnimHuman2(H,m,dt,g.t,0,0,1,st);H.updateMatrixWorld(true);
+   R.soldPose(H);H.updateMatrixWorld(true);sk.skeleton.update();
+@@ -174,38 +163,6 @@ if(process.argv[2]==='--rig'){
+  d.hud260(g,true);g.t+=6;d.hud260(g,true);assert(get('hud').classList.contains('quiet260'));
+  g.P.hp-=1;d.hud260(g,true);assert(!get('hud').classList.contains('quiet260'));
+  assert(get('bearing260').textContent.endsWith('°'));
+- // With both feet at rest, raise only the ground under one ankle.
+- const oldL=g.L,oldP=g.P,previous=g.physics65;
+- g.L={decks:[]};g.P={...oldP,x:0,y:0,z:0,dash:0,hook:null,climb:null,motion67:{serial:1,air:false},lastShotT:-10,fireHeld59:false};
+- H.position.set(0,0,0);H.rotation.y=0;g.tf.raise=0;
+- const rest=()=>{g.t+=dt;H.updateMatrixWorld(true);R.soldPose(H);H.updateMatrixWorld(true);assert(!U.sold.ikErr)};
+- rest();
+- const ankle=b=>b.getWorldPosition(new T.Vector3()),B=U.sold.B;
+- const left=ankle(B.lft),right=ankle(B.rft);
+- assert(Math.abs(left.z-right.z)>4);
+- const block={x:left.x,y:left.z,hw:30,hd:3,top:9,c:1,s:0,bot:0,br:32};
+- g.L.decks=[block];rest();
+- const diff=ankle(B.lft).y-left.y,other=ankle(B.rft).y-right.y;
+- console.log('ankle deltas',diff,other);assert(Math.abs(diff-9)<.1&&Math.abs(other)<.1);
+- const f=U.sold.feet270;
+- g.L.decks=[{...block,c:0,s:-1,hw:32,hd:20,br:40,t0:0,t1:10}];
+- g.P.motion67.serial++;rest();assert(Math.abs(f.legs[0].angle-Math.atan(.25))<.001);
+- ns.S.set.batt=true;g.P.motion67.serial++;rest();assert.equal(f.legs[0].angle,0);ns.S.set.batt=false;
+- g.P.motion67.air=true;rest();assert(!f.valid);assert(Math.abs(ankle(B.lft).y-left.y)<.1);
+- g.P.motion67.air=false;g.L.decks=[{...block,top:90}];rest();assert(!f.active);
+- g.P.crouchOn=true;g.physics65={props:[{...block,hp65:5}]};
+- const posture={},run={spd:250},carry=c.__FOOT270.carry270;
+- v.ads=0;g.P.reloadT=0;g.P.peekT=0;
+- for(let i=0;i<50;i++)carry(g,posture,{spd:0},dt);
+- assert(posture.cover270>.99);g.P.crouchOn=false;
+- for(let i=0;i<50;i++)carry(g,posture,run,dt);
+- assert(posture.sp>.99&&posture.cover270<.01);
+- g.P.fireHeld59=true;carry(g,posture,run,dt);assert(posture.sp>.3&&posture.sp<.9);
+- for(let i=0;i<14;i++)carry(g,posture,run,dt);
+- assert(posture.sp<.01);
+- assert.equal(g.P.z,0);assert.equal(H.position.y,0);
+- g.L=oldL;g.P=oldP;g.physics65=previous;
+- console.log('PASS 27',key,'step, incline, air, reduced sampling, tall wall rejection, sprint to aim, cover exit');
+  let disposed=0;for(const o of [mm.geometry,mm.material])o.addEventListener('dispose',()=>disposed++);
+  v.scene.add(mm);c.free21(v.scene);assert.equal(disposed,2);
+  console.log('PASS 26 return, two collapse thresholds, five boss profiles, contextual HUD, resource disposal');

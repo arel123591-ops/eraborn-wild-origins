@@ -1,0 +1,345 @@
+diff --git a/README.md b/README.md
+index 05110af..a46d5d4 100644
+--- a/README.md
++++ b/README.md
+@@ -1,4 +1,4 @@
+-# ERABORN: Wild Origins — 27.0.0
++# ERABORN: Wild Origins — 28.0.0
+ 
+ Mobile-oriented original first-/third-person and top-down action game. The web engine is Three.js r128, bundled in `assets/` with the existing models, sounds and visual assets. This repository is the Capacitor-ready web source, not an Expo project or a signed installable app.
+ 
+diff --git a/index.html b/index.html
+index db45fce..c891af8 100644
+--- a/index.html
++++ b/index.html
+@@ -2543,7 +2543,7 @@ function updBullets(dt){const g=G,P=g.P;if(!Number.isFinite(dt)||dt<=0)return;
+      try{hd=!!(g.v3&&(!e.boss||vilH)&&!b.gren&&hsIsHead(e,h3?bh(ht):b.hv1))}catch(_){}
+      const prev=curRifle;try{curRifle=!!b.rifle;damaged=hitEnemy(e,b.dmg*(hd?(e.boss?1.5:2):1),b.weapon)===true}finally{curRifle=prev}
+      if(g.v3&&typeof react240==='function'){
+-      if(damaged)react240(g,e,b.vx,b.vy,b.dmg,hd);
++      if(damaged)react240(g,e,b.vx,b.vy,b.dmg,hd,b.gren?null:(h3?bh(ht):b.hv1));
+       else if(!b.gren)record240(g,2,x,bh(ht)??40,y,b.vx,b.vy,1)
+      }
+      if(!damaged)A.sfx('blocked69',x,y);
+@@ -5544,6 +5544,9 @@ function v3AnimHuman2(o,m,dt,t,face,rk,s,st){const u=o.userData,B=u.bl;if(!B)ret
+  m.hip=angLerp(char541Finite(m.hip),clamp(rel,-1.1,1.1)*mov,1-Math.exp(-dt*9));
+  B.vs=(B.vs??spd)+(spd-(B.vs??spd))*k;const stride=motion67Stride(B.vs,s,B.bend);m.ph=Number.isFinite(m.simPhase)?m.simPhase:motion67Wrap(m.ph+dir*(Number.isFinite(m.d)?Math.max(0,m.d):0)/stride+(mov<.2?Math.abs(B.turn)*dt*.18:0));const th=m.ph*TAU,stepAmt=Math.max(mov,mov<.2?clamp(Math.abs(B.turn)*.35,0,.5):0);
+  const mass=weight260(B,m,dt,face,s,rk,reset200,reduceMotion);
++ // Blend lateral dodges in facing space, including the trailing leg on recovery.
++ const dodge280=reduceMotion?0:B.dash67*(1-B.air67)*(1-B.climb67);
++ const lateral280=dodge280*clamp(((m.vz||0)*Math.cos(face)-(m.vx||0)*Math.sin(face))/240,-1,1);
+  const W=GAIT.walk,R=GAIT.run,TL=13.5*s,SL=13*s;let hMax=0;
+  u.legs.forEach(([up,kn,ft],i)=>{const p=m.ph+i*.5,hip=lerp(gaitS(W.hip,p),gaitS(R.hip,p),run)*stepAmt,baseKnee=lerp(gaitS(W.knee,p),gaitS(R.knee,p),run)*stepAmt+.04+.05*run*mov,ank=lerp(gaitS(W.ank,p),gaitS(R.ank,p),run)*stepAmt;
+   const cp=Math.sin(char541Finite(st.climbPh)*TAU+i*Math.PI),a=lerp(lerp(hip+.06*run*mov,i===0?.46:-.12,B.air67),.38+cp*.32,B.climb67),knee=lerp(lerp(baseKnee,i===0?.95:.62,B.air67),.56+Math.max(0,cp)*.58,B.climb67);up.rotation.z=a;kn.rotation.z=-Math.max(0,knee);ft.rotation.z=clamp(ank-a+Math.max(0,knee),-.85,.85);
+@@ -5553,7 +5556,7 @@ function v3AnimHuman2(o,m,dt,t,face,rk,s,st){const u=o.userData,B=u.bl;if(!B)ret
+    const lift113=swing*swing*(.06+.09*run);
+    up.rotation.z+=lift113*.46;kn.rotation.z-=lift113;
+    ft.rotation.z+=lift113*.54-swing*swing*(.07+.11*run)-mass.heel*Math.max(0,Math.cos(p*TAU));
+-   up.rotation.x=(i?-1:1)*(.038*B.land67+.024*swing);
++   up.rotation.x=-.21*lateral280+(i?-1:1)*(.11*dodge280+.038*B.land67+.024*swing);
+   }else up.rotation.x=0;
+   hMax=Math.max(hMax,TL*Math.cos(up.rotation.z)+SL*Math.cos(up.rotation.z+kn.rotation.z))});
+  const fly=run*mov*.9*s*Math.max(0,Math.cos((m.ph-.37)*TAU*2)),drop=(TL+SL)-hMax;
+@@ -5561,8 +5564,8 @@ function v3AnimHuman2(o,m,dt,t,face,rk,s,st){const u=o.userData,B=u.bl;if(!B)ret
+  pel.rotation.y=-m.hip+Math.sin(th)*.12*mov;pel.rotation.x=Math.sin(th)*.05*mov;pel.position.y=u.hy+bob;pel.position.z=Math.sin(th)*.7*s*mov*(1-run*.5);
+  tor.position.y=u.ty+bob;tor.position.z=pel.position.z*.6;const accLean=clamp(B.turn*.04,-.18,.18);const accel=clamp((spd-(B.prevSpd??spd))/Math.max(dt,.008)/s,-450,450);B.prevSpd=spd;B.accLean=lerp(B.accLean||0,accel/450*.07,1-Math.exp(-dt*8));
+  const spring200=brace200(B,rk,dt,reset200||reduceMotion);
+- tor.rotation.z=-(.03+.2*run)*mov*Math.cos(rel)-B.accLean*mov+rk*.14-B.hit*.18-B.bend*.32-B.land67*.12-B.dash67*.16+mass.pitch;tor.rotation.x=mass.roll+-.1*run*Math.sin(rel)*mov-accLean*mov+Math.sin(t*.6+m.gr)*.015*(1-mov);
+- ch.rotation.y=.094*(mass.shoulder-mass.follow)-Math.sin(th)*.1*mov*(1-B.aim*.6)-m.hip*.35+B.hit*.25*Math.sin(t*30);ch.rotation.z=.065*mass.shoulder+rk*.08+spring200*.052-(reduceMotion?0:.038*B.land67);
++ tor.rotation.z=-(.03+.2*run)*mov*Math.cos(rel)-B.accLean*mov+rk*.14-B.hit*.18-B.bend*.32-B.land67*.12-B.dash67*.16+mass.pitch;tor.rotation.x=.24*lateral280+mass.roll+-.1*run*Math.sin(rel)*mov-accLean*mov+Math.sin(t*.6+m.gr)*.015*(1-mov);
++ ch.rotation.y=-.17*lateral280+.094*(mass.shoulder-mass.follow)-Math.sin(th)*.1*mov*(1-B.aim*.6)-m.hip*.35+B.hit*.25*Math.sin(t*30);ch.rotation.z=.065*mass.shoulder+rk*.08+spring200*.052-(reduceMotion?0:.038*B.land67);
+  const free90=reduceMotion?0:(1-B.aim)*(1-B.climb67);
+  ch.rotation.x=spring200*.032+(reduceMotion?0:.055*B.hit*Math.cos(t*11))+free90*(Math.sin(th+.43)*mov*.045-B.land67*.035);
+  ch.scale.x=1+free90*(.013*Math.sin(t*profile[0]+m.gr+.3)*(1-mov)+.028*B.land67);ch.scale.y=1+Math.sin(t*profile[0]+m.gr)*(profile[1]+.013*mass.breath)*(1-mov);
+@@ -9026,7 +9029,7 @@ const DIAG43=(()=>{
+   if(!auto){slow=fast=0;return 0}slow=p95>budget*1.65?slow+1:0;fast=p95<budget*1.15?fast+1:0;
+   if(slow>=3){slow=fast=0;return -1}if(fast>=12){slow=fast=0;return 1}return 0;
+  }
+- return {tick,event,reset,snapshot:()=>({version:'27.0.0',atmosphere:typeof report170==='function'?report170():null,performance70:typeof perf70Stats==='function'?perf70Stats():null,frame:latest&&{...latest},events:events.map(e=>({...e})),loadMs:loads.slice(),scriptInitMs:Math.round(boot43),ai:typeof G!=='undefined'&&typeof ai63Stats==='function'?ai63Stats(G):null,audio:typeof A!=='undefined'&&typeof audio69Stats==='function'?audio69Stats(A):null,weapon:typeof G!=='undefined'&&typeof handling68Stats==='function'?handling68Stats(G):null,motion:typeof G!=='undefined'&&typeof motion67Stats==='function'?motion67Stats(G):null,story:typeof G!=='undefined'&&typeof story66Stats==='function'?story66Stats(G):null,physics:typeof G!=='undefined'&&typeof phys65Stats==='function'?phys65Stats(G):null})};
++ return {tick,event,reset,snapshot:()=>({version:'28.0.0',atmosphere:typeof report170==='function'?report170():null,performance70:typeof perf70Stats==='function'?perf70Stats():null,frame:latest&&{...latest},events:events.map(e=>({...e})),loadMs:loads.slice(),scriptInitMs:Math.round(boot43),ai:typeof G!=='undefined'&&typeof ai63Stats==='function'?ai63Stats(G):null,audio:typeof A!=='undefined'&&typeof audio69Stats==='function'?audio69Stats(A):null,weapon:typeof G!=='undefined'&&typeof handling68Stats==='function'?handling68Stats(G):null,motion:typeof G!=='undefined'&&typeof motion67Stats==='function'?motion67Stats(G):null,story:typeof G!=='undefined'&&typeof story66Stats==='function'?story66Stats(G):null,physics:typeof G!=='undefined'&&typeof phys65Stats==='function'?phys65Stats(G):null})};
+ })();
+ const boot43=performance.now();
+ let diagPanel43=null,diagDraw43=0;
+@@ -9813,7 +9816,7 @@ function nativeSuspend41(){if(typeof A!=='undefined'&&A.suspend69)A.suspend69('n
+ /* 4.7: optional onboarding and user-controlled beta report. */
+ function betaReport47(category,comment,includeMetrics){
+  const allowed=['Gameplay','Performance','Controls','Visuals','Other'];
+- const report={version:'27.0.0',category:allowed.includes(category)?category:'Other',comment:String(comment||'').slice(0,2000)};
++ const report={version:'28.0.0',category:allowed.includes(category)?category:'Other',comment:String(comment||'').slice(0,2000)};
+  if(includeMetrics){const s=window.ERABORN_DIAGNOSTICS?.snapshot();if(s)report.metrics={frame:s.frame,loadMs:s.loadMs,events:s.events,performance:s.performance70,display:typeof display90==="function"?display90():undefined};const assets=window.ERABORN_ASSETS?.snapshot();if(assets)report.assets=assets;}
+  return JSON.stringify(report,null,2);
+ }
+@@ -13092,8 +13095,10 @@ function anchor230(mesh,k,point,hand=false,travel=0){
+ function recoil230(state,t){
+  if(!state||state.shot<0||state.loading||state.equipPose>0)return 0;
+  const age=t-state.shot;if(!(age>=0&&age<.30))return 0;
+- const scale=state.key==='shotgun'?1:state.key==='smg'?.46:state.key==='darts'?.72:0;
+- return scale*Math.sin(age*31)*Math.exp(-age*12)*(1-age/.30)
++ const profile=HAND68[state.key];
++ if(!profile)return 0;
++ const speed=profile.settle;
++ return profile.kick*Math.sin(age*(18+speed))*Math.exp(-age*speed)*(1-age/.30)
+ }
+ function pump230(state,t){
+  if(state?.key!=='shotgun'||state.shot<0||state.loading)return 0;
+@@ -13159,13 +13164,22 @@ function record240(g,kind,x,y,z,vx,vz,radius){
+  e.kind=kind;e.r=kind===3?Math.max(24,Math.min(165,radius)):1;
+  e.id=++s.serial;e.life=kind===3?1.48:.56;a.push(e);s.rev++
+ }
+-function react240(g,e,vx,vz,power,head=false){
++function react240(g,e,vx,vz,power,head=false,height=null){
+  if(!g.v3||!e||e.dead||reduceMotion||S.set.shake===false)return;
+  const l=Math.hypot(vx,vz);
+  if(!(l>.001)||!Number.isFinite(l+power+g.t))return;
+  const h=HIT240.get(e)||{};
+  h.dx=vx/l;h.dz=vz/l;h.era=g.tf?.era??null;h.t=g.t;
+  h.weight=Math.min(1,.36+power*.17)*(e.boss?.48:1);h.head=head;
++ // Classify visuals separately from authoritative damage and headshot rules.
++ h.zone=head?'head':'chest';
++ if(!head&&Number.isFinite(height)){
++  const v=KC._v||(KC._v=new THREE.Vector3()),r=hsHeadPos(e,v);
++  if(r){
++   const below=(v.y-height)/r.s;
++   h.zone=below>30?'legs':below>18?'abdomen':'chest'
++  }
++ }
+  HIT240.set(e,h)
+ }
+ function lean240(g,e,yaw,hum){
+@@ -13175,6 +13189,22 @@ function lean240(g,e,yaw,hum){
+  const u=hum.userData,side=h.dz*Math.cos(yaw)-h.dx*Math.sin(yaw);
+  const front=h.dx*Math.cos(yaw)+h.dz*Math.sin(yaw);
+  const amp=h.weight*Math.sin(age*14.5)*Math.exp(-age*7)*(1-age/.36);
++ const brace=h.weight*Math.sin(Math.PI*age/.36)*Math.exp(-age*3);
++ if(h.zone==='legs'&&u.legs){
++  const pair=u.legs[side<0?0:1];
++  if(pair){
++   pair[0].rotation.z+=.31*brace;
++   pair[1].rotation.z-=.59*brace;
++   pair[2].rotation.z+=.28*brace
++  }
++  if(u.torso)u.torso.rotation.x+=.17*brace*(side<0?-1:1)
++ }else if(h.zone==='abdomen'&&u.torso){
++  u.torso.rotation.z-=.36*brace;
++  if(u.head)u.head.rotation.z+=.17*brace
++ }else if(h.zone==='chest'&&u.arms){
++  const arm=u.arms[side<0?0:1];
++  if(arm)arm[0].rotation.z-=.29*brace
++ }
+  if(u.chest){u.chest.rotation.x+=side*.23*amp;u.chest.rotation.z-=front*.16*amp;u.chest.rotation.y+=side*.18*amp}
+  if(u.head){u.head.rotation.x+=side*(h.head?.32:.12)*amp;u.head.rotation.z-=front*(h.head?.26:.10)*amp}
+ }
+@@ -13649,7 +13679,8 @@ function carry270(g,s,m,dt){
+  const cover=available&&p.crouchOn&&cover108(g)?1:0;
+  const serial=p.motion67?.serial||0,era=g.tf?.era??-1;
+  if(s.serial270!==serial||s.era270!==era){s.sp=s.cover270=0;s.lhF=null;s.serial270=serial;s.era270=era}
+- const rate=alert?24:9;
++ // Clear sprint carry quickly on a shot while retaining a short shoulder lead.
++ const rate=alert?(p.fireHeld59||g.t-(p.lastShotT??-10)<.12?36:24):9;
+  s.sp+=(sprint*sprint*(3-2*sprint)-s.sp)*(1-Math.exp(-dt*rate));
+  s.cover270+=(cover-s.cover270)*(1-Math.exp(-dt*rate))
+ }
+diff --git a/package.json b/package.json
+index 8bdaf39..8c764e8 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "eraborn-wild-origins",
+-  "version": "27.0.0",
++  "version": "28.0.0",
+   "private": true,
+   "engines": {
+     "node": ">=22"
+diff --git a/src/sections/14-main-update.js b/src/sections/14-main-update.js
+index ff1d164..327d79e 100644
+--- a/src/sections/14-main-update.js
++++ b/src/sections/14-main-update.js
+@@ -64,7 +64,7 @@ function updBullets(dt){const g=G,P=g.P;if(!Number.isFinite(dt)||dt<=0)return;
+      try{hd=!!(g.v3&&(!e.boss||vilH)&&!b.gren&&hsIsHead(e,h3?bh(ht):b.hv1))}catch(_){}
+      const prev=curRifle;try{curRifle=!!b.rifle;damaged=hitEnemy(e,b.dmg*(hd?(e.boss?1.5:2):1),b.weapon)===true}finally{curRifle=prev}
+      if(g.v3&&typeof react240==='function'){
+-      if(damaged)react240(g,e,b.vx,b.vy,b.dmg,hd);
++      if(damaged)react240(g,e,b.vx,b.vy,b.dmg,hd,b.gren?null:(h3?bh(ht):b.hv1));
+       else if(!b.gren)record240(g,2,x,bh(ht)??40,y,b.vx,b.vy,1)
+      }
+      if(!damaged)A.sfx('blocked69',x,y);
+diff --git a/src/sections/30-3d-view-first-person-third-person.js b/src/sections/30-3d-view-first-person-third-person.js
+index 8be7e62..14451bd 100644
+--- a/src/sections/30-3d-view-first-person-third-person.js
++++ b/src/sections/30-3d-view-first-person-third-person.js
+@@ -612,6 +612,9 @@ function v3AnimHuman2(o,m,dt,t,face,rk,s,st){const u=o.userData,B=u.bl;if(!B)ret
+  m.hip=angLerp(char541Finite(m.hip),clamp(rel,-1.1,1.1)*mov,1-Math.exp(-dt*9));
+  B.vs=(B.vs??spd)+(spd-(B.vs??spd))*k;const stride=motion67Stride(B.vs,s,B.bend);m.ph=Number.isFinite(m.simPhase)?m.simPhase:motion67Wrap(m.ph+dir*(Number.isFinite(m.d)?Math.max(0,m.d):0)/stride+(mov<.2?Math.abs(B.turn)*dt*.18:0));const th=m.ph*TAU,stepAmt=Math.max(mov,mov<.2?clamp(Math.abs(B.turn)*.35,0,.5):0);
+  const mass=weight260(B,m,dt,face,s,rk,reset200,reduceMotion);
++ // Blend lateral dodges in facing space, including the trailing leg on recovery.
++ const dodge280=reduceMotion?0:B.dash67*(1-B.air67)*(1-B.climb67);
++ const lateral280=dodge280*clamp(((m.vz||0)*Math.cos(face)-(m.vx||0)*Math.sin(face))/240,-1,1);
+  const W=GAIT.walk,R=GAIT.run,TL=13.5*s,SL=13*s;let hMax=0;
+  u.legs.forEach(([up,kn,ft],i)=>{const p=m.ph+i*.5,hip=lerp(gaitS(W.hip,p),gaitS(R.hip,p),run)*stepAmt,baseKnee=lerp(gaitS(W.knee,p),gaitS(R.knee,p),run)*stepAmt+.04+.05*run*mov,ank=lerp(gaitS(W.ank,p),gaitS(R.ank,p),run)*stepAmt;
+   const cp=Math.sin(char541Finite(st.climbPh)*TAU+i*Math.PI),a=lerp(lerp(hip+.06*run*mov,i===0?.46:-.12,B.air67),.38+cp*.32,B.climb67),knee=lerp(lerp(baseKnee,i===0?.95:.62,B.air67),.56+Math.max(0,cp)*.58,B.climb67);up.rotation.z=a;kn.rotation.z=-Math.max(0,knee);ft.rotation.z=clamp(ank-a+Math.max(0,knee),-.85,.85);
+@@ -621,7 +624,7 @@ function v3AnimHuman2(o,m,dt,t,face,rk,s,st){const u=o.userData,B=u.bl;if(!B)ret
+    const lift113=swing*swing*(.06+.09*run);
+    up.rotation.z+=lift113*.46;kn.rotation.z-=lift113;
+    ft.rotation.z+=lift113*.54-swing*swing*(.07+.11*run)-mass.heel*Math.max(0,Math.cos(p*TAU));
+-   up.rotation.x=(i?-1:1)*(.038*B.land67+.024*swing);
++   up.rotation.x=-.21*lateral280+(i?-1:1)*(.11*dodge280+.038*B.land67+.024*swing);
+   }else up.rotation.x=0;
+   hMax=Math.max(hMax,TL*Math.cos(up.rotation.z)+SL*Math.cos(up.rotation.z+kn.rotation.z))});
+  const fly=run*mov*.9*s*Math.max(0,Math.cos((m.ph-.37)*TAU*2)),drop=(TL+SL)-hMax;
+@@ -629,8 +632,8 @@ function v3AnimHuman2(o,m,dt,t,face,rk,s,st){const u=o.userData,B=u.bl;if(!B)ret
+  pel.rotation.y=-m.hip+Math.sin(th)*.12*mov;pel.rotation.x=Math.sin(th)*.05*mov;pel.position.y=u.hy+bob;pel.position.z=Math.sin(th)*.7*s*mov*(1-run*.5);
+  tor.position.y=u.ty+bob;tor.position.z=pel.position.z*.6;const accLean=clamp(B.turn*.04,-.18,.18);const accel=clamp((spd-(B.prevSpd??spd))/Math.max(dt,.008)/s,-450,450);B.prevSpd=spd;B.accLean=lerp(B.accLean||0,accel/450*.07,1-Math.exp(-dt*8));
+  const spring200=brace200(B,rk,dt,reset200||reduceMotion);
+- tor.rotation.z=-(.03+.2*run)*mov*Math.cos(rel)-B.accLean*mov+rk*.14-B.hit*.18-B.bend*.32-B.land67*.12-B.dash67*.16+mass.pitch;tor.rotation.x=mass.roll+-.1*run*Math.sin(rel)*mov-accLean*mov+Math.sin(t*.6+m.gr)*.015*(1-mov);
+- ch.rotation.y=.094*(mass.shoulder-mass.follow)-Math.sin(th)*.1*mov*(1-B.aim*.6)-m.hip*.35+B.hit*.25*Math.sin(t*30);ch.rotation.z=.065*mass.shoulder+rk*.08+spring200*.052-(reduceMotion?0:.038*B.land67);
++ tor.rotation.z=-(.03+.2*run)*mov*Math.cos(rel)-B.accLean*mov+rk*.14-B.hit*.18-B.bend*.32-B.land67*.12-B.dash67*.16+mass.pitch;tor.rotation.x=.24*lateral280+mass.roll+-.1*run*Math.sin(rel)*mov-accLean*mov+Math.sin(t*.6+m.gr)*.015*(1-mov);
++ ch.rotation.y=-.17*lateral280+.094*(mass.shoulder-mass.follow)-Math.sin(th)*.1*mov*(1-B.aim*.6)-m.hip*.35+B.hit*.25*Math.sin(t*30);ch.rotation.z=.065*mass.shoulder+rk*.08+spring200*.052-(reduceMotion?0:.038*B.land67);
+  const free90=reduceMotion?0:(1-B.aim)*(1-B.climb67);
+  ch.rotation.x=spring200*.032+(reduceMotion?0:.055*B.hit*Math.cos(t*11))+free90*(Math.sin(th+.43)*mov*.045-B.land67*.035);
+  ch.scale.x=1+free90*(.013*Math.sin(t*profile[0]+m.gr+.3)*(1-mov)+.028*B.land67);ch.scale.y=1+Math.sin(t*profile[0]+m.gr)*(profile[1]+.013*mass.breath)*(1-mov);
+diff --git a/src/sections/46-diagnostics.js b/src/sections/46-diagnostics.js
+index 55dd34f..2ab15b1 100644
+--- a/src/sections/46-diagnostics.js
++++ b/src/sections/46-diagnostics.js
+@@ -16,7 +16,7 @@ const DIAG43=(()=>{
+   if(!auto){slow=fast=0;return 0}slow=p95>budget*1.65?slow+1:0;fast=p95<budget*1.15?fast+1:0;
+   if(slow>=3){slow=fast=0;return -1}if(fast>=12){slow=fast=0;return 1}return 0;
+  }
+- return {tick,event,reset,snapshot:()=>({version:'27.0.0',atmosphere:typeof report170==='function'?report170():null,performance70:typeof perf70Stats==='function'?perf70Stats():null,frame:latest&&{...latest},events:events.map(e=>({...e})),loadMs:loads.slice(),scriptInitMs:Math.round(boot43),ai:typeof G!=='undefined'&&typeof ai63Stats==='function'?ai63Stats(G):null,audio:typeof A!=='undefined'&&typeof audio69Stats==='function'?audio69Stats(A):null,weapon:typeof G!=='undefined'&&typeof handling68Stats==='function'?handling68Stats(G):null,motion:typeof G!=='undefined'&&typeof motion67Stats==='function'?motion67Stats(G):null,story:typeof G!=='undefined'&&typeof story66Stats==='function'?story66Stats(G):null,physics:typeof G!=='undefined'&&typeof phys65Stats==='function'?phys65Stats(G):null})};
++ return {tick,event,reset,snapshot:()=>({version:'28.0.0',atmosphere:typeof report170==='function'?report170():null,performance70:typeof perf70Stats==='function'?perf70Stats():null,frame:latest&&{...latest},events:events.map(e=>({...e})),loadMs:loads.slice(),scriptInitMs:Math.round(boot43),ai:typeof G!=='undefined'&&typeof ai63Stats==='function'?ai63Stats(G):null,audio:typeof A!=='undefined'&&typeof audio69Stats==='function'?audio69Stats(A):null,weapon:typeof G!=='undefined'&&typeof handling68Stats==='function'?handling68Stats(G):null,motion:typeof G!=='undefined'&&typeof motion67Stats==='function'?motion67Stats(G):null,story:typeof G!=='undefined'&&typeof story66Stats==='function'?story66Stats(G):null,physics:typeof G!=='undefined'&&typeof phys65Stats==='function'?phys65Stats(G):null})};
+ })();
+ const boot43=performance.now();
+ let diagPanel43=null,diagDraw43=0;
+diff --git a/src/sections/48-beta.js b/src/sections/48-beta.js
+index ce5c595..c23ce38 100644
+--- a/src/sections/48-beta.js
++++ b/src/sections/48-beta.js
+@@ -1,7 +1,7 @@
+ /* 4.7: optional onboarding and user-controlled beta report. */
+ function betaReport47(category,comment,includeMetrics){
+  const allowed=['Gameplay','Performance','Controls','Visuals','Other'];
+- const report={version:'27.0.0',category:allowed.includes(category)?category:'Other',comment:String(comment||'').slice(0,2000)};
++ const report={version:'28.0.0',category:allowed.includes(category)?category:'Other',comment:String(comment||'').slice(0,2000)};
+  if(includeMetrics){const s=window.ERABORN_DIAGNOSTICS?.snapshot();if(s)report.metrics={frame:s.frame,loadMs:s.loadMs,events:s.events,performance:s.performance70,display:typeof display90==="function"?display90():undefined};const assets=window.ERABORN_ASSETS?.snapshot();if(assets)report.assets=assets;}
+  return JSON.stringify(report,null,2);
+ }
+diff --git a/src/sections/76-combat250.js b/src/sections/76-combat250.js
+index 1a4f3cd..caea42c 100644
+--- a/src/sections/76-combat250.js
++++ b/src/sections/76-combat250.js
+@@ -16,8 +16,10 @@ function anchor230(mesh,k,point,hand=false,travel=0){
+ function recoil230(state,t){
+  if(!state||state.shot<0||state.loading||state.equipPose>0)return 0;
+  const age=t-state.shot;if(!(age>=0&&age<.30))return 0;
+- const scale=state.key==='shotgun'?1:state.key==='smg'?.46:state.key==='darts'?.72:0;
+- return scale*Math.sin(age*31)*Math.exp(-age*12)*(1-age/.30)
++ const profile=HAND68[state.key];
++ if(!profile)return 0;
++ const speed=profile.settle;
++ return profile.kick*Math.sin(age*(18+speed))*Math.exp(-age*speed)*(1-age/.30)
+ }
+ function pump230(state,t){
+  if(state?.key!=='shotgun'||state.shot<0||state.loading)return 0;
+@@ -83,13 +85,22 @@ function record240(g,kind,x,y,z,vx,vz,radius){
+  e.kind=kind;e.r=kind===3?Math.max(24,Math.min(165,radius)):1;
+  e.id=++s.serial;e.life=kind===3?1.48:.56;a.push(e);s.rev++
+ }
+-function react240(g,e,vx,vz,power,head=false){
++function react240(g,e,vx,vz,power,head=false,height=null){
+  if(!g.v3||!e||e.dead||reduceMotion||S.set.shake===false)return;
+  const l=Math.hypot(vx,vz);
+  if(!(l>.001)||!Number.isFinite(l+power+g.t))return;
+  const h=HIT240.get(e)||{};
+  h.dx=vx/l;h.dz=vz/l;h.era=g.tf?.era??null;h.t=g.t;
+  h.weight=Math.min(1,.36+power*.17)*(e.boss?.48:1);h.head=head;
++ // Classify visuals separately from authoritative damage and headshot rules.
++ h.zone=head?'head':'chest';
++ if(!head&&Number.isFinite(height)){
++  const v=KC._v||(KC._v=new THREE.Vector3()),r=hsHeadPos(e,v);
++  if(r){
++   const below=(v.y-height)/r.s;
++   h.zone=below>30?'legs':below>18?'abdomen':'chest'
++  }
++ }
+  HIT240.set(e,h)
+ }
+ function lean240(g,e,yaw,hum){
+@@ -99,6 +110,22 @@ function lean240(g,e,yaw,hum){
+  const u=hum.userData,side=h.dz*Math.cos(yaw)-h.dx*Math.sin(yaw);
+  const front=h.dx*Math.cos(yaw)+h.dz*Math.sin(yaw);
+  const amp=h.weight*Math.sin(age*14.5)*Math.exp(-age*7)*(1-age/.36);
++ const brace=h.weight*Math.sin(Math.PI*age/.36)*Math.exp(-age*3);
++ if(h.zone==='legs'&&u.legs){
++  const pair=u.legs[side<0?0:1];
++  if(pair){
++   pair[0].rotation.z+=.31*brace;
++   pair[1].rotation.z-=.59*brace;
++   pair[2].rotation.z+=.28*brace
++  }
++  if(u.torso)u.torso.rotation.x+=.17*brace*(side<0?-1:1)
++ }else if(h.zone==='abdomen'&&u.torso){
++  u.torso.rotation.z-=.36*brace;
++  if(u.head)u.head.rotation.z+=.17*brace
++ }else if(h.zone==='chest'&&u.arms){
++  const arm=u.arms[side<0?0:1];
++  if(arm)arm[0].rotation.z-=.29*brace
++ }
+  if(u.chest){u.chest.rotation.x+=side*.23*amp;u.chest.rotation.z-=front*.16*amp;u.chest.rotation.y+=side*.18*amp}
+  if(u.head){u.head.rotation.x+=side*(h.head?.32:.12)*amp;u.head.rotation.z-=front*(h.head?.26:.10)*amp}
+ }
+diff --git a/src/sections/78-footwork270.js b/src/sections/78-footwork270.js
+index 2fae43b..85f9c74 100644
+--- a/src/sections/78-footwork270.js
++++ b/src/sections/78-footwork270.js
+@@ -60,7 +60,8 @@ function carry270(g,s,m,dt){
+  const cover=available&&p.crouchOn&&cover108(g)?1:0;
+  const serial=p.motion67?.serial||0,era=g.tf?.era??-1;
+  if(s.serial270!==serial||s.era270!==era){s.sp=s.cover270=0;s.lhF=null;s.serial270=serial;s.era270=era}
+- const rate=alert?24:9;
++ // Clear sprint carry quickly on a shot while retaining a short shoulder lead.
++ const rate=alert?(p.fireHeld59||g.t-(p.lastShotT??-10)<.12?36:24):9;
+  s.sp+=(sprint*sprint*(3-2*sprint)-s.sp)*(1-Math.exp(-dt*rate));
+  s.cover270+=(cover-s.cover270)*(1-Math.exp(-dt*rate))
+ }
+diff --git a/tools/test_rig26.js b/tools/test_rig26.js
+index c70cf98..228e173 100644
+--- a/tools/test_rig26.js
++++ b/tools/test_rig26.js
+@@ -2,7 +2,7 @@
+ 'use strict';
+ const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
+ const html=fs.readFileSync('index.html','utf8');
+-const script=html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>')).replace('function v3City(g,sc)', 'window.rig26={v3AnimHuman2,soldPose,heroAttach,HERO,tfBuild,hwLoad};window.fx22={fronts220,weatherFrame220,build220,get AIR170(){return AIR170},get SHOW77(){return SHOW77},v3InstallSunFog,lw60Weather};window.sky21=photoSky142;window.trees21=cityTrees;window.free21=v3FreeScene;window.plan151=streetArt151;window.city15=v3City;function v3City(g,sc)');
++const script=html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>')).replace('function v3City(g,sc)', 'window.rig26={react240,lean240,recoil230,get HAND68(){return HAND68},get HIT240(){return HIT240},v3AnimHuman2,soldPose,heroAttach,HERO,tfBuild,hwLoad};window.fx22={fronts220,weatherFrame220,build220,get AIR170(){return AIR170},get SHOW77(){return SHOW77},v3InstallSunFog,lw60Weather};window.sky21=photoSky142;window.trees21=cityTrees;window.free21=v3FreeScene;window.plan151=streetArt151;window.city15=v3City;function v3City(g,sc)');
+ const noop=()=>{},raf=[],errors=[],storage=new Map();
+ let clock=1000;
+ const gradient={addColorStop:noop};
+@@ -103,6 +103,27 @@ if(process.argv[2]==='--rig'){
+   return {attributes,indices:bytes(q.index?new Uint32Array(q.index.array):Uint32Array.from({length:q.attributes.position.count},(_,i)=>i))}
+  };
+  ns.S.set.batt=false;ns.S.set.shake=true;
++ {
++  const {react240,lean240,recoil230,HAND68,HIT240}=c.rig26;
++  const responses=Object.keys(HAND68).map(key=>recoil230({shot:1,key},1.05));
++  assert.equal(new Set(responses).size,9);
++  const e={},old=v.dyn;v.dyn=new Map([[e,{userData:{hum:H}}]]);
++  const y=U.sold.B.head.getWorldPosition(new T.Vector3()).y;
++  for(const [zone,offset] of [['head',0],['chest',11],['abdomen',22],['legs',36]]){
++   react240(g,e,0,1,2,!offset,y-offset*(U.s||1));assert.equal(HIT240.get(e)?.zone,zone);
++   const target=zone==='head'?U.head:zone==='chest'?U.arms[1][0]:zone==='legs'?U.legs[1][1]:U.torso;
++   const before=target.quaternion.clone();g.t+=.09;lean240(g,e,0,H);
++   assert(before.angleTo(target.quaternion)>.001);
++   g.t+=.4;lean240(g,e,0,H);assert(!HIT240.has(e))
++  }
++  v.dyn=old;
++  for(const sign of [-1,1]){
++   R.v3AnimHuman2(H,{spd:300,vx:0,vz:sign*300,ph:0,gr:0,hip:0,simSerial:10+sign},.05,0,0,0,1,{dash:1});
++   assert(U.torso.rotation.x*sign>.04)
++  }
++  frame(0,true);
++  console.log('PASS 28 four impact zones, recovery, nine distinct kick profiles and both dodge directions')
++ }
+  d.ruinFrame260(g,take,0,false);
+  const mm=map.get(s),un=mm.material.uniforms;
+  const max=mm.geometry.index.count;

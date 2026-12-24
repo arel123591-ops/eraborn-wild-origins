@@ -1,4 +1,4 @@
-# ERABORN: Wild Origins — 25.0.0
+# ERABORN: Wild Origins — 40.0.0
 
 Mobile-oriented original first-/third-person and top-down action game. The web engine is Three.js r128, bundled in `assets/` with the existing models, sounds and visual assets. This repository is the Capacitor-ready web source, not an Expo project or a signed installable app.
 
@@ -177,3 +177,31 @@ This cumulative release covers 23.0 through 25.0. The update archive overlays th
 - 25.0 shares one dynamic mesh for contact effects, adds localized blast lighting to street surfaces and reduces batch size on touch devices.
 
 The new simulation tests run inside npm test. For a controlled 4-second preview, run `python3 tools/test_shader_64.py --combat-clip` with Linux EGL, GLES, NumPy, Pillow and FFmpeg. This renders a fixed street camera with timed test events.
+
+## 26.0.0 • Character motion and time transitions
+
+This release overlays unmodified 25.0.0. The full archive works on its own. The update archive requires the files from 25.0.0. The existing web launcher, Three.js r128, Capacitor setup, progression and campaign remain in place.
+
+Use the third-person camera to see the new body motion. Approach the time gate in the Colosseum mission and activate the watch while moving. The gate still respects the existing safe-destination and refund rules. The new stones, sentries and foliage are visual details and grant no rewards. The other seven temporal sites use the regional variant.
+
+For QA, run npm test, then npm run build. The optional Mesa review runs with `python3 tools/render260.py --clip`. It uses a controlled camera, lighting and movement sequence with the shipped rig and gate. To compare local CPU pose time, run `python3 tools/rig_compare260.py /path/to/ERABORN_25.0.0_Full.zip`. This does not measure game FPS.
+
+A reverse patch restores the code and generated web entry point on a clean copy of the 26.0 project. Check with `git apply --check RESTORE_25.patch` before applying `git apply RESTORE_25.patch`. The release-specific video, report, manifest and test log remain as independent records.
+
+## 27.0.0 • Ground contact and weapon handling
+
+The third-person scanned player reuses the existing two-link solver and deckFloor collision data for each foot. Ordinary sampling is capped at 40 Hz or 20 Hz under load. Fire, peek and aim take priority over the new eased sprint and cover poses.
+
+From the project root run npm test and npm run build. For the staged Colosseum steps capture use python3 tools/render260.py --steps --clip with the existing EGL test environment. See QA_27.0.md for scope.
+
+For rollback keep a copy of the original 26 archive. On a clean 27 tree use git apply --check RESTORE_26.patch followed by git apply RESTORE_26.patch to revert source and index. The additional release documentation, captures and logs can stay in place.
+
+## 30.0.0 • Combat, temporal effects and character detail
+
+Apply the cumulative update to a clean copy of 27.0.0 or extract the full archive in a new folder. Use npm test and npm run build from this directory. The staged review can be reproduced with python3 tools/render260.py --review --clip on the configured EGL test host.
+
+Checkpoints 28 and 29 are development snapshots. The diagnostic panel version was synchronized in 30. From the clean 30 source tree run git apply --check RESTORE_27.patch then git apply RESTORE_27.patch to revert source and generated index to 27. For intermediate snapshots apply FROM_27_TO_28.patch and then FROM_28_TO_29.patch on the restored tree. New logs and review media can remain. Use the unmodified original 27 archive for a byte-identical clean installation.
+
+## 32.0.0 • Character close-ups
+
+Apply the cumulative patch to a clean copy of 30.0.0 or extract the full project separately. See QA_32.0.md for test conditions. The three portrait renders share a camera, pose and lighting setup. On a clean tree use git apply --check RESTORE_30.patch followed by git apply RESTORE_30.patch for the previous source. Apply FROM_30_TO_31.patch to restored sources to inspect the intermediate checkpoint. Additional documentation and renders can remain.
