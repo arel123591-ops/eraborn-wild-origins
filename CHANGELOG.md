@@ -2,6 +2,9 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 40.0.2 Preview — 2026-12-24
+- Ported the edits the daily task made on the live 25.1.0 artifact: shot-down drones fall and crash in 3D (`v3Wreck`), corpse material clones are freed, unused functions removed.
+
 ## 40.0.1 Preview — 2026-12-24
 - Merged the owner's cumulative 26.0 -> 40.0.0 Preview kit onto 25.1.0 with a three-way merge (ancestor 25.0.0). The repo never had 26.0: its sources were restored from the kit's 26.0 `index.html` and verified against the manifest SHA-256.
 - New from 26-40: weight and lean (`77-direction260`), foot placement on slopes (`78-footwork270`), film archive (`80-gallery380`, `assets/era38/`), baked motion blending (`81`/`82-motion390`), era props and mission films (`83-props400`), hit-direction reactions, HUD compass, boss camera shots, PBR textures for MerfShark, Koko and the mercenaries.

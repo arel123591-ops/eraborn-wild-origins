@@ -46,7 +46,6 @@ function v3SkyMat(top,hz,bot,sun,sunDir,night){return new THREE.ShaderMaterial({
  vertexShader:'varying vec3 vD;void main(){vD=normalize((modelMatrix*vec4(position,1.)).xyz-cameraPosition);gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);gl_Position.z=gl_Position.w;}',
  fragmentShader:'uniform vec3 top,hz,bot,sun,sd;uniform float night;varying vec3 vD;float h(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}void main(){vec3 d=normalize(vD);float y=d.y;vec3 c=y>0.?mix(hz,top,pow(y,.48)):mix(hz,bot,pow(-y,.35));float s=max(dot(d,sd),0.);c+=sun*(pow(s,900.)*6.+pow(s,60.)*.35+pow(s,6.)*.12)*(1.-night*.7);float halo105=pow(s,18.)*(1.-night)*smoothstep(-.04,.18,y);c+=sun*halo105*(.082+.052*smoothstep(.03,.29,y));if(night>.5&&y>0.){vec3 q=floor(d*420.);float st=step(.9985,h(q));c+=vec3(st)*(.6+.4*h(q+1.))*smoothstep(0.,.3,y);}gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}'})}
 function v3CloudTex(storm){const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');const r=mulberry(storm?11:7);for(let i=0;i<(storm?190:95);i++){const px=r()*1024,py=r()*1024,rad=40+r()*120;for(const ox of[-1024,0,1024])for(const oy of[-1024,0,1024]){const g=x.createRadialGradient(px+ox,py+oy,0,px+ox,py+oy,rad);const a=storm?.22:.14;g.addColorStop(0,storm?`rgba(40,34,44,${a*2})`:`rgba(255,255,255,${a})`);g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(px+ox-rad,py+oy-rad,rad*2,rad*2)}}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;/* the cloud deck is viewed almost edge-on toward the horizon; anisotropic filtering stops it smearing into a flat haze */try{t.anisotropy=v3Aniso()}catch(_){}return t}
-function v3WaterNormals(){if(V3.wn)return V3.wn;const N=256,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),im=x.createImageData(N,N);const H=(i,j)=>Math.sin(i*.19+Math.sin(j*.07)*2)*.5+Math.sin(j*.23+i*.05)*.5+Math.sin((i+j)*.11)*.4+Math.sin((i-j)*.31)*.2;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const dx=H(i+1,j)-H(i-1,j),dy=H(i,j+1)-H(i,j-1);const k=(j*N+i)*4;im.data[k]=128+dx*60;im.data[k+1]=128+dy*60;im.data[k+2]=255;im.data[k+3]=255}x.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return V3.wn=t}
 function grassClumpGeo(nb){const P=[],N=[],r=mulberry(9);for(let b=0;b<nb;b++){const a=r()*TAU,rad=r()*.42,bx=Math.cos(a)*rad,bz=Math.sin(a)*rad,fa=r()*TAU,w=.07+r()*.06,h=.55+r()*.45,lean=.15+r()*.35,la=a+(r()-.5)*1.2,lx=Math.cos(la)*lean,lz=Math.sin(la)*lean,px=-Math.sin(fa),pz=Math.cos(fa);
   const pts=[[0,1],[.55,.62],[1,0]];const row=pts.map(([t,ww])=>{const y=t*h,c=t*t;return[bx+lx*c,y,bz+lz*c,ww*w]});
   const v=(i,sgn)=>{const q=row[i];return[q[0]+px*q[3]*sgn,q[1],q[2]+pz*q[3]*sgn]};const nx=lx*.5,nz=lz*.5;
@@ -659,8 +658,25 @@ function v3AnimHuman2(o,m,dt,t,face,rk,s,st){const u=o.userData,B=u.bl;if(!B)ret
 function v3Corpse(c,dt){const o=c.o,u=o.userData.hum||o,uu=u.userData;c.t+=dt;const t=c.t;const k1=clamp(t/.28,0,1),k2=clamp((t-.18)/.5,0,1);const e2=k2*k2*(3-2*k2);
  if(uu&&uu.legs){uu.legs.forEach(([up,kn,ft])=>{up.rotation.z=.5*k1-.2*e2;kn.rotation.z=-1.3*k1*(1-e2*.7)});if(uu.arms)uu.arms.forEach(([up,lo])=>{up.rotation.z+=(.3-up.rotation.z)*(1-Math.exp(-dt*6.32));lo.rotation.z*=Math.exp(-dt*3.08)})}
  const inner=o.userData.hum||o;inner.rotation.z=e2*1.45+(t>.68?Math.sin((t-.68)*18)*.05*Math.max(0,1-(t-.68)*3):0);inner.position.x=-e2*16;inner.position.y=-k1*6*(1-e2*.5);
- if(t>2.2){o.position.y-=dt*14;o.traverse(m=>{if(m.isMesh&&m.material&&!m.material._fadeC){m.material=m.material.clone();m.material._fadeC=1;m.material.transparent=true}if(m.isMesh&&m.material.transparent)m.material.opacity=Math.max(0,1-(t-2.2)*1.2)})}
+ corpseFade(o,dt,t,2.2);
  return t<3.1}
+/* shared end of every 3D corpse: sink into the ground and fade out (materials are cloned once so shared ones stay opaque) */
+function corpseFade(o,dt,t,t0){if(t<=t0)return;o.position.y-=dt*14;const op=Math.max(0,1-(t-t0)*1.2);
+ o.traverse(m=>{if(m.isMesh&&m.material&&!m.material._fadeC){m.material=m.material.clone();m.material._fadeC=1;m.material.transparent=true}if(m.isMesh&&m.material.transparent)m.material.opacity=op})}
+/* free the per-corpse faded material clones (geometry and the original materials are shared and stay) */
+function corpseFree(o){o.traverse(m=>{if(m.isMesh&&m.material&&m.material._fadeC)m.material.dispose()})}
+/* shot-down drone: the wreck drops out of the air nose-first, spinning, hits the ground with one small bounce,
+   skids to rest on a tilt, then sinks and fades like the troopers. Visual only: the kill already happened in update(). */
+const WRECK={g:440,spin:7,bounce:.28,rest:4};
+function v3Wreck(c,dt){const o=c.o;c.t+=dt;const t=c.t,s=Math.min(dt,.05);
+ if(!c.init){c.init=1;c.vy=0;c.dir=Math.random()<.5?-1:1;c.w=WRECK.spin*(.75+Math.random()*.5)*c.dir;c.bnc=0;c.pr=o.rotation.x||0;c.rr=o.rotation.z||0}
+ if(!c.down){c.vy-=WRECK.g*s;o.position.y+=c.vy*s;o.rotation.y+=c.w*s;
+  c.pr=Math.min(c.pr+s*2.6,.85);c.rr+=s*1.9*c.dir;o.rotation.x=c.pr;o.rotation.z=c.rr;
+  if(o.position.y<=WRECK.rest){o.position.y=WRECK.rest;if(c.bnc<1&&c.vy<-60){c.bnc++;c.vy=-c.vy*WRECK.bounce;c.w*=.45}else{c.down=t;c.vy=0}}}
+ else{const k=Math.exp(-s*9);c.w*=k;o.rotation.y+=c.w*s;o.rotation.x+=(.18-o.rotation.x)*(1-k);o.rotation.z+=(.42*c.dir-o.rotation.z)*(1-k)}
+ if(!Number.isFinite(o.position.y))return false;
+ corpseFade(o,dt,t,c.down?Math.max(1.4,c.down+.7):99);
+ return t<(c.down?Math.max(2.3,c.down+1.6):3)}
 /* ---------- v78 photoreal pickups: gold shark coin, ammo can, first-aid case (image-to-3D scans, PBR, ~0.9-2.2k tris) ----------
    Loaded once, normalised to game size and shared by every pickup (one geometry + material each). Until they load (or with photo
    assets off) the old simple shapes are used. Coins stand and spin, ammo cans and med kits turn slowly and bob over a soft glow. */
@@ -1509,8 +1525,6 @@ function heroIK(h,S0){const T=THREE,g=G,P=g&&g.P;if(!P||!S0.armL||!S0.armR||!S0.
  if(G&&G.tf&&G.tf.raise>.01){const c=v.u.setFromMatrixPosition(S0.armL.ha.matrixWorld),tg=toW(16,64,-5,v.w);c.lerp(tg,clamp(G.tf.raise,0,1));hikArm(S0.armL,c,dirW(-.6,-1,-.4,v.y).normalize())}
  // muzzle point for the third-person flash
  S0.muz=S0.muz||new T.Vector3();gun.updateWorldMatrix(true,true);const mesh=gun.userData.hw&&gun.userData.hw[k];if(mesh&&mesh.visible&&mesh.geometry.boundingBox){const bb=mesh.geometry.boundingBox;S0.muz.set(bb.max.x,bb.max.y-(bb.max.y-bb.min.y)*.18,0);mesh.localToWorld(S0.muz)}else{toW(gx+d[0]*L*(cfg.x*.45+.5),gy+d[1]*L*(cfg.x*.45+.5)+up[1]*L*cfg.y*.4,gz,S0.muz)}S0.port230=S0.port230||new T.Vector3();S0.portKey230=anchor230(mesh,k,S0.port230)?k:null;S0.muzKey=k;S0.muzGame=g;S0.muzT=g.t;S0.muzEra=g.tf?.era??null;S0.muzD=S0.muzD||new T.Vector3();dirW(d[0],d[1],0,S0.muzD)}
-/* scanned hero: the blaster rides the scanned right hand (grip in the palm), keeping the proxy's aim orientation */
-function heroGun(S0){try{heroWeapons(S0)}catch(_){}const g=S0.gun,hb=g&&(S0.haR||S0.haL);if(!hb||!g.parent)return;hb.getWorldPosition(_v1);g.parent.worldToLocal(_v1);g.position.set(_v1.x-2,_v1.y+2.2,_v1.z)}
 function soldFrame(){if(!SOLD.list.size||window.__noSoldPose)return;const cp=V3.cam&&V3.cam.getWorldPosition?V3.cam.getWorldPosition(SOLD.cp||(SOLD.cp=new THREE.Vector3())):null;SOLD.fn=(SOLD.fn||0)+1;for(const h of SOLD.list){if(!h.parent||!soldRooted(h)){SOLD.list.delete(h);soldGearFree(h.userData.sold);continue}if(cp&&h.userData.posed){const me=h.matrixWorld.elements,d=Math.hypot(me[12]-cp.x,me[14]-cp.z),k=cadence300(h.userData.sold,d,h===V3.hero||h.userData.sold.vil||h.userData.sold.e?.boss||h.userData.sold.e?.flash>0||HIT240.has(h.userData.sold.e),PERF70.pressure,S.set.batt);if(k>1&&(SOLD.fn+h.id)%k)continue}if(h===V3.hero&&!V3.hero.visible)continue;h.userData.posed=1;if(cp&&h.userData.sold.gear)soldGearLod(h,cp);try{soldPose(h)}catch(e){SOLD.list.delete(h);console.warn('soldPose',e)}}}
 function soldRooted(o){while(o.parent)o=o.parent;return o===V3.scene}
 /* ---------- v24: weapon workshop (per-weapon mods) + weapon finishes ---------- */

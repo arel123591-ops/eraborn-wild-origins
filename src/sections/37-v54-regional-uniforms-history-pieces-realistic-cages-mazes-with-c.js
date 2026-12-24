@@ -77,8 +77,6 @@ function v3Plate(p){const T=THREE,o=new T.Group();const base=new T.Mesh(v3Geo('b
 function fallLand(g,P,drop){P.fz0=P.z;if(!(drop>180)||g.winT>0||P.hp<=0)return;const dmg=Math.min(45,(drop-180)*.12);const inv=P.inv;P.inv=0;hurtPlayer(dmg);if(P.inv<inv)P.inv=inv;txt(g,P.x,P.y-40,'HARD LANDING','#ff9a5a')}
 /* crouched on a roof or wall you stop at the edge instead of stepping off */
 function edgeStop(g,P,ox,oy){if(!P.crouchOn||(P.vz||0)>0)return;const z=P.z||0;if(z<DSTEP)return;const m=(P.r||16)*.3;if(deckFloor(g.L,ox,oy,z,m)<z-2)return;if(deckFloor(g.L,P.x,P.y,z,-m)<z-DSTEP){P.x=ox;P.y=oy;P.vx*=.2;P.vy*=.2}}
-/* nearest Great Wall centreline point and the wall direction there */
-function gwNear(L,x,y){let bd=1e9,bi=0;const pts=L.wall.pts;for(let i=0;i<pts.length;i++){const d=hyp(pts[i][0]-x,pts[i][1]-y);if(d<bd){bd=d;bi=i}}const a=pts[Math.max(0,bi-1)],b=pts[Math.min(pts.length-1,bi+1)];return{p:pts[bi],d:bd,an:Math.atan2(b[1]-a[1],b[0]-a[0])}}
 function ladderTry(g,P){const AC=g.L.access;if(!g.v3||!AC||!AC.length)return false;const z=P.z||0;for(const q of AC){const T=.7+q.top/190;
   if(z<DSTEP+2&&hyp(P.x-q.bx,P.y-q.by)<52){P.climb={x0:P.x,y0:P.y,t:0,T,x1:q.lx,y1:q.ly,mx:q.ex,my:q.ey,H:q.top+(q.over||22),z0:z,zEnd:q.top,mf:1};P.vx=P.vy=0;g.banner='CLIMBING';g.bannerT=.8;A.sfx('ui');return true}
   if(Math.abs(z-q.top)<DSTEP+2&&hyp(P.x-q.lx,P.y-q.ly)<58){P.climb={x0:P.x,y0:P.y,t:0,T,x1:q.bx,y1:q.by,mx:q.ex,my:q.ey,H:q.top+(q.over||22),z0:z,zEnd:0,mf:1};P.vx=P.vy=0;g.banner='CLIMBING DOWN';g.bannerT=.8;A.sfx('ui');return true}}return false}

@@ -158,7 +158,6 @@ function glowSpr(col,flat){const key=col+(flat?'f':'');let s=glowCache[key];if(s
  x.fillStyle=gr;x.fillRect(0,0,128,128);glowCache[key]=s;return s}
 let glowK=1;
 function glow(c,x,y,r,col,a){c.globalAlpha=clamp(a*glowK,0,1);c.drawImage(glowSpr(col),x-r,y-r,r*2,r*2)}
-let blobSpr=null;
 /* v66 (7/7) 2D shadows that match their caster: one sun per map (the same direction as the 3D sun: 2D y is 3D z), each shadow is the
    caster's own outline, darkened, drawn at low resolution (soft edge) and shifted away from the sun by the caster's height.
    Moving casters keep a small cached outline refreshed every few frames; rocks and trees build theirs once with their sprite. */
@@ -174,20 +173,8 @@ function dynSil(c,key,x,y,half,lift,alpha,draw,every){const q=.4,sz=Math.max(8,M
   x2.setTransform(q,0,0,q,(half-x)*q,(half-y)*q);SILM=1;try{draw(x2)}catch(_){}SILM=0;x2.setTransform(1,0,0,1,0,0);x2.globalAlpha=1;x2.globalCompositeOperation='source-in';x2.fillStyle='#000';x2.fillRect(0,0,sz,sz);x2.globalCompositeOperation='source-over'}
  const ga=c.globalAlpha;c.globalAlpha=ga*alpha;c.drawImage(o.c,x-half+SUN2.x*lift,y-half+SUN2.y*lift,half*2,half*2);c.globalAlpha=ga}
 function enLift(e){return e.type==='drone'||e.fly?26+e.r*.6:e.type==='mine'||e.type==='torpedo'?2:e.boss?e.r*.6+6:e.r*.6+5}
-function shadowAt(c,x,y,r,a){if(!blobSpr){blobSpr=document.createElement('canvas');blobSpr.width=blobSpr.height=64;const b=blobSpr.getContext('2d');const g=b.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(0,0,0,.75)');g.addColorStop(.6,'rgba(0,0,0,.3)');g.addColorStop(1,'rgba(0,0,0,0)');b.fillStyle=g;b.fillRect(0,0,64,64)}
- c.globalAlpha=a;c.drawImage(blobSpr,x-r*1.2,y+r*.5,r*2.4,r*.95);c.globalAlpha=1}
 function metal(c,r,a,b){const g=c.createLinearGradient(0,-r,0,r);g.addColorStop(0,a);g.addColorStop(1,b);return g}
-let causticPat=null,groundPat=null,cloudSpr=null;
-function makeCaustics(){const N=512,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');const id=x.createImageData(N,N),d=id.data;const r=mulberry(42);const pts=[];for(let i=0;i<28;i++)pts.push([r()*N,r()*N]);
- for(let y=0;y<N;y++)for(let X=0;X<N;X++){let d1=1e9,d2=1e9;for(const p of pts){let dx=Math.abs(X-p[0]),dy=Math.abs(y-p[1]);if(dx>N/2)dx=N-dx;if(dy>N/2)dy=N-dy;const q=dx*dx+dy*dy;if(q<d1){d2=d1;d1=q}else if(q<d2)d2=q}
-  let v=1-(Math.sqrt(d2)-Math.sqrt(d1))/7;if(v<0)v=0;v=v*v*v;const i=(y*N+X)*4;d[i]=200;d[i+1]=245;d[i+2]=255;d[i+3]=v*255}
- x.putImageData(id,0,0);return cx.createPattern(c,'repeat')}
-function makeGround(){const N=512,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');const r=mulberry(9);
- const wrap=f=>{for(const ox of[-N,0,N])for(const oy of[-N,0,N])f(ox,oy)};
- for(let i=0;i<26;i++){const px=r()*N,py=r()*N,rad=40+r()*110,dark=r()<.55;wrap((ox,oy)=>{const g=x.createRadialGradient(px+ox,py+oy,0,px+ox,py+oy,rad);g.addColorStop(0,dark?'rgba(0,0,0,.16)':'rgba(190,235,255,.06)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(px+ox-rad,py+oy-rad,rad*2,rad*2)})}
- x.strokeStyle='rgba(200,240,255,.05)';x.lineWidth=2;for(let i=0;i<24;i++){const px=r()*N,py=r()*N,len=60+r()*120;wrap((ox,oy)=>{x.beginPath();for(let k=0;k<=12;k++){const t=k/12;const X=px+ox+t*len,Y=py+oy+Math.sin(t*6.28+i)*5;k?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke()})}
- for(let i=0;i<280;i++){const px=r()*N,py=r()*N,s=.6+r()*2.2;x.fillStyle=r()<.5?'rgba(0,0,0,.22)':'rgba(210,240,255,.09)';x.beginPath();x.arc(px,py,s,0,TAU);x.fill()}
- return cx.createPattern(c,'repeat')}
+let cloudSpr=null;
 function fillPat(pat,ox,oy,sc,vl,vt,vw,vh){cx.save();cx.translate(ox,oy);cx.scale(sc,sc);cx.fillStyle=pat;cx.fillRect((vl-ox)/sc,(vt-oy)/sc,vw/sc,vh/sc);cx.restore()}
 function smoothBlob(c,pts,r,rot){const n=pts.length,Q=[];for(let i=0;i<n;i++){const a=i*TAU/n+rot;Q.push([Math.cos(a)*r*pts[i],Math.sin(a)*r*pts[i]])}
  c.beginPath();c.moveTo((Q[n-1][0]+Q[0][0])/2,(Q[n-1][1]+Q[0][1])/2);for(let i=0;i<n;i++){const q=Q[i],q2=Q[(i+1)%n];c.quadraticCurveTo(q[0],q[1],(q[0]+q2[0])/2,(q[1]+q2[1])/2)}c.closePath()}

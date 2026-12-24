@@ -294,10 +294,6 @@ function rockSprite(k,ai){const act=ACTS[ai];const RS=SRS();const half=k.r*1.25+
   else{const[cr,cg,cb]=hexRgb(col);const rad=16+rng()*8;x.fillStyle=`rgba(${cr},${cg},${cb},.5)`;x.beginPath();x.moveTo(ex,ey);x.arc(ex,ey,rad,a-.7,a+.7);x.closePath();x.fill();x.strokeStyle=col;x.lineWidth=1.2;for(let k2=0;k2<6;k2++){const ta=a-.7+k2*.28;x.beginPath();x.moveTo(ex,ey);x.lineTo(ex+Math.cos(ta)*rad,ey+Math.sin(ta)*rad);x.stroke()}}}
  return{c,half}}
 function drawFish(c,x,y,a,s,col,t,ph){c.save();c.translate(x,y);c.rotate(a);c.scale(s,s);const w=Math.sin(t*14+ph)*.35;c.fillStyle=col;c.beginPath();c.ellipse(0,0,7,3,0,0,TAU);c.fill();c.beginPath();c.moveTo(-5,0);c.lineTo(-11,-4+w*3);c.lineTo(-11,4+w*3);c.closePath();c.fill();c.fillStyle='rgba(255,255,255,.5)';c.fillRect(-2,-2.6,6,1.1);c.restore()}
-function drawJelly(c,j,t){const p=Math.sin(t*2+j.ph),sx=1+p*.12,sy=1-p*.1;c.save();c.translate(j.x,j.y);c.scale(j.s,j.s);const[r,g,b]=hexRgb(j.col);
- c.strokeStyle=`rgba(${r},${g},${b},.35)`;c.lineWidth=1.4;c.beginPath();for(let i=0;i<5;i++){const x0=-10+i*5;c.moveTo(x0,1);for(let k=1;k<=6;k++)c.lineTo(x0+Math.sin(t*3+i+k*.8+j.ph)*3,1+k*7)}c.stroke();
- const gr=c.createRadialGradient(0,-5,2,0,-2,18);gr.addColorStop(0,`rgba(${r},${g},${b},.6)`);gr.addColorStop(1,`rgba(${r},${g},${b},.12)`);c.fillStyle=gr;
- c.beginPath();c.ellipse(0,0,16*sx,14*sy,0,Math.PI,0);c.quadraticCurveTo(0,6,-16*sx,0);c.fill();c.strokeStyle=`rgba(${r},${g},${b},.75)`;c.lineWidth=1.2;c.stroke();c.restore()}
 function updAmbient(g,dt){const L=g.L,P=g.P,t=g.t;
  for(const s of L.schools){const dx=s.x-P.x,dy=s.y-P.y,d=hyp(dx,dy);let want=s.ang+Math.sin(t*.35+s.seed)*.9*dt,sp=55;if(d<230){want=Math.atan2(dy,dx);sp=230}
   s.ang+=clamp(angDiff(s.ang,want),-3*dt,3*dt);s.spd=lerp(s.spd,sp,Math.min(1,dt*3));

@@ -70,7 +70,6 @@ function csMaybeAdopt58(){if(!CS.pending||mode!=='menu')return false;
  if(incoming.ts<=S.ts){CS.dirty=true;csQueue();return false}
  if(!saveLocalRecord(incoming)){CS.pending=incoming;console.warn("Cloud restore could not be saved");toast("Restore pending","Not enough local storage or storage access unavailable.");return false}
  S=incoming;CS.dirty=false;clearTimeout(CS.timer);toast('Progress restored','Loaded your saved progress.');return true}
-function persistLocal(){return saveLocalRecord()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(persist()&&CS.ref)csPush()}});
 addEventListener('pagehide',()=>{persist()});
 setTimeout(()=>csInit(0),1200);

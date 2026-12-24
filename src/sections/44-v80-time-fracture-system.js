@@ -38,7 +38,6 @@ function tfSurvey531(g){const T=g.tf;if(!T.s.regional||T.s.expansion61)return;co
 function tfSurveyShift531(g){const T=g.tf;if(!T.s.regional||T.s.expansion61)return;tfSurvey531(g);const q=T.survey;q.seen[T.era]=true;if(q.seen.every(Boolean)&&!q.done){q.done=true;tfMsg(g,'SURVEY COMPLETE · time focus unlocked [Y]',4)}}
 function tfFocus531(g){const T=g&&g.tf,q=T&&T.survey;if(mode!=='play'||!q||!q.done||q.used||T.t>=0||T.energy<25||g.P.hp<=0||g.winT>0||g.failT>0)return false;T.energy-=25;q.used=true;q.slow=3;tfMsg(g,'TIME FOCUS · 3 seconds',2);return true}
 function tfEnemyScale531(g,dt){const q=g&&g.tf&&g.tf.survey;if(!q||q.slow<=0)return 1;q.slow=Math.max(0,q.slow-dt);return .5}
-function tfOn(g){return!!(g&&g.tf)}
 function tfInit(g){const st=TF_SITES[g.m.tf];if(!st)return;const s=st(g);g.tf={site:g.m.tf,s,era:0,energy:TF_CFG.max,cd:0,t:-1,dir:0,swapped:false,lock:0,forced:false,raise:0,
   wave:null,said:{},kera:0,warnT:0,desyncT:0,flipT:0,phase:0,hz:[],n:0,visits:[1,0],eraTime:[0,0],hazardsByEra:[[],[]],lastShift:null,successful:0};
  g.L.decks=(g.L.decks||[]).filter(d=>!d.tf).concat(s.common);tf61Init(g);tfApplyDecks(g);tfGrade(g,0);TF_DIRTY=1;tfSurvey531(g)}
