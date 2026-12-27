@@ -27,7 +27,7 @@ setInterval(()=>{if(PAD.on||document.hidden)return;const p=padGet();if(p&&p.butt
 /* touching the screen hands control back to the touch layout (the pad still works the moment it is used again) */
 addEventListener('touchstart',()=>{if(document.body&&document.body.classList.contains('padOn'))padConsole(false)},{passive:true});
 function padLoop(now){PAD.raf=0;if(!PAD.on)return;const dt=PAD.last?Math.min(.05,Math.max(0,(now-PAD.last)/1000)):1/60;PAD.last=now;
- try{if(!document.hidden){const p=padGet();if(!p){padLost();return}if(p.index!==PAD.idx){PAD.idx=p.index;PAD.kind=padKind(p.id)}padTick(p,dt)}}catch(_){}
+ try{if(!document.hidden&&!(typeof OW680!=='undefined'&&OW680.open)){const p=padGet();if(!p){padLost();return}if(p.index!==PAD.idx){PAD.idx=p.index;PAD.kind=padKind(p.id)}padTick(p,dt)}}catch(_){}
  PAD.raf=requestAnimationFrame(padLoop)}
 /* one frame: read the pad, turn changes into presses, route them by game mode */
 function padTick(p,dt){const n=Math.max(18,p.buttons.length),cur=[];for(let i=0;i<n;i++)cur[i]=padBtn(p,i);

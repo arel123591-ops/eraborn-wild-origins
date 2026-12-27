@@ -20,3 +20,9 @@ body #title .title-actions .btn.btn{min-height:48px}
 @media(prefers-reduced-motion:reduce){body #title .title-actions .btn.btn,body.keyart #title .logo.ebWrap{animation:none!important;transition:none!important}#app .screen .btn,#app .screen .tab{transition:none!important}}
 /* 6.8: seven graphics choices (Auto + six presets) wrap into rows on narrow phones instead of being clipped */
 @media (max-width:620px){.gfxcard .seg{flex-wrap:wrap}.gfxcard .seg button{flex:1 1 25%;min-width:0;padding:10px 4px;font-size:.72rem;letter-spacing:.03em}}
+/* 68.0 Open World preview */
+#title .title-actions #owBtn{--c1:#ffd9a0;--c2:#d9772e;--c3:#6e2c0c;--gl:230,140,70}
+.title-actions #owBtn small{opacity:.85;font-size:.72em;margin-inline-start:5px}
+#world680{width:100vw;height:100dvh;max-width:none;max-height:none;padding:0;border:0;margin:0;background:#1b120c;overflow:hidden}
+#world680 iframe{width:100%;height:100%;border:0;display:block}
+#world680Close{position:absolute;left:50%;transform:translateX(-50%);top:max(8px,env(safe-area-inset-top));z-index:2;width:44px;height:44px;border:0;border-radius:22px;background:#1b120ccc;color:#fff3dc;font-size:26px;line-height:1;cursor:pointer}

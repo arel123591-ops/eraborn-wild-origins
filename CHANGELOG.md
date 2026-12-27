@@ -2,6 +2,11 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 67.1.0 Preview (2026-12-27)
+- Ground detail (procedural instancing) in every open mission: 10 climates, up to 6 instanced meshes per mission, placed by hash around the player, refilled as he moves (`src/sections/87-instancing680.js`). Follows the graphics level; switch "Ground detail" in Settings (`S.set.clut68`). Visual only, no collision. Plants sway and lean away from the hero.
+- Open World preview button on the home screen: `assets/openworld/` in a same-origin frame (`88-openworld680.js`). It does not share missions, money or the save yet.
+- Tests: `tools/test680.js`, npm test (213 PASS), build, qa_kit 47 missions x top/fp/tp 141/141, security 0. No phone or tablet testing.
+
 ## 67.0.1 Preview — 2026-12-27
 - Merged the owner's 40.0 -> 67.0 Preview kit onto 40.0.2 (three-way, ancestor 40.0.0): smoothed normals on the three hero models and Koko, skin/fur/eye shading, watch arm motion and energy dial, late-loading Koko fix, foot contact shading, lamp streaks on wet streets, lit window curtains, cheaper bone solving. Scope in `QA_67.md`.
 - Ported three daily-task edits from the live artifact: one save-string gate (`parseSaveRaw`), wooden supply caches (`v3SupplyCache`), quieter screen-reader HUD on the Operation missions.

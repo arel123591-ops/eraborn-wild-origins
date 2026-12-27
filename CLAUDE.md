@@ -53,3 +53,5 @@ The whole game is ONE closure: it opens in the first section and closes at the e
 Version strings in `46-diagnostics.js` and `48-beta.js` must match `package.json` (checked by `test_audit_57.js`).
 
 Run the game: `./play.command`  ·  Build for the app: `npm install && npm run build` (Capacitor 8: Node 22+, Java 21, Android target API 36, iOS needs Xcode 26)  ·  Android: see `.github/workflows/android.yml`.
+
+ERABORN 67.1.0 Preview (2026-12-27): `87-instancing680.js` = ground detail per climate (`CL68_BIOME`, kits in `CL68_KIT`; hook `cl68Build` after `v3Grass` in `v3Build`, `cl68Frame` after `tfxUpdate`), `88-openworld680.js` = home-screen Open World preview (`assets/openworld/`, `OW680.open` parks the main loop and the gamepad). Re-apply these hooks when merging owner kits. Planned next, one at a time: PBR textures, planar reflection, emissive bloom, volumetric light, colour grading; extend `GFX_P`, do not add a second quality system.
