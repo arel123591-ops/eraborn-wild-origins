@@ -22,7 +22,7 @@ function urbSetup(L,m){const st=URB_ST[m.urban.style]||URB_ST.pripyat,r=mulberry
  L.rocks=[];L.kelp=[];L.coral=[];L.decks=L.decks||[];
  const U=L.urb={style:m.urban.style,st,bld:[],blocks:[],props:[],spots:[],lamps:[]};
  const nc=m.urban.cols||3,nr=m.urban.rows||3,M0=250,ST=m.urban.street||330,BW=(L.w-2*M0-(nc-1)*ST)/nc,BH=(L.h-2*M0-(nr-1)*ST)/nr;U.M0=M0;U.ST=ST;U.BW=BW;U.BH=BH;U.nc=nc;U.nr=nr;
- for(let i=0;i<nc;i++)for(let j=0;j<nr;j++){const x0=M0+i*(BW+ST),y0=M0+j*(BH+ST),bk={x0,y0,x1:x0+BW,y1:y0+BH};U.blocks.push(bk);const pad=62;
+ for(let i=0;i<nc;i++)for(let j=0;j<nr;j++){const x0=M0+i*(BW+ST),y0=M0+j*(BH+ST),bk={x0,y0,x1:x0+BW,y1:y0+BH};U.blocks.push(bk);const pad=62;if(st.d7&&open700(m,i,j))continue;
   if(BW>560&&r()<.55){const al=64,mid=x0+BW*(.42+r()*.16);urbBuild(L,U,st,r,x0+pad,y0+pad,mid-al/2,y0+BH-pad);urbBuild(L,U,st,r,mid+al/2,y0+pad,x0+BW-pad,y0+BH-pad)}
   else urbBuild(L,U,st,r,x0+pad,y0+pad,x0+BW-pad,y0+BH-pad);
   for(const[cx0,cy0]of[[x0-24,y0-24],[x0+BW+24,y0-24],[x0-24,y0+BH+24],[x0+BW+24,y0+BH+24]])if(r()<.5)U.lamps.push([cx0,cy0])}
@@ -38,7 +38,7 @@ function urbSetup(L,m){const st=URB_ST[m.urban.style]||URB_ST.pripyat,r=mulberry
  for(const b of U.bld)if(b.shop){const o=b.shop,ox=o.nx*92,oy=o.ny*92,x=o.x+ox+(o.nx?0:(r()<.5?-1:1)*150),y=o.y+oy+(o.ny?0:(r()<.5?-1:1)*150);if(clearOf(x,y,90))prop('ustall',x,y,Math.atan2(o.nx,-o.ny)+Math.PI,150,96,1e6)}
  // spots in rooms for intel and supplies, shuffled
  for(let i=U.spots.length-1;i>0;i--){const k=Math.floor(r()*(i+1));[U.spots[i],U.spots[k]]=[U.spots[k],U.spots[i]]}
- L.urbSpots=U.spots.slice()}
+ L.urbSpots=U.spots.slice();if(st.d7)setup700(L,m)}
 function urbBuild(L,U,st,r,x0,y0,x1,y1){
  const b={x0,y0,x1,y1,fl:st.fl[0]+Math.floor(r()*(st.fl[1]-st.fl[0]+1)),fac:st.fac[Math.floor(r()*st.fac.length)],walls:[],rooms:[],shop:null,furn:[]};U.bld.push(b);
  const cut=(a,dep)=>{const w=a.x1-a.x0,h=a.y1-a.y0;if(dep>=3||(w<300&&h<260)||(dep>0&&r()<.22)){b.rooms.push(a);return}
@@ -57,6 +57,7 @@ function urbBuild(L,U,st,r,x0,y0,x1,y1){
  if(r()<st.shop){for(const w of order){const s=spans(w).sort((p,q)=>(q[1]-q[0])-(p[1]-p[0]))[0];if(!s||s[1]-s[0]<250)continue;const c=door(w,s,170);if(c!==false){w.shopG=w.gaps[w.gaps.length-1];b.shop={x:w.v?w.c:c,y:w.v?c:w.c,nx:w.nx,ny:w.ny,w};nd++;break}}}
  for(const w of order){for(const sp of spans(w)){if(w.gaps.some(g=>g[0]>=sp[0]&&g[1]<=sp[1]))continue;if(r()<.45||nd<2){if(door(w,sp,U_DW)!==false)nd++}}}
  alley121(U,b,ext,spans);
+ if(st.d7)unseal700(b,ext);
  b.walls=all;
  for(const w of all){w.gaps.sort((p,q)=>p[0]-q[0]);w.pieces=[];let s=w.a;for(const g of w.gaps){if(g[0]-s>1)w.pieces.push([s,g[0]]);s=g[1]}if(w.b-s>1)w.pieces.push([s,w.b]);
   for(const[p0,p1]of w.pieces){const c=(p0+p1)/2,len=p1-p0+U_T;L.decks.push(w.v?mkDeck(w.c,c,U_T,len,1e6,0,{abs:1,solid:1,wall:1}):mkDeck(c,w.c,len,U_T,1e6,0,{abs:1,solid:1,wall:1}))}}
@@ -294,7 +295,7 @@ function street156(m,kind,coastal){
   if(kind==='road'){
    sh.uniforms.grid210={value:m.userData.grid210};sh.uniforms.size210={value:m.userData.size210};
    sh.uniforms.paneMap210={value:m.paneMap210};sh.uniforms.blockMap210={value:m.blockMap210};sh.uniforms.street210=AIR170.street;sh.uniforms.drops220=AIR170.front220;
-   sh.fragmentShader='uniform vec4 drops220;uniform vec4 grid210;uniform vec2 size210;uniform vec3 street210;uniform sampler2D blockMap210,paneMap210;\n'+sh.fragmentShader
+   sh.fragmentShader='uniform vec4 drops220;uniform vec4 grid210;uniform vec2 size210;uniform vec3 street210;uniform sampler2D blockMap210,paneMap210;\n'+sh.fragmentShader;if(typeof mirU700==='function')mirU700(sh)
   }
   sh.vertexShader='varying vec3 streetPos156;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    streetPos156=(modelMatrix*vec4(position,1.)).xyz;`);
@@ -337,7 +338,7 @@ function street156(m,kind,coastal){
    normal=normalize(mix(normal,flat156,.94*pool));
    float glance=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
    totalEmissiveRadiance+=vec3(.085,.126,.171)*pool*glance*glance;
-   ${mirror210}`;
+   ${typeof mirU700==='function'?mirror210.replace('/*MIR7*/',MIR7_GLSL+'else{').replace(/\}\s*$/,'}}'):mirror210}`;
   sh.fragmentShader='uniform vec3 sky45;uniform vec4 blast250;varying vec3 streetPos156;uniform float moist156;\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
    if(uV64>.01){
     float gain=uV64*(1.-smoothstep(260.,1150.,length(vViewPosition)));
@@ -428,6 +429,7 @@ const mirror210=`
    normal=normalize(normal+mat3(viewMatrix)*vec3(rel220.x,0.,rel220.y)*ripple220*.32);
    totalEmissiveRadiance+=vec3(.07,.12,.16)*ripple220;
   }
+  /*MIR7*/
   vec3 ray210=(vec4(reflect(-normalize(vViewPosition),normal),0.)*viewMatrix).xyz;
   float line45=1.-smoothstep(.0,.29,abs(ray210.y));
   vec3 horizon45=vec3(.46,.163,.058)*sky45.x*line45;
@@ -814,7 +816,7 @@ function v3City(g,sc){const T=THREE,L=g.L,U=L.urb,st=U.st,M=urbMats(st),G={};
  if(st.skyline&&!st.lm){const R=Math.max(L.w,L.h)*.5+2600,Hs=R*.42,c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#000');gr.addColorStop(.42,'#000');gr.addColorStop(.62,'#fff');gr.addColorStop(1,'#fff');x.fillStyle=gr;x.fillRect(0,0,4,256);
   const tx=urbTex('skyline');const m=new T.MeshBasicMaterial({map:tx,alphaMap:new T.CanvasTexture(c),transparent:true,side:T.BackSide,fog:false,depthWrite:false,toneMapped:false,color:v3c('#b8b0a4')});tx.repeat.set(3,1);
   const cy=new T.Mesh(new T.CylinderGeometry(R,R,Hs,64,1,true),m);cy.position.set(L.w/2,Hs/2-60,L.h/2);cy.renderOrder=-4;sc.add(cy)}
- routeFrames121(g,sc);urbProps(g,sc)}
+ if(st.d7)guard('d700',()=>build700(g,sc,M,st));routeFrames121(g,sc);urbProps(g,sc)}
 const UGLB={ucar:{L:200,y:0},ubags:{L:150,y:0},usofa:{L:95,y:0},ustall:{L:150,y:0}};const UGLBM={};
 function urbProps(g,sc){const T=THREE,L=g.L,U=L.urb,list={};for(const p of U.props)(list[p.k]||(list[p.k]=[])).push(p);
  for(const b of U.bld)for(const f of b.furn)if(f.k==='sofa')(list.usofa||(list.usofa=[])).push({x:f.x,y:f.y,a:f.a+Math.PI});

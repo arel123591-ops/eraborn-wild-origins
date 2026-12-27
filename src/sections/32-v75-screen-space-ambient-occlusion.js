@@ -32,7 +32,7 @@ function v3AOResize(q){const A=V3.ao;if(!A)return;const w=Math.max(2,Math.round(
 const _aoHide=[];
 let _aoV=null;
 function v3AOPre(sc,cam){const A=V3.ao,r=V3.r;if(!A||!A.comp.enabled)return;_aoV=_aoV||new THREE.Vector3();
- _aoHide.length=0;sc.traverseVisible(o=>{const m=o.material,ge=o.geometry;if(o.isPoints||o.isSprite||o.isLine||o.isSkinnedMesh||o.morphTargetInfluences||(o.isInstancedMesh&&(!o.count||o.instanceColor))||(ge&&(!ge.attributes||!ge.attributes.position||Object.keys(ge.attributes).some(k=>!ge.attributes[k])))||(m&&(Array.isArray(m)?m.some(x=>x.transparent||x.alphaTest>0):(m.transparent||m.alphaTest>0||m.isShaderMaterial&&!m.lights))))_aoHide.push(o);
+ _aoHide.length=0;sc.traverseVisible(o=>{const m=o.material,ge=o.geometry;if(o.isPoints||o.isSprite||o.isLine||o.isSkinnedMesh||o.morphTargetInfluences||(o.isInstancedMesh&&(!o.count||o.instanceColor&&!o.userData.depth7))||(ge&&(!ge.attributes||!ge.attributes.position||Object.keys(ge.attributes).some(k=>!ge.attributes[k])))||(m&&(Array.isArray(m)?m.some(x=>x.transparent||x.alphaTest>0):(m.transparent||m.alphaTest>0||m.isShaderMaterial&&!m.lights))))_aoHide.push(o);
   /* 6.8: the AO fades out by 2600 units, so meshes wholly beyond ~2700 are left out of the depth pre-pass (fewer draw calls, same image) */
   else if(o.isMesh&&!o.isInstancedMesh&&ge){if(!ge.boundingSphere)ge.computeBoundingSphere();const bs=ge.boundingSphere;if(bs&&Number.isFinite(bs.radius)){_aoV.copy(bs.center).applyMatrix4(o.matrixWorld);if(_aoV.distanceTo(cam.position)-bs.radius*o.matrixWorld.getMaxScaleOnAxis()>2700)_aoHide.push(o)}}});for(const o of _aoHide)o.visible=false;
  const ov=sc.overrideMaterial,bg=sc.background,au=r.shadowMap.autoUpdate,nu=r.shadowMap.needsUpdate,prev=r.getRenderTarget();

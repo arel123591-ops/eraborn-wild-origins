@@ -2,6 +2,12 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 68.0.0 Preview (2026-12-27)
+- The eight story missions c1..c8 are now eight different urban districts (`90`/`91-urban*.js`); objectives, rewards, ids and saves are unchanged. 39 other missions, Sniper Ops, Arena and Hunting are protected by `env700` and unchanged (level data identical, rendered frames within noise of 67.1).
+- Urban graphics (`89`, `92`): surface maps, planar puddle reflections, shadow-aware sun shafts, bloom from light sources only, one colour profile per district. Scaled by the existing graphics levels; switches in Settings.
+- Fixed in districts: rooms the block generator left without a door, furniture and cars standing in doorways.
+- Tests: npm test (214 PASS), build, qa_kit 47 missions x top/fp/tp 141/141, security 0, flood-fill reachability of every objective and room, boss arena simulation. No phone or tablet testing. Details: `URBAN_68.md`.
+
 ## 67.1.0 Preview (2026-12-27)
 - Ground detail (procedural instancing) in every open mission: 10 climates, up to 6 instanced meshes per mission, placed by hash around the player, refilled as he moves (`src/sections/87-instancing680.js`). Follows the graphics level; switch "Ground detail" in Settings (`S.set.clut68`). Visual only, no collision. Plants sway and lean away from the hero.
 - Open World preview button on the home screen: `assets/openworld/` in a same-origin frame (`88-openworld680.js`). It does not share missions, money or the save yet.

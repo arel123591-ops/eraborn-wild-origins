@@ -176,7 +176,7 @@ let coverMaps=0,coverCount=0,excluded=0,example=null;
 for(let i=0;i<ns.M.length;i++){
  const m=ns.M[i];if(m.kind!=='Mission')continue;
  startCover43(i);const g=ns.G,s=g.physics65;
- if(m.tf||m.nofire||m.omr||g.L.urb||g.L.carve||g.L.sea||g.L.river){assert.equal(s,undefined,m.id+' protected');excluded++}
+ if(m.tf||m.nofire||m.omr||(g.L.urb&&!g.L.urb.st?.d7)||g.L.carve||g.L.sea||g.L.river){assert.equal(s,undefined,m.id+' protected');excluded++}
  if(!s)continue;coverMaps++;coverCount+=s.props.length;if(example===null&&s.props.length===4)example=i;
  assert.ok(s.props.length<=4&&s.props.length>0);
  for(const d of s.props){

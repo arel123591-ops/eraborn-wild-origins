@@ -121,6 +121,9 @@
 /* @include sections/87-instancing680.js */
 /* @include sections/88-openworld680.js */
 /* @include sections/89-pbr690.js */
+/* @include sections/90-urban700.js */
+/* @include sections/91-urban-build700.js */
+/* @include sections/92-urban-fx700.js */
 /* All modules must share this private engine scope. */
 goTitle();requestAnimationFrame(frame);
 })();

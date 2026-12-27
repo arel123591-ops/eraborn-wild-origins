@@ -37,6 +37,6 @@ function pbr69City(m,key){if(!m||!m.isMeshStandardMaterial||!m.map)return m;cons
  m.customProgramCacheKey=()=>prior+'|surf69';m.needsUpdate=true;return m}
 /* new mission: free the GPU copies of the last one (they upload again by themselves when needed) */
 function pbr69Reset(){for(const k in PBR69.tx){const s=PBR69.tx[k];s.used=0;if(s.st===2)s.value.dispose()}}
-function pbr69Frame(){const b=pbr69Budget(gfxLevel(),S.set.pbr69===false||S.set.photo===false||S.set.hq===false);PBR69.ground.value=b[0];PBR69.solid.value=b[1];PBR69.city.value=b[2];
+function pbr69Frame(){const b=pbr69Budget(gfxLevel(),!urban700(G)||S.set.pbr69===false||S.set.photo===false||S.set.hq===false);PBR69.ground.value=b[0];PBR69.solid.value=b[1];PBR69.city.value=b[2];
  for(const k in PBR69.tx){const s=PBR69.tx[k];if(!s.st&&s.used&&b[s.used-1]>0)pbr69Load(s)}}
 if(window.__QA)window.__PBR69=PBR69;

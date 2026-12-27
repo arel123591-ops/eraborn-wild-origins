@@ -5,7 +5,7 @@ const ST66_BRANCH={escort:'Courier reached refuge',evidence:'Records transmitted
 function story66Eligible(g){
  if(!lw60Eligible(g)||!g.m||!g.L||!/^[a-zA-Z0-9_-]{1,47}$/.test(g.m.id||''))return false;
  const L=g.L,m=g.m;
- return !(L.urb||L.carve||L.ring||L.sea||L.river||L.portals?.length||m.iceWall||m.koko||m.final||m.worldFinal||
+ return !(L.urb&&!L.urb.st?.d7||L.carve||L.ring||L.sea||L.river||L.portals?.length||m.iceWall||m.koko||m.final||m.worldFinal||
   g.boss||(m.stages||[m.obj||[]]).some(s=>s.some(o=>['boss','hvt','escort','survive','wave'].includes(o.t))));
 }
 function story66Era(g){return g.tf?g.tf.era:0}

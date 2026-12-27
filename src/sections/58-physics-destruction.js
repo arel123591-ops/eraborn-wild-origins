@@ -6,7 +6,7 @@ const PHYS65_KINDS=[{w:46,d:38,h:48,hp:5,col:'#98704a',trim:'#57402d',bounce:.29
 function phys65Finite(...v){return v.every(Number.isFinite)}
 function phys65Eligible(g){
  const m=g&&g.m,L=g&&g.L;
- return !!(m&&L&&m.kind==='Mission'&&!g.demo&&!g.snipe&&!g.mini&&!g.arena&&!g.fv&&!m.tf&&!m.nofire&&!m.omr&&!m.iceWall&&!m.koko&&!L.urb&&!L.carve&&!L.portals&&!L.sea&&!L.river&&!m.jungle);
+ return !!(m&&L&&m.kind==='Mission'&&!g.demo&&!g.snipe&&!g.mini&&!g.arena&&!g.fv&&!m.tf&&!m.nofire&&!m.omr&&!m.iceWall&&!m.koko&&(!L.urb||!!L.urb.st?.d7)&&!L.carve&&!L.portals&&!L.sea&&!L.river&&!m.jungle);
 }
 function phys65Protected(g){
  const out=[g.P,...(g.en||[]),...(g.cages||[]),...(g.pods||[]),...(g.caches||[]),g.ext].filter(Boolean);

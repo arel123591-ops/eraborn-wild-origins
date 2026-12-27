@@ -193,7 +193,7 @@ const wm=c.v3WaterMat({});const ws=add('water',wm);add('water_environment',wm,['
 ok(ws.fragmentShader.includes('sparkle146'));ok(ws.uniforms.sky146&&ws.uniforms.light146);ok(ws.fragmentShader.includes('wFacing'));
 eq((ws.fragmentShader.match(/texture2D\(uWt,/g)||[]).length,5,'same wave texture samples');
 ok(ws.fragmentShader.includes('1.-wFar64*.92'));
-const src=view.match(/fragmentShader:visual64GradeShader\('([^']+)'\)/)[1];
+const src=view.match(/visual64GradeShader\('([^']+)'\)/)[1];
 const graded=c.visual64GradeShader(src);ok(graded.includes('uniform vec3 uLook64'));ok(graded.includes('if(uLook64.z>0.)'));
 eq((graded.match(/texture2D\(/g)||[]).length,(src.match(/texture2D\(/g)||[]).length);
 cases.push({name:'fused_post',vertex:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragment:graded,defines:[]});
