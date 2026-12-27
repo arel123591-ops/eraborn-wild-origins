@@ -120,6 +120,7 @@
 /* @include sections/86-gamepad.js */
 /* @include sections/87-instancing680.js */
 /* @include sections/88-openworld680.js */
+/* @include sections/89-pbr690.js */
 /* All modules must share this private engine scope. */
 goTitle();requestAnimationFrame(frame);
 })();

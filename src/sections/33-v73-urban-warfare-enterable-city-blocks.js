@@ -236,6 +236,7 @@ function urbMats(st){const T=THREE,M={},S=o=>new T.MeshStandardMaterial(Object.a
  glass71(M.win);
  for(const k of ['fac_brick','fac_plaster','fac_concrete']){M[k].bumpMap=M[k].map;M[k].bumpScale=.18;}
  for(const k of ['fac_brick','fac_plaster','fac_concrete','fac_marble','tile','trim','roof','road','sand','walk'])visual64WrapMaterial(M[k],.18,['road','walk','sand','roof'].includes(k)?1:.44);
+ if(typeof pbr69City==='function')for(const[k,t]of[['fac_brick','brick'],['fac_plaster','plaster'],['fac_concrete','concrete'],['trim','concrete'],['road','asphalt'],['walk','sidewalk']])pbr69City(M[k],t);
  for(const k of ['in_wall','in_plaster','floor_parq','floor_tile','ceil','wood','base'])visual64WrapMaterial(M[k],.12,0);
  return M}
 // Paint only continuous solid wall. Coordinates along each face are in world units.
