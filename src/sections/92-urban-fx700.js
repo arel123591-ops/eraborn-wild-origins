@@ -43,7 +43,7 @@ function vol700(g,sc,cam,str,steps){const v=V3.vol7,A=V3.ao;if(!v)return;const m
  const C=v.comp.uniforms;C.tV.value=v.rt.texture;C.tD.value=A.drt.depthTexture;C.px.value.set(1/A.w,1/A.h);C.pmi.value.copy(cam.projectionMatrixInverse)}
 /* ---------- planar reflection of the street: one mirrored camera for every puddle (they are coplanar), clipped at road height ---------- */
 const MH7=.5;
-function mirror700(g,sc,cam,q,b,wet){const T=THREE,r=V3.r,M=MIR7;const off=!b.mir||wet<.05||S.set.mir700===false||cam.position.y<MH7+1||!r.capabilities.isWebGL2;if(off){M.on.value=0;return}
+function mirror700(g,sc,cam,q,b,wet){const T=THREE,r=V3.r,M=MIR7;const off=!b.mir||wet<.05||S.set.mir700===false||cam.position.y<MH7+1||cam.position.y>620||!r.capabilities.isWebGL2;if(off){M.on.value=0;return}
  const w=Math.max(64,Math.round(W*q.pr*b.mir)),h=Math.max(64,Math.round(H*q.pr*b.mir));if(!M.rt){M.rt=new T.WebGLRenderTarget(w,h,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat,type:T.HalfFloatType});M.cam=new T.PerspectiveCamera();M.mat.value=new T.Matrix4();M.n=0}else if(M.w!==w||M.h!==h){M.rt.setSize(w,h);M.n=0}M.w=w;M.h=h;M.tex.value=M.rt.texture;
  M.on.value=lerp(M.on.value,1,.2);if(M.scene!==sc){M.scene=sc;M.n=0}if(M.n++%b.every)return;
  const c=M.cam,p=new T.Vector3().setFromMatrixPosition(cam.matrixWorld),f=new T.Vector3(0,0,-1).transformDirection(cam.matrixWorld),u=new T.Vector3(0,1,0).transformDirection(cam.matrixWorld);
@@ -60,9 +60,9 @@ const MIR7_GLSL=`if(uMir7>.01){vec4 c7=mMir7*vec4(p,1.);vec3 up7=normalize(mat3(
   float f7=(.07+.93*pow(glance,3.2))*pool*uMir7*(1.-smoothstep(900.,1500.,length(vViewPosition)));diffuseColor.rgb*=1.-.6*f7;totalEmissiveRadiance+=min(r7,vec3(4.))*f7;}`;
 function mirU700(sh){sh.uniforms.uMir7=MIR7.on;sh.uniforms.tMir7=MIR7.tex;sh.uniforms.mMir7=MIR7.mat;if(!MIR7.mat.value)MIR7.mat.value=new THREE.Matrix4();sh.fragmentShader='uniform float uMir7;uniform sampler2D tMir7;uniform mat4 mMir7;\n'+sh.fragmentShader}
 /* ---------- per frame ---------- */
-function fx700Frame(g,sc,cam,q){const on=urban700(g),b=V3.bloom,phone=MOB||I.touch;let k=V3.k7||0;
+function fx700Frame(g,sc,cam,q){const D=fxCity690(g),on=!!D,b=V3.bloom,phone=MOB||I.touch;let k=V3.k7||0;
  if(!on){if(V3.vol7)V3.vol7.comp.enabled=false;MIR7.on.value=0;if(V3.sharp&&V3.sharp.uniforms.uGA7)V3.sharp.uniforms.uGA7.value.w=0;if(V3.b7&&b){b.strength=.30;b.radius=.40;b.threshold=.99;V3.b7=0}V3.k7=0;return}
- const D=D700[g.L.urb.st.d7].grade,lv=gfxLevel(),B=budget700(lv,phone),inside=lw60Inside(g),dt=V3.dts||.016;V3.k7=k=Math.min(1,k+dt*1.2);V3.in7=lerp(V3.in7||0,inside?1:0,1-Math.exp(-dt*3));
+ const lv=gfxLevel(),B=budget700(lv,phone),inside=!g.snipe&&lw60Inside(g),dt=V3.dts||.016;V3.k7=k=Math.min(1,k+dt*1.2);V3.in7=lerp(V3.in7||0,inside?1:0,1-Math.exp(-dt*3));
  VIS64.wet.value=Math.max(VIS64.wet.value,D.wet*VIS64.strength.value);
  if(V3.sharp&&V3.sharp.uniforms.uGA7){const U=V3.sharp.uniforms,s=S.set.grade700===false?0:k*(1-.35*V3.in7);U.uGA7.value.set(D.lift[0],D.lift[1],D.lift[2],s);U.uGB7.value.set(...D.gamma);U.uGC7.value.set(D.gain[0],D.gain[1],D.gain[2],D.con);U.uGS7.value=D.sat}
  if(b){b.strength=D.bloom*flashK();b.radius=.52;b.threshold=1.02;V3.b7=1}

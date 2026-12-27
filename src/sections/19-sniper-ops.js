@@ -74,9 +74,11 @@ const hasRifle=()=>!!(S.scleared.s1||S.cleared.m2||S.cleared.c2);
 function snipeVS(g){return Math.max(W/g.L.w,H/g.L.h,Math.min(W,H)/900)}
 const scopeR=()=>clamp(Math.min(W,H)*.31*(1+.1*gl('zoom')),115,285);
 let ZOOM=2.7;
-function clampSnipeCam(g){const v=snipeVS(g),hw=W/2/v,hh=H/2/v,L=g.L;g.cam.x=L.w<hw*2?L.w/2:clamp(g.cam.x,hw,L.w-hw);g.cam.y=L.h<hh*2?L.h/2:clamp(g.cam.y,hh,L.h-hh)}
+/* 69.0: the scope aims at a ground point; a man on a high roof lines up with a point beyond the map edge, so the sweep opens exactly that far */
+function snOver(g){if(g.snOv||!g.v3||!g.perchY)return g.snOv||null;const L=g.L,py=g.perchY,pz=L.h+(g.perchZ||420),o={x:0,y:0};for(const e of g.en){if(!e.snp)continue;const t=(py-(e.zH||0)-64)/(py-16);if(t<=.05)continue;o.y=Math.max(o.y,90-(pz+(e.y-pz)/t));o.x=Math.max(o.x,Math.abs(e.x-L.w/2)/t-L.w/2+90)}return g.snOv=o}
+function clampSnipeCam(g){const v=snipeVS(g),hw=W/2/v,hh=H/2/v,L=g.L,o=snOver(g)||{x:0,y:0},ax=(lo,hi,mid,x)=>lo>hi?mid:clamp(x,lo,hi);g.cam.x=ax(hw-o.x,L.w-hw+o.x,L.w/2,g.cam.x);g.cam.y=ax(hh-o.y,L.h-hh,L.h/2,g.cam.y)}
 function makeWp(g,s,rad){const out=[{x:s.x,y:s.y}];for(let k=0;k<3;k++){for(let i=0;i<30;i++){const x=clamp(s.x+rnd(-rad,rad),70,g.L.w-70),y=clamp(s.y+rnd(-rad*.7,rad*.7),70,g.L.h-70);if(!rockHit(g.L,x,y,40)){out.push({x,y});break}}}return out}
-function startSnipe(i){document.body.classList.remove('tacOn');const m=SM[i];A.init();A.resume();if(m.actN){if(m.actI===undefined){const ai=ACTS.length;ACTS.push(Object.assign({},ACTS[ACT_URB],{name:m.site,tree:'none',treeP:0}));ACT_SKY[ai]=m.sky||'med';ACT_GTX[ai]=m.gtx||'sand';ACT_KIT[ai]=m.sky==='dunes'?'desert':'med';m.actI=ai}m.act=m.actI}
+function startSnipe(i){document.body.classList.remove('tacOn');const m=SM[i];A.init();A.resume();if(m.actN){if(m.actI===undefined){const ai=ACTS.length;ACTS.push(Object.assign({},ACTS[ACT_URB],{name:m.site,tree:'none',treeP:0},m.base===undefined?{}:{base:m.base}));ACT_SKY[ai]=m.sky||'med';ACT_GTX[ai]=m.gtx||'sand';ACT_KIT[ai]=m.sky==='dunes'?'desert':'med';m.actI=ai}m.act=m.actI}
  const mm=Object.assign({kind:'Sniper',stages:[m.obj]},m);
  G=newWorld(mm,false);G.idx=i;const g=G;g.snipe=true;
  ZOOM=2.7+.5*gl('zoom');Object.assign(g,{ammo:m.ammo+3*gl('mag'),shots:0,hits:0,civHits:0,reload:0,breath:1,breathing:false,kick:0,slowT:0,civs:[],eelT:4,hvtRun:false,noAmmoT:0,failReason:'',scope:{x:W/2,y:H/2},sway:{x:0,y:0}});

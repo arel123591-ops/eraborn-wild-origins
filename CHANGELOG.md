@@ -2,6 +2,13 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 69.0.0 Preview (2026-12-28)
+- Thirteen real places now have their own architecture (`src/sections/93-cities690.js`): Havana, Marseille, Istanbul, Cairo, Mumbai, Hong Kong, Buenos Aires, Berlin (Sniper Ops), Washington (om1), Pripyat, Hashima, Kolmanskop, Humberstone. Instanced window, balcony, cornice, roof and car kits, one wall finish per city, signs in the local language, leafy street trees, crossings, overhead wires. Hong Kong is now a wet neon night.
+- Surface maps, puddle reflections, source-only bloom, sun shafts and one colour profile per city run there through the existing graphics levels. New switch: City architecture. Details and hooks: `CITIES_69.md`.
+- Fixed (older bug): an enemy sniper on a high roof at the far edge of a city could not be aimed at, so the mission could not be finished.
+- Unchanged: layout, collision, targets and routes of all 55 levels; monuments, historical sites and the Amazon (pixel comparison at noise level).
+- No phone, tablet or real-GPU frame-rate testing.
+
 ## 68.0.0 Preview (2026-12-27)
 - The eight story missions c1..c8 are now eight different urban districts (`90`/`91-urban*.js`); objectives, rewards, ids and saves are unchanged. 39 other missions, Sniper Ops, Arena and Hunting are protected by `env700` and unchanged (level data identical, rendered frames within noise of 67.1).
 - Urban graphics (`89`, `92`): surface maps, planar puddle reflections, shadow-aware sun shafts, bloom from light sources only, one colour profile per district. Scaled by the existing graphics levels; switches in Settings.

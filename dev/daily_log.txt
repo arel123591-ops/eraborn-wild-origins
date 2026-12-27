@@ -99,3 +99,4 @@
 2026-12-27 | 67.0.1: merged owner's 40-67 kit, ported daily-task edits | qa_kit 141/141, security 0; npm test, build, shaders pass | no phone testing; not pushed
 2026-12-27: 67.1.0 Preview (local branch feature/67): ground detail in missions, Open World preview button.
 2026-12-27 | 68.0.0: story missions c1..c8 became urban districts, surface maps, puddle reflections, sun shafts, selective bloom, per-district grading; 39 protected missions unchanged | qa_kit 141/141, security 0; npm test 214 | no phone testing
+2026-12-28 | 69.0.0: real-city architecture for 13 places, Hong Kong at night, unreachable rooftop sniper fixed | qa_kit top/fp/tp, security 0; npm test 215 | no phone testing

@@ -32,7 +32,7 @@ const KIT700={
  dish:()=>[cy700(1.4,1.4,26,0,13,0,STEEL7,6),{g:cl68At(new THREE.SphereGeometry(14,14,6,0,TAU,0,Math.PI*.42),0,28,4,-1.9),c:'#c9ccc8',b:'#8d908c'}],
  pier:()=>[bx700(32,330,32,0,165,0,CONC7,'#6d6960'),bx700(44,10,44,0,5,0,'#7c786f'),bx700(40,16,52,0,334,0,'#9c988e')]};
 const SMALL700={hydrant:1,bin:1,cabinet:1,bench:1,bollards:1,sacks:1,signpost:1,manhole:1};
-function mat700(o){const m=new THREE.MeshStandardMaterial(Object.assign({vertexColors:true,roughness:.78,metalness:.05,envMapIntensity:.55,side:THREE.DoubleSide},o||{}));return m}
+function mat700(o){const m=new THREE.MeshStandardMaterial(Object.assign({vertexColors:true,roughness:.78,metalness:.05,envMapIntensity:.55,side:THREE.DoubleSide,shadowSide:THREE.BackSide},o||{}));return m}
 /* light sources: unlit, not tone mapped, brighter than 1, so only they pass the bloom threshold (see 92) */
 function glow700(hex,k){const c=v3c(hex);c.multiplyScalar(k);return new THREE.MeshBasicMaterial({color:c,toneMapped:false,fog:true})}
 function build700(g,sc,M,st){const T=THREE,L=g.L,U=L.urb,K=U.k700||{},D=D700[st.d7],P7=sc.userData.d700={g,kits:[],x:1e9,y:1e9,lvl:-1,blink:[],steam:[]},m=mat700(),o=new T.Object3D(),dark=!!(st.night||ACTS[g.m.act].dark),storm=ACTS[g.m.act].base===3,c=new T.Color();
