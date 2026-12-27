@@ -24,7 +24,7 @@ function handling68Advance(g,P){
   const swapped=!!(s&&s.key!==key&&now>=s.t);
   s=P.handling68={key,era,t:now,kick:0,flashUntil:-1,shot:-1,seq:0,shown:0,swap:swapped?now:-1,progress:0,reloadPose:0,equipPose:0,loading:false,hit:'',hitUntil:-1,flash:false};
  }
- if(s.era!==era){s.era=era;s.kick=0;s.flashUntil=-1;s.shot=-1;s.shown=s.seq;s.hit='';s.hitUntil=-1;s.swap=-1}
+ if(s.era!==era){s.era=era;s.kick=0;s.flashUntil=-1;s.shot=-1;s.prev56=-1;s.shown=s.seq;s.hit='';s.hitUntil=-1;s.swap=-1}
  const prof=handling68Profile(key),elapsed=Math.max(0,now-s.t);
  s.kick*=Math.exp(-prof.settle*elapsed);if(s.kick<.002)s.kick=0;s.t=now;
  return s
@@ -34,6 +34,7 @@ function handling68Tick(g){
  const P=g.P,s=handling68Advance(g,P),now=s.t,prof=handling68Profile(s.key);
  const active=handling68Active(g),duration=curW(P).rl;
  s.loading=!!(active&&P.reloadT>0&&duration>0&&! (P.frenzy>0));
+ if(!active||s.loading)s.prev56=-1;
  s.progress=s.loading?handling68Unit(1-P.reloadT/duration):0;
  s.reloadPose=s.loading?handling68ReloadPose(s.progress):0;
  s.equipPose=active&&s.swap>=0?1-handling68Smooth((now-s.swap)/prof.equip):0;
@@ -47,6 +48,7 @@ function handling68Shot(g,P){
  if(!handling68Active(g)||g.P!==P)return;
  const s=handling68Advance(g,P),p=handling68Profile(s.key);
  s.kick=Math.min(1.4,Math.max(s.kick,p.kick)+Math.min(.18,s.kick*.14));
+ s.prev56=s.shot>=0&&s.t>s.shot&&s.t-s.shot<.345?s.shot:-1;
  s.shot=s.t;s.seq++;s.flashUntil=s.t+p.flash;s.flash=true;return s
 }
 function handling68Switch(g,P){

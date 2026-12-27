@@ -60,15 +60,16 @@ class City(Portrait):
     gl('TexImage2D',U,I,I,I,I,I,U,U,P)(3553,0,6408,arr.shape[1],arr.shape[0],0,6408,5121,arr.ctypes.data)
     if source not in ('grid','panes'):gl('GenerateMipmap',U)(3553)
    gl('BindTexture',U,U)(3553,self.textures[source]);gl('Uniform1i',I,I)(at(name),i)
-  for k,v in dict(phase142=(.42,.88,.72,1),dir142=(.26,.13,-.956),grade170=(1,),diffuse=q['color'],normalScale=(.8,.8),roughness=(q.get('rough',.8),),metalness=(q.get('metal',0),),opacity=(q['opacity'],),toneMappingExposure=(1.1,),grid210=self.city['grid'],size210=self.city['size'],cameraPosition=self.eye,street170=(.82,.76,1),street210=(.82,.76,1),uGlass71=(1,),uV64=(1,),moist156=(.76,),uWet64=(.09,),ambientLightColor=(.19,.26,.42),fogColor=(.32,.4,.54),fogDensity=(.00074,),fogSunDir=(-.54,.72,-.42)).items():uni(k,*v)
+  for k,v in dict(sky45=(.88*.58*(1-.7*.09),.58,.42),phase142=(.42,.88,.72,1),dir142=(.26,.13,-.956),grade170=(1,),diffuse=q['color'],normalScale=(.8,.8),roughness=(q.get('rough',.8),),metalness=(q.get('metal',0),),opacity=(q['opacity'],),toneMappingExposure=(1.1,),grid210=self.city['grid'],size210=self.city['size'],cameraPosition=self.eye,street170=(.82,.76,1),street210=(.82,.76,1),uGlass71=(1,),uV64=(1,),moist156=(.76,),uWet64=(.09,),ambientLightColor=(.19,.26,.42),fogColor=(.32,.4,.54),fogDensity=(.00074,),fogSunDir=(-.54,.72,-.42)).items():uni(k,*v)
   if 'effects' in self.city:
    e=self.city['effects']
    if 'action' in self.city:
     uni('time250',e['t']);uni('wind250',.45);uni('blast250',*e['light'])
+   uni('weather53',*e['fog']);uni('wind52',e['front'][0]);uni('clock52',.81,.15,e['clock'][0]*.041)
    uni('front220',*e['front']);uni('clock220',*e['clock'])
    uni('air220',*e['fog']);uni('drops220',*e['fog'])
    uni('layer170',.81,.15,1.2);uni('fogDensity',.00108)
-   uni('phase142',.7,.23,.98,1);uni('fogColor',.23,.305,.405)
+   uni('sky45',.23*.30*(1-.7*.09),.30,.7);uni('phase142',.7,.23,.98,1);uni('fogColor',.23,.305,.405)
   for i,(dr,col) in enumerate([((-.55,.72,-.42),(1.30,.83,.45)),((.65,.46,.61),(.22,.34,.55))]):
    if i==0 and 'effects' in self.city:
     col=np.array(col)+self.city['effects']['front'][3]*np.array([.10,.16,.26])
@@ -77,7 +78,7 @@ class City(Portrait):
    gl('Enable',U)(3042);gl('BlendFunc',U,U)(*( (0,768) if q['multiply'] else (770,1) if q['name'].startswith('Street lights') else (770,771) ))
   def draw():
    gl('DrawElements',U,I,U,P)(4,idx.size,5125,None)
-  if q['name']=='Impact 25':gl('DepthMask',U)(0)
+  if q['name'] in ('Impact 25','assets/u_skyline.webp','Street lights 17.0'):gl('DepthMask',U)(0)
   if self.replay:draw()
   elif q['name']=='road':
    def compare():
@@ -95,7 +96,7 @@ class City(Portrait):
    count=int((difference>3).sum());print(q['name'],'pixels with RGB delta above 3',count)
    assert count>1000
   else:draw()
-  if q['name']=='Impact 25':gl('DepthMask',U)(1)
+  if q['name'] in ('Impact 25','assets/u_skyline.webp','Street lights 17.0'):gl('DepthMask',U)(1)
   err=proc(G,'glGetError',U)();assert err==0,(q['name'],hex(err))
   for i in enabled:gl('DisableVertexAttribArray',U)(i)
   for obj in buffers:gl('DeleteBuffers',I,P)(1,C.byref(obj))
@@ -108,12 +109,12 @@ class City(Portrait):
   assert self.delta>0
   def chunk(kind,data):return struct.pack('>I',len(data))+kind+data+struct.pack('>I',zlib.crc32(kind+data))
   pix=self.pixels()
-  (self.root/('ERABORN_25.0_Combat.png' if 'action' in self.city else 'ERABORN_22.0_Storm.png' if 'effects' in self.city else 'ERABORN_21.0_Pripyat.png')).write_bytes(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',1280,720,8,2,0,0,0))+chunk(b'IDAT',zlib.compress(b''.join(b'\0'+row[:,:3].tobytes() for row in pix[::-1])))+chunk(b'IEND',b''))
+  (self.root/('ERABORN_25.0_Combat.png' if 'action' in self.city else 'ERABORN_65_Storm.png' if 'effects' in self.city else 'ERABORN_65_Dusk.png')).write_bytes(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',1280,720,8,2,0,0,0))+chunk(b'IDAT',zlib.compress(b''.join(b'\0'+row[:,:3].tobytes() for row in pix[::-1])))+chunk(b'IEND',b''))
   print('PASS Pripyat static street batches',len(self.city['cases']))
  def movie(self):
   import subprocess,hashlib
   self.replay=True
-  path=self.root/('ERABORN_25.0_Combat.mp4' if 'action' in self.city else 'ERABORN_22.0_Storm.mp4')
+  path=self.root/('ERABORN_25.0_Combat.mp4' if 'action' in self.city else 'ERABORN_65_Storm.mp4')
   seen=set()
   with subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgba','-s','1280x720','-r','24','-i','-','-an','-c:v','libx264','-threads','3','-preset','fast','-crf','16','-pix_fmt','yuv420p','-movflags','+faststart',str(path)],stdin=subprocess.PIPE) as video:
    for i,effect in enumerate(self.city['frames']):

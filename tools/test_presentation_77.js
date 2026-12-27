@@ -118,6 +118,12 @@ function tick(n=1){for(let i=0;i<n;i++){clock+=50;ns.update(.05)}}
   const x={P:{hp:1,motion67:{serial:2,vx:0,vz:260,spd:280,air:true}},yaw:0};
   for(let j=0;j<hz;j++)h.camera76(x,1/hz,0,false,true);
   bank.push(x.cam76.roll);assert(x.cam76.zoom>1);
+  const view={P:{hp:1,motion67:{spd:240,serial:3}},yaw:0};
+  h.camera76(view,1/hz,0,false,true);view.P.motion67.spd=0;
+  for(let i=0;i<hz/10;i++)h.camera76(view,1/hz,0,false,true);
+  assert(Math.abs(view.cam76.brake43-Math.exp(-.8))<1e-6);
+  assert.equal(h.camera76(view,1/hz,1,false,true).brake43,0);
+  console.log('PASS 43 third person deceleration and ADS reset',hz);
   x.P.motion67.air=false;assert(h.camera76(x,.02,0,false,true).drop>0);
   for(const flags of [[1,false,true],[0,true,true],[0,false,false]]){const st=h.camera76(x,.02,...flags);assert.equal(st.drop+st.zoom+st.roll,0)}
  }

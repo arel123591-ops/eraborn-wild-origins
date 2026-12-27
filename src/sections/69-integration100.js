@@ -103,7 +103,7 @@ if(window.__QA)window.__TEST100={weaponRoll93,market94,sky95,observe97,echo96Tar
 // Reuse the existing sky pass and linear map sample. No extra render target.
 const skyCode142=`
 uniform vec4 phase142;uniform float grade170;
-uniform vec3 dir142;
+uniform vec3 dir142;uniform vec4 weather53;
 varying vec3 ray142;
 float noise142(vec2 p){
  vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
@@ -141,6 +141,18 @@ vec3 sky142(vec3 c,vec3 d){
  float side170=wisps*(1.-wisps)*4.;
  float halo170=grade170*pow(facing,9.)*side170;
  c+=mix(vec3(.115,.128,.15),vec3(.29,.12,.043),sunset)*phase142.w*(1.-n)*halo170*h;
+ // Warm air at the horizon blends to a cooler overhead sky.
+ float belt45=1.-smoothstep(.015,.235,abs(d.y));
+ float glow45=grade170*sunset*(1.-n)*belt45*(.28+.72*facing);
+ c+=vec3(1.18,.37,.095)*glow45*(1.-.46*wisps);
+ c*=mix(vec3(1.),vec3(.71,.85,1.08),grade170*h*(1.-belt45)*.65);
+ // Existing cloud noise and weather clock drive the same flash as the road.
+ float storm53=weather53.x*grade170;
+ float high53=smoothstep(.015,.38,d.y);
+ c=mix(c,c*vec3(.49,.64,.89),storm53*(.43+.57*wisps)*high53);
+ c+=vec3(.115,.17,.29)*weather53.z*grade170*(.32+.68*wisps)*(.4+.6*high53);
+ float amber53=weather53.y*grade170*belt45;
+ c=mix(c,vec3(.51,.29,.14),amber53*.36);
  float edge=1.-.65*wisps;
  c+=vec3(1.,.72,.44)*phase142.w*h*edge*(1.-n)*(.17*pow(facing,24.));
  return c;
@@ -149,11 +161,12 @@ function photoSky142(m,sd){
  const phase=new THREE.Vector4(0,0,0,0);
  m.userData.phase142=phase;m.userData.grade170={value:0};
  m.onBeforeCompile=sh=>{
+  sh.uniforms.weather53=typeof AIR170==='undefined'?{value:new THREE.Vector4()}:AIR170.front220;
   sh.uniforms.grade170=m.userData.grade170;sh.uniforms.phase142={value:phase};sh.uniforms.dir142={value:sd};
   sh.vertexShader='varying vec3 ray142;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nray142=mat3(modelMatrix)*transformed;');
   sh.fragmentShader=skyCode142+'\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb=sky142(diffuseColor.rgb,normalize(ray142));')
  };
- m.customProgramCacheKey=()=>'panorama142'
+ m.customProgramCacheKey=()=>'panorama530'
 }
 function solar142(g,v,act){
  const m=v.sky?.material,sd=v.sunDir;

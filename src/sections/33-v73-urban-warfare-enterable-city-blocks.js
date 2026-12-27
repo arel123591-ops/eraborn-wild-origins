@@ -289,7 +289,7 @@ function street156(m,kind,coastal){
  m.userData.street156=kind;
  m.onBeforeCompile=function(sh,r){
   old.call(this,sh,r);
-  sh.uniforms.moist156=VIS64.moist156;sh.uniforms.blast250=AIR170.blast250;
+  sh.uniforms.sky45=AIR170.sky45;sh.uniforms.moist156=VIS64.moist156;sh.uniforms.blast250=AIR170.blast250;
   if(kind==='road'){
    sh.uniforms.grid210={value:m.userData.grid210};sh.uniforms.size210={value:m.userData.size210};
    sh.uniforms.paneMap210={value:m.paneMap210};sh.uniforms.blockMap210={value:m.blockMap210};sh.uniforms.street210=AIR170.street;sh.uniforms.drops220=AIR170.front220;
@@ -301,6 +301,17 @@ function street156(m,kind,coastal){
    float row=fract((p.x+p.z)*.00625);
    float streak=sin((p.x+p.z)*.213+.5*sin(p.y*.041));
    float runs=smoothstep(.65,1.,streak)*smoothstep(.1,.9,row);
+   // Rain runoff collects at the masonry course beneath each storey.
+   float grain49=dot(diffuseColor.rgb,vec3(.21,.72,.07));
+   float pit49=(1.-smoothstep(.015,.125,grain49))*gain;
+   roughnessFactor=clamp(roughnessFactor+.13*pit49*(1.-wet),.16,1.);
+   diffuseColor.rgb*=1.-.18*pit49;
+   float course45=fract((p.y-7.)/150.)*150.;
+   float ledge45=1.-smoothstep(.0,13.,course45);
+   float drip45=smoothstep(.28,.94,streak)*wet*(1.-smoothstep(0.,89.,course45));
+   diffuseColor.rgb*=1.-gain*(.27*ledge45+.18*drip45);
+   diffuseColor.rgb*=mix(vec3(1.),vec3(.72,.83,.98),gain*wet*.68);
+   roughnessFactor=mix(roughnessFactor,.34,drip45*gain*.65);
    float foot=1.-smoothstep(6.,68.+22.*streak,p.y);
    diffuseColor.rgb*=1.-gain*(.21*foot+.095*runs)*(1.+.5*wet);
    diffuseColor.rgb+=gain*foot*vec3(.012,.009,.004);
@@ -310,6 +321,8 @@ function street156(m,kind,coastal){
    float join156=1.-smoothstep(.22,1.38,min(edge.x,edge.y));
    float chamfer210=smoothstep(.8,1.7,min(edge.x,edge.y))*(1.-smoothstep(1.7,3.1,min(edge.x,edge.y)));
    diffuseColor.rgb+=gain*chamfer210*vec3(.024,.021,.016);
+   float tile49=fract(dot(floor(p.xz/50.+.5),vec2(.38197,.61803)));
+   diffuseColor.rgb*=1.+gain*(tile49-.5)*.16;
    float grit=sin(p.x*.13+p.z*.31)*sin(p.z*.082-p.x*.045);
    diffuseColor.rgb*=1.-gain*(.29*join156+.06*grit+.15*wet);
    roughnessFactor=mix(roughnessFactor,.29,gain*wet*(.6+.25*grit));`
@@ -324,7 +337,7 @@ function street156(m,kind,coastal){
    float glance=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
    totalEmissiveRadiance+=vec3(.085,.126,.171)*pool*glance*glance;
    ${mirror210}`;
-  sh.fragmentShader='uniform vec4 blast250;varying vec3 streetPos156;uniform float moist156;\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+  sh.fragmentShader='uniform vec3 sky45;uniform vec4 blast250;varying vec3 streetPos156;uniform float moist156;\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
    if(uV64>.01){
     float gain=uV64*(1.-smoothstep(260.,1150.,length(vViewPosition)));
     if(gain>.01){
@@ -340,7 +353,7 @@ function street156(m,kind,coastal){
     }
    }`)
  };
- m.customProgramCacheKey=()=>key+'|street210:'+kind+':'+Number(coastal);
+ m.customProgramCacheKey=()=>key+'|street490:'+kind+':'+Number(coastal);
  VIS64.wrapped.set(m,m.onBeforeCompile);
  return m
 }
@@ -407,11 +420,19 @@ const mirror210=`
    float age220=fract(drops220.w*1.64+hash220*9.);
    vec2 rel220=fract(grid220)-(.24+.52*fract(hash220*vec2(3.72,7.21)));
    float ring220=1.-smoothstep(.013,.051,abs(length(rel220)-age220*.24));
+   // Secondary wavelet propagates inside an existing splash without new samples.
+   float echo53=1.-smoothstep(.008,.028,abs(length(rel220)-age220*.145));
+   ring220=max(ring220,.46*echo53*smoothstep(.16,.49,age220));
    float ripple220=ring220*(1.-age220)*pool*drops220.x*(1.-smoothstep(250.,490.,length(vViewPosition)));
    normal=normalize(normal+mat3(viewMatrix)*vec3(rel220.x,0.,rel220.y)*ripple220*.32);
    totalEmissiveRadiance+=vec3(.07,.12,.16)*ripple220;
   }
   vec3 ray210=(vec4(reflect(-normalize(vViewPosition),normal),0.)*viewMatrix).xyz;
+  float line45=1.-smoothstep(.0,.29,abs(ray210.y));
+  vec3 horizon45=vec3(.46,.163,.058)*sky45.x*line45;
+  totalEmissiveRadiance+=vec3(.11,.18,.29)*pool*glance*drops220.z*(.45+.55*line45);
+  vec3 zenith45=vec3(.032,.088,.153)*(sky45.y+.43*sky45.z);
+  totalEmissiveRadiance+=pool*glance*(horizon45+zenith45*(1.-line45));
   // Find the next facing facade along each horizontal axis, then reject side streets.
   vec2 dir210=ray210.xz;
   vec2 sign210=step(vec2(0.),dir210)*2.-1.;
@@ -448,19 +469,47 @@ const mirror210=`
   }
  }`;
 
+// Ivy lives in the frame batch. Only green leaf vertices have a nonzero
+// weight. Window frames and architectural trim keep their exact positions.
+function ivyWind52(m){
+ const original=m.onBeforeCompile,key=m.customProgramCacheKey();
+ m.onBeforeCompile=function(sh,r){
+  original.call(this,sh,r);
+  sh.uniforms.wind52=SHOW77.wind;
+  sh.uniforms.clock52={value:AIR170.layer};
+  sh.vertexShader='uniform float wind52;uniform vec3 clock52;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   #ifdef USE_COLOR
+    if(color.g>color.r+.025){
+     float blade52=1.-uv.y;
+     float pulse52=sin(clock52.z*41.+dot(position.xz,vec2(.047,.031))+position.y*.021);
+     transformed.xz+=normal.xz*wind52*blade52*(1.85+1.62*pulse52);
+     transformed.y+=wind52*blade52*.88*pulse52;
+     vColor.rgb*=mix(vec3(1.33,1.18,.83),vec3(.64,.75,.68),uv.y);
+    }
+   #endif`)
+ };
+ m.customProgramCacheKey=()=>key+'|ivy52';return m
+}
 function verge156(m){
  m.onBeforeCompile=sh=>{
   sh.uniforms.gust156=SHOW77.wind;
   sh.vertexShader='uniform float gust156;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-   transformed.x+=gust156*max(0.,position.y-7.)*.21*sin(position.x*.14+position.z*.03);`)
+   float tip45=smoothstep(1.5,17.,position.y);
+   float bend45=gust156*tip45;
+   transformed.x+=bend45*(2.6+1.45*sin(position.x*.14+position.z*.03));
+   transformed.z+=bend45*1.4*sin(position.z*.14-position.x*.046);
+   #ifdef USE_COLOR
+    if(color.g>color.r)vColor.rgb*=mix(vec3(.61,.72,.68),vec3(1.58,1.33,.97),tip45);
+   #endif`)
  };
- m.customProgramCacheKey=()=>'verge156';return m
+ m.customProgramCacheKey=()=>'verge450';return m
 }
 
 function v3City(g,sc){const T=THREE,L=g.L,U=L.urb,st=U.st,M=urbMats(st),G={};
  const rich156=gfxLevel()>=2&&!S.set.batt&&S.set.visual64!==false&&S.set.hq!==false&&!FXLOW;
  const rng156=mulberry((g.m.seed||0)^156773);
  if(rich156){
+  ivyWind52(M.frame);
   const damp=U.style==='pripyat'||U.style==='hashima';
   for(const k of ['fac_brick','fac_plaster','fac_concrete','fac_marble'])street156(M[k],'wall',damp);
   if(st.paved){
@@ -520,8 +569,8 @@ function v3City(g,sc){const T=THREE,L=g.L,U=L.urb,st=U.st,M=urbMats(st),G={};
      for(let n=0;n<7;n++){
       const a=n*2.4,dx=Math.cos(a),dz=Math.sin(a),height=6+rng156()*13;
       tint=[.079+.06*rng156(),.13+.14*rng156(),.035];
-      const tip=[X+dx*6,height,Z+dz*6];
-      quad('detail156',[X-dz,1,Z+dx],[X+dz,1,Z-dx],[tip[0]+dz*.09,height,tip[2]-dx*.09],tip,[dx*.6,.8,dz*.6],[0,0],[1,0],[1,1],[0,1])
+      const tip=[X+dx*8,height*1.38,Z+dz*8];
+      quad('detail156',[X-dz,1,Z+dx],[X+dz,1,Z-dx],[tip[0]+dz*.26,tip[1],tip[2]-dx*.26],tip,[dx*.6,.8,dz*.6],[0,0],[1,0],[1,1],[0,1])
      }
     }
     tint=[1,1,1]
@@ -577,12 +626,12 @@ function v3City(g,sc){const T=THREE,L=g.L,U=L.urb,st=U.st,M=urbMats(st),G={};
   const saved=tint,offset=(garden210()-.5)*42;
   const point=(a,h,out)=>[x+nx*out+nz*a,y+h,z+nz*out-nx*a];
   for(let row=0;row<3;row++){
-   const len=4+Math.floor(6*garden210()),side=offset+row*7-7;
+   const len=4+Math.floor(6*garden210()),side=offset+row*10-10;
    for(let i=0;i<len;i++){
-    const s=side+Math.sin(i*.64+row)*4,h=-i*5,dir=i%2?1:-1,w=(6+4*garden210())*(1-.36*i/len);
+    const s=side+Math.sin(i*.64+row)*4,h=-i*6.6,dir=i%2?1:-1,w=(8+5*garden210())*(1-.36*i/len);
     tint=[.06+garden210()*.09,.18+garden210()*.24,.038+garden210()*.056];
     const left=point(s+dir*2-w*.55,h-3,11+row),right=point(s+dir*2+w*.55,h-3,11+row);
-    quad('frame',point(s,h-9,12+row),right,point(s,h+2,9+row),left,[nx,.14,nz],[0,0],[1,0],[1,1],[0,1])
+    quad('frame',point(s+dir*2,h-11,14+row),right,point(s,h+2,9+row),left,[nx,.14,nz],[0,0],[1,0],[1,1],[0,1])
    }
   }
   tint=saved;stats210.ivy++
@@ -691,7 +740,10 @@ function v3City(g,sc){const T=THREE,L=g.L,U=L.urb,st=U.st,M=urbMats(st),G={};
    const X=x+30;
    quad('lamp170',[X-6,161.8,z-4],[X+6,161.8,z-4],[X+6,161.8,z+4],[X-6,161.8,z+4],[0,-1,0],[2,0],[3,0],[3,1],[2,1]);
    hf('lamp170',X-82,z-82,X+82,z+82,1.32,true,164);
-   const uv=G.lamp170.u;uv.splice(uv.length-8,8,0,0,1,0,1,1,0,1)
+   const uv=G.lamp170.u;uv.splice(uv.length-8,8,0,0,1,0,1,1,0,1);
+   // Four anchors per light. The vertex shader expands the beam in the
+   // camera-facing horizontal direction, preserving the vertical axis.
+   quad('lamp170',[X,2,z],[X,2,z],[X,162,z],[X,162,z],[0,1,0],[4,0],[5,0],[5,1],[4,1]);
   }
  }
  // street lamps: pole, arm, lamp head
@@ -715,6 +767,28 @@ function v3City(g,sc){const T=THREE,L=g.L,U=L.urb,st=U.st,M=urbMats(st),G={};
    vf('paint151',p.x,p.z,p.width/2,p.bottom,p.bottom+p.width*(p.tile===3?.83:1),p.nx,p.nz,1,1,ART151_UV[p.tile])
   }
   tint=[1,1,1]
+ }
+ // Outside the traversable area, add a second depth plane to the Pripyat ring.
+ // Isolated random stream keeps the placement of playable buildings unchanged.
+ if(rich156&&st.skyline&&!st.lm&&G.fac_concrete){
+  const seed45=mulberry((g.m.seed||0)^450451),saved45=aoF,initial45=G.fac_concrete.i.length;
+  aoF=y=>.48+.52*Math.min(1,Math.max(0,y/265));
+  for(let side=0;side<4;side++){
+   const horizontal=side<2,span=horizontal?L.w:L.h,count=Math.min(12,Math.ceil(span/365));
+   for(let i=0;i<count;i++){
+    const u=(i+.18+.62*seed45())*span/count;
+    const edge=370+seed45()*260;
+    const x=horizontal?u:side===2?-edge:L.w+edge;
+    const z=horizontal?side===0?-edge:L.h+edge:u;
+    const ht=128+Math.floor(seed45()*5)*74;
+    tint=[.39,.45,.51];
+    box('fac_concrete',x,z,horizontal?242:134,horizontal?134:242,-6,ht,265);
+    tint=[.22,.26,.31];
+    box('fac_concrete',x-22,z-18,61,52,ht,ht+21+seed45()*39,114)
+   }
+  }
+  sc.userData.horizon45=(G.fac_concrete.i.length-initial45)/3;
+  tint=[1,1,1];aoF=saved45
  }
  // emit merged meshes, one per material
  for(const k in G){const q=G[k],bg=new T.BufferGeometry();bg.setAttribute('position',new T.Float32BufferAttribute(q.p,3));bg.setAttribute('normal',new T.Float32BufferAttribute(q.n,3));bg.setAttribute('uv',new T.Float32BufferAttribute(q.u,2));bg.setAttribute('color',new T.Float32BufferAttribute(q.c,3));bg.setIndex(q.i);bg.computeBoundingSphere();

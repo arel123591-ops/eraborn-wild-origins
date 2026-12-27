@@ -31,6 +31,17 @@ function v3HistoryPieceOld(secret){const T=THREE,o=new T.Group();const gold=secr
  v3P(o,'cyl',gold,5,420,5,0,210,0,{basic:true,op:.16,add:true});return o}
 
 /* realistic cage: welded steel frame, round bars, mesh roof, straw floor, a hinged door with a padlock */
+/* Boss-arena supply cache (v3): a wooden ammo crate instead of a flat box - plank body with dark seams, corner battens,
+   two steel straps and rope handles under the dark lid rim. Same footprint (36x22x26) and the same yellow 'ready' strip
+   (userData.lid, hidden while the cache refills), so gameplay and the refill cue are unchanged. */
+function v3SupplyCache(){const T=THREE,o=new T.Group();const wood={rough:.86},seam='#2c2214',post='#4a3b22',steel={rough:.42,metal:.75};
+ v3P(o,'box','#6a5634',36,22,26,0,11,0,wood);
+ for(const y of[7.4,14.6]){for(const z of[-13.15,13.15])v3P(o,'box',seam,35.2,.7,.4,0,y,z,wood);for(const x of[-18.15,18.15])v3P(o,'box',seam,.4,.7,25.2,x,y,0,wood)}
+ for(const x of[-16.9,16.9])for(const z of[-11.9,11.9])v3P(o,'box',post,3.4,22.4,3.4,x,11.2,z,wood);
+ for(const x of[-8.5,8.5])v3P(o,'box','#3c4044',2.2,22.5,26.7,x,11.2,0,steel);
+ for(const x of[-18.5,18.5])v3P(o,'box','#2b2a26',.9,1.8,8,x,15.5,0,{rough:.95});
+ v3P(o,'box','#3a3220',38,3,28,0,22,0,wood);
+ const lid=new T.Group();v3P(lid,'box','#ffcf3a',30,3,6,0,0,0,{basic:true});lid.position.y=25;o.add(lid);o.userData.lid=lid;return o}
 function v3Cage(){const T=THREE,o=new T.Group(),W=74,H=62,D=74;const steel=v3S('#6f767c',{rough:.42,metal:.85}),dark=v3S('#3a3d40',{rough:.6,metal:.7}),rust=v3S('#7a5236',{rough:.8,metal:.4});
  v3M(o,'box',dark,W+6,5,D+6,0,2.5,0);for(let i=0;i<7;i++)v3M(o,'box',v3S(i%2?'#c8a85a':'#b8984a',{rough:1}),10+i%3*6,1.5,4,(i*13%W)-W/2+8,5.6,((i*29)%D)-D/2+6,[0,i*.7,0]);
  for(const[x,z]of[[-1,-1],[1,-1],[1,1],[-1,1]])v3M(o,'box',steel,4,H,4,x*W/2,H/2+5,z*D/2);

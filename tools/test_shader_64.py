@@ -53,6 +53,7 @@ if city:
 elif portrait:
  from portraits200 import Portrait
  display=Portrait(G,proc,R)
+ if "--acting" in sys.argv:display.acting=j["actors66"]
 for q in j['cases']:
  if portrait and q['name'] not in ('m_hero_face73','m_koko_face73'):continue
  # WebGL1/GLSL ES 1 representative normal/material defines and actual r128 expanded chunks.

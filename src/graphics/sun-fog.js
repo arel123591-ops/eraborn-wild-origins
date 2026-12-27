@@ -22,6 +22,10 @@ function v3InstallSunFog(T){try{const C=T.ShaderChunk,mixLine='gl_FragColor.rgb 
   float column170=dot(air170,vec3(.333333))*layer170.x;
   float distance170=smoothstep(75.,1450.,fogDepth);
   density170+=column170*distance170*(1.-density170)*.29;
+  // Thin warm haze below roof height, diminishing above the horizon.
+  float low45=air170.z*distance170*layer170.y*(1.-smoothstep(.02,.24,abs(ray70.y)));
+  tint170+=vec3(.26,.086,.014)*low45*(.34+.66*fogSun);
+  density170+=low45*(1.-density170)*.16;
   float front220=max(air220.x,air220.y);
   if(front220>.01){
    // World anchored banks, evaluated at the near and far parts of each fog ray.

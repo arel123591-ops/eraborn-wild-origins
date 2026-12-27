@@ -51,6 +51,9 @@ if(process.argv[2]==='--city'){
  const sc=new T.Scene();c.city15(g,sc);sc.updateMatrixWorld(true);
  const skyMat=new T.MeshBasicMaterial({map:new T.TextureLoader().load('assets/sky_storm.jpg'),fog:false});
  c.sky21(skyMat,new T.Vector3(-.55,.72,-.42));
+ const sky53={uniforms:{},vertexShader:T.ShaderLib.basic.vertexShader,fragmentShader:T.ShaderLib.basic.fragmentShader};
+ skyMat.onBeforeCompile(sky53);assert.equal(sky53.uniforms.weather53,c.fx22.AIR170.front220);
+ assert(sky53.fragmentShader.includes('storm53'));console.log('PASS 53 panorama shares weather and lightning state');
  const skyMesh=new T.Mesh(new T.SphereGeometry(3900,48,28),skyMat);
  skyMesh.scale.x=-1;skyMesh.name='Dusk sky';skyMesh.updateMatrixWorld(true);
  sc.add(skyMesh);
@@ -102,15 +105,19 @@ if(process.argv[2]==='--city'){
  out.panes=bytes(road.material.paneMap210.image.data);
  out.grid=[U.BW,U.BH,U.ST,U.M0];out.size=[U.nc,U.nr];out.blocks=bytes(map.data);
  for(const obj of sc.children){
-  if(!obj.isMesh||obj.isInstancedMesh||(obj.material.isShaderMaterial&&obj.name!=='Weather 22'&&obj.name!=='Impact 25'&&!obj.name.startsWith('Street lights'))||obj.material.side===T.BackSide)continue;
+  const ring45=obj.material?.map?.name==="assets/u_skyline.webp"&&obj.material.alphaMap;
+  if(!obj.isMesh||obj.isInstancedMesh||(obj.material.isShaderMaterial&&obj.name!=='Weather 22'&&obj.name!=='Impact 25'&&!obj.name.startsWith('Street lights'))||(obj.material.side===T.BackSide&&!ring45))continue;
   const m=obj.material,geo=obj.geometry;
-  if(!geo.index||!geo.attributes.position||m.alphaMap)continue;
+  if(!geo.index||!geo.attributes.position||(m.alphaMap&&!ring45))continue;
   const basic=m.isMeshBasicMaterial;
   if(!basic&&!m.isMeshStandardMaterial&&!m.isShaderMaterial)continue;
   const lib=T.ShaderLib[basic?'basic':'standard'];
   const sh={vertexShader:lib.vertexShader,fragmentShader:lib.fragmentShader,uniforms:{}};
   if(m.isShaderMaterial){sh.vertexShader=m.vertexShader;sh.fragmentShader=m.fragmentShader}
   else m.onBeforeCompile(sh);
+  // The simulated DOM cannot rasterize the 4x256 canvas mask. Use its
+  // original linear stops at 0.42 and 0.62 in image coordinates.
+  if(ring45)sh.fragmentShader=sh.fragmentShader.replace('#include <alphamap_fragment>','diffuseColor.a*=clamp((.58-vUv.y)*5.,0.,1.);');
   const defines=[],attributes={};
   if(m.map)defines.push('USE_MAP','USE_UV');
   if(m.normalMap)defines.push('USE_NORMALMAP');
@@ -121,7 +128,8 @@ if(process.argv[2]==='--city'){
   out.cases.push({name:m.userData.street156||obj.name||m.map?.name||'plain',defines,attributes,vertex:expand(sh.vertexShader),fragment:expand(sh.fragmentShader),
    indices:bytes(new Uint32Array(geo.index.array.subarray(0,geo.drawRange.count))),color:m.color?.toArray()||[1,1,1],map:m.map?.name,normal:m.normalMap?.name,repeat:m.map?.repeat.toArray(),opacity:m.opacity,rough:m.roughness,metal:m.metalness,world:obj.matrixWorld.toArray(),multiply:m.blending===T.MultiplyBlending,transparent:m.transparent})
  }
- out.cases.sort((a,b)=>Number(a.transparent)-Number(b.transparent));
+ out.cases.sort((a,b)=>Number(a.transparent)-Number(b.transparent)||Number(b.map==='assets/u_skyline.webp')-Number(a.map==='assets/u_skyline.webp'));
+ assert(out.cases.some(q=>q.map==='assets/u_skyline.webp'));
  fs.writeFileSync(process.argv[3],JSON.stringify(out));process.exit(0)
 }
 // Exercise the assembled shader batch and settings gates in a separate scene.
@@ -191,6 +199,17 @@ if(process.argv[2]==='--city'){
   a.react240(g,e,0,dir,5,true);g.t+=delay;a.lean240(g,e,0,hum);
   return hum.userData.head.rotation.x
  }
+ function follow51(sign,hz){
+  const e={},hum={userData:{torso:new T.Group(),head:new T.Group()}};
+  const start=g.t;a.react240(g,e,0,sign,5,true);
+  for(let i=1;i<=hz/5;i++){
+   hum.userData.torso.rotation.set(0,0,0);g.t=start+i/hz;a.lean240(g,e,0,hum)
+  }
+  return hum.userData.torso.rotation.x
+ }
+ assert(follow51(1,30)<0&&follow51(-1,60)>0);
+ assert(Math.abs(follow51(1,30)-follow51(1,120))<1e-6);
+ console.log('PASS 51 delayed torso counterbalance and left/right response at 30, 60 and 120 Hz');
  assert(tilt(1)>0&&tilt(-1)<0);assert(tilt(1,true)<tilt(1));assert.equal(tilt(1,false,.4),0);
  assert.equal(a.material240({prop:'ucar'}),2);assert.equal(a.material240({room190:true}),1);
  assert.equal(a.material240({surface240:0}),0);
@@ -261,7 +280,12 @@ for(const id of ['eu9','as9','af9','sa9']){
   const lights=sc.children.filter(o=>o.name==='Street lights 17.0');
   assert.equal(lights.length,U.st.paved&&!low&&U.lamps.length?1:0);
   if(lights.length){
-   const lm=lights[0];assert.equal(lm.geometry.index.count,12*U.lamps.length);
+   const lm=lights[0];assert.equal(lm.geometry.index.count,18*U.lamps.length);
+   const uv47=lm.geometry.getAttribute('uv');
+   let count47=0;
+   for(let index=0;index<uv47.count;index++)if(uv47.getX(index)>3.5)count47++;
+   assert.equal(count47,4*U.lamps.length);assert(lm.material.fragmentShader.includes('shaft47'));
+   console.log('PASS 47 one shaft quad per lamp in shared light batch',U.lamps.length);
    assert(!lm.visible&&!lm.castShadow&&!lm.material.depthWrite);
    assert(lm.geometry.attributes.position.array.every(Number.isFinite))
   }
@@ -274,6 +298,8 @@ for(const id of ['eu9','as9','af9','sa9']){
   assert.equal(drains.length,U.st.paved?1:0);
   if(drains.length)assert.equal(drains[0].geometry.index.count,U.blocks.length*24);
   assert.equal(details.length,U.st.paved&&!low?1:0);
+  if(low||!U.st.skyline||U.st.lm)assert(!sc.userData.horizon45);
+  else {assert(sc.userData.horizon45>0&&sc.userData.horizon45<=960);console.log('PASS 45 skyline triangles in existing concrete batch',sc.userData.horizon45)}
   const kinds=new Set(sc.children.map(o=>o.material?.userData?.street156).filter(Boolean));
   assert.equal(kinds.size,low?0:U.st.paved?3:1);
   if(details.length){

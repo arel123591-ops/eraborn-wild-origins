@@ -2,6 +2,11 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 67.0.1 Preview — 2026-12-27
+- Merged the owner's 40.0 -> 67.0 Preview kit onto 40.0.2 (three-way, ancestor 40.0.0): smoothed normals on the three hero models and Koko, skin/fur/eye shading, watch arm motion and energy dial, late-loading Koko fix, foot contact shading, lamp streaks on wet streets, lit window curtains, cheaper bone solving. Scope in `QA_67.md`.
+- Ported three daily-task edits from the live artifact: one save-string gate (`parseSaveRaw`), wooden supply caches (`v3SupplyCache`), quieter screen-reader HUD on the Operation missions.
+- Tests: npm test, build, shader pairs, qa_kit 47 missions x top/fp/tp 141/141, security 0, simulated controller, Sniper Ops.
+
 ## 40.0.2 Preview — 2026-12-24
 - Ported the edits the daily task made on the live 25.1.0 artifact: shot-down drones fall and crash in 3D (`v3Wreck`), corpse material clones are freed, unused functions removed.
 

@@ -29,7 +29,7 @@ const mockConsole={log:noop,warn:noop,error:(...x)=>errors.push(x.map(String).jo
 const c=vm.createContext({document:doc,console:mockConsole,location:{protocol:'file:',search:'',href:'file:///game/index.html',host:''},
  navigator:{userAgent:'VM desktop',maxTouchPoints:0,platform:'Linux',hardwareConcurrency:4,deviceMemory:4,vibrate:noop},screen:{width:1280,height:720,orientation:{type:'landscape-primary'}},innerWidth:1280,innerHeight:720,devicePixelRatio:1,
  localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},
- performance:{now:()=>clock},Date,Math,URL,URLSearchParams,TextEncoder,TextDecoder,Uint8Array,Uint8ClampedArray,Float32Array,
+ performance:{now:()=>clock},Date,Math:Object.create(Math),URL,URLSearchParams,TextEncoder,TextDecoder,Uint8Array,Uint8ClampedArray,Float32Array,
  matchMedia:()=>({matches:false,addEventListener:noop,removeEventListener:noop,addListener:noop,removeListener:noop}),
  requestAnimationFrame:f=>(raf.push(f),raf.length),cancelAnimationFrame:noop,setTimeout:()=>1,clearTimeout:noop,setInterval:()=>1,clearInterval:noop,
  addEventListener:noop,removeEventListener:noop,getComputedStyle:()=>({getPropertyValue:()=> '0',display:'block'}),Image:class{constructor(){this.width=0;this.height=0;this.complete=false}},Audio:class{play(){return Promise.resolve()}pause(){}load(){}},Path2D:class{},DOMMatrix:class{},fetch:()=>Promise.reject(new Error('offline mock')),__QA:true});
@@ -166,10 +166,16 @@ console.log('PASS 6.3 assembled runtime: five boss types, original phase/tempora
 // 6.5 real game integration: test authored mission safety, actual projectile
 // sweep / deck geometry, rewards and destruction, replay and previous timelines.
 const ph=c.__PHYS65;assert.ok(ph);
+// Replay the same procedural layout selected by the cover sweep. VM only.
+function startCover43(i){
+ let seed=43000+i;
+ c.Math.random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
+ try{ns.start(i)}finally{delete c.Math.random}
+}
 let coverMaps=0,coverCount=0,excluded=0,example=null;
 for(let i=0;i<ns.M.length;i++){
  const m=ns.M[i];if(m.kind!=='Mission')continue;
- ns.start(i);const g=ns.G,s=g.physics65;
+ startCover43(i);const g=ns.G,s=g.physics65;
  if(m.tf||m.nofire||m.omr||g.L.urb||g.L.carve||g.L.sea||g.L.river){assert.equal(s,undefined,m.id+' protected');excluded++}
  if(!s)continue;coverMaps++;coverCount+=s.props.length;if(example===null&&s.props.length===4)example=i;
  assert.ok(s.props.length<=4&&s.props.length>0);
@@ -185,7 +191,7 @@ for(let i=0;i<ns.M.length;i++){
 }
 assert.ok(coverMaps>=8,coverMaps+' missions');assert.ok(excluded>=7);
 console.log('PASS 6.5 actual generated missions: '+coverCount+' cover props across '+coverMaps+' levels; '+excluded+' protected special/temporal levels unchanged');
-assert.notEqual(example,null,"need a four-cover mission");ns.start(example);assert.ok(ns.G.physics65.props.length>=2,"need two independent targets");const pg=ns.G;pg.v3=false;pg.en=[];const cover=pg.physics65.props[0],deckArray=pg.L.decks;
+assert.notEqual(example,null,"need a four-cover mission");startCover43(example);assert.ok(ns.G.physics65.props.length>=2,"need two independent targets");const pg=ns.G;pg.v3=false;pg.en=[];const cover=pg.physics65.props[0],deckArray=pg.L.decks;
 const protectedFoe=ai.make('trooper',cover.x+cover.c*(cover.hw+18),cover.y+cover.s*(cover.hw+18),{r:8,hp:100,max:100});pg.en=[protectedFoe];
 const hp=cover.hp65,oldScrap=pg.scrap,oldCash=ns.S.cash,kills=ns.S.stats.kills,oldObj=JSON.stringify(pg.objs),oldS=JSON.stringify(ns.S);
 function coverShot(d,damage=1,gren=0){
@@ -202,7 +208,7 @@ const intact=pg.physics65.props.find(d=>!d.dead65);assert.ok(intact);coverShot(i
 assert.equal(ph.stats(pg).broken,2);assert.equal(pg.scrap,oldScrap);
 const snapshot=c.ERABORN_DIAGNOSTICS.snapshot();assert.equal(snapshot.physics.broken,2);
 stepFrame();assert.deepEqual(Array.from(ns.ERRS),[],errors.join('\n'));
-ns.start(example);assert.ok(ns.G.physics65.props.every(p=>!p.dead65));assert.equal(ph.stats(ns.G).broken,0);
+startCover43(example);assert.ok(ns.G.physics65.props.every(p=>!p.dead65));assert.equal(ph.stats(ns.G).broken,0);
 console.log('PASS 6.5 actual assembled bullets: partial damage, solid cover, destruction/LOS invalidation, grenade, no rewards or objective mutation, fragment expiration, replay and 2D frame');
 
 {
@@ -290,7 +296,7 @@ assert.equal(sg.story66.state,'skipped');assert.equal(sg.story66.probe,40);asser
 console.log('PASS 6.6 failure path: firing resets hold, actual mission failure does not persist an outcome, impossible layout skips at 40 probes');
 
 
-ns.start(example);const rg=ns.G;const rm=ops.radar(rg).c;const rd=rg.physics65.props[0];ph.hit(rg,rd,999,rd.x,rd.y);assert.notEqual(ops.radar(rg).c,rm,'destroyed cover invalidates static radar cache');
+startCover43(example);const rg=ns.G;const rm=ops.radar(rg).c;const rd=rg.physics65.props[0];ph.hit(rg,rd,999,rd.x,rd.y);assert.notEqual(ops.radar(rg).c,rm,'destroyed cover invalidates static radar cache');
 assert.deepEqual(Array.from(ns.ERRS),[],errors.join('\n'));assert.ok(c.ERABORN_DIAGNOSTICS.snapshot().story===null||c.ERABORN_DIAGNOSTICS.snapshot().story.state);
 console.log('PASS 6.6 static radar cache invalidation after real cover destruction and no game errors');
 }
@@ -298,7 +304,7 @@ console.log('PASS 6.6 static radar cache invalidation after real cover destructi
 // 6.7 assembled integration: actual player simulation, collision, time shift and real Three.js rigs.
 {
  const mc=c.__MOTION67;assert.ok(mc);
- ns.start(example);const g=ns.G;g.v3=false;g.en=[];g.P.inv=100;g.P.hp=g.P.max;
+ startCover43(example);const g=ns.G;g.v3=false;g.en=[];g.P.inv=100;g.P.hp=g.P.max;
  const P=g.P,d=g.physics65.props[0];assert.ok(d);
  P.x=d.x-d.c*(d.hw+P.r+8);P.y=d.y-d.s*(d.hw+P.r+8);P.vx=P.vy=0;
  const key=Math.abs(d.c)>.5?(d.c>0?'KeyD':'KeyA'):(d.s>0?'KeyS':'KeyW');
@@ -354,7 +360,7 @@ console.log('PASS 6.6 static radar cache invalidation after real cover destructi
 // 6.8: real fire/reload, conservation and switch behavior in the assembled game.
 {
  const h=c.__WEAPON68;assert.ok(h);
- ns.start(example);const g=ns.G,P=g.P;g.v3=false;g.en=[];P.inv=100;P.frenzy=0;ns.resetInput();ns.S.set.auto=false;tick(1);
+ startCover43(example);const g=ns.G,P=g.P;g.v3=false;g.en=[];P.inv=100;P.frenzy=0;ns.resetInput();ns.S.set.auto=false;tick(1);
  const darts=ns.ammo().find(a=>a[0]==='darts');h.select('darts');P.mags.darts=2;P.res.darts=20;
  const startTotal=P.mags.darts+P.res.darts,bl=g.bl.length;
  assert.equal(h.fire(g,P,{a:0},false),true);assert.equal(P.mags.darts,1);assert.equal(g.bl.length,bl+1);assert.equal(g.bl.at(-1).weapon,'darts');assert.equal(h.view(g).flash,true);
@@ -369,7 +375,7 @@ console.log('PASS 6.6 static radar cache invalidation after real cover destructi
  assert.equal(P.weapon,'darts');assert.equal(h.view(g).seq,0);
  P.mags.darts=1;P.res.darts=5;assert.equal(h.fire(g,P,{a:0},false),true);assert.ok(P.reloadT>0);tick(1);assert.ok(h.view(g).loading);
  assert.equal(c.ERABORN_DIAGNOSTICS.snapshot().weapon.weapon,'darts');
- ns.start(example);assert.equal(h.view(ns.G),null);tick(1);assert.equal(h.view(ns.G).seq,0);
+ startCover43(example);assert.equal(h.view(ns.G),null);tick(1);assert.equal(h.view(ns.G).seq,0);
  console.log('PASS 6.8 assembled arsenal: successful and failed shots, automatic/manual reload, ammo conservation, switch cancels reload, no stale feedback, mission resets and diagnostics');
  // Actual Three r128 photo weapon hierarchy and muzzle transform (no GPU).
  const q=ns.G,p=q.P,T=c.THREE=require('../assets/vendor/three/three.min.js');
@@ -400,7 +406,7 @@ console.log('PASS 6.6 static radar cache invalidation after real cover destructi
 }
 // Exercise the existing dispatch path for all weapons, even locked relics (QA-only state setup).
 {
- const h=c.__WEAPON68;ns.start(example);const g=ns.G,p=g.P;g.v3=false;g.en=[];p.inv=100;p.frenzy=0;p.pw={};ns.ammo();
+ const h=c.__WEAPON68;startCover43(example);const g=ns.G,p=g.P;g.v3=false;g.en=[];p.inv=100;p.frenzy=0;p.pw={};ns.ammo();
  for(const key of ['darts','smg','shotgun','launcher','sniper','sunbow','qinbow','blowgun','pilum']){
   g.bl.length=0;p.weapon=key;p.mags[key]=2;p.res[key]=9;p.reloadT=0;h.sw(g,p);assert.equal(h.fire(g,p,{a:.1},false),true,key);
   assert.equal(p.mags[key],1);assert.equal(p.res[key],9);assert.equal(h.view(g).key,key);assert.equal(h.view(g).seq,1);
@@ -415,7 +421,7 @@ console.log('PASS 6.6 static radar cache invalidation after real cover destructi
  const {AudioContextMock,AudioMock}=require('./audio69_mock');
  c.AudioContext=AudioContextMock;c.Audio=AudioMock;
  ns.S.set.sound=true;ns.S.set.music=true;ns.S.set.auto=false;ns.S.set.batt=false;
- ns.start(example);const g=ns.G,p=g.P,A=ns.A,h=c.__WEAPON68;g.v3=false;g.en=[];p.inv=100;p.frenzy=0;ns.ammo();A.mixTick(true);
+ startCover43(example);const g=ns.G,p=g.P,A=ns.A,h=c.__WEAPON68;g.v3=false;g.en=[];p.inv=100;p.frenzy=0;ns.ammo();A.mixTick(true);
  assert.ok(A.ctx&&A.spatial.length===12);p.weapon='darts';p.mags.darts=2;p.res.darts=12;p.reloadT=0;
  const advance=(n)=>{for(let i=0;i<n;i++){A.ctx.advance(.05);tick(1);if(i%4===0)A.seqTick()}};
  assert.equal(h.fire(g,p,{a:0},false),true);assert.ok(Number.isFinite(A.last.shoot));assert.ok(A.state69.fx.size>0);

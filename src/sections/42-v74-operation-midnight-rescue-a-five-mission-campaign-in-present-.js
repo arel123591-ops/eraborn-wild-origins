@@ -195,12 +195,17 @@ function omrBot(g){const O=g.omr,C=g.L.carve;
  if(C&&C.def.puzzle&&!C.open[C.def.puzzle.vault]&&g.objs.some(o=>o.t==='intel'&&o.have<o.n)){const Z=C.def.puzzle,nx=g.puz?g.puz.next:0,p=Z.plates[Z.order.indexOf(nx)];return{x:p[0],y:p[1]}}
  const vip=O.vips.find(v=>!v.free);if(vip&&g.objs.some(o=>o.t==='vip'&&o.have<o.n)){if(O.pad&&!O.era)return{x:O.pad.x,y:O.pad.y};return{x:vip.x+30,y:vip.y}}
  const s=O.scans.find(q=>!q.done);if(s)return{x:s.x,y:s.y};return null}
-function omrHud(g){let el=document.getElementById('omrHud');if(!el){el=document.createElement('div');el.id='omrHud';el.setAttribute('aria-live','polite');(document.getElementById('hud')||document.body).appendChild(el)}
- const O=g.omr,parts=[];for(const v of O.vips){const st=!v.free?(v.fr>0?'FREEING '+Math.round(v.fr*100)+'%':'HELD'):v.held?'SAFE BEHIND GLASS':v.cover?'IN COVER':'FOLLOWING';parts.push(`<span class="omv ${v.free?'ok':'held'}"><i></i>${OMR_VIP[v.k].n.toUpperCase()} · ${st}</span>`)}
- if(O.era)parts.push('<span class="omv era">OTHER ERA</span>');
+/* The visible HUD repaints its percentages many times a second, so it is hidden from screen readers; a separate
+   visually-hidden status line announces only real state changes (held -> freeing -> following, ring entered, era shifted). */
+function omrHudSr(host){let sr=document.getElementById('omrHudSr');if(!sr){sr=document.createElement('div');sr.id='omrHudSr';sr.setAttribute('role','status');sr.setAttribute('aria-live','polite');
+  sr.style.cssText='position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0';host.appendChild(sr)}return sr}
+function omrHud(g){let el=document.getElementById('omrHud');if(!el){el=document.createElement('div');el.id='omrHud';el.setAttribute('aria-hidden','true');(document.getElementById('hud')||document.body).appendChild(el)}
+ const O=g.omr,parts=[],said=[];for(const v of O.vips){const st=!v.free?(v.fr>0?'FREEING '+Math.round(v.fr*100)+'%':'HELD'):v.held?'SAFE BEHIND GLASS':v.cover?'IN COVER':'FOLLOWING';const nm=OMR_VIP[v.k].n;parts.push(`<span class="omv ${v.free?'ok':'held'}"><i></i>${nm.toUpperCase()} · ${st}</span>`);said.push(nm+': '+st)}
+ if(O.era){parts.push('<span class="omv era">OTHER ERA</span>');said.push('OTHER ERA')}
  let pr='';const sn=O.scanNear;if(sn&&!sn.s.done)pr=sn.d<sn.s.r?`SCANNING ${Math.min(99,Math.round(sn.s.t/sn.s.need*100))}% · HOLD POSITION`:`SCANNER · STAND IN THE ${sn.s.frac?'PURPLE':'BLUE'} RING`;
  if(O.pad){const d=hyp(O.pad.x-g.P.x,O.pad.y-g.P.y);if(d<260)pr=d<O.pad.r?'SHIFTING ERA '+Math.round(O.pad.t/1.2*100)+'%':'TIME-SHIFT PAD · STAND ON IT TO '+(O.era?'RETURN TO THE PRESENT':'SHIFT ERA')}
- const html=parts.join('')+(pr?`<div class="omp">${pr}</div>`:'');if(el._h!==html){el._h=html;el.innerHTML=html}el.hidden=!html}
+ const html=parts.join('')+(pr?`<div class="omp">${pr}</div>`:'');if(el._h!==html){el._h=html;el.innerHTML=html}el.hidden=!html;
+ if(pr)said.push(pr);const ann=said.join('. ').replace(/\s*\d+%/g,'').toLowerCase(),sr=omrHudSr(el.parentNode);if(sr._a!==ann){sr._a=ann;sr.textContent=ann}}
 (()=>{const st=document.createElement('style');st.textContent=`#omrHud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 120px);left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;font:700 12px/1.45 Rajdhani,sans-serif;letter-spacing:.06em;color:#e6f5ff;z-index:3;max-width:min(92vw,560px)}
 #omrHud .omv{display:inline-flex;align-items:center;gap:5px;margin:0 3px 3px;padding:1px 8px;border-radius:10px;background:rgba(3,17,29,.62);border:1px solid rgba(120,214,255,.28);white-space:nowrap}
 #omrHud .omv i{width:7px;height:7px;border-radius:50%;background:#ff9a3a}#omrHud .omv.ok i{background:#5cf2a0}#omrHud .omv.era{color:#ffcf40;border-color:rgba(255,207,64,.5)}

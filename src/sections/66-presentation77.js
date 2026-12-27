@@ -1,5 +1,5 @@
 // 7.2–7.7. Renderer-local presentation. No gameplay RNG or save state.
-const SHOW77={key200:{value:new Float32Array([0,1,0,0])},tone200:{value:0},wind:{value:0},heat:{value:0},rain:{value:0},hooks:new WeakMap()};
+const SHOW77={key200:{value:new Float32Array([0,1,0,0])},tone200:{value:0},wind:{value:0},spark42:{value:0},heat:{value:0},rain:{value:0},hooks:new WeakMap()};
 function unit77(v){return Number.isFinite(v)?Math.max(0,Math.min(1,v)):0}
 function climate75(t,w,base,inside,level){
  const cloud=unit77(w?.cloud??(base===3?.85:.65));
@@ -10,7 +10,7 @@ function climate75(t,w,base,inside,level){
 }
 function lighting72(g,dt){
  const sun=V3.sun,light=SHOW77.key200.value;
- light[3]=0;
+ light[3]=0;SHOW77.spark42.value=0;
  if(!sun)return;
  let s=V3.show77;
  if(!s||s.sun!==sun){
@@ -24,7 +24,10 @@ function lighting72(g,dt){
  }
  const k=1-Math.exp(-Math.min(.1,Math.max(0,dt))*4);
  s.wind+=(s.target.wind-s.wind)*k;s.rain+=(s.target.rain-s.rain)*k;s.warm+=(s.target.warm-s.warm)*k;
- const warm=level?s.warm:0,b=s.base;
+ const temporal41=g.tf&&!s.inside&&level&&!S.set.batt;
+ const future41=temporal41?future260(g.tf,reduceMotion):0;
+ const pulse41=temporal41&&!reduceMotion&&g.tf.wave?Math.sin(Math.PI*unit77(g.tf.wave.t/.82)):0;
+ const warm=level?s.warm+ (temporal41?.15-.49*future41:0):0,b=s.base;
  // Sun vector in world space. The shadow camera can move with the player.
  const dir=V3.sunDir,len=dir&&Math.hypot(dir.x,dir.y,dir.z);
  if(level&&!S.set.batt&&len>1e-5&&Number.isFinite(len)){
@@ -32,13 +35,18 @@ function lighting72(g,dt){
   light[3]=s.inside?0:unit77(sun.intensity*.5)*(1-.46*s.target.cloud)
  }
  SHOW77.tone200.value=warm;
- sun.color.setRGB(b.r*(1+.13*warm),b.g*(1+.018*warm),b.b*(1-.24*warm));
+ sun.color.setRGB(b.r*(1+.13*warm),b.g*(1+.018*warm+.075*pulse41),b.b*(1-.24*warm+.13*pulse41));
  SHOW77.wind.value=reduceMotion||!level?0:s.wind;
  SHOW77.rain.value=level?s.rain:0;
  const state=g.P.handling68;
  if(s.weapon!==state||s.seq!==state?.seq){
   s.heat=state&&handling68Profile(state.key).fx&&state.shot>=0&&t-state.shot<.16?Math.min(1,(s.weapon===state?s.heat:0)+.38):0;
   s.weapon=state;s.seq=state?.seq
+ }
+ // Separate reflected muzzle light from the slower cooling metal.
+ if(level&&!reduceMotion&&state?.shot>=0&&handling68Profile(state.key).fx){
+  const age=t-state.shot;
+  if(age>=0&&age<.105)SHOW77.spark42.value=.58*(1-age/.105)**2
  }
  s.heat*=Math.exp(-dt*3.8);SHOW77.heat.value=level&&!reduceMotion?s.heat:0
 }
@@ -79,11 +87,12 @@ function surface73(m,kind){
   totalEmissiveRadiance+=weight73*(rim73*rim73*vec3(.07,.09,.11)+heat74*vec3(.18,.058,.013)*(.2+steel74));`
  }[kind];
  m.onBeforeCompile=function(sh,r){
-  old.call(this,sh,r);sh.uniforms.weight73=VIS64.strength;sh.uniforms.wet73=SHOW77.rain;sh.uniforms.heat74=SHOW77.heat;
+  old.call(this,sh,r);sh.uniforms.weight73=VIS64.strength;sh.uniforms.wet73=SHOW77.rain;sh.uniforms.heat74=SHOW77.heat;sh.uniforms.spark42=SHOW77.spark42;
   sh.uniforms.key200=SHOW77.key200;sh.uniforms.tone200=SHOW77.tone200;
-  sh.fragmentShader='uniform vec4 key200;uniform float tone200;uniform float weight73,wet73,heat74;\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+  sh.fragmentShader='uniform vec4 key200;uniform float tone200;uniform float weight73,wet73,heat74,spark42;\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
   if(weight73>0.){float rim73=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
   ${body}
+  ${kind==='shark'||kind==='skin'?'if(spark42>.01){float flash41=max(0.,dot(normal,vec3(.42,-.5,.75)));totalEmissiveRadiance+=spark42*flash41*vec3(.135,.057,.012)*(1.-smoothstep(88.,220.,length(vViewPosition)));}':''}
   // Approximate sky and sun reflection without a cubemap or another render pass.
   if(key200.w>0.){
    vec3 world200=(vec4(reflect(-normalize(vViewPosition),normal),0.)*viewMatrix).xyz;
@@ -93,6 +102,11 @@ function surface73(m,kind){
    vec3 gold200=vec3(1.,.89,.73)+tone200*vec3(.16,-.05,-.26);
    float mix200=weight73*key200.w*(1.-smoothstep(160.,680.,length(vViewPosition)));
    vec3 glint200=gold200*band200+vec3(.13,.22,.34)*sky200*rim73;
+   // Gentle opposing bounce and a softer grazing highlight on wet surfaces.
+   float back41=max(0.,-dot(world200,key200.xyz));
+   float fade41=mix200*rim73*back41;
+   totalEmissiveRadiance+=fade41*vec3(.027,.068,.109)*(.46+sky200+.35*wet73);
+   ${kind==='fur'?'roughnessFactor+=.055*mix200*(fiber92-.5);':kind==='shark'?'roughnessFactor=mix(roughnessFactor,max(.26,roughnessFactor*.83),fade41*leather102);':''}
    ${kind==='skin'? 'totalEmissiveRadiance+=mix200*glint200*(.02+.045*skin73+.024*wet73);':
      kind==='fur'? 'totalEmissiveRadiance+=mix200*glint200*(.035+.14*guard102+.065*wet73)*vec3(1.,.83,.66);':
      kind==='gun'? 'totalEmissiveRadiance+=mix200*glint200*(.05+.24*steel74+.06*wet73);':
@@ -168,7 +182,7 @@ function camera76(g,dt,ads,fp,enabled){
  let c=g.cam76;
  if(!c||c.serial!==m?.serial||c.fp!==fp)c=g.cam76={serial:m?.serial,fp,air:false,roll:0,drop:0,zoom:0};
  if(!enabled||fp||!m||ads>.01||g.snipe||g.demo||g.fv&&!g.fv.done||p.hp<=0){
-  c.air=false;c.force149=0;c.roll=c.drop=c.zoom=0;return c
+  c.speed43=undefined;c.brake43=0;c.air=false;c.force149=0;c.roll=c.drop=c.zoom=0;return c
  }
  const sec=Math.min(.1,Math.max(0,dt)),yaw=g.yaw||0;
  const side=((m.vz||0)*Math.cos(yaw)-(m.vx||0)*Math.sin(yaw))/300;
@@ -183,9 +197,16 @@ function camera76(g,dt,ads,fp,enabled){
   if(t>.54||c.air){c.drop=0;c.force149=0}
  }
  c.roll+=(Math.max(-1,Math.min(1,side))*.016-c.roll)*(1-Math.exp(-sec*6));
+ // Brief lens compression on braking, never change look direction or aim.
+ const speed43=unit77((m.spd||0)/240);
+ if(c.speed43===undefined||m.air||p.climb||p.dash>0){
+  c.speed43=speed43;c.brake43=0
+ }
+ c.speed43+=(speed43-c.speed43)*(1-Math.exp(-sec*8));
+ c.brake43=unit77(c.speed43-speed43);
  const phase90=g.tf?.t>=0&&typeof TF_CFG!=='undefined'?unit77(g.tf.t/TF_CFG.dur):0;
  const pulse90=Math.sin(Math.PI*phase90);
- c.zoom+=(unit77(((m.spd||0)-115)/210)*2.4+4*pulse90*pulse90+(typeof dolly98==="function"?dolly98(g):0)-c.zoom)*(1-Math.exp(-sec*4));
+ c.zoom+=(unit77(((m.spd||0)-115)/210)*2.4-.92*c.brake43+4*pulse90*pulse90+(typeof dolly98==="function"?dolly98(g):0)-c.zoom)*(1-Math.exp(-sec*4));
  return c
 }
 function ease76(x){x=unit77(x);return x*x*x*(x*(6*x-15)+10)}
@@ -272,18 +293,20 @@ const drivers73=new WeakMap();
 function face73Material(m,id){
  const cfg=FACE73[id];if(!cfg||!m.isMeshStandardMaterial)return;
  const [height,lip,depth,x,y,z]=cfg,old=m.onBeforeCompile,key=m.customProgramCacheKey();
- const control={strain:{value:new THREE.Vector2()},value:new THREE.Vector2(),look:{value:new THREE.Vector3()},fox:id==="m_koko"};
+ const control={watch66:{value:new THREE.Vector2()},strain:{value:new THREE.Vector2()},value:new THREE.Vector2(),look:{value:new THREE.Vector3()},fox:id==="m_koko"};
  drivers73.set(m,control);
  m.onBeforeCompile=function(sh,r){
-  old.call(this,sh,r);sh.uniforms.strain200=control.strain;sh.uniforms.face73=control;sh.uniforms.look155=control.look;
+  old.call(this,sh,r);sh.uniforms.watch66=control.watch66;sh.uniforms.strain200=control.strain;sh.uniforms.face73=control;sh.uniforms.look155=control.look;
   // Compress hot highlights in linear space and separate cool fill from warm grazing light.
   sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>',`
    if(close310>.001 && key200.w>0.){
-    vec3 N320=(vec4(normal,0.)*viewMatrix).xyz;
+    vec3 N320=n44;
     float side320=smoothstep(-.54,.65,dot(N320,key200.xyz));
-    float edge320=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+    float edge320=edge44;
     vec3 fill320=mix(vec3(.51,.65,.83),vec3(1.08,.99,.88),side320);
-    vec3 diffuse320=gl_FragColor.rgb*fill320;
+    // Keep dark clothing distinct from the brighter muzzle and neck.
+    float lift44=.66+.26*relief310.w+.08*side320;
+    vec3 diffuse320=gl_FragColor.rgb*fill320*lift44;
     vec3 rim320=${control.fox?'vec3(.47,.19,.055)':'vec3(.045,.19,.28)'};
     diffuse320+=rim320*edge320*edge320*(.28+.72*side320)*(1.-relief310.x);
     vec3 high320=max(diffuse320-vec3(.55),vec3(0.));
@@ -291,15 +314,104 @@ function face73Material(m,id){
     gl_FragColor.rgb=mix(gl_FragColor.rgb,roll320,clamp(close310*key200.w,0.,1.));
    }
    #include <tonemapping_fragment>`);
-  sh.fragmentShader='varying vec3 relief310;\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+  sh.fragmentShader='uniform vec2 watch66;varying vec4 relief310;varying vec3 rest62;\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
   // Socket occlusion, wet lower lids and jaw crease in bind coordinates.
   float close310=weight73*(1.-smoothstep(115.,390.,length(vViewPosition)));
   diffuseColor.rgb*=1.-close310*(.39*relief310.x+.23*relief310.z);
   roughnessFactor=mix(roughnessFactor,.22,close310*relief310.y);
   totalEmissiveRadiance+=close310*relief310.y*vec3(.023,.031,.038);`);
-  sh.vertexShader='varying vec3 relief310;uniform vec2 strain200;uniform vec2 face73;uniform vec3 look155;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-  relief310=vec3(0.);
+  // Append AFTER the shared roughness treatment, before lighting.
+  sh.fragmentShader=sh.fragmentShader.replace('#include <lights_physical_fragment>',`
+  float footprint62=0.;
+  #if defined(USE_NORMALMAP) || __VERSION__ >= 300
+   footprint62=length(fwidth(rest62))*820.;
+  #endif
+  vec3 n44=vec3(0.);float edge44=0.;
+  if(close310>.001){
+   float skin44=clamp(relief310.w,0.,1.);
+   float cloth44=1.-skin44;
+   edge44=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+   float loft44=edge44*edge44;
+   float faceLight44=clamp(key200.w,0.,1.);
+   n44=(vec4(normal,0.)*viewMatrix).xyz;
+   float light44=dot(n44,key200.xyz);
+   float sky44=smoothstep(-.36,.75,n44.y);
+   float shadow44=(1.-smoothstep(-.48,.43,light44))*(1.-sky44*.65);
+   float shade44=close310*faceLight44;
+   float rain44=wet73*(.3+.7*sky44);
+   // Soft reflected light on upward-facing planes, deeper folds underneath.
+   diffuseColor.rgb*=1.-shade44*(.27*shadow44+.13*(1.-sky44)*cloth44);
+   ${control.fox?`
+   float warm44=smoothstep(.015,.24,diffuseColor.r-diffuseColor.b);
+   float fiber44=skin44*(.32+.68*warm44);
+   float scatter44=smoothstep(-.9,.08,-light44)*loft44;
+   diffuseColor.rgb*=mix(vec3(1.),vec3(1.09,.91,.81),fiber44*close310);
+   roughnessFactor=mix(roughnessFactor,.82-.24*rain44,.76*cloth44*close310);
+   totalEmissiveRadiance+=shade44*fiber44*scatter44*(1.-.62*rain44)*vec3(.32,.102,.026);
+   totalEmissiveRadiance*=1.-.54*cloth44*close310;`:`
+   float dark44=1.-smoothstep(.025,.18,dot(diffuseColor.rgb,vec3(.21,.72,.07)));
+   float leather44=cloth44*dark44;
+   diffuseColor.rgb*=mix(vec3(1.),vec3(.68,.87,1.04),skin44*close310*(.84-.38*sky44));
+   roughnessFactor=mix(roughnessFactor,.48-.22*rain44,.78*leather44*close310);
+   roughnessFactor=mix(roughnessFactor,.56-.25*rain44,.56*skin44*close310);
+   totalEmissiveRadiance+=shade44*loft44*vec3(.032,.12,.18)*(.38+.62*sky44)*(1.+.42*rain44);
+   totalEmissiveRadiance*=1.-.34*shadow44*close310;`}
+   // Stable in rest space. Suppress fine frequencies as a pixel spans a fibre.
+   float range62=1.-smoothstep(72.,208.,length(vViewPosition));
+   if(range62>.001){
+    vec3 body62=vec3(abs(rest62.x),rest62.yz);
+    vec2 field62=vec2(body62.x+.47*body62.z,body62.y-.32*body62.z);
+    float grain62=field62.x*688.-field62.y*289.+2.3*sin(field62.y*83.+field62.x*40.);
+    float grainWeight62=range62*close310*(1.-smoothstep(.8,3.,footprint62));
+    float fiber62=sin(grain62)*sin(grain62*.61+body62.y*106.);
+    ${control.fox?`
+    float tuft62=grainWeight62*skin44*(1.-relief310.x);
+    diffuseColor.rgb*=1.+.245*tuft62*fiber62;
+    totalEmissiveRadiance+=tuft62*(.5+.5*fiber62)*loft44*vec3(.19,.077,.027);
+    `:`
+    float leather62=grainWeight62*cloth44;
+    float hide62=fiber62*sin(field62.y*613.+body62.x*233.);
+    roughnessFactor+=leather62*.19*hide62;
+    diffuseColor.rgb*=1.+.15*leather62*hide62;
+    // Cool skylight on the crown, soft occlusion beneath the hat.
+    float brim62=skin44*smoothstep(${y}-.059,${y}-.007,body62.y);
+    diffuseColor.rgb*=1.-.33*brim62*shade44;
+    `}
+    // Small corneal glint over the socket, occluded during a blink.
+    vec2 orbit62=(body62.xy-vec2(${x},${y}))/vec2(.014,.009);
+    float lens62=1.-smoothstep(.02,1.,dot(orbit62,orbit62));
+    float eye62=lens62*relief310.y*range62;
+    vec2 iris62=orbit62*vec2(1.46,1.);
+    float pupil62=1.-smoothstep(.27,.47,length(iris62));
+    vec2 spark62=iris62-vec2(-sign(rest62.x)*.21,.17);
+    float catch62=1.-smoothstep(.04,.19,length(spark62));
+    diffuseColor.rgb*=1.-.94*eye62*pupil62;
+    totalEmissiveRadiance*=1.-.91*pupil62*eye62;
+    totalEmissiveRadiance+=${control.fox?'vec3(.26,.105,.009)':'vec3(.018,.11,.15)'}*eye62*(1.-pupil62);
+    totalEmissiveRadiance+=vec3(.72,.87,1.)*eye62*shade44*catch62*1.4;
+   }
+   // Light from the wrist falls off across the lower muzzle and lapel.
+   if(watch66.x>.001){
+    vec3 to66=vec3(.076,.762,.166)-rest62;
+    float bounce66=watch66.x*close310*(1.-smoothstep(.033,.29,length(to66)));
+    vec3 color66=mix(vec3(.049,.42,.69),vec3(.71,.27,.041),watch66.y);
+    totalEmissiveRadiance+=color66*bounce66*bounce66*(.29+.71*(1.-sky44));
+   }
+   // Local highlight constrained to open eyelids. No new sampler.
+   float catch44=max(0.,dot(normal,vec3(-.34,.46,.82)));
+   catch44*=catch44;catch44*=catch44;catch44*=catch44;
+   totalEmissiveRadiance+=shade44*relief310.y*catch44*vec3(.38,.49,.55);
+   roughnessFactor=clamp(roughnessFactor,.16,1.);
+  }
+  #include <lights_physical_fragment>`);
+  sh.vertexShader='varying vec4 relief310;varying vec3 rest62;uniform vec2 strain200;uniform vec2 face73;uniform vec3 look155;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  relief310=vec4(0.);
   vec3 bind73=position/${height.toFixed(3)};
+  rest62=bind73;
+  // Soft material boundary in rest coordinates, independent of camera and pose.
+  float neck44=smoothstep(${lip}-.155,${lip}-.061,bind73.y);
+  float brim44=1.-smoothstep(${y}+.012,${y}+.042,bind73.y);
+  relief310.w=neck44*${control.fox?'1.':'brim44'};
   if(bind73.y>.74 && abs(bind73.x)<.12 && bind73.z>0.){
    float lip73=${lip}-bind73.y;
    float jaw73=smoothstep(-.004,.012,lip73)*(1.-smoothstep(.026,.061,lip73))*
@@ -312,7 +424,10 @@ function face73Material(m,id){
    // Draw the brows inward on impact. The near eyelid narrows as the stock rises.
    float side200=sign(bind73.x);
    float orbit310=1.-smoothstep(.22,3.4,dot(eye73,eye73));
-   relief310=vec3(orbit310,lid73*(1.-face73.y),jaw73);
+   relief310.xyz=vec3(orbit310,lid73*(1.-face73.y),jaw73);
+   // Lift the cheek under the leading eye. Ease the opposite brow on a shift.
+   float lead44=max(0.,look155.x*side200);
+   transformed.y+=${height.toFixed(3)}*lead44*(.0032*brow155+.0019*cheek102)*(1.-face73.y);
    float effort310=strain200.y*(1.-face73.x);
    float corner310=jaw73*smoothstep(.008,.04,abs(bind73.x));
    transformed.y+=${height.toFixed(3)}*(.005*corner310*effort310-.002*cheek102*face73.x);
@@ -329,7 +444,7 @@ function face73Material(m,id){
    transformed.y-=${height.toFixed(3)}*(jaw73*.009*face73.x+lid73*(bind73.y-${y})*.72*face73.y);
   }`)
  };
- m.customProgramCacheKey=()=>key+'|face320:'+id
+ m.customProgramCacheKey=()=>key+'|face620:'+id
 }
 function drive73(s,bl,t,phase,watch=0){
  if(!s.mats||!bl)return;
@@ -339,18 +454,31 @@ function drive73(s,bl,t,phase,watch=0){
  const prev=s.watch300||0;
  s.watch300=reduceMotion||dt<0||dt>.2?target:prev+(target-prev)*(1-Math.exp(-dt*(target>prev?19:11)));
  s.gazeAt300=t;
+ // Let facial tension release after the recoil or shift cue has passed.
+ const cue44=unit77(Math.max(bl.shot42||0,bl.threat300||0));
+ const prev44=s.tension44||0;
+ s.tension44=reduceMotion?0:dt<0||dt>.2?cue44:Math.max(cue44,prev44*Math.exp(-dt*9));
  const squint=unit77(.24*unit77(bl.land67)+.16*unit77(bl.dash67)+.12*s.watch300+.10*unit77(bl.clip390?.weight)*Math.abs(bl.clip390?.pose[4]||0));
+ const brace41=reduceMotion?0:unit77(bl.mass260?.shoulder||0);
  const speech=typeof jaw135==="function"?jaw135(false):0;
  const foxSpeech=typeof jaw135==="function"?jaw135(true):0;
  const close=1-char54Blink(t,phase),hit=unit77(bl.hit),effort=unit77(Math.max(bl.run||0,bl.mass260?.breath||0));
  for(const mat of s.mats){
   const u=drivers73.get(mat);if(!u)continue;
+  u.watch66.value.set(u.fox||reduceMotion||S.set.batt?0:s.watch300,typeof G!=='undefined'&&G?.tf?.era?1:0);
   attention155(u.look.value,bl,t,phase,u.fox);
+  if(!reduceMotion){
+   const focus44=unit77(u.fox?bl.threat300:bl.shot42);
+   const turn44=bound155(bl.mass260?.bank43||0,-1,1);
+   u.look.value.x=bound155(u.look.value.x+.25*turn44*(1-unit77(bl.aim)),-1,1);
+   u.look.value.y=bound155(u.look.value.y+focus44*(u.fox?.24:-.13),-1,1);
+   u.look.value.z=bound155(u.look.value.z+.29*focus44,-1,1)
+  }
   if(!u.fox&&s.watch300>0){
    u.look.value.y+=(-.75-u.look.value.y)*s.watch300;
    u.look.value.x+=(-.28-u.look.value.x)*s.watch300
   }
-  u.strain.value.set(reduceMotion?0:unit77((bl.brace200||0)+.24*(bl.mass260?.shoulder||0)),reduceMotion?0:unit77(hit+.35*effort));
-  u.value.set(reduceMotion?0:unit77(.08+(u.fox?foxSpeech:speech)+.52*hit+effort*(.36+.14*Math.sin(t*6))+.16*unit77(bl.reload)),reduceMotion?0:unit77(close+squint+.15*unit77(bl.aim)+.36*hit))
+  u.strain.value.set(reduceMotion?0:unit77((bl.brace200||0)+.24*(bl.mass260?.shoulder||0)),reduceMotion?0:unit77(hit+.35*effort+.33*unit77(bl.mass260?.brake43)+.28*unit77(bl.threat300)));
+  u.value.set(reduceMotion?0:unit77(.08+(u.fox?foxSpeech:speech)+.52*hit+effort*(.36+.14*Math.sin(t*6))+.16*unit77(bl.reload)),reduceMotion?0:unit77(close+squint+(u.fox?.12:.23)*s.tension44+.11*brace41+.15*unit77(bl.aim)+.36*hit))
  }
 }

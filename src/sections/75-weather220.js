@@ -86,11 +86,14 @@ function build220(g,base,compact){
      vec2 pos=position.xz+drift*(306.-(y-top));
      p=vec3(0.,y,0.);
      p.xz=cameraPosition.xz+mod(pos-cameraPosition.xz+340.,680.)-340.;
-     float length220=4.8+seed*6.;
+     // Slender distant streaks and a brighter, wider near layer.
+     float near53=smoothstep(.56,.94,phase);
+     float length220=(4.2+seed*5.7)*(1.+.34*near53);
      p+=uv.y*length220*vec3(-drift.x,1.,-drift.y)+uv.x*eyeRight*(.20+.22*phase);
      float dist=length(cameraPosition-p);
      float fade=smoothstep(26.,78.,dist)*(1.-smoothstep(220.,338.,dist))*smoothstep(.5,12.,p.y);
-     tint220=vec4(.75,.87,1.,fade*front220.y*(.32+.3*phase));
+     vec3 sky53=mix(vec3(.51,.71,.94),vec3(.85,.93,1.),near53);
+     tint220=vec4(sky53,fade*front220.y*(.26+.29*phase+.11*flash));
     }else if(kind<2.5){
      bool smoke=kind>1.5;
      float u=fract(time*(smoke?.24:.11)+seed);
@@ -133,7 +136,8 @@ function build220(g,base,compact){
     else{
      vec2 p=shape220;
      float f=sin(8.*p.y+3.*sin(p.x*4.))*sin(p.x*7.+p.y*2.);
-     a*=1.-smoothstep(.02,1.,dot(p,p)+.13*f);
+     float fold53=sin(p.x*12.-f*2.)*sin(10.*p.y+f);
+     a*=1.-smoothstep(.02,1.,dot(p,p)+.13*f+.075*fold53);
     }
     gl_FragColor=vec4(tint220.rgb,max(0.,a));
     #include <encodings_fragment>

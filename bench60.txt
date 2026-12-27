@@ -1,0 +1,6 @@
+../base53 ] median ms/frame 0.4993504645833331
+. ] median ms/frame 0.31637638125000034
+. ] median ms/frame 0.5983029625
+../base53 ] median ms/frame 0.3259699020833333
+../base53 ] median ms/frame 0.38733751666666644
+. ] median ms/frame 0.25234352916666675

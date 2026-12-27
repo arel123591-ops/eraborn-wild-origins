@@ -25,4 +25,28 @@ const a400=make();pending(a400);assert.equal(parent.children.length,1);const sz4
 api.freeProps400(parent);assert.equal(a400.freed(),1);assert.equal(parent.children.length,0);
 api.prop400(parent,'key',[3,4,5],[0,0,0]);parent.parent.remove(parent);const b400=make();pending(b400);assert.equal(b400.freed(),1);assert.equal(parent.children.length,0);
 console.log('PASS 40 source curves, real proxy transforms, action selection, authoritative phase, battery fallback and film routing');
+for(const hz of [30,60,120]){
+ const step=1/hz,state={key:'smg',shot:2,seq:1};
+ const pose={aim:1,handling42:state};
+ mo.spd=mo.vx=0;mo.simSerial++;
+ const sample=(t)=>c.rig26.v3AnimHuman2(hero,mo,step,t,0,0,1,pose);
+ for(let j=hz;j<=2*hz;j++)sample(j/hz);
+ sample(2+1/30);
+ const impulse=B.shot42;
+ assert(impulse>.19&&impulse<.24,impulse);
+ sample(2+1/30);assert.equal(B.shot42,impulse);
+ state.loading=true;sample(2+.05);assert.equal(B.shot42,0);
+ state.loading=false;state.key='shotgun';sample(2+.06);assert(B.shot42>impulse);
+ mo.simSerial++;sample(2+.08);assert.equal(B.shot42,0);
+ sample(2.4);assert.equal(B.shot42,0);
+ const boss={userData:{hum:hero}},e={type:'koko'},game={tf:{warnT:0,phase:2}};
+ const direct=c.__DIRECT26;
+ direct.boss260(game,e,boss,0);game.tf.warnT=1;
+ for(let j=1;j<=hz/10;j++){sample(3+j/hz);direct.boss260(game,e,boss,j/hz)}
+ assert(Math.abs(B.threat300-(1-Math.exp(-1.8)))<1e-6);
+ game.tf.warnT=0;
+ for(let j=1;j<=hz;j++){sample(4+j/hz);direct.boss260(game,e,boss,.1+j/hz)}
+ assert(B.threat300<.001);assert(Number.isFinite(hero.userData.chest.rotation.x));
+}
+console.log('PASS 42 assembled hero impulses, repeat sampling, cancellation, Koko windup and release at 30/60/120 Hz');
 `)(require,process)

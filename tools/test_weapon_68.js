@@ -32,3 +32,11 @@ assert.equal(h.pose(0),0);assert.equal(h.pose(1),0);assert.equal(h.pose(.5),1);a
 assert.equal(h.profile('__proto__'),h.profile('darts'));assert.equal(h.view(world()),null);
 const g=world();h.tick(g);h.shot(g,g.P);g.t=-1;h.tick(g);assert.equal(h.view(g).seq,0);assert.equal(h.view(g).flash,false);
 console.log('PASS 6.8 presentation: nine weapon profiles, '+steps+' timing/pose samples, one fresh effect per shot, equal-time settling, switches, reload conservation, impact priority, era/death/clock resets');
+{
+ const g=world('smg');h.shot(g,g.P);
+ g.t=.09;h.shot(g,g.P);assert.equal(g.P.handling68.prev56,0);
+ g.tf.era=1;assert.equal(h.tick(g).prev56,-1);
+ g.t=.12;h.shot(g,g.P);g.t=.2;h.shot(g,g.P);
+ g.P.reloadT=.2;assert.equal(h.tick(g).prev56,-1);
+ console.log('PASS 56 previous shoulder impulse cleared on era switch and reload')
+}

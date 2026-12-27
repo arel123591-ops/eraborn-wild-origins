@@ -1,0 +1,6 @@
+../../check60 ] median ms/frame 0.22798151666666655
+. ] median ms/frame 0.3073311291666665
+. ] median ms/frame 0.45426560208333344
+../../check60 ] median ms/frame 0.39721199791666634
+../../check60 ] median ms/frame 0.2678246645833333
+. ] median ms/frame 0.2793716166666665

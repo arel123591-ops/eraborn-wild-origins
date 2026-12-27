@@ -1,0 +1,151 @@
+EGL 1.5 | OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1 | llvmpipe (LLVM 19.1.7, 256 bits)
+Road wetness and reflected window deltas 130728 500
+PASS GLES compile+link: road
+PASS GLES compile+link: walk
+PASS GLES compile+link: assets/u_concrete.webp
+PASS GLES compile+link: detail156
+PASS GLES compile+link: wall
+PASS GLES compile+link: assets/u_windows.webp
+PASS GLES compile+link: assets/u_ceiling.webp
+PASS GLES compile+link: wall
+PASS GLES compile+link: plain
+PASS GLES compile+link: plain
+PASS GLES compile+link: assets/u_concrete.webp
+PASS GLES compile+link: assets/u_tiles.webp
+PASS GLES compile+link: assets/u_ceiling.webp
+PASS GLES compile+link: assets/u_parquet.webp
+PASS GLES compile+link: assets/u_windows.webp
+PASS GLES compile+link: assets/u_parquet.webp
+PASS GLES compile+link: assets/u_wallpaper.webp
+PASS GLES compile+link: assets/u_plaster.webp
+PASS GLES compile+link: assets/u_signs.webp
+PASS GLES compile+link: assets/u_shopfront.webp
+PASS GLES compile+link: assets/u_plaster.webp
+PASS GLES compile+link: Dusk sky
+PASS GLES compile+link: assets/u_skyline.webp
+PASS GLES compile+link: gutter156
+PASS GLES compile+link: Contact shade 21
+PASS GLES compile+link: Street lights 17.0
+PASS GLES compile+link: Street Art 15.1
+PASS Pripyat static street batches 27
+EGL 1.5 | OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1 | llvmpipe (LLVM 19.1.7, 256 bits)
+Road wetness and reflected window deltas 129589 493
+PASS GLES compile+link: road
+PASS GLES compile+link: walk
+PASS GLES compile+link: assets/u_concrete.webp
+PASS GLES compile+link: detail156
+PASS GLES compile+link: wall
+PASS GLES compile+link: assets/u_windows.webp
+PASS GLES compile+link: assets/u_ceiling.webp
+PASS GLES compile+link: wall
+PASS GLES compile+link: plain
+PASS GLES compile+link: plain
+PASS GLES compile+link: assets/u_concrete.webp
+PASS GLES compile+link: assets/u_tiles.webp
+PASS GLES compile+link: assets/u_ceiling.webp
+PASS GLES compile+link: assets/u_parquet.webp
+PASS GLES compile+link: assets/u_windows.webp
+PASS GLES compile+link: assets/u_parquet.webp
+PASS GLES compile+link: assets/u_wallpaper.webp
+PASS GLES compile+link: assets/u_plaster.webp
+PASS GLES compile+link: assets/u_signs.webp
+PASS GLES compile+link: assets/u_shopfront.webp
+PASS GLES compile+link: assets/u_plaster.webp
+PASS GLES compile+link: Dusk sky
+PASS GLES compile+link: assets/u_skyline.webp
+PASS GLES compile+link: gutter156
+PASS GLES compile+link: Contact shade 21
+PASS GLES compile+link: Street lights 17.0
+PASS GLES compile+link: Street Art 15.1
+Weather 22 pixels with RGB delta above 3 49785
+PASS GLES compile+link: Weather 22
+PASS Pripyat static street batches 28
+EGL 1.5 | OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1 | llvmpipe (LLVM 19.1.7, 256 bits)
+bind hero 41.46246136240125 0.35 7.194713991202356 0.35
+rig 24 bones [
+  0.256614322916666,
+  0.27169909583333357,
+  0.2936830208333333,
+  0.2980993625000006,
+  0.38321817708333344,
+  0.5867503937499999,
+  0.700968672916667
+] median ms/frame 0.2980993625000006
+PASS 43 signed stop, turn weight and reduced reset at 30
+PASS 43 signed stop, turn weight and reduced reset at 60
+PASS 43 signed stop, turn weight and reduced reset at 120
+PASS 26 mass, inertia, landing, recoil, comfort, 30/60/120 simulation and animation LOD
+PASS 30 hysteresis, protected pose and watch gaze at 30/60/120 Hz
+PASS 28 four impact zones, recovery, nine distinct kick profiles and both dodge directions
+PASS 46 gate unit normals and wave shader on the active mesh 7752
+PASS 29 triangles resting/pulse/battery 2984 3752 840
+PASS 26 timeline geometry 3752 840 triangles full/low
+PASS 26 live watch swap in motion, movement 206.60370370370174 units, no HP delta, static batches 109 weapon meshes 1
+ankle deltas 8.999986623613324 0
+PASS 43 step to flat contact reset
+PASS 27 m_hero step, incline, air, reduced sampling, tall wall rejection, sprint to aim, cover exit
+PASS 26 return, two collapse thresholds, five boss profiles, contextual HUD, resource disposal
+PASS 26 regional wave, single batch reuse and reduced mode canyon nazca sphinx stonehenge greatwall rapanui pole
+PASS timeline program and GPU skinning, distinct frames 96
+EGL 1.5 | OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1 | llvmpipe (LLVM 19.1.7, 256 bits)
+Road wetness and reflected window deltas 130728 500
+PASS GLES compile+link: road
+PASS GLES compile+link: walk
+PASS GLES compile+link: assets/u_concrete.webp
+PASS GLES compile+link: detail156
+PASS GLES compile+link: wall
+PASS GLES compile+link: assets/u_windows.webp
+PASS GLES compile+link: assets/u_ceiling.webp
+PASS GLES compile+link: wall
+PASS GLES compile+link: plain
+PASS GLES compile+link: plain
+PASS GLES compile+link: assets/u_concrete.webp
+PASS GLES compile+link: assets/u_tiles.webp
+PASS GLES compile+link: assets/u_ceiling.webp
+PASS GLES compile+link: assets/u_parquet.webp
+PASS GLES compile+link: assets/u_windows.webp
+PASS GLES compile+link: assets/u_parquet.webp
+PASS GLES compile+link: assets/u_wallpaper.webp
+PASS GLES compile+link: assets/u_plaster.webp
+PASS GLES compile+link: assets/u_signs.webp
+PASS GLES compile+link: assets/u_shopfront.webp
+PASS GLES compile+link: assets/u_plaster.webp
+PASS GLES compile+link: Dusk sky
+PASS GLES compile+link: assets/u_skyline.webp
+PASS GLES compile+link: gutter156
+PASS GLES compile+link: Contact shade 21
+PASS GLES compile+link: Street lights 17.0
+PASS GLES compile+link: Street Art 15.1
+PASS Pripyat static street batches 27
+EGL 1.5 | OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1 | llvmpipe (LLVM 19.1.7, 256 bits)
+Road wetness and reflected window deltas 129589 493
+PASS GLES compile+link: road
+PASS GLES compile+link: walk
+PASS GLES compile+link: assets/u_concrete.webp
+PASS GLES compile+link: detail156
+PASS GLES compile+link: wall
+PASS GLES compile+link: assets/u_windows.webp
+PASS GLES compile+link: assets/u_ceiling.webp
+PASS GLES compile+link: wall
+PASS GLES compile+link: plain
+PASS GLES compile+link: plain
+PASS GLES compile+link: assets/u_concrete.webp
+PASS GLES compile+link: assets/u_tiles.webp
+PASS GLES compile+link: assets/u_ceiling.webp
+PASS GLES compile+link: assets/u_parquet.webp
+PASS GLES compile+link: assets/u_windows.webp
+PASS GLES compile+link: assets/u_parquet.webp
+PASS GLES compile+link: assets/u_wallpaper.webp
+PASS GLES compile+link: assets/u_plaster.webp
+PASS GLES compile+link: assets/u_signs.webp
+PASS GLES compile+link: assets/u_shopfront.webp
+PASS GLES compile+link: assets/u_plaster.webp
+PASS GLES compile+link: Dusk sky
+PASS GLES compile+link: assets/u_skyline.webp
+PASS GLES compile+link: gutter156
+PASS GLES compile+link: Contact shade 21
+PASS GLES compile+link: Street lights 17.0
+PASS GLES compile+link: Street Art 15.1
+Weather 22 pixels with RGB delta above 3 49772
+PASS GLES compile+link: Weather 22
+PASS Pripyat static street batches 28

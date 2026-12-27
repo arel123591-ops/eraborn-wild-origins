@@ -118,8 +118,38 @@ function tfTex(k){const C=tfTex.c||(tfTex.c={});if(C[k])return C[k];const c=docu
  else if(k==='holo'){x.fillStyle='rgba(63,240,255,.12)';x.fillRect(0,0,W,W);x.strokeStyle='rgba(63,240,255,.9)';x.lineWidth=3;x.strokeRect(4,4,W-8,W-8);x.globalAlpha=.35;for(let y=0;y<W;y+=6){x.fillStyle='#3ff0ff';x.fillRect(0,y,W,1)}x.globalAlpha=1;x.fillStyle='#bff8ff';x.font='bold 22px sans-serif';x.textAlign='center';x.fillText('SPQR',W/2,W/2-6);x.font='bold 14px sans-serif';x.fillText('MMCCCLXXX',W/2,W/2+16)}
  else{/* roman numeral sprite */x.fillStyle='rgba(0,0,0,0)';x.fillRect(0,0,W,W);x.shadowColor='#ffcf6a';x.shadowBlur=14;x.fillStyle='#ffe7a8';x.font='bold 54px "Cinzel",serif';x.textAlign='center';x.textBaseline='middle';x.fillText(k,W/2,W/2)}
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return C[k]=t}
-function tfBanner(T3,w,h,col){const geo=new T3.PlaneGeometry(w,h,6,8);geo.translate(0,-h/2,0);const m=new T3.Mesh(geo,new T3.MeshStandardMaterial({color:v3c(col),roughness:.85,side:T3.DoubleSide}));m.castShadow=true;m.userData.flag={base:geo.attributes.position.array.slice(),h};return m}
-function tfFlag(m,t,ph){const f=m.userData.flag,p=m.geometry.attributes.position.array;for(let i=0;i<p.length;i+=3){const y=-f.base[i+1]/f.h;p[i+2]=f.base[i+2]+Math.sin(t*2.6+ph+y*3.4+f.base[i]*.04)*y*7+Math.sin(t*4.1+ph*2+y*6)*y*2}m.geometry.attributes.position.needsUpdate=true;m.geometry.computeVertexNormals()}
+function tfBanner(T3,w,h,col){
+ const quality=w<=44&&!S.set.batt&&gfxLevel()>0;
+ const geo=new T3.PlaneGeometry(w,h,quality?28:10,quality?56:20);
+ geo.translate(0,-h/2,0);
+ const pos=geo.attributes.position,c=new T3.Color(),gilt=new T3.Color(0xf2c172).convertSRGBToLinear(),colors=new Float32Array(pos.count*3);
+ for(let i=0;i<pos.count;i++){
+  const x=pos.getX(i)*2/w,y=-pos.getY(i)/h,ax=Math.abs(x),v=Math.abs(y-.45);
+  const crest=Math.max((1-motion67Smooth((Math.abs(ax-v*3.4)-.028)/.092))*(1-motion67Smooth((v-.13)/.017)),
+   (1-motion67Smooth((Math.abs(v-.137)-.006)/.015))*(1-motion67Smooth((ax-.46)/.1)));
+  const gold=(ax>.83&&ax<.96)||Math.abs(y-.85)<.013||y<.024;
+  c.set(gold?'#f2c172':col).convertSRGBToLinear();if(crest>0)c.lerp(gilt,crest);
+  const pleat=Math.sin(x*10+.62*y);
+  c.multiplyScalar(.82+.15*pleat+.03*Math.sin(y*93+x*37));c.toArray(colors,3*i);
+  pos.setY(i,-h*y+(1-ax)*Math.max(0,y-.81)*h*.57);
+  pos.setZ(i,2.3*pleat*(.25+y));
+ }
+ geo.setAttribute('color',new T3.BufferAttribute(colors,3));geo.computeVertexNormals();
+ const m=new T3.Mesh(geo,new T3.MeshStandardMaterial({vertexColors:true,roughness:.84,side:T3.DoubleSide}));
+ m.castShadow=true;m.userData.flag={base:pos.array.slice(),h,next:-1};return m
+}
+function tfFlag(m,t,ph){
+ const f=m.userData.flag;if(t>=f.last&&t<f.next)return;
+ const low=S.set.batt||PERF70.pressure;
+ f.last=t;f.next=t+(low?1/15:1/30);
+ const p=m.geometry.attributes.position,gust=.62+.26*Math.sin(t*1.19+ph)+.12*Math.sin(t*3.7);
+ for(let i=0;i<f.base.length;i+=3){
+  const x=f.base[i],y=-f.base[i+1]/f.h,a=2.7*t+ph-y*4.3+x*.049;
+  p.array[i]=x+y*y*gust*2.3*Math.cos(a);
+  p.array[i+2]=f.base[i+2]+y*gust*(Math.sin(a)*6+Math.sin(5.2*t+ph-y*8+x*.12)*1.8);
+ }
+ p.needsUpdate=true;m.geometry.computeVertexNormals()
+}
 function tfBuild(g){const T3=THREE,s=g.tf.s,K={anc:new T3.Group(),fut:new T3.Group(),com:new T3.Group(),flags:[],holo:[],beams:[],items:[]},M=colMats();
  const iron=v3S('#3a3632',{rough:.55,metal:.7}),bronze=v3S('#8a6a3a',{rough:.45,metal:.8}),metal=v3S('#5d6670',{rough:.32,metal:.85}),wood=v3S('#6a4a2c',{rough:.9});
  const neon=c=>new T3.MeshBasicMaterial({color:v3c(c),toneMapped:false}),glass=new T3.MeshStandardMaterial({color:v3c('#9fe8ff'),roughness:.08,metalness:.2,transparent:true,opacity:.28,emissive:v3c('#0a3a48'),depthWrite:false});
@@ -137,7 +167,20 @@ function tfBuild(g){const T3=THREE,s=g.tf.s,K={anc:new T3.Group(),fut:new T3.Gro
  for(const sx of[-1,1]){box(K.com,stoneM(52,190),40,190,52,ax+sx*(gw/2+14),0,gy);for(const [y,w,h] of [[0,52,9],[9,46,7],[172,45,5],[180,48,10],[190,52,12]])corn.push([w,h,w+8,ax+sx*(gw/2+14),y,gy,0])}
  inst(K.com,stoneM(400,40),corn,true);
  /* 80 CE: barred iron gate, bronze lock plate, burgundy banners on the piers */
- const bars=[];for(let i=0;i<=10;i++)bars.push([6,170,6,ax-gw/2+6+i*(gw-12)/10,0,gy,0]);for(const y of[30,90,150])bars.push([gw,7,8,ax,y,gy,0]);inst(K.anc,iron,bars,true);
+ const bars=[];for(let i=0;i<=10;i++)bars.push([6,170,6,ax-gw/2+6+i*(gw-12)/10,0,gy,0]);for(const y of[30,90,150])bars.push([gw,7,8,ax,y,gy,0]);for(const side of [-1,1]){
+  const x=ax+side*(gw/2+14);
+  bars.push([52,3,3,x,186,gy-32,0]);
+  for(const y of [32,87,142])bars.push([5,11,13,ax+side*(gw/2-8),y,gy,0]);
+ }
+ inst(K.anc,iron,bars,true);
+ const studs41=[];
+ for(let i=0;i<=10;i++)for(const y of [32,92,152])
+  studs41.push([3.5,3.5,3,ax-gw/2+6+i*(gw-12)/10,y,gy-5,0]);
+ for(const side of [-1,1]){
+  const x=ax+side*(gw/2+14);
+  studs41.push([6,7,6,x+side*26,184,gy-32,0],[6,7,6,x-side*26,184,gy-32,0]);
+ }
+ inst(K.anc,bronze,studs41,false);
  box(K.anc,bronze,40,26,12,ax,84,gy-8);if(typeof eraProp400==='function'){eraProp400(K.anc,'key',[15,28,4],[ax,97,gy-17]);for(const sx of [-1,1])eraProp400(K.com,'column',[47,194,12],[ax+sx*(gw/2+14),97,gy-28])}for(const sx of[-1,1]){const f=tfBanner(T3,44,120,'#6e1424');f.position.set(ax+sx*(gw/2+14),186,gy-30);K.anc.add(f);K.flags.push(f)}
  /* 2380: the gate is gone, a holographic arch frames the opening; the security grid and its emitters stand inside */
  inst(K.fut,metal,clad,false);inst(K.fut,neon('#3ff0ff'),cyan.concat([[4,170,4,ax-gw/2-4,0,gy-2,0],[4,170,4,ax+gw/2+4,0,gy-2,0]]),false);inst(K.fut,neon('#ffcf6a'),gold,false);
@@ -179,7 +222,7 @@ function tfBuild(g){const T3=THREE,s=g.tf.s,K={anc:new T3.Group(),fut:new T3.Gro
  for(const[grp,e]of[[K.anc,0],[K.fut,1]])for(const c of grp.children){let x,z;if(c.userData.at){[x,z]=c.userData.at}else{c.updateMatrixWorld(true);const p=new T3.Vector3();c.getWorldPosition(p);x=p.x;z=p.z}K.items.push({o:c,e,x,z})}
  const root=new T3.Group();root.add(K.com,K.anc,K.fut);root.userData.K=K;return root}
 function v3TfFrame(g,get,DT,t){const T=g.tf;if(!T)return;
- ruinFrame260(g,get,t,reduceMotion||FXLOW);if(T.s.regional){tf61Render3D(g,get,t);tfWatch(g,t);return}const root=get(T,()=>tfBuild(g)),K=root.userData.K,P=g.P,low=reduceMotion||FXLOW;
+ ruinFrame260(g,get,t,reduceMotion||FXLOW);if(T.s.regional){tf61Render3D(g,get,t);tfWatch(g,t);return}const root=get(T,()=>tfBuild(g)),K=root.userData.K,P=g.P,low=reduceMotion||FXLOW||S.set.batt;
  /* era props: the wave reveals the new era as it passes (instant with reduced motion) */
  const W=T.wave,wr=W&&!low?wave260(W.t)+Math.max(0,W.t-1.1)*30000:1e9;const prev=1-T.era,collapse=T.phase>=3;
  for(const it of K.items){let vis;if(it.e===T.era)vis=!W||hyp(it.x-W.x,it.z-W.y)<wr;else vis=!!(W&&hyp(it.x-W.x,it.z-W.y)>=wr);
@@ -188,8 +231,8 @@ function v3TfFrame(g,get,DT,t){const T=g.tf;if(!T)return;
  if(T.era===0||W)for(let i=0;i<K.flags.length;i++)if(K.flags[i].visible&&(i<2||hyp(K.flags[i].position.x-P.x,K.flags[i].position.z-P.y)<2600))tfFlag(K.flags[i],t,i*1.3);
  for(const b of K.beams)b.material.color.setRGB(1,.24+.1*Math.sin(t*20),.35);for(const h of K.holo)if(h.material.opacity!==undefined&&h.material.map)h.material.opacity=.3+.12*Math.sin(t*2.3+h.position.x);
  /* ground wave and the "time wall" that sweeps the world into the new era */
- if(W&&!low){const k=Math.min(1,W.t/1.1),r=Math.max(10,wave260(W.t));K.wave.visible=K.wall.visible=true;K.wave.position.set(W.x,2,W.y);K.wave.scale.set(r,r,r);K.wave.material.opacity=1-k;
-  K.wall.position.set(W.x,170,W.y);K.wall.scale.set(r,340,r);K.wall.material.opacity=.55*(1-k);K.wall.material.color.setHSL(T.era?.52:.11,.9,.6)}else{K.wave.visible=K.wall.visible=false}
+ if(W&&!low){const k=Math.min(1,W.t/1.1),r=Math.max(10,wave260(W.t));K.wave.visible=K.wall.visible=true;K.wave.position.set(W.x,2,W.y);K.wave.scale.set(r,r,r);K.wave.material.opacity=(1.-k)*(1.-k);K.wave.material.color.setHex(T.era?0x80ecff:0xffbc72);
+  K.wall.position.set(W.x,170,W.y);K.wall.scale.set(r,340,r);K.wall.material.opacity=.44*(1-k)*(1-k);K.wall.material.color.setHSL(T.era?.52:.11,.9,.6)}else{K.wave.visible=K.wall.visible=false}
  /* charge: particles spiral up round the hero, the twelve numerals orbit and light one by one */
  const ch=T.t>=0?T.t/TF_CFG.dur:-1;
  if(ch>=0&&!low){K.pts.visible=true;const a=K.pts.geometry.attributes.position.array;for(let i=0;i<K.np;i++){const s=K.seed[i],ph=s[0]*TAU+t*(2+s[1]*3),rr=(ch<.52?34-ch*30:18+(ch-.52)*420)*(.6+s[2]*.6),y=12+((s[1]+ch*1.8)%1)*90;a[i*3]=P.x+Math.cos(ph)*rr;a[i*3+1]=(P.z||0)+y;a[i*3+2]=P.y+Math.sin(ph)*rr}K.pts.geometry.attributes.position.needsUpdate=true;K.pts.material.opacity=ch<.52?Math.min(1,ch*4):Math.max(0,1-(ch-.52)*2.2)}else K.pts.visible=false;
@@ -203,12 +246,42 @@ function v3TfFrame(g,get,DT,t){const T=g.tf;if(!T)return;
  K.dust.visible=!low;if(!low){const a=K.dust.geometry.attributes.position.array;for(let i=0;i<K.dn;i++){const s=K.ds[i];a[i*3]=P.x+((s[0]*900+t*(6+s[2]*10))%900)-450;a[i*3+1]=20+((s[1]*260+t*(3+s[2]*5))%260);a[i*3+2]=P.y+((s[2]*900+t*(4+s[0]*8))%900)-450}K.dust.geometry.attributes.position.needsUpdate=true;K.dust.material.color.setHex(T.era?0x9ff6ff:0xffe2b0)}
  /* the watch on MerfShark's wrist */
  tfWatch(g,t)}
+// Existing dial material, one charge arc and a hand driven by the real shift clock.
+function dial66(m){
+ const state={value:new THREE.Vector4()};
+ m.onBeforeCompile=sh=>{
+  sh.uniforms.dial66=state;
+  sh.fragmentShader='uniform vec4 dial66;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+  #ifdef USE_UV
+   vec2 p66=2.*vUv-1.;
+   float r66=length(p66);
+   float f66=fract(atan(p66.x,p66.y+.00001)*.15915494+1.);
+   float charge66=smoothstep(.70,.76,r66)*(1.-smoothstep(.91,.96,r66));
+   float hand66=abs(fract(f66-dial66.y+.5)-.5);
+   float needle66=(1.-smoothstep(.007,.024,hand66))*smoothstep(.04,.12,r66)*(1.-smoothstep(.58,.70,r66));
+   vec3 tint66=mix(vec3(1.,.48,.085),vec3(.055,.81,1.),dial66.z);
+   vec3 ring66=mix(vec3(.046,.025,.012),tint66,step(f66,dial66.x));
+   diffuseColor.rgb=mix(diffuseColor.rgb,ring66,charge66)+needle66*tint66*(.63+dial66.w);
+   diffuseColor.a=max(diffuseColor.a,max(charge66,needle66));
+  #endif`)
+ };
+ m.customProgramCacheKey=()=>'watch66';
+ return state
+}
+function dialPose66(out,T,still){
+ const progress=T.t<0?0:Math.min(1,T.t/TF_CFG.dur);
+ const x=Math.min(1,Math.max(0,T.energy/TF_CFG.max));
+ const phase=progress*progress*(3-2*progress);
+ out.set(x,still?0:phase,T.era,still?0:4*phase*(1-phase));
+}
 function tfWatch(g,t){const h=V3.hero,S0=h&&h.userData.sold;if(!S0||!S0.armL||!S0.armL.ha)return;const T=g.tf;let w=S0.tfWatch;
  if(!w){const T3=THREE;w=new T3.Group();const case_=new T3.Mesh(new T3.CylinderGeometry(2.6,2.6,1.4,24),v3S('#9a7a3a',{rough:.35,metal:.9}));case_.rotation.z=Math.PI/2;w.add(case_);
   const face=new T3.Mesh(new T3.CircleGeometry(2.2,24),new T3.MeshBasicMaterial({map:tfTex('XII'),color:0x7ff6ff,toneMapped:false,transparent:true}));face.rotation.y=Math.PI/2;face.position.x=.75;w.add(face);const bezel=new T3.Mesh(new T3.TorusGeometry(2.33,.16,6,28),case_.material);bezel.rotation.y=Math.PI/2;bezel.position.x=.74;w.add(bezel);w.userData.bezel=bezel;
-  const strap=new T3.Mesh(new T3.TorusGeometry(2.3,.7,6,18),v3S('#2a221c',{rough:.8}));strap.rotation.y=Math.PI/2;w.add(strap);w.userData.face=face;
+  const strap=new T3.Mesh(new T3.TorusGeometry(2.3,.7,6,18),v3S('#2a221c',{rough:.8}));strap.rotation.y=Math.PI/2;w.add(strap);w.userData.face=face;w.userData.dial66=dial66(face.material);
   S0.armL.ha.add(w);w.scale.setScalar(1/(S0.armL.ha.getWorldScale(new T3.Vector3()).x||1));S0.tfWatch=w;if(typeof prop400==='function')prop400(w,'watch',[5.4,6.5,1.4],[-.18,0,0],Math.PI/2,()=>{case_.visible=false;strap.visible=false})}
- w.visible=!!T;if(!T)return;const k=T.t>=0?1:(T.energy>=tfCost(g)?.45:.15);w.userData.face.material.color.setRGB(.5+.5*k,.85+.15*k,1);w.userData.face.rotation.x=T.t>=0&&!reduceMotion?t*12:0;if(w.userData.bezel&&!reduceMotion){const b=w.userData.bezel;b.scale.setScalar(1+.045*k*(.5+.5*Math.sin(t*7)))}}
+ w.visible=!!T;if(!T)return;const k=T.t>=0?1:(T.energy>=tfCost(g)?.45:.15);w.userData.face.material.color.setRGB(.5+.5*k,.85+.15*k,1);const still66=reduceMotion||S.set.batt||FXLOW;
+ dialPose66(w.userData.dial66.value,T,still66);
+ w.userData.bezel.scale.setScalar(still66?1:1+.045*k*(.5+.5*Math.sin(t*7)))}
 
 {const _pg=pauseGame;pauseGame=function(){const r=_pg.apply(this,arguments);const w=document.getElementById('tfw');if(w)w.hidden=true;return r}}
 {const _gh=goHub;goHub=function(){tfClear();return _gh.apply(this,arguments)}}

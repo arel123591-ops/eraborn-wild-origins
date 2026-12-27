@@ -1,5 +1,5 @@
 // Atmosphere controls use plain vectors so Three keeps shared uniform references.
-const AIR170={blast250:{value:{x:0,y:0,z:0,w:0}},front220:{value:{x:0,y:0,z:0,w:0}},street:{value:{x:0,y:0,z:0}},layer:{x:0,y:0,z:0},last:null};
+const AIR170={sky45:{value:{x:0,y:0,z:0}},blast250:{value:{x:0,y:0,z:0,w:0}},front220:{value:{x:0,y:0,z:0,w:0}},street:{value:{x:0,y:0,z:0}},layer:{x:0,y:0,z:0},last:null};
 function atmosphere170(g,v,act,dt,enabled,inside,reduced){
  const s=v.solar142?.scene===v.scene?v.solar142:null;
  const q=unit77(enabled),night=act.dark?1:unit77(s?.n),dusk=unit77(s?.dusk);
@@ -14,6 +14,10 @@ function atmosphere170(g,v,act,dt,enabled,inside,reduced){
  // Keep the ground and the interior independent. Entering a house should not
  // turn off the lights on the street beyond the door.
  if(v.scene?.userData?.lamps170)v.scene.userData.lamps170.visible=amount>.005;
+ // Shared sunset and sky visibility, driven by the same clock as the panorama.
+ const sky45=AIR170.sky45.value;
+ sky45.x=budget*dusk*(1-night)*(1-.7*wet);
+ sky45.y=budget*(1-night);sky45.z=budget*night;
  street.x=amount;street.y=Math.max(mist,wet);street.z=budget;
  layer.x=air*(.27+.49*mist+.55*wet+.26*dusk)*(1-.52*night);
  layer.y=air*(1-night)*(storm?.025:.22+.64*dusk);
@@ -59,16 +63,54 @@ function lamp170(T){
  const mat=new T.ShaderMaterial({
   uniforms:{street170:AIR170.street},transparent:true,depthWrite:false,
   blending:T.AdditiveBlending,side:T.FrontSide,
-  vertexShader:`varying vec2 lampUV;varying float lampDist;
-   void main(){vec4 v=modelViewMatrix*vec4(position,1.);lampUV=uv;lampDist=length(v.xyz);gl_Position=projectionMatrix*v;}`,
-  fragmentShader:`uniform vec3 street170;varying vec2 lampUV;varying float lampDist;
+  vertexShader:`uniform vec3 street170;varying vec2 lampUV;varying float lampDist;varying vec2 axis64;
+   void main(){vec4 v=modelViewMatrix*vec4(position,1.);lampUV=uv;lampDist=length(v.xyz);
+    axis64=vec2(0.);
+    if(uv.x<1.5){
+     vec2 origin64=position.xz-vec2(uv.x-.5,.5-uv.y)*164.;
+     vec2 sight64=cameraPosition.xz-origin64;
+     axis64=sight64/max(1.,length(sight64));
+    }
+    if(uv.x>3.5){
+     if(street170.x<.035){
+      gl_Position=vec4(2.,2.,2.,1.);return;
+     }
+     v.x+=(uv.x-4.5)*mix(146.,22.,uv.y);
+    }
+    gl_Position=projectionMatrix*v;}`,
+  fragmentShader:`uniform vec3 street170;varying vec2 lampUV;varying float lampDist;varying vec2 axis64;
    void main(){
-    bool bulb=lampUV.x>1.5;
+    bool beam47=lampUV.x>3.5;
+    bool bulb=lampUV.x>1.5&&!beam47;
     vec2 q=(lampUV-vec2(bulb?2.5:.5,.5))*2.;
     float d=dot(q,q);
     float edge=1.-smoothstep(.04,1.,d);
     float gain=street170.x*(1.-smoothstep(470.,1450.,lampDist));
     float spot=bulb?1.35:edge*edge*(.22+.11*street170.y);
+    // Stretch reflected light along the viewer axis on the existing floor quad.
+    if(!beam47&&!bulb&&street170.y>.02){
+     vec2 ground64=q*vec2(1.,-1.);
+     float along64=dot(ground64,axis64);
+     float cross64=dot(ground64,vec2(axis64.y,-axis64.x));
+     float groove64=sin(along64*58.+cross64*14.)*sin(along64*101.-cross64*24.);
+     float ribbon64=1.-smoothstep(.012,.12+.11*abs(along64),abs(cross64+.034*groove64));
+     float shine64=ribbon64*smoothstep(-.33,.17,along64)*edge;
+     gain*=1.-.39*street170.y;
+     spot+=street170.y*shine64*(.82+.54*groove64);
+    }
+    if(beam47){
+     float h47=lampUV.y;
+     float x47=abs(lampUV.x-4.5)*2.;
+     float shaft47=1.-smoothstep(.04,1.,x47);
+     float fall47=smoothstep(0.,.27,h47)*(.25+.75*h47*h47);
+     float bloom47=smoothstep(.76,1.,h47)*(1.-smoothstep(.03,.85,x47));
+     gain*=smoothstep(44.,152.,lampDist)*(1.-smoothstep(640.,930.,lampDist));
+     gain*=shaft47*fall47*(.075+.12*street170.y)+.27*bloom47;
+     // Soft bloom stays attached to the lamp head rather than a full-frame glow.
+     float halo64=1.-smoothstep(.03,1.,x47*x47+48.*(1.-h47)*(1.-h47));
+     gain+=.34*street170.x*halo64*(1.-smoothstep(280.,840.,lampDist));
+     spot=.63;
+    }
     gl_FragColor=vec4(vec3(1.,.62,.275)*spot,gain);
     #include <tonemapping_fragment>
     #include <encodings_fragment>
@@ -120,9 +162,9 @@ function ridge71(T,L,biome,seed,compact){
 function glass71(m){
  m.onBeforeCompile=sh=>{
   sh.uniforms.uGlass71=VIS64.strength;
-  sh.uniforms.street170=AIR170.street;
+  sh.uniforms.street170=AIR170.street;sh.uniforms.sky45=AIR170.sky45;
   sh.vertexShader='attribute float room170;varying float roomId170;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nroomId170=room170;');
-  sh.fragmentShader='uniform vec3 street170;varying float roomId170;uniform float uGlass71;\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+  sh.fragmentShader='uniform vec3 sky45;uniform vec3 street170;varying float roomId170;uniform float uGlass71;\n'+sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  #ifdef USE_UV
  if(uGlass71>0.){
   float rim71=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
@@ -142,6 +184,9 @@ function glass71(m){
    float sky210=smoothstep(-.11,.24,refl210.y);
    diffuseColor.rgb*=1.-close144*(.31*bar210+.28*(1.-relief210));
    totalEmissiveRadiance+=vec3(.05,.106,.17)*sky210*recess71*close144*(1.-street170.x*.85)*(1.-bar210);
+   float horizon45=1.-smoothstep(.015,.38,abs(refl210.y));
+   float clear45=close144*recess71*(1.-bar210)*relief210;
+   totalEmissiveRadiance+=clear45*(vec3(.44,.134,.038)*sky45.x*horizon45+vec3(.028,.073,.142)*sky45.z*sky210);
    float frame144=1.-smoothstep(.009,.03,abs(pane71.x-.5));
    float blind144=1.-smoothstep(.06,.155,abs(fract(behind144.y*7.)-.5));
    diffuseColor.rgb*=1.-close144*(.35*frame144+.14*blind144*recess71*(1.-rim71));
@@ -153,6 +198,15 @@ function glass71(m){
    float lit=smoothstep(.12,.44,street170.x-roomId170*.57);
    float curtain=smoothstep(.05,.18,abs(pane71.x-.5)+.09*roomId170);
    float shade=mix(.58,1.,curtain)*(1.-.85*frame)*(.67+.33*pane71.y);
+   // Back wall seen through a shallow box, with a different curtain per room.
+   if(lit>.001&&close144>.01){
+    vec2 room64=pane71+normalize(vViewPosition).xy*.145;
+    float drop64=.31+.51*fract(roomId170*43.);
+    float fabric64=smoothstep(drop64-.02,drop64+.02,room64.y);
+    float pleat64=.52+.48*sin(room64.x*41.+roomId170*13.);
+    float lamp64=1.-smoothstep(.01,.27,distance(room64,vec2(.27+.45*roomId170,.62)));
+    shade*=mix(1.,(.48+lamp64*1.38)*(1.-fabric64*(.34+.28*pleat64)),close144);
+   }
    vec3 temp=mix(vec3(.94,.45,.17),vec3(.46,.62,.81),smoothstep(.56,.64,fract(roomId170*7.)));
    totalEmissiveRadiance+=temp*lit*border*shade*street170.x*.76;
   }
@@ -162,7 +216,7 @@ function glass71(m){
  #endif
 `)
  };
- m.customProgramCacheKey=()=> 'recess210';return m
+ m.customProgramCacheKey=()=> 'recess640';return m
 }
 // A single instanced band for all outer Roman arcades.
 function archBand71(T,r){
@@ -173,8 +227,13 @@ function archBand71(T,r){
   const points=[];
   for(const depth of [-2,z])for(const [th,d] of [[a,inner],[a,outer],[b,outer],[b,inner]])points.push([Math.cos(th)*d,Math.sin(th)*d,depth]);
   color.set(keystone?0xf1d7a2:0xd9c49f).convertSRGBToLinear().multiplyScalar(.85+.15*Math.cos(j*4));
-  for(const [i,k,l,m] of [[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]])
-   for(const v of [i,k,l,i,l,m]){p.push(...points[v]);c.push(color.r,color.g,color.b)}
+  // A recessed intrados and a slanted stone lip share the existing instanced draw.
+  for(const th of [a,b])points.push([Math.cos(th)*(inner+3),Math.sin(th)*(inner+3),z]);
+  points[4][2]-=3;points[7][2]-=3;
+  for(const [i,k,l,m,gain] of [[8,5,6,9,1],[0,1,5,4,.77],[1,2,6,5,.92],[2,3,7,6,.81],[3,0,4,7,.63],[4,8,9,7,1.13]])
+   for(const v of [i,k,l,i,l,m]){p.push(...points[v]);c.push(color.r*gain,color.g*gain,color.b*gain)}
+  // Seal the two small end triangles beside the bevel.
+  for(const v of [4,5,8,6,7,9]){p.push(...points[v]);c.push(color.r*.8,color.g*.8,color.b*.8)}
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();g.computeBoundingSphere();return g
 }

@@ -16,18 +16,23 @@ function sample390(name,phase,out,loop){
  for(let j=0;j<6;j++)out[j]=a[j]+(b[j]-a[j])*f;
 }
 function motion390(u,B,m,dt,st,rk,spd,reset,off,low){
- if(off||low){if(B.clip390)B.clip390.weight=0;return null}
+ if(off||low){if(B.clip390){B.clip390.weight=0;B.clip390.disabled=true}return null}
  const p=B.clip390||(B.clip390={name:'walk',age:0,speed:0,serial:0,weight:0,from:new Float32Array(6),raw:new Float32Array(6),pose:new Float32Array(6)});
- if(reset){p.age=p.weight=0;p.name='walk';p.speed=spd;p.pose.fill(0);p.from.fill(0)}
- const name=select390(u.characterRole,B,st,rk,spd,p.speed);
+ if(reset||p.disabled){p.disabled=false;p.age=p.weight=0;p.name='walk';p.speed=spd;p.pose.fill(0);p.from.fill(0)}
+ let name=select390(u.characterRole,B,st,rk,spd,p.speed);
+ // Finish the braking pose and suppress speed threshold chatter.
+ if(name==='walk'&&p.name==='stop'&&p.age<.31&&spd<110)name='stop';
+ if(name==='walk'&&p.name==='run'&&spd>146&&u.characterRole==='hero')name='run';
  p.speed=spd+(p.speed-spd)*Math.exp(-dt*3);
  if(name!==p.name){p.name=name;p.age=0;p.from.set(p.pose)}
  p.age+=dt;
- const loop=['walk','run','shoot','stride','crouch'].includes(name);
- const phase=loop?m.ph: name==='reload'?(st.reloadPose??p.age/MOT390[name].duration):p.age/MOT390[name].duration;
+ const loop=name==='walk'||name==='run'||name==='shoot'||name==='stride'||name==='crouch';
+ const phase=loop?m.ph:name==='reload'&&Number.isFinite(st.progress41)?st.progress41:
+  p.age/Math.min(MOT390[name].duration,name==='stop'?.38:name==='roll'?.46:name==='counter'?.78:1.1);
  sample390(name,phase,p.raw,loop);
- const k=1-Math.exp(-dt*16),blend=Math.min(1,p.age/.16);
- for(let i=0;i<6;i++){let v=p.from[i]*(1-blend)+p.raw[i]*blend;p.pose[i]+=(v-p.pose[i])*k}
+ const f=Math.min(1,p.age/(name==='hit'||name==='shoot'?.075:.14)),blend=f*f*(3-2*f);
+ // Remove the phase lag of a second low-pass filter at high stride frequency.
+ for(let i=0;i<6;i++)p.pose[i]=p.from[i]+(p.raw[i]-p.from[i])*blend;
  const target=off||low?0:Math.min(.52,Math.max(0,spd/60)*.48+(name==='stop'?p.speed/230*.24:0)+Math.max(B.hit||0,B.dash67||0,B.climb67||0,B.land67||0)*.22);
  p.weight=off?0:p.weight+(target-p.weight)*(1-Math.exp(-dt*10));
  return p

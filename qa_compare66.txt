@@ -1,0 +1,6 @@
+PASS only normals changed m_hero 34283 maximum degrees 5.833
+PASS only normals changed m_hero2 12510 maximum degrees 5.833
+PASS only normals changed m_hero3 47265 maximum degrees 5.833
+PASS only normals changed m_koko 23280 maximum degrees 5.833
+PASS matched scene ('50_Portraits', '62_Portraits') pixels with RGB delta >3 226613
+PASS matched scene ('53_Storm', '65_Storm') pixels with RGB delta >3 90441

@@ -13,9 +13,9 @@ function anchor230(mesh,k,point,hand=false,travel=0){
  mesh.localToWorld(point);
  return Number.isFinite(point.x+point.y+point.z)
 }
-function recoil230(state,t){
+function recoil230(state,t,origin56=state?.shot){
  if(!state||state.shot<0||state.loading||state.equipPose>0)return 0;
- const age=t-state.shot;if(!(age>=0&&age<.30))return 0;
+ const age=t-origin56;if(!(age>=0&&age<.30))return 0;
  const profile=HAND68[state.key];
  if(!profile)return 0;
  const speed=profile.settle;
@@ -103,6 +103,11 @@ function react240(g,e,vx,vz,power,head=false,height=null){
  }
  HIT240.set(e,h)
 }
+function followImpact51(age,weight){
+ if(!(age>.05&&age<.36))return 0;
+ const p=(age-.05)/.31;
+ return weight*Math.sin(p*Math.PI)**2*(1-.46*p)
+}
 function lean240(g,e,yaw,hum){
  const h=HIT240.get(e);if(!h||!hum?.userData)return;
  const age=g.t-h.t;
@@ -111,6 +116,13 @@ function lean240(g,e,yaw,hum){
  const front=h.dx*Math.cos(yaw)+h.dz*Math.sin(yaw);
  const amp=h.weight*Math.sin(age*14.5)*Math.exp(-age*7)*(1-age/.36);
  const brace=h.weight*Math.sin(Math.PI*age/.36)*Math.exp(-age*3);
+ // Delayed counterbalance, sampled on the same clock as the impact.
+ const follow51=followImpact51(age,h.weight);
+ if(u.torso){
+  u.torso.rotation.x-=side*follow51*(h.zone==='legs'?.16:.095);
+  u.torso.rotation.z+=front*follow51*(h.zone==='abdomen'?.22:.10)
+ }
+ if(u.head)u.head.rotation.y-=side*follow51*(h.head?.19:.085);
  if(h.zone==='legs'&&u.legs){
   const pair=u.legs[side<0?0:1];
   if(pair){
@@ -289,3 +301,34 @@ function frame250(g,sc,low){
  mesh.material.uniforms.time250.value=g.t;mesh.visible=true
 }
 if(window.__QA)window.__ACTION250={anchor230,recoil230,pump230,casing230,record240,material240,react240,lean240,build250,batch250,illuminate250,frame250,pBlast,updBullets,events:g=>CONTACT240.get(g),light:AIR170.blast250};
+
+// 42. Sample the presentation clock, never integrate a kick per render frame.
+// A delayed second sample lets the neck settle after the shoulder.
+function shoulder42(u,B,state,t,reset){
+ B.shot42=0;
+ if(!state||reset||state.loading||state.equipPose>0||!(state.shot>=0))return;
+ const age=t-state.shot;
+ if(!(age>=0&&age<.345))return;
+ const weight=(1-B.climb67)*(1-B.reload)*(1-B.dash67);
+ // A new round must not abruptly erase the preceding shoulder recovery.
+ const prior56=state.prev56>=0&&state.prev56<state.shot?state.prev56:-1;
+ const decay56=prior56>=0?Math.exp(-age*21):0;
+ const lead=(recoil230(state,t)+(decay56?decay56*recoil230(state,t,prior56):0))*weight;
+ const lag=typeof S!=='undefined'&&S.set.batt?0:(recoil230(state,t-.045)+(decay56?decay56*recoil230(state,t-.045,prior56):0))*weight;
+ B.shot42=Math.max(0,lead);
+ u.chest.rotation.y+=.145*lead-.053*lag;
+ u.chest.rotation.x-=.069*lead;
+ u.torso.rotation.z+=.052*lag;
+ // Shift weight into the supporting leg without changing the root or ankle angle.
+ if(u.legs&&lag>0){
+  const absorb51=.092*lag*(1-B.air67)*(1-B.bend);
+  for(let j=0;j<u.legs.length;j++){
+   const leg=u.legs[j],angle=absorb51*(j?.58:1);
+   leg[0].rotation.z+=angle;leg[1].rotation.z-=2*angle;leg[2].rotation.z+=angle
+  }
+ }
+ if(u.head){
+  u.head.rotation.y-=.095*lead-.022*lag;
+  u.head.rotation.z+=.041*(lead-lag)
+ }
+}

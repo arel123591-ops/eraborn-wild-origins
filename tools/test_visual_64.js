@@ -34,7 +34,18 @@ st.set.visual64=false;c.visual64Frame(g,.016);eq(uniform.value,0);eq(v.r.toneMap
 st.set.visual64=true;c.visual64Frame(g,.016);v.drs=.45;c.visual64Frame(g,.016);eq(uniform.value,0);
 v.drs=1;c.visual64Frame({m:{act:0}},.016);eq(wet.value,0);ok(v.r.toneMappingExposure<1.1);
 const mat=()=>new T.MeshStandardMaterial();
-const cases=[];
+const cases=[],actors66={};
+vm.runInContext('const TF_CFG={max:100,dur:1.25};'+slice(read('44'),'function dial66','function tfWatch'),c);
+const watch66=new T.MeshBasicMaterial(),dial=c.dial66(watch66);
+const ws66={vertexShader:T.ShaderLib.basic.vertexShader,fragmentShader:T.ShaderLib.basic.fragmentShader,uniforms:{}};
+watch66.onBeforeCompile(ws66);eq(ws66.uniforms.dial66,dial);ok(ws66.fragmentShader.includes('needle66'));
+cases.push({name:'dial66',vertex:ws66.vertexShader,fragment:ws66.fragmentShader,defines:['USE_MAP','USE_UV']});
+for(const energy of [0,40,100])for(const era of [0,1]){
+ const state={energy,t:.625,era};c.dialPose66(dial.value,state,false);
+ eq(dial.value.x,energy/100);eq(dial.value.y,.5);eq(dial.value.w,1);eq(dial.value.z,era);
+ c.dialPose66(dial.value,state,true);eq(dial.value.w,0);eq(dial.value.y,0);
+}
+console.log('PASS 66 dial energy, era, progress and reduced motion');
 function add(name,m,defines=[]){
  const sh={vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader,uniforms:{}};
  m.onBeforeCompile(sh);ok(sh.fragmentShader.includes('uV64'));eq(sh.uniforms.uV64,uniform);
@@ -62,7 +73,10 @@ for(const compact of [false,true])for(const biome of ['alpine','med','canyon','a
   a.ok(geo.index.array.every(id=>id<p.count));geo.dispose();m.material.dispose()
  }
 }
-const rim=c.archBand71(T,85.288);eq(rim.attributes.position.count,390);
+const rim=c.archBand71(T,85.288);eq(rim.attributes.position.count,13*42);
+for(const attr of Object.values(rim.attributes))ok(attr.array.every(Number.isFinite));
+for(let i=0;i<rim.attributes.normal.count;i++)ok(Math.abs(new T.Vector3().fromBufferAttribute(rim.attributes.normal,i).length()-1)<.0001);
+console.log('PASS 45 thirteen arch stones, sealed bevels, finite positions and unit normals');
 console.log('PASS 7.1 ridge bounds, indices and finite attributes across 54 configurations, arch detail, grass and window hooks')
 
 // Compile the 7.3/7.4 layers on the real r128 lighting path.
@@ -93,9 +107,34 @@ for(const id of ['m_hero','m_hero2','m_hero3','m_koko']){
  c.drive73({mats:[m]},{brace200:.8,hit:.5},.2,0);
  eq(sh.uniforms.strain200.value.x,.8);eq(sh.uniforms.strain200.value.y,.5);
  ok(sh.fragmentShader.includes('glint200'));
+ ok(sh.fragmentShader.includes(id==='m_koko'?'scatter44':'leather44'));
+ ok(sh.vertexShader.includes('relief310.w'));ok(sh.fragmentShader.includes('catch44'));
+ const state44={mats:[m]},cue44=id==='m_koko'?{threat300:1}:{shot42:1};
+ c.drive73(state44,cue44,1,0);
+ const peak44=sh.uniforms.face73.value.y;
+ c.drive73(state44,{},1.1,0);
+ ok(sh.uniforms.face73.value.y<peak44&&sh.uniforms.face73.value.y>.75);
+ ok(Math.abs(state44.tension44-Math.exp(-.9))<1e-6);
+ c.drive73(state44,{},1.5,0);eq(state44.tension44,0);
+ c.reduceMotion=true;c.drive73(state44,cue44,1.55,0);eq(state44.tension44,0);
+ c.reduceMotion=false;const driver66={mats:[m]},timeline66=actors66[id]=[];
+ const blink66=c.char54Blink;
+ c.char54Blink=vm.runInContext('('+view.split('\n').find(x=>x.startsWith('function char54Blink('))+')',c);
+ for(let i=0;i<96;i++){
+  const t=i/24,watch=Math.min(1,Math.max(0,(t-.58)*5),Math.max(0,(2.22-t)*4));
+  const threat300=Math.max(0,Math.min(1,2.5*t-1,4-2*t));
+  const hit=Math.max(0,1-Math.abs(t-2.83)*5);
+  c.drive73(driver66,{turn:Math.sin(t*2)*3,aim:hit,hit,run:.21,threat300,shot42:hit},t,id==='m_koko'?2.32:4.4,watch);
+  const vals={};for(const k of ['strain200','look155','face73','watch66'])vals[k]=sh.uniforms[k].value.toArray();
+  if(id==='m_koko')eq(vals.watch66[0],0);
+  timeline66.push(vals)
+ }
+ ok(id==='m_koko'||timeline66[29].watch66[0]>.99);
+ c.char54Blink=blink66;
+ console.log('PASS 44 material path, timed facial release, discontinuity and reduced motion',id);
  c.reduceMotion=true;c.drive73({mats:[m]},{hit:1,run:1},.2,0);eq(sh.uniforms.face73.value.length(),0);
  eq(sh.uniforms.look155.value.length(),0);eq(sh.uniforms.strain200.value.length(),0);
- cases.push({name:id+'_face73',vertex:sh.vertexShader,fragment:sh.fragmentShader,defines:['USE_UV','USE_MAP','USE_NORMALMAP','USE_ROUGHNESSMAP','USE_METALNESSMAP']})
+ cases.push({name:id+'_face73',vertex:sh.vertexShader,fragment:sh.fragmentShader,defines:['USE_COLOR','USE_UV','USE_MAP','USE_NORMALMAP','USE_ROUGHNESSMAP','USE_METALNESSMAP']})
 }
 vm.runInContext(read('72').slice(read('72').indexOf('function suit152(')),c);
 const previews=[];
@@ -121,9 +160,18 @@ const photo=mat();c.phTriplanar(photo,new T.Texture(),.01,null,false);c.lifeGrou
 const ps=add('photographic_ground',photo);ok(ps.fragmentShader.includes('reflectedLight.directDiffuse*=shd'));
 const architecture=mat();c.phTriplanar(architecture,new T.Texture(),.01,null,true);
 const as=add('photographic_instanced_architecture',architecture,['USE_INSTANCING','USE_COLOR']);ok(as.vertexShader.includes('basis64*tn0'));
+ok(ps.fragmentShader.includes('pore49')&&as.fragmentShader.includes('strata49'));
+eq((ps.fragmentShader.match(/texture2D\(tMap/g)||[]).length,4);
+console.log('PASS 49 mineral relief and soil roughness reuse all four original triplanar reads');
 ok(photo.customProgramCacheKey()!==architecture.customProgramCacheKey());
 add('city_masonry',c.visual64WrapMaterial(mat(),.18,.44),['USE_UV','USE_MAP','USE_NORMALMAP','USE_COLOR']);
 vm.runInContext(slice(read('33'),'function street156','function v3City'),c);
+{
+ const m=c.ivyWind52(mat()),sh={vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader,uniforms:{}};
+ m.onBeforeCompile(sh);ok(sh.vertexShader.includes('blade52'));ok(blade.vertexShader.includes('gust52'));
+ cases.push({name:'ivy52',vertex:sh.vertexShader,fragment:sh.fragmentShader,defines:['USE_COLOR']});
+ console.log('PASS 52 ivy and grass vertex hooks in existing geometry batches')
+}
 for(const kind of ['wall','road','walk']){
  const material=c.street156(c.visual64WrapMaterial(mat(),.18,1),kind,true);
  const sh=add('street156_'+kind,material,['USE_MAP','USE_NORMALMAP','USE_UV','USE_COLOR']);
@@ -164,5 +212,5 @@ cases.push({...cases.find(x=>x.name==='street156_road'),name:'fog_street170',def
 if(process.argv[2]){
  const expand=s=>s.replace(/#include <(\w+)>/g,(_,k)=>{a.ok(T.ShaderChunk[k]!==undefined,k);return expand(T.ShaderChunk[k])});
  for(const q of cases){q.vertex=expand(q.vertex);q.fragment=expand(q.fragment)}
- fs.writeFileSync(process.argv[2],JSON.stringify({cases,encodings:T.ShaderChunk.encodings_pars_fragment,tone:T.ShaderChunk.tonemapping_pars_fragment}));
+ fs.writeFileSync(process.argv[2],JSON.stringify({actors66,cases,encodings:T.ShaderChunk.encodings_pars_fragment,tone:T.ShaderChunk.tonemapping_pars_fragment}));
 }

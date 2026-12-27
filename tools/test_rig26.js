@@ -2,7 +2,7 @@
 'use strict';
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
-const script=html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>')).replace('function v3City(g,sc)', 'window.rig26={react240,lean240,recoil230,get HAND68(){return HAND68},get HIT240(){return HIT240},v3AnimHuman2,soldPose,heroAttach,HERO,tfBuild,hwLoad};window.fx22={fronts220,weatherFrame220,build220,get AIR170(){return AIR170},get SHOW77(){return SHOW77},v3InstallSunFog,lw60Weather};window.sky21=photoSky142;window.trees21=cityTrees;window.free21=v3FreeScene;window.plan151=streetArt151;window.city15=v3City;function v3City(g,sc)');
+const script=html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>')).replace('function v3City(g,sc)', 'window.rig26={boss260,attachFox65,watchArc63,KOKO,v3Enemy,react240,lean240,recoil230,get HAND68(){return HAND68},get HIT240(){return HIT240},v3AnimHuman2,soldPose,heroAttach,HERO,tfBuild,hwLoad};window.fx22={fronts220,weatherFrame220,build220,get AIR170(){return AIR170},get SHOW77(){return SHOW77},v3InstallSunFog,lw60Weather};window.sky21=photoSky142;window.trees21=cityTrees;window.free21=v3FreeScene;window.plan151=streetArt151;window.city15=v3City;function v3City(g,sc)');
 const noop=()=>{},raf=[],errors=[],storage=new Map();
 let clock=1000;
 const gradient={addColorStop:noop};
@@ -55,6 +55,9 @@ if(process.argv[2]==='--rig'){
  const g=ns.G;g.v3=true;v.scene=new T.Scene();v.hero=ns.v3Hero();v.scene.add(v.hero);
  const R=c.rig26,H=v.hero,U=H.userData;R.HERO.src=gl.scene;R.HERO.f=key;R.heroAttach();
  assert(U.sold);let sk;H.traverse(o=>{if(o.isSkinnedMesh)sk=o});assert(sk?.material.skinning);
+ const baked=sk.geometry.getAttribute('color');assert(baked&&baked.normalized&&sk.material.vertexColors);
+ assert.equal(baked.count,sk.geometry.getAttribute('position').count);
+ console.log('PASS 50 loaded normalized vertex occlusion on the skinned character',key,baked.count);
  console.log("bind",U.characterRole,U.sold.wrap.scale.y,U.sold.wy0, U.sold.B.lft.getWorldPosition(new T.Vector3()).y,new T.Box3().setFromObject(sk).min.y);
  assert(Math.abs(U.sold.wy0)<2);
  const m={vx:0,vz:0,hip:0,gr:.2,ph:0,yaw:0,simSerial:1},st={aim:1},dt=1/60;
@@ -64,6 +67,32 @@ if(process.argv[2]==='--rig'){
   const kick=f>=184&&f<217?Math.exp(-(f-184)%10*.45):0;
   R.v3AnimHuman2(H,m,dt,g.t,0,kick,1,st);
   if(skin){H.updateMatrixWorld(true);R.soldPose(H);H.updateMatrixWorld(true);sk.skeleton.update()}
+ }
+ if(process.env.FOX65){
+  const e={type:'koko',r:28,hp:700,max:700,flash:0};
+  R.KOKO.loading=true;
+  const o=R.v3Enemy(e),fox=o.userData.hum;
+  assert(!fox.userData.sold);assert(!R.attachFox65(fox,e));
+  const doc=JSON.parse(fs.readFileSync('assets/m_koko.json'));doc.materials=[{}];
+  R.KOKO.src=(await new Promise((ok,no)=>new T.GLTFLoader().parse(JSON.stringify(doc),'',ok,no))).scene;
+  R.KOKO.loading=false;ns.S.set.photo=true;
+  assert(R.attachFox65(fox,e));assert(!R.attachFox65(fox,e));
+  const rig=fox.userData.sold;assert(rig.fox65&&!rig.keepArms);
+  const initial=rig.armL.fa.quaternion.clone();
+  for(let i=0;i<90;i++){
+   R.v3AnimHuman2(fox,m,dt,i*dt,0,0,1.3,{aim:1});
+   R.boss260({tf:{phase:i<45?1:2,warnT:i<45?.6:0}},e,o,i*dt);
+   R.soldPose(fox);o.updateMatrixWorld(true);
+   fox.traverse(n=>assert(n.matrixWorld.elements.every(Number.isFinite)));
+   assert(!rig.ikErr&&!rig.local63)
+  }
+  assert(initial.angleTo(rig.armL.fa.quaternion)>.01);
+  for(let i=0;i<=100;i++){
+   const f=i/100;assert.equal(R.watchArc63(f,true),f);
+   assert(R.watchArc63(f,false)>=R.watchArc63(f-.01,false))
+  }
+  console.log('PASS 65 late Koko attach once, 90 finite poses across warning and phase, isolated arms, 101 watch samples');
+  return
  }
  const times=[];
  for(let n=0;n<7;n++){
@@ -89,6 +118,21 @@ if(process.argv[2]==='--rig'){
   assert(Math.abs(q.pitch)<.003);x.land67=1;d.weight260(x,v,1/rate,0,1,1,false,false);
   assert(q.sink>.03&&q.shoulder>.9);
   d.weight260(x,v,1/rate,0,1,1,false,true);assert(!q.sink&&!q.shoulder)
+  const brake=(sign)=>{
+   const b={run:1,land67:0,air67:0,climb67:0,turn:0},v={vx:240*sign,vz:0};
+   const advance=()=>d.weight260(b,v,1/rate,0,1,0,false,false);
+   advance();v.vx=0;
+   for(let i=0;i<rate/10;i++)advance();
+   assert(b.mass260.brake43>.3);const pitch=b.mass260.pitch;
+   v.vx=240;b.turn=6;
+   for(let i=0;i<rate/2;i++)advance();
+   assert(b.mass260.bank43>.7);
+   const q=d.weight260(b,v,1/rate,0,1,0,false,true);
+   assert(!q.bank43&&!q.brake43&&!q.rebound43);
+   return pitch
+  };
+  assert(Math.abs(brake(-1)+brake(1))<1e-7);
+  console.log('PASS 43 signed stop, turn weight and reduced reset at',rate);
  }
  assert.equal(d.interval260(3000,true,true,true),1);assert.equal(d.interval260(3000,false,true,false),5);
  assert.equal(d.interval260(1000,false,false,false),2);
@@ -114,7 +158,13 @@ if(process.argv[2]==='--rig'){
  const bytes=arr=>Buffer.from(arr.buffer,arr.byteOffset,arr.byteLength).toString('base64');
  const data=mesh=>{
   const q=mesh.geometry;
-  const attributes={};for(const [key,val] of Object.entries(q.attributes))if(['uv','position','normal','skinIndex','skinWeight','part26','anchor26','tone26'].includes(key))attributes[key]=[val.itemSize,bytes(new Float32Array(val.array))];
+  const attributes={};for(const [key,val] of Object.entries(q.attributes))if(['uv','position','normal','skinIndex','skinWeight','part26','anchor26','tone26','color'].includes(key)){
+   if(val.isInterleavedBufferAttribute&&key==='color'){
+    const rgb=new Float32Array(val.count*3);
+    for(let i=0;i<val.count;i++)for(let k=0;k<3;k++)rgb[3*i+k]=val.data.array[i*val.data.stride+val.offset+k]/255;
+    attributes[key]=[3,bytes(rgb)]
+   }else attributes[key]=[val.itemSize,bytes(new Float32Array(val.array))]
+  }
   return {attributes,indices:bytes(q.index?new Uint32Array(q.index.array):Uint32Array.from({length:q.attributes.position.count},(_,i)=>i))}
  };
  ns.S.set.batt=false;ns.S.set.shake=true;
@@ -141,13 +191,31 @@ if(process.argv[2]==='--rig'){
  }
  d.ruinFrame260(g,take,0,false);
  const mm=map.get(s),un=mm.material.uniforms;
+ const normal46=mm.geometry.getAttribute('normal');
+ for(let j=0;j<normal46.count;j++)assert(Math.abs(new T.Vector3().fromBufferAttribute(normal46,j).length()-1)<1e-5);
+ assert(mm.material.vertexShader.includes('arrival46')&&mm.material.fragmentShader.includes('fracture46'));
+ console.log('PASS 46 gate unit normals and wave shader on the active mesh',normal46.count);
+ for(const hz of [30,60,120]){
+  const b={air67:0,climb67:0,land67:0,run:0,turn:0},v={vx:120,vz:0,ph:.13};
+  const step=()=>d.weight260(b,v,1/hz,0,1,0,false,false).transfer55;
+  for(let j=0;j<hz;j++)step();assert(step()>.99);v.ph=.63;
+  for(let j=0;j<hz;j++)step();assert(step()<-.99);
+  assert.equal(d.weight260(b,v,1/hz,0,1,0,false,true).transfer55,0)
+ }console.log("PASS 55 opposite support, reduced motion at 30/60/120 Hz");
  const max=mm.geometry.index.count;
+ const parts60=mm.geometry.attributes.part26;
+ let stones60=0,ribs60=0;
+ for(let j=0;j<parts60.count;j++){if(parts60.getX(j)===-1)stones60++;if(parts60.getX(j)===7)ribs60++}
+ assert.equal(stones60,25*24);assert.equal(ribs60,25*24);
+ assert(mm.userData.primary<mm.userData.resting);
+ console.log("PASS 60 arch and future ribs, primary/resting/full indices",mm.userData.primary,mm.userData.resting,max)
  assert(max>mm.userData.primary&&max<12000);
  assert.equal(mm.geometry.drawRange.count,mm.userData.resting);
  assert.equal(max-mm.userData.resting,96*8*3);
  const savedWave=g.tf.wave;g.tf.wave={x:ax,y:y0,t:.4};
  d.ruinFrame260(g,take,.4,false);assert.equal(mm.geometry.drawRange.count,max);
  ns.S.set.batt=true;d.ruinFrame260(g,take,.41,false);assert.equal(mm.geometry.drawRange.count,mm.userData.primary);
+ assert.equal(un.wave26.value.w,0);assert.equal(un.wave26.value.z,1e6);
  ns.S.set.batt=false;g.tf.wave=savedWave;
  console.log('PASS 29 triangles resting/pulse/battery',mm.userData.resting/3,max/3,mm.userData.primary/3);
  d.ruinFrame260(g,take,0,true);assert.equal(mm.geometry.drawRange.count,mm.userData.primary);
@@ -181,15 +249,37 @@ if(process.argv[2]==='--rig'){
  let first=null,last=null;
  for(let i=0;i<240;i++){
   g.t=i*dt;
-  const speed=i<12?0:i<26?(i-12)*13:i<101?182:i<128?182*(128-i)/27:0;
-  g.P.x+=speed*dt;
+  let speed=i<12?0:i<26?(i-12)*13:i<101?182:i<128?182*(128-i)/27:0;
+  let facing43=0;
+  if(process.env.REVIEW43){
+   // Stop, take a few steps backwards and accelerate into a turn.
+   const r=Math.max(0,Math.min(1,(i-168)/46));
+   facing43=.94*r*r*(3-2*r);
+   if(i>=132)speed=i<168?-103*Math.sin(Math.PI*(i-132)/36):190*Math.min(1,(i-168)/18,(240-i)/15);
+   g.P.y+=Math.sin(facing43)*speed*dt
+  }
+  g.P.x+=Math.cos(facing43)*speed*dt;
   if(i===43){assert(d.tfActivate(g,false));first=g.P.x}
   d.tfTick(g,dt);if(i===115)last=g.P.x;
   d.ruinFrame260(g,take,g.t,false);
   if(steps)g.P.z=ns.deckFloor(g.L,g.P.x,g.P.y,g.P.z,0);
   H.position.set(g.P.x,g.P.z,g.P.y);H.rotation.y=steps?.12:.48;H.userData.mo=m;m.vx=m.spd=speed;m.d=speed*dt;
+  if(process.env.REVIEW43){
+   const gait=g.P.motion67||(g.P.motion67={});
+   H.rotation.y=-facing43;
+   m.vx=speed*Math.cos(facing43);m.vz=speed*Math.sin(facing43);m.spd=gait.spd=Math.abs(speed);
+   gait.dir=speed<0?-1:1;gait.land=0;gait.air=false;
+   gait.ph=m.simPhase=((m.simPhase||0)+speed*dt/86+1)%1
+  }
   st.air=0;st.land=0;
-  R.v3AnimHuman2(H,m,dt,g.t,0,0,1,st);H.updateMatrixWorld(true);
+  let reviewKick=0;
+  if(process.env.REVIEW42){
+   const h=g.P.handling68=st.handling42={key:'smg',era:g.tf.era,shot:i<132?-1:Math.min(158,132+13*Math.floor((i-132)/13))*dt,loading:i>=168&&i<234};
+   h.kick=reviewKick=h.shot<0?0:.46*Math.exp(-16*(g.t-h.shot));
+   st.progress41=h.progress=h.loading?(i-168)/66:0;
+   st.reload=h.loading;st.reloadPose=h.reloadPose=Math.sin(Math.PI*h.progress)
+  }
+  R.v3AnimHuman2(H,m,dt,g.t,facing43,reviewKick,1,st);H.updateMatrixWorld(true);
   R.soldPose(H);H.updateMatrixWorld(true);sk.skeleton.update();
   const bones=[];
   for(let j=0;j<sk.skeleton.bones.length;j++){
@@ -225,12 +315,27 @@ if(process.argv[2]==='--rig'){
  rest();
  const ankle=b=>b.getWorldPosition(new T.Vector3()),B=U.sold.B;
  const left=ankle(B.lft),right=ankle(B.rft);
+ {
+  const strength=c.__VIS48.value;c.__VIS48.value=1;
+  const visible=H.visible;H.visible=true;
+  c.footShade48(g,v);const shadow=v.scene.userData.feet48;
+  assert(shadow?.visible);assert.equal(shadow.geometry.index.count,60);
+  const coords=shadow.geometry.attributes.position.array;
+  assert(coords.every(Number.isFinite));assert(Math.abs(coords[0]-left.x-2)<.01);
+  g.P.motion67.air=true;c.footShade48(g,v);assert(!shadow.visible);
+  g.P.motion67.air=false;ns.S.set.batt=true;c.footShade48(g,v);assert(!shadow.visible);
+  ns.S.set.batt=false;c.footShade48(g,v);assert.equal(shadow,v.scene.userData.feet48);
+  assert.strictEqual(coords,shadow.geometry.attributes.position.array);
+  c.__VIS48.value=strength;H.visible=visible;
+  console.log('PASS 48 real skinned ankle contact positions, 20 triangles, air and battery suppression, buffer reuse')
+ }
  assert(Math.abs(left.z-right.z)>4);
  const block={x:left.x,y:left.z,hw:30,hd:3,top:9,c:1,s:0,bot:0,br:32};
  g.L.decks=[block];rest();
  const diff=ankle(B.lft).y-left.y,other=ankle(B.rft).y-right.y;
  console.log('ankle deltas',diff,other);assert(Math.abs(diff-9)<.1&&Math.abs(other)<.1);
  const f=U.sold.feet270;
+ g.L.decks=[];rest();assert.equal(f.legs[0].target,0);assert(Math.abs(ankle(B.lft).y-left.y)<.1);console.log("PASS 43 step to flat contact reset");
  g.L.decks=[{...block,c:0,s:-1,hw:32,hd:20,br:40,t0:0,t1:10}];
  g.P.motion67.serial++;rest();assert(Math.abs(f.legs[0].angle-Math.atan(.25))<.001);
  ns.S.set.batt=true;g.P.motion67.serial++;rest();assert.equal(f.legs[0].angle,0);ns.S.set.batt=false;

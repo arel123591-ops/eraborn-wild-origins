@@ -1,0 +1,7 @@
+PASS equal over 240 frames bones
+PASS equal over 240 frames hands
+PASS equal over 240 frames clock
+PASS equal over 240 frames wave
+PASS equal over 240 frames era
+PASS equal over 240 frames x
+PASS equal over 240 frames z

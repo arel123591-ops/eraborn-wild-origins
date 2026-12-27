@@ -30,14 +30,15 @@ class Portrait:
   def data(idx):
    acc=model['accessors'][idx];v=model['bufferViews'][acc['bufferView']]
    raw=base64.b64decode(model['buffers'][v['buffer']]['uri'].split(',')[1])
-   d={5123:'<u2',5125:'<u4',5126:'<f4'}[acc['componentType']]
+   d={5121:'u1',5123:'<u2',5125:'<u4',5126:'<f4'}[acc['componentType']]
    size={'VEC3':3,'VEC2':2,'SCALAR':1}[acc['type']]
-   return np.ndarray((acc['count'],size),dtype=d,buffer=raw,offset=v.get('byteOffset',0)+acc.get('byteOffset',0),strides=(v['byteStride'],4) if 'byteStride' in v else None)
+   return np.ndarray((acc['count'],size),dtype=d,buffer=raw,offset=v.get('byteOffset',0)+acc.get('byteOffset',0),strides=(v['byteStride'],np.dtype(d).itemsize) if 'byteStride' in v else None)
   def buf(kind,arr):
    handle=U();gl('GenBuffers',I,P)(1,C.byref(handle));gl('BindBuffer',U,U)(kind,handle)
    gl('BufferData',U,C.c_ssize_t,P,U)(kind,arr.nbytes,arr.ctypes.data,0x88e4)
-  for k,attr in [('position','POSITION'),('normal','NORMAL'),('uv','TEXCOORD_0')]:
+  for k,attr in [('position','POSITION'),('normal','NORMAL'),('uv','TEXCOORD_0'),('color','COLOR_0')]:
    values=np.ascontiguousarray(data(prim['attributes'][attr]),dtype='f')
+   if attr=='COLOR_0':values=values/255.
    i=proc(G,'glGetAttribLocation',I,U,C.c_char_p)(pg,k.encode())
    if i<0:continue
    buf(0x8892,values)
@@ -75,6 +76,14 @@ class Portrait:
    pixels=np.empty((720,640,4),dtype='uint8')
    gl('ReadPixels',I,I,I,I,U,U,P)(x,0,640,720,6408,5121,pixels.ctypes.data)
    return pixels[:,:,:3]
+  uni('wet73',0)
+  dry44=sample()
+  uni('wet73',1)
+  rain44=sample()
+  wetPixels=np.count_nonzero((rain44!=dry44).any(axis=2))
+  assert wetPixels>1000
+  print('PASS 44 dry versus wet changed pixels',key,wetPixels)
+  uni('wet73',.12)
   uni('key200',-.5,.64,.58,0)
   dark=sample()
   uni('key200',-.5,.64,.58,.86)
@@ -90,14 +99,28 @@ class Portrait:
   assert glow>1000 and motion>10
 
   err=proc(G,'glGetError',U)();assert err==0,hex(err)
+  if hasattr(self,'acting'):
+   if not hasattr(self,'frames'):self.frames=np.empty((96,720,1280,3),dtype=np.uint8)
+   for i,cue in enumerate(self.acting[key]):
+    for k,v in cue.items():uni(k,*v)
+    self.frames[i,:,x:x+640]=sample()[::-1]
+   for k,v in dict(face73=(.2,.1),look155=(.3,0,.9),strain200=(.22,.4),watch66=(0,0)).items():uni(k,*v)
+   assert np.array_equal(sample(),lit)
   self.seen.add(key)
  def save(self):
   assert len(self.seen)==2
+  if hasattr(self,'frames'):
+   import subprocess,hashlib
+   assert len(set(hashlib.sha256(frame).digest() for frame in self.frames))==96
+   with subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1280x720','-r','24','-i','-','-an','-c:v','libx264','-threads','3','-crf','15','-pix_fmt','yuv420p','-movflags','+faststart',str(self.root/'ERABORN_66_Acting.mp4')],stdin=subprocess.PIPE) as video:
+    for frame in self.frames:video.stdin.write(frame.tobytes())
+    video.stdin.close();assert video.wait()==0
+   print('PASS 96 unique frames from expression drivers')
   pix=np.empty((720,1280,4),dtype='uint8')
   self.gl('ReadPixels',I,I,I,I,U,U,P)(0,0,1280,720,6408,5121,pix.ctypes.data)
   for half in np.hsplit(pix,2):assert half[:,:,:3].std()>20
   def chunk(kind,data):
    return struct.pack('>I',len(data))+kind+data+struct.pack('>I',zlib.crc32(kind+data))
   # Serialize bottom-up GL framebuffer without postprocessing.
-  (self.root/'ERABORN_20.0_Portraits.png').write_bytes(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',1280,720,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(b''.join(b'\0'+row.tobytes() for row in pix[::-1])))+chunk(b'IEND',b''))
+  (self.root/'ERABORN_62_Portraits.png').write_bytes(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',1280,720,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(b''.join(b'\0'+row.tobytes() for row in pix[::-1])))+chunk(b'IEND',b''))
   print('PASS two 640x720 model renders')

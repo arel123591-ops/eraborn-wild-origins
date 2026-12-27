@@ -5,10 +5,18 @@ import base64,sys,math,hashlib
 import numpy as np
 from PIL import Image
 import os
+v60='--v60' in sys.argv
+v46=v60 or '--v46' in sys.argv
+v43=v46 or '--v43' in sys.argv
+if v43:os.environ['REVIEW43']='1'
+v42='--v42' in sys.argv
+if v42:os.environ['REVIEW42']='1'
+v41=v43 or v42 or '--v41' in sys.argv
 steps='--steps' in sys.argv
 if steps:os.environ['STEPS270']='1'
 review='--review' in sys.argv
-stem='ERABORN_30.0_Pulse' if review else 'ERABORN_27.0_Steps' if steps else 'ERABORN_26.0_Shift'
+stem='/mnt/data/ERABORN_46_Shift' if v46 else '/mnt/data/ERABORN_43_Motion' if v43 else '/mnt/data/ERABORN_42_Combat' if v42 else '/mnt/data/ERABORN_41_Motion' if v41 else 'ERABORN_30.0_Pulse' if review else 'ERABORN_27.0_Steps' if steps else 'ERABORN_26.0_Shift'
+if v60:stem='/mnt/data/ERABORN_60_Gate'
 W,H=1152,648
 globals().update(setup(W,H,True))
 F=C.c_float
@@ -30,7 +38,7 @@ def compile26(vert,frag):
 common='uniform mat4 viewMatrix,projectionMatrix; uniform vec3 cameraPosition; attribute vec3 position,normal;'
 timeline=compile26(common+scene['vertex'],scene['fragment'].replace('#include <tonemapping_fragment>','').replace('#include <encodings_fragment>','gl_FragColor.rgb=pow(gl_FragColor.rgb,vec3(.4545));'))
 vert=common+"""
-attribute vec2 uv;
+attribute vec2 uv;attribute vec3 color;varying vec3 fabric41;
 uniform mat4 model;
 varying vec3 n,p;
 varying vec2 tc;
@@ -45,11 +53,11 @@ void main(){
  mat4 m=model;
 #endif
  vec4 w=m*vec4(position,1.);
- p=w.xyz;tc=uv;n=normalize(mat3(m)*normal);
+ fabric41=color;p=w.xyz;tc=uv;n=normalize(mat3(m)*normal);
  gl_Position=projectionMatrix*viewMatrix*w;
 }"""
 frag="""
-uniform vec3 tint,cameraPosition;
+varying vec3 fabric41;uniform vec3 tint,cameraPosition;
 uniform float future,kind;
 uniform vec4 hero;uniform float pulse;
 uniform sampler2D tx;
@@ -64,7 +72,8 @@ void main(){
  vec3 light=normalize(vec3(-.43,.72,-.52));
  vec3 warm=vec3(1.,.82,.64),blue=vec3(.41,.7,1.);
  vec3 key=mix(warm,blue,future);
- vec3 base=tint;
+ vec3 base=kind<-.5?fabric41:tint;
+ if(kind>2.5&&kind<3.5)base*=fabric41;
  if(kind>.5){
   vec2 st=kind>2.5?tc:kind>1.5?p.xz/385.:vec2(dot(p.xz,vec2(abs(N.z),abs(N.x))),p.y)/215.;
   vec3 tex=texture2D(tx,st).rgb;base*=tex*tex; if(kind>1.5&&kind<2.5)base*=vec3(.65,.67,.75);
@@ -106,7 +115,7 @@ floor={'attributes':{'position':[3,[-4000,0,-4000,4000,0,-4000,4000,0,4000,-4000
 for o in scene['static']+scene['hand']+[floor,scene['sky']]:prepare(o,basic)
 prepare(scene['hero'],actor);prepare(scene['gate'],timeline)
 textures=[]
-for file in ['tex_stonewall.jpg','tex_sand.jpg','m_hero.jpg','m_wsmg.jpg','sky_med.jpg']:
+for file in ['tex_stonewall.jpg','tex_sand.jpg','era38/heroSkin1.jpg' if v41 else 'm_hero.jpg','m_wsmg.jpg','sky_med.jpg']:
  tex=U();gl('GenTextures',I,P)(1,C.byref(tex));gl('BindTexture',U,U)(3553,tex)
  a=np.asarray(Image.open(R/'assets'/file).convert('RGBA'))
  gl('TexImage2D',U,I,I,I,I,I,U,U,P)(3553,0,6408,a.shape[1],a.shape[0],0,6408,5121,a.ctypes.data)
@@ -123,7 +132,7 @@ def draw(o,matrix=None,kind=0):
   mat('bones[0]',q['bones']);uni('kind',3);uni('tint',1,1,1)
  else:
   mat('model',matrix);uni('kind',kind);uni('tint',*o.get('color',[1,1,1]))
- if kind:gl('BindTexture',U,U)(3553,textures[kind-1])
+ if kind>0:gl('BindTexture',U,U)(3553,textures[kind-1])
  for i,d,b in o['buffers']:
   gl('BindBuffer',U,U)(34962,b);gl('EnableVertexAttribArray',U)(i);gl('VertexAttribPointer',U,I,U,U,I,P)(i,d,5126,0,0,None)
  gl('BindBuffer',U,U)(34963,o['idx']);gl('DrawElements',U,I,U,P)(4,o['count'],5125,None)
@@ -139,7 +148,23 @@ for i in (range(count) if movie else [19,38,70]):
  current=None;q=scene['frames'][int(i*2.5)];f=q['clock'][2];x=q['x'];z=q['z']
  eye=np.array([x+89-i*.56,43.+7*math.cos(i*.04),z-126.-17*math.sin(i*.04)])
  if review:eye=np.array([x+64.-.91*i,49.+.22*i,z-127.-.9*i])
- target=np.array([x*.81+23.,54 if steps else 44,z+24]);v=eye-target;v/=np.linalg.norm(v)
+ target=np.array([x*.81+23.,54 if steps else 44,z+24])
+ if v43:
+  eye=np.array([x+54-1.04*i,44+5*math.cos(i*.066),z-100+9*math.cos(i*.06)])
+  target=np.array([x+8,38,z])
+ if v46:
+  # Pull out to show both the player and the upper edge of the gate.
+  eye=np.array([x+105.-1.85*i,84.+24.*math.sin(i*.04),z-174.])
+  target=np.array([x*.61-42,80,z+104])
+ if v60:
+  eye=np.array([x+101.-1.6*i,96.+12.*math.sin(i*.04),z-244.])
+  target=np.array([x*.43,119,z+129])
+ if v42:
+  blend=min(1,max(0,(i-24)/31))
+  blend=blend*blend*(3-2*blend)
+  eye=eye*(1-blend)+np.array([x+42-.6*(i-55),58,z-64])*blend
+  target=target*(1-blend)+np.array([x+6,56,z-3])*blend
+ v=eye-target;v/=np.linalg.norm(v)
  side=np.cross([0,1,0],v);side/=np.linalg.norm(side)
  view=np.eye(4);view[:3,:3]=np.array([side,np.cross(v,side),v]);view[:3,3]=-view[:3,:3]@eye
  gl('ClearColor',F,F,F,F)(.65-.49*f,.59-.28*f,.55-.14*f,1);gl('Clear',U)(0x4100)
@@ -147,7 +172,13 @@ for i in (range(count) if movie else [19,38,70]):
  draw(scene['sky'],sky.T,5)
  draw(floor,np.eye(4),2)
  for o in scene['static']:
-  if o['era'] in (-1,q['era']):draw(o,o['matrix'],o['tex'])
+  if v46 and o['era']!=-1:
+   # Review individual props against the advancing radius, as in v3TfFrame.
+   r=q['wave'][2]
+   passed=math.hypot(o['matrix'][12]+ax-q['wave'][0],o['matrix'][14]+az-q['wave'][1])<r
+   if (o['era']==q['era'])!=passed:continue
+  elif o['era'] not in (-1,q['era']):continue
+  draw(o,o['matrix'],-1 if 'color' in o['attributes'] else o['tex'])
  draw(scene['gate']);draw(scene['hero'],None,3)
  for m,o in zip(q['hands'],scene['hand']):draw(o,m,4 if o['scan'] else 0)
  gl('ReadPixels',I,I,I,I,U,U,P)(0,0,W,H,6408,5121,pix.ctypes.data)
