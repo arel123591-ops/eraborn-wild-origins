@@ -482,7 +482,7 @@ function ivyWind52(m){
   sh.uniforms.clock52={value:AIR170.layer};
   sh.vertexShader='uniform float wind52;uniform vec3 clock52;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    #ifdef USE_COLOR
-    if(color.g>color.r+.025){
+    if(color.g>color.r+.025&&color.g>color.b+.025){/* leaves only: cool window frames are bluish, not green */
      float blade52=1.-uv.y;
      float pulse52=sin(clock52.z*41.+dot(position.xz,vec2(.047,.031))+position.y*.021);
      transformed.xz+=normal.xz*wind52*blade52*(1.85+1.62*pulse52);

@@ -8,4 +8,8 @@ const bud=new Function(cut('budget70')+';return budget70')();for(let l=0;l<6;l++
 const ctx={self:{},console};ctx.window=ctx.self;ctx.globalThis=ctx;vm.createContext(ctx);vm.runInContext(fs.readFileSync(__dirname+'/../assets/vendor/three/three.min.js','utf8'),ctx);const T=ctx.THREE||ctx.self.THREE;
 const i=src.indexOf('function installSoft70('),j=src.indexOf('\n\n/* ---------- procedural noise',i),ins=new Function(src.slice(i,j)+';return installSoft70')();
 const before=T.ShaderChunk.shadowmap_pars_fragment;assert(ins(T),'soft shadow patch applied');const c=T.ShaderChunk.shadowmap_pars_fragment;assert(c.includes('pcss70')&&c.includes('shadowRadius>=40.'));assert.equal(c.split('{').length,c.split('}').length,'balanced braces');assert(!ins(T),'applied once');assert(c.length>before.length);
-console.log('PASS 70.0 effects',list.length);
+// 71.0: the better maths is limited to cities and has a neutral state everywhere else
+assert(/A\.pro=!!D/.test(src)&&/const D=fxCity690\(g\)/.test(src),'occlusion upgrade gated');assert(/else\{B\.set\(0,0,0\);FX70\.fill\.value\.set\(0,0,0\)\}/.test(src),'bounce light resets');
+assert(/FX70\.par\.value=D&&hq&&lv>=3/.test(src),'parallax gated');assert(!/bounce:\{value:new THREE/.test(src),'three.js is not loaded yet when the sections run');
+const pbr=fs.readFileSync(S+'89-pbr690.js','utf8');assert(/capabilities\.isWebGL2\)\{sh\.uniforms\.uPar71/.test(pbr),'textureGrad needs WebGL2');
+console.log('PASS 70.0/71.0 effects',list.length);

@@ -22,3 +22,9 @@ The HDRI sky is an expansion of the game's own sky photos, not captured HDR file
 Hooks to re-apply when merging an owner kit: 05 (defaults, load), 29 (panel, `ao` no longer resets the preset), 30 (`installSoft70`, `blur70Pass`, `hdri70`, `sss70` x3, old view model removed), 32 (`depth70`, `A.live`, `A.ch70`), 38 (`fx70Frame`), 69 (`sky70`), 89 (`noise70`, `uNrm69`, `uRgh69`), 91 (`mat700`), 92 (`A.live`, `A.ch70`, weapon depth stamp), 93 (leaf `sss70`).
 
 Rollback: `git checkout checkpoint-pre-fx12`.
+
+## 71.0 quality pass
+
+`ao71`, `probe71`, `dress71`, `city71` at the end of section 94; `par71` in 89; `V71_N` in 92; `AO71_BLUR` is used by section 32. `V3.ao.pro` selects the city version (full-resolution depth, GTAO); protected levels keep the v75 pass and half resolution. `dusk71` (hook in 30, two places) sets the night of Hong Kong. The street probe is taken once per mission. Sections run before three.js is loaded: no `new THREE...` at top level.
+
+Rollback: `git checkout checkpoint-pre-fx12-pro`.

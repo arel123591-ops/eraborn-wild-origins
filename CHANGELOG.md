@@ -2,6 +2,18 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 71.0.0 Preview (2026-12-28)
+Quality pass on the twelve effects, in the districts and real cities. Details: `EFFECTS_70.md`.
+- Procedural noise: gradient noise with domain warp instead of value noise; rain streaks and street dirt on walls; worn crossing paint; props (sandbags, stalls) included.
+- Normal maps: parallax depth on streets and walls, finer relief on kits, relief eases off at grazing angles. Roughness: relief smaller than a pixel becomes roughness, so asphalt no longer sparkles.
+- Ambient occlusion: horizon search (GTAO) with full-resolution depth, characters and trees included, sunlit areas protected. Fixes the stair-stepped edges around poles.
+- HDRI sky: the street, not the photo's landscape, lights from below; bounce and sky fill in shade; windows and cars reflect the real street. Hong Kong is a cool night.
+- Soft shadows: penumbra closer to the real sun, more samples. Reflections: blur from mip levels, ripples, corrected Fresnel.
+- Volumetric light: shafts toward the sun instead of a veil over the whole picture. Particles shine in the sun and fade in the shade.
+- Subsurface scattering per colour channel. Motion blur keeps the aim point readable. Color grade: hue-preserving contrast and highlights, vibrance, detail kept in the dark.
+- Fixed (older bug): window and door frames of cool-coloured buildings were treated as ivy: they turned yellow or pink and swayed in the wind.
+- No phone, tablet or real-GPU frame-rate testing.
+
 ## 70.0.0 Preview (2026-12-28)
 - Settings has one Graphics effects panel with twelve live switches (`src/sections/94-effects700.js`). New: procedural noise, HDR sky light, contact-hardening soft shadows, air particles per city, subsurface scattering, camera motion blur. Already there, now in the same panel: normal maps, roughness, ambient occlusion, planar reflection, volumetric light, color grade. Details: `EFFECTS_70.md`.
 - Fixed (older bug): the stand-in first-person weapon of the previous mission stayed on the camera and showed next to the real one.

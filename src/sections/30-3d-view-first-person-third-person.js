@@ -268,9 +268,9 @@ function phApplyWorld(g){const act=ACTS[g.m.act],sc=V3.scene,ai=g.m.act;const sk
  v3Hold(phTex('sky',skyK).then(t=>{if(V3.g!==g)return;const T=THREE;t.wrapS=T.RepeatWrapping;const hz=SKY_HZ[skyK]||.5;t.offset.y=hz-.5;
   const m=new T.Mesh(new T.SphereGeometry(7600,64,32),new T.MeshBasicMaterial({map:t,side:T.BackSide,fog:false,depthWrite:false,toneMapped:false}));photoSky142(m.material,V3.sunDir);if(!act.dark&&act.base!==3)m.rotation.y=skyYaw142(skyK,V3.sunDir);m.scale.x=-1;m.renderOrder=-10;m.frustumCulled=false;
   if(V3.sky){sc.remove(V3.sky);V3.sky.geometry.dispose();V3.sky.material.dispose()}sc.add(m);V3.sky=m;if(V3.clouds){sc.remove(V3.clouds);V3.clouds.geometry.dispose();V3.clouds.material.dispose();V3.clouds=null}if(V3.horizonG)V3.horizonG.visible=!!V3.horizonG.userData.ridge71;
-  const hc=phHorizonColor(t._img,hz);sc.fog.color.copy(hc);sc.background=hc;sc.fog.density*=act.dark?.85:skyK==='storm'?.82:.65;V3.world52=null;
+  const hc=phHorizonColor(t._img,hz);if(typeof dusk71==='function')dusk71(g,hc,0);sc.fog.color.copy(hc);sc.background=hc;sc.fog.density*=act.dark?.85:skyK==='storm'?.82:.65;V3.world52=null;
   try{const pm=new T.PMREMGenerator(V3.r);v3SetEnv(sc,pm.fromEquirectangular(t));pm.dispose()}catch(e){}if(typeof hdri70==='function')hdri70(g,sc,t,hz,m.rotation.y,act);V3.needCompile=true;
-  if(V3.hemi){V3.hemi.color.copy(phHorizonColor(t._img,.18));}}).catch(()=>{}));
+  if(V3.hemi){V3.hemi.color.copy(phHorizonColor(t._img,.18));if(typeof dusk71==='function')dusk71(g,V3.hemi.color,1);}}).catch(()=>{}));
  v3Hold(phTex('tex',gk).then(t=>{if(V3.g!==g||!V3.ground)return;const m=V3.ground.material;m.map=null;m.bumpMap=null;m.color.set(0xffffff);m.roughness=.97;m.envMapIntensity=.24;if(V3.grass&&!['grass','forest','savanna'].includes(gk)){(V3.grass.mesh||V3.grass).visible=false}phTriplanar(m,t,1/(GTX_SIZE[gk]||500),null,false);lifeGroundShadows(m);V3.needCompile=true}).catch(()=>{}));
  const rockK=['canyon','dunes','savanna','med'].includes(skyK)||gk==='redsand'?'sandstone':gk==='snow'?'granite':'granite';
  v3Hold(phTex('tex',rockK).then(t=>{if(V3.g!==g)return;for(const bm of V3.batchMats||[]){if(bm.userData.type==='rock'){phTriplanar(bm,t,1/190,phMean(t._img),true)}}}).catch(()=>{}));

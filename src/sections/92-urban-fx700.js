@@ -2,27 +2,39 @@
    Runs only where urban700(g) is true; in every protected level each switch below stays at its neutral value and the image is unchanged.
    Extends the existing pipeline (one composer, one graphics manager): planar puddle reflections, sun shafts that respect the shadow
    map, bloom limited to real light sources, and one colour profile per district. */
-const MIR7={on:{value:0},tex:{value:null},mat:{value:null},rt:null,cam:null,n:0,w:0,h:0};
+const MIR7={on:{value:0},rip:{value:0},tex:{value:null},mat:{value:null},rt:null,cam:null,n:0,w:0,h:0};
 /* graphics level -> mirror [resolution, every n frames], shaft samples. Phones keep the cheaper painted reflection and the light beams */
 function budget700(level,phone){if(phone||level<=0)return{mir:0,every:0,steps:0};return[null,{mir:.25,every:3,steps:0},{mir:.5,every:3,steps:14},{mir:.5,every:2,steps:20},{mir:.6,every:1,steps:26},{mir:.75,every:1,steps:34}][Math.min(level,5)]}
 /* colour grading: lift, gamma, gain, contrast, saturation, with a soft highlight shoulder. After tone mapping, before dithering, never on the HUD */
 function grade700(src){const cut='gl_FragColor=vec4(clamp(o+(dn-.5)/255.';if(!src.includes(cut)||!src.includes('uniform sampler2D tDiffuse;'))return src;
- return src.replace('uniform sampler2D tDiffuse;','uniform sampler2D tDiffuse;uniform vec4 uGA7,uGC7;uniform vec3 uGB7;uniform float uGS7;').replace(cut,`if(uGA7.w>0.){vec3 q7=max(o*uGC7.rgb+uGA7.rgb*(1.-o),0.);q7=pow(q7,1./uGB7);q7=(q7-.42)*uGC7.w+.42;float y7=dot(q7,vec3(.299,.587,.114));q7=mix(vec3(y7),q7,uGS7);vec3 h7=max(q7-.82,0.);q7=min(q7,.82)+h7/(1.+h7*2.6);q7=max(q7,o*.35);o=mix(o,q7,uGA7.w);}`+cut)}
+ return src.replace('uniform sampler2D tDiffuse;','uniform sampler2D tDiffuse;uniform vec4 uGA7,uGC7;uniform vec3 uGB7;uniform float uGS7;').replace(cut,`if(uGA7.w>0.){vec3 L7=vec3(.2126,.7152,.0722),q7=max(o*uGC7.rgb+uGA7.rgb*(1.-o),0.);q7=pow(q7,1./uGB7);
+  /* contrast mostly on brightness, so colours do not shift; the toe keeps detail in the dark */
+  float y7=max(dot(q7,L7),1e-4),k7=(y7-.42)*uGC7.w+.42;k7=mix(max(k7,0.),y7*.96+.006,1.-smoothstep(.02,.24,y7));q7=mix((q7-y7)+k7,q7*(k7/y7),.65);y7=dot(q7,L7);
+  /* vibrance: dull colours gain, strong ones hold */
+  float s7=clamp(max(q7.r,max(q7.g,q7.b))-min(q7.r,min(q7.g,q7.b)),0.,1.);q7=mix(vec3(y7),q7,uGS7+.16*(1.-smoothstep(.05,.55,s7)));
+  /* shoulder on the brightest channel: highlights roll off without turning grey or changing hue */
+  float m7=max(q7.r,max(q7.g,q7.b)),h7=max(m7-.80,0.),t7=min(m7,.80)+h7/(1.+h7*2.4);q7*=t7/max(m7,1e-4);q7=max(q7,o*.4);o=mix(o,q7,uGA7.w);}`+cut)}
 function gradeU700(){const T=THREE;/* ShaderPass clones these: always change them through V3.sharp.uniforms */return{uGA7:{value:new T.Vector4(0,0,0,0)},uGB7:{value:new T.Vector3(1,1,1)},uGC7:{value:new T.Vector4(1,1,1,1)},uGS7:{value:1}}}
 /* ---------- sun shafts: a half-resolution march through the sun's own shadow map, depth limited, then a depth-aware blur ---------- */
 let v7n=0;
 const V7_VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+const V71_N=`float vh71(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float vn71(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(vh71(i),vh71(i+vec3(1,0,0)),f.x),mix(vh71(i+vec3(0,1,0)),vh71(i+vec3(1,1,0)),f.x),f.y),mix(mix(vh71(i+vec3(0,0,1)),vh71(i+vec3(1,0,1)),f.x),mix(vh71(i+vec3(0,1,1)),vh71(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float hg71(float c,float g){return (1.-g*g)/(12.566*pow(1.+g*g-2.*g*c,1.5));}`;
 function vol700Pass(q){const T=THREE,A=V3.ao;V3.vol7=null;if(!A)return null;
  const rt=new T.WebGLRenderTarget(A.w,A.h,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat,type:T.HalfFloatType,depthBuffer:false});
  const mk=n=>new T.ShaderMaterial({defines:{STEPS:n},uniforms:{tD:{value:null},tSh:{value:null},pmi:{value:new T.Matrix4()},cw:{value:new T.Matrix4()},sm:{value:new T.Matrix4()},sun:{value:new T.Vector3()},col:{value:new T.Color()},str:{value:0},tm:{value:0}},depthTest:false,depthWrite:false,vertexShader:V7_VS,
   fragmentShader:`#include <packing>
 uniform sampler2D tD,tSh;uniform mat4 pmi,cw,sm;uniform vec3 sun,col;uniform float str,tm;varying vec2 vUv;
+${V71_N}
 void main(){float d=texture2D(tD,vUv).x;vec4 v=pmi*vec4(vUv*2.-1.,d*2.-1.,1.);vec3 P=v.xyz/v.w;float L=length(P);vec3 rd=normalize((cw*vec4(P/L,0.)).xyz),ro=cw[3].xyz;L=min(L,1500.);
  float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),st=L/float(STEPS),a=0.;
  for(int i=0;i<STEPS;i++){vec3 p=ro+rd*st*(float(i)+j);vec4 s=sm*vec4(p,1.);vec3 q=s.xyz/s.w;vec2 e=abs(q.xy-.5);float in7=1.-smoothstep(.44,.5,max(e.x,e.y));
   float lit=in7>0.?step(q.z-.0012,unpackRGBAToDepth(texture2D(tSh,q.xy))):0.;
-  float dust=.75+.25*sin(p.x*.013+p.y*.021+tm*.23)*sin(p.z*.011-tm*.17);a+=lit*in7*exp(-max(p.y,0.)/330.)*dust;}
- float c=dot(rd,sun),hg=.55/pow(max(1.3-1.1*c,.05),1.5)*.42+.045;gl_FragColor=vec4(col*min(a*st*.00092*hg*str,.55),1.);}`});
+  /* drifting dust with height falloff; light is lost on the way to the eye, so far haze does not pile up into a wall */
+  float s7=st*(float(i)+j),dust=.35+1.3*vn71(vec3(p.x*.0085-tm*.055,p.y*.014+tm*.02,p.z*.0085-tm*.03));a+=lit*in7*exp(-max(p.y,0.)/300.)*dust*exp(-s7*.0013);}
+ /* forward lobe toward the sun, a faint back lobe, almost nothing from the side: shafts instead of an even veil */
+ float c=dot(rd,sun),ph=.80*hg71(c,.74)+.20*hg71(c,-.18);vec3 o=col*a*st*.0042*ph*str;gl_FragColor=vec4(o/(1.+max(o.r,max(o.g,o.b))*1.5),1.);}`});
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),null),qs=new T.Scene(),qc=new T.OrthographicCamera(-1,1,1,-1,0,1);quad.frustumCulled=false;qs.add(quad);
  const comp=new T.ShaderPass({uniforms:{tDiffuse:{value:null},tV:{value:null},tD:{value:null},px:{value:new T.Vector2()},pmi:{value:new T.Matrix4()}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`uniform sampler2D tDiffuse,tV,tD;uniform vec2 px;uniform mat4 pmi;varying vec2 vUv;float vz(vec2 u){vec4 v=pmi*vec4(u*2.-1.,texture2D(tD,u).x*2.-1.,1.);return v.z/v.w;}
@@ -48,8 +60,8 @@ function vol700(g,sc,cam,str,steps){const v=V3.vol7,A=V3.ao;if(!v)return;const m
 /* ---------- planar reflection of the street: one mirrored camera for every puddle (they are coplanar), clipped at road height ---------- */
 const MH7=.5;
 function mirror700(g,sc,cam,q,b,wet){const T=THREE,r=V3.r,M=MIR7;const off=!b.mir||wet<.05||S.set.mir700===false||cam.position.y<MH7+1||cam.position.y>620||!r.capabilities.isWebGL2;if(off){M.on.value=0;return}
- const w=Math.max(64,Math.round(W*q.pr*b.mir)),h=Math.max(64,Math.round(H*q.pr*b.mir));if(!M.rt){M.rt=new T.WebGLRenderTarget(w,h,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat,type:T.HalfFloatType});M.cam=new T.PerspectiveCamera();M.mat.value=new T.Matrix4();M.n=0}else if(M.w!==w||M.h!==h){M.rt.setSize(w,h);M.n=0}M.w=w;M.h=h;M.tex.value=M.rt.texture;
- M.on.value=lerp(M.on.value,1,.2);if(M.scene!==sc){M.scene=sc;M.n=0}if(M.n++%b.every)return;
+ const w=Math.max(64,Math.round(W*q.pr*b.mir)),h=Math.max(64,Math.round(H*q.pr*b.mir));if(!M.rt){M.rt=new T.WebGLRenderTarget(w,h,{minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,generateMipmaps:true,format:T.RGBAFormat,type:T.HalfFloatType});M.cam=new T.PerspectiveCamera();M.mat.value=new T.Matrix4();M.n=0}else if(M.w!==w||M.h!==h){M.rt.setSize(w,h);M.n=0}M.w=w;M.h=h;M.tex.value=M.rt.texture;
+ M.on.value=lerp(M.on.value,1,.2);M.rip.value=reduceMotion?0:g.t%628;if(M.scene!==sc){M.scene=sc;M.n=0}if(M.n++%b.every)return;
  const c=M.cam,p=new T.Vector3().setFromMatrixPosition(cam.matrixWorld),f=new T.Vector3(0,0,-1).transformDirection(cam.matrixWorld),u=new T.Vector3(0,1,0).transformDirection(cam.matrixWorld);
  c.position.set(p.x,2*MH7-p.y,p.z);c.up.set(-u.x,u.y,-u.z).multiplyScalar(1);c.up.set(u.x,-u.y,u.z).negate();c.lookAt(p.x+f.x,2*MH7-(p.y+f.y),p.z+f.z);c.near=cam.near;c.far=cam.far;c.updateMatrixWorld();c.projectionMatrix.copy(cam.projectionMatrix);
  M.mat.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
@@ -59,10 +71,12 @@ function mirror700(g,sc,cam,q,b,wet){const T=THREE,r=V3.r,M=MIR7;const off=!b.mi
  const au=r.shadowMap.autoUpdate,nu=r.shadowMap.needsUpdate,prev=r.getRenderTarget(),on=M.on.value,tx=M.tex.value;M.on.value=0;pbr69Slot('surf_grass');M.tex.value=PBR69.flat;/* the road never samples the picture it is being drawn into */
  try{r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=false;r.setRenderTarget(M.rt);r.clear();r.render(sc,c)}finally{M.on.value=on;M.tex.value=tx;r.shadowMap.autoUpdate=au;r.shadowMap.needsUpdate=nu;r.setRenderTarget(prev);for(const o of hid)o.visible=true;if(V3.hero)V3.hero.visible=hv}}
 /* road shader, inside the puddle branch: real reflection when there is one, otherwise the painted street reflection that was there before */
-const MIR7_GLSL=`if(uMir7>.01){vec4 c7=mMir7*vec4(p,1.);vec3 up7=normalize(mat3(viewMatrix)*vec3(0.,1.,0.));vec2 u7=c7.xy/c7.w+(normal-up7).xy*.075;float bl7=(1.-pool)*.012+.0012;
-  vec3 r7=texture2D(tMir7,clamp(u7,.002,.998)).rgb*.4+(texture2D(tMir7,clamp(u7+vec2(bl7,0.),.002,.998)).rgb+texture2D(tMir7,clamp(u7-vec2(bl7,0.),.002,.998)).rgb+texture2D(tMir7,clamp(u7+vec2(0.,bl7*2.),.002,.998)).rgb+texture2D(tMir7,clamp(u7-vec2(0.,bl7*2.),.002,.998)).rgb)*.15;
-  float f7=(.07+.93*pow(glance,3.2))*pool*uMir7*(1.-smoothstep(900.,1500.,length(vViewPosition)));diffuseColor.rgb*=1.-.6*f7;totalEmissiveRadiance+=min(r7,vec3(4.))*f7;}`;
-function mirU700(sh){sh.uniforms.uMir7=MIR7.on;sh.uniforms.tMir7=MIR7.tex;sh.uniforms.mMir7=MIR7.mat;if(!MIR7.mat.value)MIR7.mat.value=new THREE.Matrix4();sh.fragmentShader='uniform float uMir7;uniform sampler2D tMir7;uniform mat4 mMir7;\n'+sh.fragmentShader}
+const MIR7_GLSL=`if(uMir7>.01){vec4 c7=mMir7*vec4(p,1.);vec3 up7=normalize(mat3(viewMatrix)*vec3(0.,1.,0.));vec2 rp7=vec2(sin(p.x*.21+uRip7*1.7)+sin(p.z*.27-uRip7*1.3+p.x*.09),sin(p.z*.19+uRip7*1.5)+sin(p.x*.31+uRip7*1.1-p.z*.07))*.0011*(1.-smoothstep(140.,520.,length(vViewPosition)));
+  vec2 u7=c7.xy/c7.w+(normal-up7).xy*.055+rp7;
+  /* deep water is a mirror, the shallow rim is a rough film: blur comes from the picture's own mip levels, stretched downwards like on wet asphalt */
+  float lod7=clamp((1.-pool)*4.2,0.,4.),st7=.0015+.0035*lod7;vec3 r7=vec3(0.);for(int i=0;i<5;i++){float q7=float(i)-2.;r7+=texture2D(tMir7,clamp(u7+vec2(q7*st7*.3*(mod(float(i),2.)*2.-1.),q7*st7),.002,.998),lod7).rgb;}r7*=.2;
+  float f7=(.045+.955*pow(glance,4.))*smoothstep(0.,.55,pool)*uMir7*(1.-smoothstep(900.,1500.,length(vViewPosition)));f7=min(1.,f7*1.25);diffuseColor.rgb*=1.-.6*f7;totalEmissiveRadiance+=min(r7,vec3(4.))*f7;}`;
+function mirU700(sh){sh.uniforms.uMir7=MIR7.on;sh.uniforms.uRip7=MIR7.rip;sh.uniforms.tMir7=MIR7.tex;sh.uniforms.mMir7=MIR7.mat;if(!MIR7.mat.value)MIR7.mat.value=new THREE.Matrix4();sh.fragmentShader='uniform float uMir7,uRip7;uniform sampler2D tMir7;uniform mat4 mMir7;\n'+sh.fragmentShader}
 /* ---------- per frame ---------- */
 function fx700Frame(g,sc,cam,q){const D=fxCity690(g),on=!!D,b=V3.bloom,phone=MOB||I.touch;let k=V3.k7||0;
  if(!on){if(V3.vol7)V3.vol7.comp.enabled=false;MIR7.on.value=0;if(V3.sharp&&V3.sharp.uniforms.uGA7)V3.sharp.uniforms.uGA7.value.w=0;if(V3.b7&&b){b.strength=.30;b.radius=.40;b.threshold=.99;V3.b7=0}V3.k7=0;return}
