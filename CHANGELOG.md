@@ -2,6 +2,14 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 70.0.0 Preview (2026-12-28)
+- Settings has one Graphics effects panel with twelve live switches (`src/sections/94-effects700.js`). New: procedural noise, HDR sky light, contact-hardening soft shadows, air particles per city, subsurface scattering, camera motion blur. Already there, now in the same panel: normal maps, roughness, ambient occlusion, planar reflection, volumetric light, color grade. Details: `EFFECTS_70.md`.
+- Fixed (older bug): the stand-in first-person weapon of the previous mission stayed on the camera and showed next to the real one.
+- Fixed: switching ambient occlusion no longer resets the chosen graphics preset; light shafts no longer depend on it.
+- Ported the daily task's edits of 2026-12-28 (sharper weapon wear map, gear weave filtering).
+- Historic sites and nature keep their look (pixel comparison at noise level); layout of all 55 levels unchanged.
+- No phone, tablet or real-GPU frame-rate testing.
+
 ## 69.0.0 Preview (2026-12-28)
 - Thirteen real places now have their own architecture (`src/sections/93-cities690.js`): Havana, Marseille, Istanbul, Cairo, Mumbai, Hong Kong, Buenos Aires, Berlin (Sniper Ops), Washington (om1), Pripyat, Hashima, Kolmanskop, Humberstone. Instanced window, balcony, cornice, roof and car kits, one wall finish per city, signs in the local language, leafy street trees, crossings, overhead wires. Hong Kong is now a wet neon night.
 - Surface maps, puddle reflections, source-only bloom, sun shafts and one colour profile per city run there through the existing graphics levels. New switch: City architecture. Details and hooks: `CITIES_69.md`.

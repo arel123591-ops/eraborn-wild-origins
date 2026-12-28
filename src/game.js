@@ -125,6 +125,7 @@
 /* @include sections/91-urban-build700.js */
 /* @include sections/92-urban-fx700.js */
 /* @include sections/93-cities690.js */
+/* @include sections/94-effects700.js */
 /* All modules must share this private engine scope. */
 goTitle();requestAnimationFrame(frame);
 })();

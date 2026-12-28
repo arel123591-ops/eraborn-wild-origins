@@ -33,11 +33,15 @@ function volFree700(){const v=V3.vol7;if(!v)return;V3.vol7=null;for(const o of[v
 /* characters are not in the AO depth: add them here, or light would be drawn in front of them */
 function volDepth700(sc,cam){const A=V3.ao,r=V3.r,tag=o=>{if(!o||o.userData.l7)return;o.userData.l7=1;o.traverse(q=>{if(q.isMesh&&!(q.material&&(q.material.transparent||q.material.blending===THREE.AdditiveBlending)))q.layers.enable(5)})};
  if(V3.hero){tag(V3.hero);V3.hero.traverse(q=>{if(q.isSkinnedMesh)q.layers.enable(5)})}for(const o of V3.dyn.values())if(o.userData.hum||o.userData.tankG||o.userData.bot){tag(o);const hu=o.userData.hum;if(hu&&hu.userData&&hu.userData.sold&&!o.userData.l7s){o.userData.l7s=1;o.userData.l7=0;tag(o)}}
+ /* the first-person weapon too: motion blur and sun shafts must not be drawn over it */
+ if(V3.vm&&V3.vm.visible)V3.vm.traverse(q=>{if(q.isMesh&&!(q.material&&(q.material.blending===THREE.AdditiveBlending||q.material.transparent)))q.layers.enable(5)});
+ /* the photo weapon is a cut-out without depth: a hidden copy on layer 5 stamps its shape over whatever is behind it */
+ if(PVM&&PVM.meshes)for(const k in PVM.meshes){const w=PVM.meshes[k].m;if(w.userData.l7m)continue;const c=new THREE.Mesh(w.geometry,new THREE.MeshBasicMaterial({map:w.material.map,alphaTest:.45,colorWrite:false,depthWrite:true,depthFunc:THREE.AlwaysDepth,fog:false}));c.layers.set(5);c.renderOrder=1000;c.frustumCulled=false;w.add(c);w.userData.l7m=c}
  if(!(v7n++%45))sc.traverse(q=>{if(q.isInstancedMesh&&q.instanceColor&&q.material&&!q.material.transparent)q.layers.enable(5)});
  const m=cam.layers.mask,ov=sc.overrideMaterial,bg=sc.background,ac=r.autoClear,au=r.shadowMap.autoUpdate,nu=r.shadowMap.needsUpdate,prev=r.getRenderTarget();
  try{cam.layers.set(5);sc.overrideMaterial=null;/* own materials: a shared skinning override drops skinned meshes in r128 */sc.background=null;r.autoClear=false;r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=false;r.setRenderTarget(A.drt);r.render(sc,cam)}finally{cam.layers.mask=m;sc.overrideMaterial=ov;sc.background=bg;r.autoClear=ac;r.shadowMap.autoUpdate=au;r.shadowMap.needsUpdate=nu;r.setRenderTarget(prev)}}
-function vol700(g,sc,cam,str,steps){const v=V3.vol7,A=V3.ao;if(!v)return;const map=V3.sun&&V3.sun.shadow.map;v.comp.enabled=!!(str>.01&&steps&&map&&A&&A.comp.enabled);if(!v.comp.enabled)return;
- if(v.w!==A.w||v.h!==A.h){v.w=A.w;v.h=A.h;v.rt.setSize(A.w,A.h)}volDepth700(sc,cam);const m=v.mats[steps]||(v.mats[steps]=v.mk(steps)),U=m.uniforms,r=V3.r,s=V3.sun,prev=r.getRenderTarget();v.quad.material=m;
+function vol700(g,sc,cam,str,steps){const v=V3.vol7,A=V3.ao;if(!v)return;const map=V3.sun&&V3.sun.shadow.map;v.comp.enabled=!!(str>.01&&steps&&map&&A&&A.live);if(!v.comp.enabled)return;
+ if(v.w!==A.w||v.h!==A.h){v.w=A.w;v.h=A.h;v.rt.setSize(A.w,A.h)}if(!A.ch70){volDepth700(sc,cam);A.ch70=1}const m=v.mats[steps]||(v.mats[steps]=v.mk(steps)),U=m.uniforms,r=V3.r,s=V3.sun,prev=r.getRenderTarget();v.quad.material=m;
  U.tD.value=A.drt.depthTexture;U.tSh.value=map.texture;U.pmi.value.copy(cam.projectionMatrixInverse);U.cw.value.copy(cam.matrixWorld);U.sm.value.copy(s.shadow.matrix);U.sun.value.copy(s.position).sub(s.target.position).normalize();U.col.value.copy(s.color).multiplyScalar(Math.min(1.4,s.intensity*.6));U.str.value=str;U.tm.value=reduceMotion?0:g.t%600;
  try{r.setRenderTarget(v.rt);r.render(v.qs,v.qc)}finally{r.setRenderTarget(prev)}
  const C=v.comp.uniforms;C.tV.value=v.rt.texture;C.tD.value=A.drt.depthTexture;C.px.value.set(1/A.w,1/A.h);C.pmi.value.copy(cam.projectionMatrixInverse)}

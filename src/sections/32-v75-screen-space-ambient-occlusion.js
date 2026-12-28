@@ -3,7 +3,7 @@
    (12 spiral taps, normals from depth derivatives) and a depth-aware 3x3 blur folded into the composite, which darkens
    the linear HDR image before bloom and grading. Contact shadows appear where walls meet floors, under cars, around
    rocks and in doorways. Fades out with distance so fogged scenery is untouched. Off on phones. */
-function v3AOSetup(q){const T=THREE,r=V3.r;V3.ao=null;if(MOB||I.touch||S.set.ao===false||!r||!r.capabilities.isWebGL2||!T.DepthTexture)return null;
+function v3AOSetup(q){const T=THREE,r=V3.r;V3.ao=null;if(MOB||I.touch||S.set.ao===false&&!(typeof depth70==='function'&&depth70())||!r||!r.capabilities.isWebGL2||!T.DepthTexture)return null;
  const w=Math.max(2,Math.round(W*q.pr*.5)),h=Math.max(2,Math.round(H*q.pr*.5));
  const dt=new T.DepthTexture(w,h);dt.type=T.UnsignedIntType;
  const drt=new T.WebGLRenderTarget(w,h,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthTexture:dt,depthBuffer:true,stencilBuffer:false});
@@ -31,12 +31,12 @@ function v3AOSetup(q){const T=THREE,r=V3.r;V3.ao=null;if(MOB||I.touch||S.set.ao=
 function v3AOResize(q){const A=V3.ao;if(!A)return;const w=Math.max(2,Math.round(W*q.pr*.5)),h=Math.max(2,Math.round(H*q.pr*.5));if(w===A.w&&h===A.h)return;A.w=w;A.h=h;A.drt.setSize(w,h);A.art.setSize(w,h);A.aoM.uniforms.px.value.set(1/w,1/h);A.aoM.uniforms.asp.value=w/h;A.comp.uniforms.px.value.set(1/w,1/h)}
 const _aoHide=[];
 let _aoV=null;
-function v3AOPre(sc,cam){const A=V3.ao,r=V3.r;if(!A||!A.comp.enabled)return;_aoV=_aoV||new THREE.Vector3();
+function v3AOPre(sc,cam){const A=V3.ao,r=V3.r;const dp=typeof depth70==='function'&&depth70();if(!A||!A.comp.enabled&&!dp)return;A.live=true;A.ch70=0;_aoV=_aoV||new THREE.Vector3();
  _aoHide.length=0;sc.traverseVisible(o=>{const m=o.material,ge=o.geometry;if(o.isPoints||o.isSprite||o.isLine||o.isSkinnedMesh||o.morphTargetInfluences||(o.isInstancedMesh&&(!o.count||o.instanceColor&&!o.userData.depth7))||(ge&&(!ge.attributes||!ge.attributes.position||Object.keys(ge.attributes).some(k=>!ge.attributes[k])))||(m&&(Array.isArray(m)?m.some(x=>x.transparent||x.alphaTest>0):(m.transparent||m.alphaTest>0||m.isShaderMaterial&&!m.lights))))_aoHide.push(o);
   /* 6.8: the AO fades out by 2600 units, so meshes wholly beyond ~2700 are left out of the depth pre-pass (fewer draw calls, same image) */
   else if(o.isMesh&&!o.isInstancedMesh&&ge){if(!ge.boundingSphere)ge.computeBoundingSphere();const bs=ge.boundingSphere;if(bs&&Number.isFinite(bs.radius)){_aoV.copy(bs.center).applyMatrix4(o.matrixWorld);if(_aoV.distanceTo(cam.position)-bs.radius*o.matrixWorld.getMaxScaleOnAxis()>2700)_aoHide.push(o)}}});for(const o of _aoHide)o.visible=false;
  const ov=sc.overrideMaterial,bg=sc.background,au=r.shadowMap.autoUpdate,nu=r.shadowMap.needsUpdate,prev=r.getRenderTarget();
  try{sc.overrideMaterial=A.om;sc.background=null;r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=false;r.setRenderTarget(A.drt);r.clear(true,true,false);r.render(sc,cam)}
  finally{sc.overrideMaterial=ov;sc.background=bg;r.shadowMap.autoUpdate=au;r.shadowMap.needsUpdate=nu;for(const o of _aoHide)o.visible=true;r.setRenderTarget(prev)}
- const U=A.aoM.uniforms;U.pmi.value.copy(cam.projectionMatrixInverse);U.p11.value=cam.projectionMatrix.elements[5];A.comp.uniforms.pmi.value.copy(cam.projectionMatrixInverse);
+ if(!A.comp.enabled)return;const U=A.aoM.uniforms;U.pmi.value.copy(cam.projectionMatrixInverse);U.p11.value=cam.projectionMatrix.elements[5];A.comp.uniforms.pmi.value.copy(cam.projectionMatrixInverse);
  try{r.setRenderTarget(A.art);r.render(A.qs,A.qc)}finally{r.setRenderTarget(prev)}}

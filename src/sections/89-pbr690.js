@@ -15,8 +15,8 @@ const PBR69_HEAD='uniform sampler2D tSurf69;uniform float uSurf69;float ao69=1.;
 const PBR69_AO=`#include <aomap_fragment>
  reflectedLight.indirectDiffuse*=ao69;reflectedLight.indirectSpecular*=ao69;reflectedLight.directDiffuse*=mix(1.,ao69,.45);`;
 /* called at the end of phTriplanar's shader hook: vTP / vTN / bw / tScale / mixv / pool142 come from there */
-function pbr69Shader(sh,tex,tint){const key=pbr69Key(tex);if(!key)return;const s=pbr69Slot('surf_'+key);s.used=tint?2:1;sh.uniforms.tSurf69=s;sh.uniforms.uSurf69=tint?PBR69.solid:PBR69.ground;
- sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+PBR69_HEAD).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+function pbr69Shader(sh,tex,tint){const key=pbr69Key(tex);if(!key)return;const s=pbr69Slot('surf_'+key);s.used=tint?2:1;sh.uniforms.tSurf69=s;sh.uniforms.uSurf69=tint?PBR69.solid:PBR69.ground;sh.uniforms.uNrm69=typeof FX70==='undefined'?{value:1}:FX70.nrm;sh.uniforms.uRgh69=typeof FX70==='undefined'?{value:1}:FX70.rgh;
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNrm69,uRgh69;\n'+PBR69_HEAD).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  float near69=uSurf69*(1.-smoothstep(500.,2100.,length(vViewPosition)));
  if(near69>.004){vec3 d69;float h69;
  ${tint?`vec3 a69=texture2D(tSurf69,vTP.zy*tScale).xyz,b69=texture2D(tSurf69,vTP.xz*tScale).xyz,c69=texture2D(tSurf69,vTP.xy*tScale).xyz;
@@ -24,17 +24,17 @@ function pbr69Shader(sh,tex,tint){const key=pbr69Key(tex);if(!key)return;const s
   d69=vec3(0.,a69.y,a69.x)*bw.x+vec3(b69.x,0.,b69.y)*bw.y+vec3(c69.xy,0.)*bw.z;`
  :`vec3 b69=texture2D(tSurf69,vTP.xz*tScale).xyz;if(uSurf69>.8)b69=mix(b69,texture2D(tSurf69,vTP.xz*tScale*.23+vec2(.37,.11)).xyz,clamp(.08+gmN(vTP.xz*.0019)*.84,0.,1.)*.55);
   h69=b69.z;b69=b69*2.-1.;d69=vec3(b69.x,0.,b69.y);`}
-  d69*=${tint?'2.1':'1.6'}*near69*(1.-pool142);vec3 wn69=normalize(vTN);d69-=wn69*dot(wn69,d69);
+  d69*=${tint?'2.1':'1.6'}*near69*uNrm69*(1.-pool142);vec3 wn69=normalize(vTN);d69-=wn69*dot(wn69,d69);
   normal=normalize(normal+(viewMatrix*vec4(d69,0.)).xyz);
   ao69=mix(1.,mix(.42,1.08,smoothstep(.04,.62,h69)),min(near69,1.)*(1.-pool142));
-  roughnessFactor=clamp(roughnessFactor+(.5-h69)*.46*near69*(1.-pool142),.1,1.);}`).replace('#include <aomap_fragment>',PBR69_AO)}
+  roughnessFactor=clamp(roughnessFactor+(.5-h69)*.46*near69*uRgh69*(1.-pool142),.1,1.);}`).replace('#include <aomap_fragment>',PBR69_AO)}
 /* city materials keep their own normal map; height gives them roughness and occlusion */
 function pbr69City(m,key){if(!m||!m.isMeshStandardMaterial||!m.map)return m;const s=pbr69Slot('u_'+key+'_h');s.used=3;const old=m.onBeforeCompile,prior=m.customProgramCacheKey();
  m.onBeforeCompile=function(sh,r){old.call(this,sh,r);sh.uniforms.tSurf69=s;sh.uniforms.uSurf69=PBR69.city;
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+PBR69_HEAD).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  float near69=uSurf69*(1.-smoothstep(400.,1700.,length(vViewPosition)));
  if(near69>.004){float h69=texture2D(tSurf69,vUv).x;ao69=mix(1.,mix(.38,1.1,smoothstep(.03,.55,h69)),near69);roughnessFactor=clamp(roughnessFactor+(.5-h69)*.55*near69,.1,1.);}`).replace('#include <aomap_fragment>',PBR69_AO)};
- m.customProgramCacheKey=()=>prior+'|surf69';m.needsUpdate=true;return m}
+ m.customProgramCacheKey=()=>prior+'|surf69';m.needsUpdate=true;if(typeof noise70==='function')noise70(m,0);return m}
 /* new mission: free the GPU copies of the last one (they upload again by themselves when needed) */
 function pbr69Reset(){for(const k in PBR69.tx){const s=PBR69.tx[k];s.used=0;if(s.st===2)s.value.dispose()}}
 function pbr69Frame(){const b=pbr69Budget(gfxLevel(),!fxCity690(G)||S.set.pbr69===false||S.set.photo===false||S.set.hq===false);PBR69.ground.value=b[0];PBR69.solid.value=b[1];PBR69.city.value=b[2];
