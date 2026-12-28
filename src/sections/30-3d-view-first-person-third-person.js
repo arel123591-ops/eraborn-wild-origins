@@ -737,16 +737,25 @@ function finishPixels154(d,w,h){
  }
  return d
 }
+// Roughness/metal map size: follow the colour map's resolution (power of two) so the wear pattern is as sharp as the
+// paint it is derived from; never below the old 256, capped at 1024 on desktop and 512 on phones (one-time CPU pass).
+function finishSize154(img){
+ const w=Math.max(img.naturalWidth||img.videoWidth||img.width||0,img.naturalHeight||img.videoHeight||img.height||0);
+ let n=256;const cap=MOB?512:1024;
+ while(n<cap&&n<w)n*=2;
+ return n
+}
 function finish154(mat){
  if(!mat.map?.image||mat.roughnessMap||mat.metalnessMap||gfxLevel()<2||S.set.batt)return null;
  try{
-  const c=document.createElement('canvas');c.width=c.height=256;
+  const n=finishSize154(mat.map.image);
+  const c=document.createElement('canvas');c.width=c.height=n;
   const ctx=c.getContext('2d',{willReadFrequently:true});
-  ctx.drawImage(mat.map.image,0,0,256,256);
-  const pixels=ctx.getImageData(0,0,256,256);
-  finishPixels154(pixels.data,256,256);ctx.putImageData(pixels,0,0);
+  ctx.drawImage(mat.map.image,0,0,n,n);
+  const pixels=ctx.getImageData(0,0,n,n);
+  finishPixels154(pixels.data,n,n);ctx.putImageData(pixels,0,0);
   const tex=new THREE.CanvasTexture(c);
-  tex.flipY=mat.map.flipY;tex.wrapS=mat.map.wrapS;tex.wrapT=mat.map.wrapT;
+  tex.flipY=mat.map.flipY;tex.wrapS=mat.map.wrapS;tex.wrapT=mat.map.wrapT;tex.anisotropy=v3Aniso();
   mat.roughnessMap=mat.metalnessMap=tex;mat.roughness=.78;mat.metalness=.84;
   mat.envMapIntensity=.94;mat.needsUpdate=true;return tex
  }catch(err){console.warn('Weapon finish unavailable',err);return null}
@@ -1125,7 +1134,7 @@ function sgGeo(k){const G0=SGEAR.geo;if(G0[k])return G0[k];const T=THREE;
 function sgWeave(){if(SGEAR.weave)return SGEAR.weave;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),r=mulberry(7);x.fillStyle='rgb(128,128,255)';x.fillRect(0,0,64,64);
  for(let y=0;y<64;y+=4)for(let i=0;i<64;i+=4){const a=((i+y)/4)%2;x.fillStyle=a?'rgb(150,128,240)':'rgb(128,150,240)';x.fillRect(i,y,4,2);x.fillStyle=a?'rgb(106,128,240)':'rgb(128,106,240)';x.fillRect(i,y+2,4,2)}
  for(let i=0;i<180;i++){const v=110+r()*36|0;x.fillStyle=`rgb(${v},${256-v},245)`;x.fillRect(r()*64,r()*64,1,1)}
- const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);return SGEAR.weave=t}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);t.anisotropy=v3Aniso();return SGEAR.weave=t}
 function sgMat(k){const M0=SGEAR.mat;if(M0[k])return M0[k];const T=THREE;let m;
  if(k==='glass')m=new T.MeshStandardMaterial({color:0x10171c,roughness:.08,metalness:.65,envMapIntensity:1.5});
  else m=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,metalness:0,normalMap:sgWeave(),normalScale:new T.Vector2(.6,.6),envMapIntensity:.45});
