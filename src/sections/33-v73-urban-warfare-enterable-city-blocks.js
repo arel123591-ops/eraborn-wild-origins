@@ -234,7 +234,7 @@ function urbMats(st){const T=THREE,M={},S=o=>new T.MeshStandardMaterial(Object.a
  // balcony railing: vertical bars from a tiny canvas, cut out with alphaTest
  {const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,64,64);x.fillStyle='#fff';x.fillRect(0,0,64,7);x.fillRect(0,57,64,7);for(let i=0;i<4;i++)x.fillRect(4+i*16,0,4,64);const t=new T.CanvasTexture(c);t.wrapS=T.RepeatWrapping;t.anisotropy=v3Aniso();
   M.rail=S({color:v3c('#3c3e40'),metalness:.6,roughness:.5,alphaMap:t,alphaTest:.5,side:T.DoubleSide})}
- glass71(M.win);
+ glass71(M.win);if(typeof roomMat73==='function')roomMat73(M.win,'tex');
  for(const k of ['fac_brick','fac_plaster','fac_concrete']){M[k].bumpMap=M[k].map;M[k].bumpScale=.18;}
  for(const k of ['fac_brick','fac_plaster','fac_concrete','fac_marble','tile','trim','roof','road','sand','walk'])visual64WrapMaterial(M[k],.18,['road','walk','sand','roof'].includes(k)?1:.44);
  if(typeof pbr69City==='function')for(const[k,t]of[['fac_brick','brick'],['fac_plaster','plaster'],['fac_concrete','concrete'],['trim','concrete'],['road','asphalt'],['walk','sidewalk']])pbr69City(M[k],t);
@@ -804,7 +804,8 @@ function v3City(g,sc){const T=THREE,L=g.L,U=L.urb,st=U.st,M=urbMats(st),G={},A7=
     const pick=seed();rooms.fill(!st.clean&&pick>.22?2:pick,i,i+4)
    }
    if(M.road.blockMap210&&!A7)panes210(U,M.road,q,rooms);
-   bg.setAttribute('room170',new T.BufferAttribute(rooms,1))
+   bg.setAttribute('room170',new T.BufferAttribute(rooms,1));
+   {/* 73.0: centre of each window, the anchor of the room behind it */const mid=new Float32Array(q.p.length);for(let i=0;i<mid.length;i+=12)for(let a=0;a<3;a++){const v=(q.p[i+a]+q.p[i+3+a]+q.p[i+6+a]+q.p[i+9+a])/4;for(let k=0;k<4;k++)mid[i+k*3+a]=v}bg.setAttribute('mid73',new T.BufferAttribute(mid,3))}
   }
   const m=new T.Mesh(bg,M[k]);if(k==='ao210'){m.name='Contact shade 21';m.renderOrder=1}if(k==='lamp170'){m.name='Street lights 17.0';m.renderOrder=2;sc.userData.lamps170=m;m.visible=false}if(k==='detail156'||k==='gutter156')m.name=k;if(k==='paint151')m.name='Street Art 15.1';m.castShadow=!/^(ao210|lamp170|detail156|gutter156|paint151|win|sign|shop|walk|floor_|ceil|base)/.test(k);m.receiveShadow=true;sc.add(m)}
  // rubble and debris: broken concrete chunks along walls, in the street and in rooms (not in the living cities)

@@ -164,9 +164,9 @@ function photoSky142(m,sd){
   sh.uniforms.weather53=typeof AIR170==='undefined'?{value:new THREE.Vector4()}:AIR170.front220;
   sh.uniforms.sky70=typeof FX70==='undefined'?{value:0}:FX70.sky;sh.uniforms.grade170=m.userData.grade170;sh.uniforms.phase142={value:phase};sh.uniforms.dir142={value:sd};
   sh.vertexShader='varying vec3 ray142;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nray142=mat3(modelMatrix)*transformed;');
-  sh.fragmentShader='uniform float sky70;\n'+skyCode142+'\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb=sky142(diffuseColor.rgb,normalize(ray142));if(sky70>.01){float l70=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));l70=smoothstep(.72,1.,l70);diffuseColor.rgb*=1.+sky70*.28*l70*l70;}')
+  sh.uniforms.uSky73=typeof H73==='undefined'?{value:0}:H73.sky;sh.fragmentShader='uniform float sky70,uSky73;\n'+skyCode142+'\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n'+(typeof SKY73==='string'?SKY73:'')+'\ndiffuseColor.rgb=sky142(diffuseColor.rgb,normalize(ray142));if(sky70>.01){float l70=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));l70=smoothstep(.72,1.,l70);diffuseColor.rgb*=1.+sky70*.28*l70*l70;}')
  };
- m.customProgramCacheKey=()=>'panorama530'
+ m.customProgramCacheKey=()=>'panorama730'
 }
 function solar142(g,v,act){
  const m=v.sky?.material,sd=v.sunDir;

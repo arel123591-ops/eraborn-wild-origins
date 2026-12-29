@@ -23,16 +23,17 @@ float vn71(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix
 float hg71(float c,float g){return (1.-g*g)/(12.566*pow(1.+g*g-2.*g*c,1.5));}`;
 function vol700Pass(q){const T=THREE,A=V3.ao;V3.vol7=null;if(!A)return null;
  const rt=new T.WebGLRenderTarget(A.w,A.h,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat,type:T.HalfFloatType,depthBuffer:false});
- const mk=n=>new T.ShaderMaterial({defines:{STEPS:n},uniforms:{tD:{value:null},tSh:{value:null},pmi:{value:new T.Matrix4()},cw:{value:new T.Matrix4()},sm:{value:new T.Matrix4()},sun:{value:new T.Vector3()},col:{value:new T.Color()},str:{value:0},tm:{value:0}},depthTest:false,depthWrite:false,vertexShader:V7_VS,
+ const mk=n=>new T.ShaderMaterial({defines:{STEPS:n},uniforms:{tD:{value:null},tSh:{value:null},pmi:{value:new T.Matrix4()},cw:{value:new T.Matrix4()},sm:{value:new T.Matrix4()},sun:{value:new T.Vector3()},col:{value:new T.Color()},str:{value:0},tm:{value:0},uCl73:H73.cloud,uTm73:H73.tm},depthTest:false,depthWrite:false,vertexShader:V7_VS,
   fragmentShader:`#include <packing>
 uniform sampler2D tD,tSh;uniform mat4 pmi,cw,sm;uniform vec3 sun,col;uniform float str,tm;varying vec2 vUv;
 ${V71_N}
+${CLOUD73}
 void main(){float d=texture2D(tD,vUv).x;vec4 v=pmi*vec4(vUv*2.-1.,d*2.-1.,1.);vec3 P=v.xyz/v.w;float L=length(P);vec3 rd=normalize((cw*vec4(P/L,0.)).xyz),ro=cw[3].xyz;L=min(L,1500.);
  float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),st=L/float(STEPS),a=0.;
  for(int i=0;i<STEPS;i++){vec3 p=ro+rd*st*(float(i)+j);vec4 s=sm*vec4(p,1.);vec3 q=s.xyz/s.w;vec2 e=abs(q.xy-.5);float in7=1.-smoothstep(.44,.5,max(e.x,e.y));
   float lit=in7>0.?step(q.z-.0012,unpackRGBAToDepth(texture2D(tSh,q.xy))):0.;
   /* drifting dust with height falloff; light is lost on the way to the eye, so far haze does not pile up into a wall */
-  float s7=st*(float(i)+j),dust=.35+1.3*vn71(vec3(p.x*.0085-tm*.055,p.y*.014+tm*.02,p.z*.0085-tm*.03));a+=lit*in7*exp(-max(p.y,0.)/300.)*dust*exp(-s7*.0013);}
+  float s7=st*(float(i)+j),dust=.35+1.3*vn71(vec3(p.x*.0085-tm*.055,p.y*.014+tm*.02,p.z*.0085-tm*.03));/* 73.0: clouds let the sun through in patches, so the light falls in separate beams */if(uCl73>.01)dust*=mix(1.,1.75*gap73(p,sun,.0021),uCl73);a+=lit*in7*exp(-max(p.y,0.)/300.)*dust*exp(-s7*.0013);}
  /* forward lobe toward the sun, a faint back lobe, almost nothing from the side: shafts instead of an even veil */
  float c=dot(rd,sun),ph=.80*hg71(c,.74)+.20*hg71(c,-.18);vec3 o=col*a*st*.0042*ph*str;gl_FragColor=vec4(o/(1.+max(o.r,max(o.g,o.b))*1.5),1.);}`});
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),null),qs=new T.Scene(),qc=new T.OrthographicCamera(-1,1,1,-1,0,1);quad.frustumCulled=false;qs.add(quad);

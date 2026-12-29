@@ -2,6 +2,13 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 73.0.0 Preview (2026-12-29)
+Ten techniques in the cities; details, limits and hooks in `HORIZON_73.md`.
+- The districts now stand in a landscape: eroded hills to the horizon with grass, rock and snow, and outskirts with roads, houses, fields and woods (wave function collapse).
+- Rayleigh scattering for distant land and clear sky. Sun shafts and cloud shade move with gaps in the clouds.
+- Rooms with depth behind the windows (interior mapping). Shock diamonds in rocket and jet exhaust. Rockets and Vex's aircraft bank smoothly (quaternions).
+- Five new switches in Graphics effects. No phone, tablet or real-GPU testing.
+
 ## 72.0.0 Preview (2026-12-29)
 Five open libraries, local files, MIT. Details, and why five others do not fit a browser game: `LIBRARIES_72.md`.
 - Enemy soldiers find their way round buildings and through doors (Recast Navigation).
