@@ -6,7 +6,7 @@ function update(dt){const g=G;if(g.mini){updMini(dt);return}if(g.snipe){updSnipe
   updPlayerLite(dt);if(g.winT<=0)endMission(true);return}
  updPlayer(dt);lootTick152(g);
  const enemyDt531=dt*tfEnemyScale531(g,dt);ai63Begin(g,enemyDt531);
- for(const e of g.en.slice())if(!e.dead){try{updEnemy(e,enemyDt531)}catch(err){e.errN=(e.errN||0)+1;reportErr('enemy:'+e.type,err);if(e.errN>30&&!e.boss)e.dead=true}}
+ guard('nav72',()=>navTick72(g));for(const e of g.en.slice())if(!e.dead){try{updEnemy(e,enemyDt531)}catch(err){e.errN=(e.errN||0)+1;reportErr('enemy:'+e.type,err);if(e.errN>30&&!e.boss)e.dead=true}}
  guard('sanity',()=>enemySanity(g,dt));
  for(const e of g.en){if(!e.stat&&!e.dead&&Math.random()<dt*2.5)bubbles(g,e.x-Math.cos(e.ang)*e.r,e.y-Math.sin(e.ang)*e.r,1,3)}
  if(g.P.hp>0&&g.P.swim>.4&&Math.random()<dt*7)bubbles(g,g.P.x-Math.cos(g.P.ang)*34,g.P.y-Math.sin(g.P.ang)*34-8,1,3);

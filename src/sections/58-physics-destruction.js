@@ -54,6 +54,7 @@ function phys65Spawn(g,d,sx,sy){
   s.fragments.push({x:d.x+(r()-.5)*d.hw,y:d.y+(r()-.5)*d.hd,z:d.top*.48+r()*10,vx:Math.cos(t)*spd,vy:Math.sin(t)*spd,vz:75+r()*105,rot:r()*Math.PI,vr:(r()-.5)*12,size,kind:d.kind65,life:1.65+r()*.65,max:2.3,settled:false});
  }
  s.peak=Math.max(s.peak,s.fragments.length);
+ if(typeof joltAdd72==='function')try{joltAdd72(g,s,d,sx,sy)}catch(e){reportErr('jolt72',e)}
 }
 function phys65Hit(g,d,damage,x,y){
  const s=g&&(g.physics65||g.rooms190);
@@ -84,6 +85,7 @@ function phys65Blast(g,x,y,rad,dmg){
   }
   if(!blocked)hits.push([d,dmg*2.4*(1-.6*dist/reach)]);
  }
+ if(typeof joltBlast72==='function')joltBlast72(g,x,y,rad);
  for(const [d,damage]of hits)phys65Hit(g,d,damage,x,y);
 }
 function phys65Ceiling(g,P,from,to){
@@ -127,7 +129,7 @@ function phys65FragmentStep(g,p,dt){
  for(let i=0;i<steps;i++)fragment148(g,p,dt/steps)
 }
 function fragment148(g,p,dt){
- p.life-=dt;if(p.life<=0||p.settled)return;
+ p.life-=dt;if(p.life<=0||p.settled||p.j72)return;
  const L=g.L,k=PHYS65_KINDS[p.kind],r=p.size*.3,h=Math.max(p.z,1),ox=p.x,oy=p.y,nx=ox+p.vx*dt,ny=oy+p.vy*dt;
  // Horizontal collision against actual map geometry at the fragment's height.
  if(nx<r||nx>L.w-r||coverAt(L,nx,oy,r,h)){p.vx*=-k.bounce;p.vy*=.86;p.vr*=-.66}else p.x=nx;
@@ -148,6 +150,7 @@ function phys65Tick(g,dt){
  // Fixed visual step with capped catch-up, independent of display refresh.
  s.acc=Math.min(PHYS65_STEP*3,s.acc+dt);
  while(s.acc+1e-9>=PHYS65_STEP){s.acc=Math.max(0,s.acc-PHYS65_STEP);for(let i=s.fragments.length-1;i>=0;i--){const p=s.fragments[i];phys65FragmentStep(g,p,PHYS65_STEP);if(p.life<=0||!phys65Finite(p.x,p.y,p.z,p.vx,p.vy,p.vz))s.fragments.splice(i,1)}}
+ if(typeof joltTick72==='function')try{joltTick72(g,dt)}catch(e){LIB72.state.jolt=false;for(const p of s.fragments)p.j72=null;reportErr('jolt72',e)}
 }
 function phys65Draw2D(g,q,vis){
  const s=(g.physics65||g.rooms190);if(!s)return;
@@ -197,7 +200,7 @@ function phys65Frame3D(g,sc){
  const scan=g.rooms190&&!reduceMotion&&!S.set.batt&&!FXLOW&&gfxLevel()>0?progress191(s):0;
  if(!scan&&!s.fragments.length&&!v.debris.count)return;
  let n=0;
- for(const p of s.fragments){const k=PHYS65_KINDS[p.kind],size=p.size*Math.min(1,p.life/.28);place(v.debris,n++,p.x,p.z,p.y,size,size*(p.kind===1?.33:.63),size*(p.kind===1?.84:.49),p.rot*.6,p.rot,p.rot*.3,k.col)}
+ for(const p of s.fragments){const k=PHYS65_KINDS[p.kind],size=p.size*Math.min(1,p.life/.28);place(v.debris,n++,p.x,p.z,p.y,size,size*(p.kind===1?.33:.63),size*(p.kind===1?.84:.49),p.rot*.6,p.rot,p.rot*.3,k.col);if(p.j72){o.quaternion.copy(p.j72);o.updateMatrix();v.debris.setMatrixAt(n-1,o.matrix)}}
  if(scan)n=sheets191(s,v.debris,n,place,scan);
  v.debris.count=n;if(n){v.debris.instanceMatrix.needsUpdate=true;if(v.debris.instanceColor)v.debris.instanceColor.needsUpdate=true}
 }

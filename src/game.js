@@ -7,7 +7,7 @@
 (function installCSP(){try{if(location.protocol==='file:'||document.querySelector('meta[http-equiv="Content-Security-Policy"]'))return;
  const own=/^https?:$/.test(location.protocol)?location.protocol+'//'+location.host:'',self="'self'"+(own?' '+own:'');
  const policy=["default-src "+self+" https:",
-  "script-src "+self+" https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/ https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/",
+  "script-src "+self+" 'wasm-unsafe-eval' https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/ https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/",
   "style-src "+self+" 'unsafe-inline' https:","font-src "+self+" https: data:",
   "img-src "+self+" https: data: blob:","connect-src "+self+" https: data: blob:","media-src "+self+" https: data: blob:",
   "worker-src 'none'","object-src 'none'","frame-src 'self'","base-uri 'none'","form-action 'none'","manifest-src 'none'"].join('; ');
@@ -126,6 +126,7 @@
 /* @include sections/92-urban-fx700.js */
 /* @include sections/93-cities690.js */
 /* @include sections/94-effects700.js */
+/* @include sections/95-libs720.js */
 /* All modules must share this private engine scope. */
 goTitle();requestAnimationFrame(frame);
 })();

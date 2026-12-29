@@ -2,6 +2,15 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 72.0.0 Preview (2026-12-29)
+Five open libraries, local files, MIT. Details, and why five others do not fit a browser game: `LIBRARIES_72.md`.
+- Enemy soldiers find their way round buildings and through doors (Recast Navigation).
+- Pieces of broken crates and barriers tumble, stack and are pushed by the hero and by blasts (Jolt Physics, desktop).
+- A column of light on the open extraction point and a flash ring on destroyed machines, in the cities (Effekseer, desktop).
+- 45 models reordered for the graphics card, shapes unchanged: 2.42 to 0.97 vertices processed per triangle (calculated for a 16-entry cache), 40.1 to 37.5 MB (Meshoptimizer).
+- City noise is read from a baked volume instead of being calculated per pixel; same look (FastNoise Lite).
+- No phone, tablet or real-GPU frame-rate testing.
+
 ## 71.0.0 Preview (2026-12-28)
 Quality pass on the twelve effects, in the districts and real cities. Details: `EFFECTS_70.md`.
 - Procedural noise: gradient noise with domain warp instead of value noise; rain streaks and street dirt on walls; worn crossing paint; props (sandbags, stalls) included.

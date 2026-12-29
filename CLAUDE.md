@@ -61,3 +61,5 @@ ERABORN 68.0.0 Preview (2026-12-27): urban districts for c1..c8 and district-onl
 ERABORN 69.0.0 Preview (2026-12-28): real-city architecture for the eight Sniper Ops cities, om1 and the four ghost towns, see `CITIES_69.md`. `fxCity690(g)` is the one gate for the urban effects (districts and real cities). Never change `fac` length, `fl`, `win` or `shop` in `URB_ST`: the layout random stream reads them.
 
 ERABORN 70.0.0 Preview (2026-12-28): twelve graphics-effect switches in one settings panel, see `EFFECTS_70.md`. `fx70Frame` sets every strength from `budget70` (extends the graphics levels); a ShaderPass has no scene `cameraPosition`, pass the eye position yourself. 71.0.0: quality pass, last part of the same file.
+
+ERABORN 72.0.0 Preview (2026-12-29): Recast (enemy routes), Jolt (debris), Effekseer (two city effects), meshoptimizer and FastNoise Lite (build steps), see `LIBRARIES_72.md` (hooks to re-apply when merging owner kits). Libraries load lazily through `lib72` and must keep a fallback; allow `'wasm-unsafe-eval'` only, never `'unsafe-eval'`.

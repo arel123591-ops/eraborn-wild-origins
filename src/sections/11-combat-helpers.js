@@ -27,7 +27,7 @@ function hitEnemy(e,dmg,weapon){if(!Number.isFinite(dmg)||dmg<=0||!combatTarget5
  e.hp-=dmg;e.flash=.08;if(!g.snipe&&(e.boss||e.max>8||Math.random()<.35))g.parts.push({x:e.x+rnd(-8,8),y:e.y-e.r-6,vx:rnd(-15,15),vy:-55,life:.55,max:.55,k:'txt',txt:String(Math.round(dmg*10)),col:dmg>=3?'#ffd84a':'#e6f5ff',fs:11});e.aggro=true;A.sfx('hit',e.x,e.y);
  if(hasFrenzy()&&g.P.frenzy<=0)g.P.meter=Math.min(100,g.P.meter+dmg*2.6);
  if(G.v3&&!g.snipe)hitMark(e.hp<=0);if(e.hp<=0)killEnemy(e,weapon);return true}
-function killEnemy(e,weapon){const g=G;if(e.dead)return;e.dead=true;if(e.type==="trooper")drop152(g,e);if(!e.friend&&!e.ally){g.heat=Math.min(5,(g.heat||0)+(e.boss?1.5:.4));g.heatT=g.t;if(!g.mini){guard('kfeed',()=>killFeed(g,e,weapon));if(isLiveFoe(e))guard('mkill',()=>multiKill(g,e))}}
+function killEnemy(e,weapon){const g=G;if(e.dead)return;e.dead=true;if(typeof efkKill72==='function')guard('efk72',()=>efkKill72(g,e));if(e.type==="trooper")drop152(g,e);if(!e.friend&&!e.ally){g.heat=Math.min(5,(g.heat||0)+(e.boss?1.5:.4));g.heatT=g.t;if(!g.mini){guard('kfeed',()=>killFeed(g,e,weapon));if(isLiveFoe(e))guard('mkill',()=>multiKill(g,e))}}
  const d=ET[e.type];
  if(e.type==='mine'){explode(e.x,e.y,115,d.dmg,true);return}
  if(e.type==='torpedo'){explode(e.x,e.y,70,10,false);return}

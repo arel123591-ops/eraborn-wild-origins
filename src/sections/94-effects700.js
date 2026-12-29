@@ -4,7 +4,7 @@
    graphics manager: procedural noise, HDR sky light, contact-hardening shadows, air particles, subsurface scattering, motion blur.
    Environment effects run where fxCity690(g) allows them (districts and real cities). Subsurface scattering on characters and motion
    blur belong to the character and the camera, so they work in every mission. A strength of 0 leaves the image as it was. */
-const FX70={noise:{value:0},nrm:{value:1},rgh:{value:1},sss:{value:0},leaf:{value:0},fill:{value:{x:0,y:0,z:0,set(x,y,z){this.x=x;this.y=y;this.z=z}}},bounce:{value:{x:0,y:0,z:0,set(x,y,z){this.x=x;this.y=y;this.z=z}}},par:{value:0},cloud:1,probe:null,sky:{value:0},blur:null,motes:null,pm:null,cp:null,hd:null};
+const FX70={nt:{value:null},nk:{value:0},noise:{value:0},nrm:{value:1},rgh:{value:1},sss:{value:0},leaf:{value:0},fill:{value:{x:0,y:0,z:0,set(x,y,z){this.x=x;this.y=y;this.z=z}}},bounce:{value:{x:0,y:0,z:0,set(x,y,z){this.x=x;this.y=y;this.z=z}}},par:{value:0},cloud:1,probe:null,sky:{value:0},blur:null,motes:null,pm:null,cp:null,hd:null};
 const FX70_LIST=[['noise70','Procedural noise','Natural variation in colour and wear on streets, walls and kits'],['mir700','Planar reflection','Real reflections in street puddles'],
  ['nrm70','Normal maps','Fine relief on ground, stone and walls'],['motes70','Particles','Dust, pollen, leaves, ash or drizzle in the air'],
  ['rgh70','Roughness','Worn, dry and polished areas shine differently'],['sss70','Subsurface scattering','Light passes softly through skin, fins and leaves'],
@@ -33,12 +33,20 @@ function installSoft70(T){const C=T.ShaderChunk,k='shadowmap_pars_fragment',a='#
 const NOISE70=`uniform float uNoise70,uNrm70,uRgh70;uniform vec3 uBnc70,uFil71;varying vec3 vW70;
 vec3 g70(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx)*2.-1.;}
 /* gradient noise with a quintic fade: no grid pattern, unlike the value noise it replaces */
-float n70(vec3 p){vec3 i=floor(p),f=fract(p),u=f*f*f*(f*(f*6.-15.)+10.);vec2 e=vec2(0.,1.);
+/* 72.0: on WebGL2 one read of the baked FastNoise Lite volume replaces eight hashes; the formula stays as the fallback */
+#if __VERSION__ >= 300
+uniform highp sampler3D uNt72;uniform float uNk72;
+#endif
+float n70(vec3 p){
+#if __VERSION__ >= 300
+ if(uNk72>.5)return textureLod(uNt72,p*.0625,0.).r;
+#endif
+ vec3 i=floor(p),f=fract(p),u=f*f*f*(f*(f*6.-15.)+10.);vec2 e=vec2(0.,1.);
  return clamp(.5+.62*mix(mix(mix(dot(g70(i),f),dot(g70(i+e.yxx),f-e.yxx),u.x),mix(dot(g70(i+e.xyx),f-e.xyx),dot(g70(i+e.yyx),f-e.yyx),u.x),u.y),mix(mix(dot(g70(i+e.xxy),f-e.xxy),dot(g70(i+e.yxy),f-e.yxy),u.x),mix(dot(g70(i+e.xyy),f-e.xyy),dot(g70(i+e.yyy),f-e.yyy),u.x),u.y),u.z),0.,1.);}
 float big70=.5,fine70=.5;`;
 const N70=new WeakSet(),S70=new WeakSet();/* not userData: clone() copies that but not the shader hook */
 function noise70(m,kit){if(!m||!m.isMeshStandardMaterial||N70.has(m))return m;N70.add(m);const old=m.onBeforeCompile,prior=m.customProgramCacheKey();
- m.onBeforeCompile=function(sh,r){old.call(this,sh,r);sh.uniforms.uNoise70=FX70.noise;sh.uniforms.uNrm70=FX70.nrm;sh.uniforms.uRgh70=FX70.rgh;
+ m.onBeforeCompile=function(sh,r){old.call(this,sh,r);sh.uniforms.uNoise70=FX70.noise;sh.uniforms.uNt72=FX70.nt;sh.uniforms.uNk72=FX70.nk;sh.uniforms.uNrm70=FX70.nrm;sh.uniforms.uRgh70=FX70.rgh;
   sh.vertexShader='varying vec3 vW70;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{vec4 w70=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nw70=instanceMatrix*w70;\n#endif\nvW70=(modelMatrix*w70).xyz;}');
   /* appended after every other block that edits the same place, so it sees their result */
   const end=(s,mark,code)=>{const i=s.indexOf(mark);return i<0?s:s.slice(0,i)+code+'\n'+s.slice(i)};let f=NOISE70+'\n'+sh.fragmentShader;sh.uniforms.uBnc70=FX70.bounce;sh.uniforms.uFil71=FX70.fill;
