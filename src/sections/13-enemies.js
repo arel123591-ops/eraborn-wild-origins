@@ -44,14 +44,14 @@ function updEnemy(e,dt){if(!combatTarget59(e))return;const g=G,P=g.P;e.t+=dt;e.f
  }
  // contact damage
  const contactDx=P.x-e.x,contactDy=P.y-e.y,contactD2=contactDx*contactDx+contactDy*contactDy,contactR=e.r+P.r*.7;
- if(pAlive&&combatTarget59(e)&&contactD2<contactR*contactR){const contactD=Math.sqrt(contactD2),cnx=contactD>1e-6?contactDx/contactD:ux,cny=contactD>1e-6?contactDy/contactD:uy;
+ if(pAlive&&combatTarget59(e)&&contactD2<contactR*contactR&&!(g.v3&&g.L?.urb?.gallery100&&P.z>=90+(e.z||0))){const contactD=Math.sqrt(contactD2),cnx=contactD>1e-6?contactDx/contactD:ux,cny=contactD>1e-6?contactDy/contactD:uy;
   if(e.type==='drone'){if(!(e.recoil>0)){hurtPlayer(ET.drone.dmg*DIFF[S.set.diff].dmg,e);e.recoil=1.1}}
   else if(e.type==='eel'){hurtPlayer(ET.eel.dmg*DIFF[S.set.diff].dmg*(e.st==='dash'?1:.5),e);e.vx=-cnx*200;e.vy=-cny*200;e.st='idle';e.cd=1.5}
   else if(e.type==='torpedo'){killEnemy(e)}
   else if(e.boss){hurtPlayer(ET[e.type].dmg*DIFF[S.set.diff].dmg*(e.dmgMul||1)*(e.st==='charge'?1.4:1),e);const need=e.r+P.r*.7+2;P.x=e.x+cnx*need;P.y=e.y+cny*need;pushOut(g.L,P,P.r);if(!(G.t-(P.kbAt??-9)<.35)){P.kbAt=G.t;let nx=cnx,ny=cny;if(e.st==='charge'){const la=e.lock??e.ang,cx=Math.cos(la),cy=Math.sin(la),sd=(cnx*-cy+cny*cx)>=0?1:-1;nx=-cy*sd*.85+cnx*.15;ny=cx*sd*.85+cny*.15;const l=hyp(nx,ny)||1;nx/=l;ny/=l}P.vx=nx*480;P.vy=ny*480}}
  }}
 
-function phase2(e){const g=G;if(e.phase63||e.hp>e.max*.5)return false;e.phase63=true;g.bossPhase2=true;dropPw(e.x,e.y);queueRadio(g.m.radio.p2);A.sfx('alarm');return true}
+function phase2(e){const g=G;if(e.phase63||e.hp>e.max*.5)return false;e.phase63=true;g.bossPhase2=true;if(g.v3&&e.type!=="koko")impact129(g,e,2);dropPw(e.x,e.y);queueRadio(g.m.radio.p2);A.sfx('alarm');return true}
 function spawnAround(type,n,dist,support=false){const g=G,P=g.P;if(support)n=ai63SupportAllowance(g,n);for(let i=0;i<n;i++){let s=null;for(let k=0;k<30;k++){const a=rnd(0,TAU),x=clamp(P.x+Math.cos(a)*dist,60,g.L.w-60),y=clamp(P.y+Math.sin(a)*dist,60,g.L.h-60);if(support?(!solidHit(g.L,x,y,Math.max(30,ET[type].r||0))&&hyp(x-P.x,y-P.y)>=dist*.7&&!g.en.some(o=>!o.dead&&hyp(o.x-x,o.y-y)<o.r+(ET[type].r||16)+12)):!rockHit(g.L,x,y,30)){s={x,y};break}}if(s){g.en.push(mkEnemy(type,s.x,s.y,{aggro:true,...(support?{support63:true}:{})}));bubbles(g,s.x,s.y,6,10)}}}
 function updHammer(e,dt,dx,dy,d){const g=G,ux=dx/d,uy=dy/d,p2=G.bossPhase2;
  if(phase2(e))spawnAround('drone',3,380,true);

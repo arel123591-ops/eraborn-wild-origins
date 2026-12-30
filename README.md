@@ -1,4 +1,4 @@
-# ERABORN: Wild Origins — 67.0.0
+# ERABORN: Wild Origins — 151.0.1
 
 Mobile-oriented original first-/third-person and top-down action game. The web engine is Three.js r128, bundled in `assets/` with the existing models, sounds and visual assets. This repository is the Capacitor-ready web source, not an Expo project or a signed installable app.
 

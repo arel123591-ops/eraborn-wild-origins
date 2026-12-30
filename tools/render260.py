@@ -5,7 +5,11 @@ import base64,sys,math,hashlib
 import numpy as np
 from PIL import Image
 import os
-v60='--v60' in sys.argv
+v105='--v105' in sys.argv
+if v105:sys.argv.extend(['--v43','--v42'])
+v80='--v80' in sys.argv
+if v80:os.environ['REVIEW80']='1'
+v60=v80 or '--v60' in sys.argv
 v46=v60 or '--v46' in sys.argv
 v43=v46 or '--v43' in sys.argv
 if v43:os.environ['REVIEW43']='1'
@@ -15,8 +19,13 @@ v41=v43 or v42 or '--v41' in sys.argv
 steps='--steps' in sys.argv
 if steps:os.environ['STEPS270']='1'
 review='--review' in sys.argv
-stem='/mnt/data/ERABORN_46_Shift' if v46 else '/mnt/data/ERABORN_43_Motion' if v43 else '/mnt/data/ERABORN_42_Combat' if v42 else '/mnt/data/ERABORN_41_Motion' if v41 else 'ERABORN_30.0_Pulse' if review else 'ERABORN_27.0_Steps' if steps else 'ERABORN_26.0_Shift'
+stem='/mnt/data/ERABORN_105_Motion' if v105 else '/mnt/data/ERABORN_46_Shift' if v46 else '/mnt/data/ERABORN_43_Motion' if v43 else '/mnt/data/ERABORN_42_Combat' if v42 else '/mnt/data/ERABORN_41_Motion' if v41 else 'ERABORN_30.0_Pulse' if review else 'ERABORN_27.0_Steps' if steps else 'ERABORN_26.0_Shift'
 if v60:stem='/mnt/data/ERABORN_60_Gate'
+if v80:stem='/mnt/data/ERABORN_80_Shift'
+if '--motion80' in sys.argv:stem='/mnt/data/ERABORN_80_Motion'
+if '--v125' in sys.argv or '--v130' in sys.argv or '--v133' in sys.argv or '--v150' in sys.argv:
+ stem='ERABORN_150_Shift' if '--v150' in sys.argv else 'ERABORN_133_Shift' if '--v133' in sys.argv else 'ERABORN_130_Combat' if '--v130' in sys.argv else 'ERABORN_125_Shift'
+ os.environ['LENS125']='1'
 W,H=1152,648
 globals().update(setup(W,H,True))
 F=C.c_float
@@ -143,9 +152,16 @@ count=96;seen=set()
 # W and player origins are exported in world and relative coordinates respectively.
 ax,az=scene['origin']
 movie='--clip' in sys.argv
+if '--v125' in sys.argv or '--v130' in sys.argv or '--v133' in sys.argv or '--v150' in sys.argv:
+ z125=[q['zoom125'] for q in scene['frames']]
+ print('Lens range',min(z125),max(z125))
+ assert max(z125)-min(z125)>1
 if movie:video=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',f'{W}x{H}','-r','24','-i','-','-an','-c:v','libx264','-crf','16','-threads','3','-pix_fmt','yuv420p','-movflags','+faststart',str(R/(stem+'.mp4'))],stdin=subprocess.PIPE)
 for i in (range(count) if movie else [19,38,70]):
  current=None;q=scene['frames'][int(i*2.5)];f=q['clock'][2];x=q['x'];z=q['z']
+ if '--v125' in sys.argv or '--v130' in sys.argv or '--v133' in sys.argv or '--v150' in sys.argv:
+  focal125=1/math.tan(math.atan(1/1.78)+math.radians(q['zoom125'])*.5)
+  proj[0,0]=focal125*H/W;proj[1,1]=focal125
  eye=np.array([x+89-i*.56,43.+7*math.cos(i*.04),z-126.-17*math.sin(i*.04)])
  if review:eye=np.array([x+64.-.91*i,49.+.22*i,z-127.-.9*i])
  target=np.array([x*.81+23.,54 if steps else 44,z+24])
@@ -159,11 +175,17 @@ for i in (range(count) if movie else [19,38,70]):
  if v60:
   eye=np.array([x+101.-1.6*i,96.+12.*math.sin(i*.04),z-244.])
   target=np.array([x*.43,119,z+129])
- if v42:
+ if v42 and not v105:
   blend=min(1,max(0,(i-24)/31))
   blend=blend*blend*(3-2*blend)
   eye=eye*(1-blend)+np.array([x+42-.6*(i-55),58,z-64])*blend
   target=target*(1-blend)+np.array([x+6,56,z-3])*blend
+ if v105:
+  # Side track the change of heading and keep the entire body in view.
+  yaw=.94*min(1,max(0,(i-65)/20))
+  yaw=yaw*yaw*(3.-2.*yaw)
+  eye=np.array([x+110*math.sin(.38+yaw),46.,z-110*math.cos(.38+yaw)])
+  target=np.array([x+7,37,z])
  v=eye-target;v/=np.linalg.norm(v)
  side=np.cross([0,1,0],v);side/=np.linalg.norm(side)
  view=np.eye(4);view[:3,:3]=np.array([side,np.cross(v,side),v]);view[:3,3]=-view[:3,:3]@eye
@@ -172,6 +194,12 @@ for i in (range(count) if movie else [19,38,70]):
  draw(scene['sky'],sky.T,5)
  draw(floor,np.eye(4),2)
  for o in scene['static']:
+  if v80 and 'state76' in q and o.get('id76',-1)>=0:
+   sy,py=q['state76'][o['id76']]
+   if py<-9000:continue
+   local=o['matrix'].copy();local[5]=sy;local[13]=py
+   draw(o,local,-1 if 'color' in o['attributes'] else o['tex'])
+   continue
   if v46 and o['era']!=-1:
    # Review individual props against the advancing radius, as in v3TfFrame.
    r=q['wave'][2]

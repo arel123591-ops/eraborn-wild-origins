@@ -30,6 +30,8 @@ function cageEscape(g,c,dt){const L=g.L,dir=c.dir??Math.PI/2,dx=Math.cos(dir),dy
 function findSpot(g,minP,clr,tries){tries=tries||250;const L=g.L;
  for(let i=0;i<tries;i++){const x=rnd(90,L.w-90),y=rnd(90,L.h-90);
   if(hyp(x-g.P.x,y-g.P.y)<minP)continue;
+  // Keep objective and patrol spawns on the connected street network.
+  if(g.m?.city98&&(y<270||y>L.h-238-(clr||0)||L.urb?.bld.some(b=>x>b.x0&&x<b.x1&&y>b.y0&&y<b.y1)))continue;
   if(L.rocks.some(k=>hyp(k.x-x,k.y-y)<k.cr+clr))continue;if(L.decks&&deckHitZ(L,x,y,clr,0))continue;if(L.carve&&!carveOK(L,x,y,Math.min(clr,60)))continue;if(L.carve){const q=carveRoomAt(L,x,y,0),Z=L.carve.def.puzzle;if(q&&(q.maze||q.sealed||/arm$/.test(q.id)||(Z&&q.id===Z.room)))continue}
   if(g.cages.some(c=>hyp(c.x-x,c.y-y)<clr+60))continue;
   if(g.pods.some(c=>hyp(c.x-x,c.y-y)<clr+60))continue;
@@ -39,7 +41,7 @@ function findSpot(g,minP,clr,tries){tries=tries||250;const L=g.L;
  return minP>100?findSpot(g,minP*.6,clr,tries):{x:L.w/2,y:L.h/2}}
 function farSpot(g,clr){let best=null,bd=-1;for(let i=0;i<40;i++){const s=findSpot(g,0,clr,60);const d=hyp(s.x-g.P.x,s.y-g.P.y);if(d>bd){bd=d;best=s}}return best}
 function cornerSpot(g,clr){const L=g.L;const cs=[[90,90],[L.w-90,90],[90,L.h-90],[L.w-90,L.h-90]].filter(c=>hyp(c[0]-g.P.x,c[1]-g.P.y)>500);const c=cs[Math.floor(Math.random()*cs.length)]||[L.w-90,90];
- for(let i=0;i<200;i++){const x=clamp(c[0]+rnd(-260,260),60,L.w-60),y=clamp(c[1]+rnd(-200,200),60,L.h-60);if(!rockHit(L,x,y,clr))return{x,y}}return{x:c[0],y:c[1]}}
+ for(let i=0;i<200;i++){const x=clamp(c[0]+rnd(-260,260),60,L.w-60),y=clamp(c[1]+rnd(-200,200),60,L.h-(g.m?.city98?258:60));if(!rockHit(L,x,y,clr))return{x,y}}return{x:c[0],y:Math.min(c[1],L.h-(g.m?.city98?258:60))}}
 
 let MKSKIN=null;
 function mkEnemy(type,x,y,extra){const d=ET[type],hm=DIFF[S.set.diff].hp*(d.boss?(S.set.diff===0?.9:S.set.diff===2?.96:1):1);
@@ -61,7 +63,7 @@ function startMission(idx){resetInput();if(M[idx].kind==='Build'){startBuild(idx
 function setupStage(i){const g=G,m=g.m;g.stage=i;g.objs=m.stages[i].map(o=>Object.assign({have:0,n:1},o));
  for(const o of g.objs){
   if(o.t==='rescue'){for(let k=0;k<o.n;k++){const s=findSpot(g,480,62);g.cages.push({x:s.x,y:s.y,hp:6,open:false,rescued:false,sp:m.sp||SPECIES[m.id]||'fish',ph:rnd(0,TAU),dir:cageDoorDir(g,s.x,s.y)})}}
-  if(o.t==='intel'){for(const[ii,id]of o.ids.entries()){const us=!(o.at&&o.at[ii])&&g.L.urbSpots&&g.L.urbSpots.length?g.L.urbSpots.shift():null;const s=o.at&&o.at[ii]?{x:o.at[ii][0],y:o.at[ii][1]}:us?{x:us[0],y:us[1]}:findSpot(g,450,32);g.pods.push({x:s.x,y:s.y,id,secret:false,got:false,ph:rnd(0,TAU)})}}
+  if(o.t==='intel'){for(const[ii,id]of o.ids.entries()){const us=!m.city98&&!(o.at&&o.at[ii])&&g.L.urbSpots&&g.L.urbSpots.length?g.L.urbSpots.shift():null;const s=o.at&&o.at[ii]?{x:o.at[ii][0],y:o.at[ii][1]}:us?{x:us[0],y:us[1]}:findSpot(g,450,m.city98?64:32);g.pods.push({x:s.x,y:s.y,id,secret:false,got:false,ph:rnd(0,TAU)})}}
   if(o.t==='destroy'){if(o.at){for(const a of o.at)g.en.push(mkEnemy(o.kind,a[0],a[1],{seal:a[2]}))}else if(o.kind==='icewall'&&m.iceWall){const gap=g.L.h/o.n;for(let k=0;k<o.n;k++)g.en.push(mkEnemy('icewall',g.L.w*m.iceWall,gap*(k+.5),{half:gap/2+6}))}else for(let k=0;k<o.n;k++){const s=findSpot(g,560,90);g.en.push(mkEnemy(o.kind,s.x,s.y))}}
   if(o.t==='extract'){const s=o.at?{x:o.at[0],y:o.at[1]}:m.kokoAt?{x:g.L.w*m.kokoAt[0]-120,y:g.L.h*m.kokoAt[1]}:farSpot(g,90);g.ext={x:s.x,y:s.y,r:m.kokoAt?110:70}}
   if(o.t==='survive'){g.survT=o.n;g.waveT=1}

@@ -56,6 +56,29 @@ Object.assign(INTEL,{
  c5a:{t:"Koko's Transfer Order",b:'Move Dr. Navon from the Frozen Pass into the Thunderhead tonight. She finishes the core or the valley drowns.',m:'c5'},
  c5b:{t:'Code Fragment',b:'Hidden in a ration tin: half of a shutdown code for the storm core. "The other half is in my head, Fang. L."',m:'c5'}});
 const NA_CLASSIC=M.splice(0,M.length).map(m=>Object.assign(m,{cont:'na',final:false},NA_INFO[m.id]||{}));
+// Retain the original archive and objective IDs. Districts are fictional combat layouts.
+const districts98={
+ m1:['Seattle','Pioneer Square',3,316,[3,5],'brick brick concrete','#b5755d #bd9481 #abb9bb','plane',.48,'Breach the lab and cross the wet warehouse district.'],
+ m2:['Chicago','West Loop',2,920,[4,6],'brick concrete','#c79077 #889aa2 #b9b3aa',null,.31,'Draw the Ram into the freight interchange.'],
+ m3:['Phoenix','Roosevelt Row',3,380,[1,2],'plaster brick plaster','#f0cd9b #e6996d #ddba87','palm',.08,'Search the arts district for both plans and the canyon time relay.'],
+ m4:['Mexico City','Centro',3,325,[2,3],'plaster brick marble','#cd6352 #ffcb78 #73ad9e','plane',.27,'Break the radio blockade around the old market.'],
+ m6:['Montréal','Old Port',3,360,[2,4],'brick marble concrete','#c3c5c7 #b38a78 #d5cdc1','plane',.34,'Recover the transfer orders near the frozen docks.'],
+ m7:['Toronto','Financial District',2,970,[5,7],'concrete marble','#98aeba #b5bdc0 #94a6b5',null,.38,'Confront Vex between the office towers.'],
+ m8:['Miami','South Beach',3,410,[2,4],'plaster plaster concrete','#f6bcbc #8edfd9 #ffe2b4','palm',.55,'Take down the storm relays along the boulevard.'],
+ m9:['New York','Midtown',2,1020,[5,8],'brick concrete concrete','#8996aa #c49780 #adb0ba',null,.59,'Destroy the Thunderhead core at the avenue crossing.']
+};
+for(const m of NA_CLASSIC){
+ const [city,area,cols,street,fl,fac,pal,trees,moist,orders]=districts98[m.id];
+ m.archive98={site:m.site,brief:m.brief};m.city98=city;m.site=city+' · '+area;
+ m.brief=m.site+'. '+orders+' In 3D, take the yellow stairs on the north street for a rooftop route. '+m.brief.slice(m.brief.indexOf('. ')+2)
+  .replace('forest clearing','warehouse crossing').replace('a boulder or a tree','a wall')
+  .replace(/In 1861 .*?days[.] /,'').replace('the camp','the dockyard')+
+  ' Archive target — '+m.archive98.site+' ('+m.era+').';
+ m.urban={style:'na98_'+m.id,cols,rows:2,street,moist98:moist};
+ if(m.kind==='Boss'){m.w=2500;m.h=2300;m.bossAt=[.5,.5]}
+ const exit={m1:'Reach the warehouse crossing',m3:'Escape via the avenue',m6:'Reach the port road'}[m.id];
+ if(exit)m.stages[1][0].label=exit;
+}
 M.push(...STORY_M);
 const SN=M.length; /* story missions come first in M */
 ACTS.forEach((a,i)=>{a.base=i;a.gnd=i;a.tree=i;a.veg=i});
@@ -78,7 +101,7 @@ ACTS.push(
  {name:"Polar Night",base:2,gnd:'ice',tree:'none',treeP:0,dark:.5,veg:['#dceaf4','#b8cfe0'],bg:['#c8d8e8','#b8cadc','#a4b8cc'],rock:'#3e4a56',rock2:'#8a9aaa',moss:'#6a7a8a',dust:'#ffffff',coral:['#ffffff','#9ad8ff','#4a6a8a'],fog:'rgba(4,10,24,'});
 ACTS.push(Object.assign({},ACTS[12],{name:"Copacabana",tree:'palm',treeP:.2,veg:['#6a9a4a','#4a7a3a']}));
 const CONT={
- na:{name:'North America',sub:'Iron Fang Valley · the original eight missions',col:'#c79a4a',pin:'valley',lbl:[260,150]},
+ na:{name:'North America',sub:'Iron Fang · eight cities under siege',col:'#c79a4a',pin:'valley',lbl:[260,150]},
  sa:{name:'South America',sub:'Rainforests, deserts and the Inca',col:'#3f9a5a',lbl:[355,370]},
  af:{name:'Africa',sub:'Pharaohs, migrations and the city of books',col:'#d0843a',lbl:[545,300]},
  eu:{name:'Europe',sub:'Stone circles, Rome and D-Day',col:'#5b86d6',lbl:[548,62]},

@@ -176,8 +176,12 @@ let coverMaps=0,coverCount=0,excluded=0,example=null;
 for(let i=0;i<ns.M.length;i++){
  const m=ns.M[i];if(m.kind!=='Mission')continue;
  startCover43(i);const g=ns.G,s=g.physics65;
- if(m.tf||m.nofire||m.omr||(g.L.urb&&!g.L.urb.st?.d7)||g.L.carve||g.L.sea||g.L.river){assert.equal(s,undefined,m.id+' protected');excluded++}
- if(!s)continue;coverMaps++;coverCount+=s.props.length;if(example===null&&s.props.length===4)example=i;
+ if(m.tf||m.nofire||m.omr||(g.L.urb&&!g.L.urb.st?.d7&&!m.city98)||g.L.carve||g.L.sea||g.L.river){assert.equal(s,undefined,m.id+' protected');excluded++}
+ if(!s)continue;coverMaps++;coverCount+=s.props.length;{
+  // the walk test needs free ground in front of the first cover, not the map edge
+  const d=s.props[0],x=d&&d.x-d.c*(d.hw+130),y=d&&d.y-d.s*(d.hw+130);
+  if(example===null&&s.props.length===4&&x>40&&y>40&&x<g.L.w-40&&y<g.L.h-40)example=i;
+ }
  assert.ok(s.props.length<=4&&s.props.length>0);
  for(const d of s.props){
   assert.ok(g.L.decks.includes(d),m.id);
@@ -343,6 +347,11 @@ console.log('PASS 6.6 static radar cache invalidation after real cover destructi
  const k0=hero.userData.legs[0][1].rotation.z;
  for(let i=0;i<20;i++)mc.human(hero,mo,.05,3+i*.05,0,0,1,{aim:1,air:1});
  assert.ok(Math.abs(hero.userData.legs[0][1].rotation.z+.95)<.04);assert.ok(Math.abs(hero.userData.legs[1][1].rotation.z+.62)<.04);assert.ok(hero.userData.bl.air67>.95);finitePose(hero);
+ // A measured apex should tuck the knee. Omitted velocity above preserves the original airborne pose.
+ const prior145=hero.userData.legs[0][1].rotation.z;
+ mc.human(hero,mo,.05,4.1,0,0,1,{aim:1,air:1,vz:0});
+ assert.ok(hero.userData.legs[0][1].rotation.z<prior145-.13);finitePose(hero);
+ console.log('PASS 150 explicit apex versus absent vertical sample');
  // Landing/crouch/climb blend through the actual leg and pelvis hierarchy.
  for(let i=0;i<20;i++){mc.human(hero,mo,.05,5+i*.05,0,0,1,{aim:1,bend:.8,land:.5,climb:1,climbPh:i/12});finitePose(hero)}
  assert.ok(hero.userData.bl.climb67>.95);assert.ok(hero.userData.bl.bend>.7);

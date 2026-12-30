@@ -121,6 +121,15 @@ vec3 sky142(vec3 c,vec3 d){
  float facing=max(0.,dot(dir142,d));
  vec2 p=d.xz/(.18+max(0.,d.y))*2.35+vec2(phase142.z,.17*phase142.z);
  float wisps=smoothstep(.39,.82,.64*noise142(p)+.36*noise142(p*3.1+11.));
+ // Higher cloud deck drifts across the original wind, with a darker rain base.
+ if(grade170>.1&&h>0.&&phase142.w>.54){
+  float highDeck142=noise142(p*.73+vec2(-1.38,.58)*phase142.z+4.6);
+  float veil142=smoothstep(.46,.85,highDeck142);
+  float mass142=veil142*(1.-wisps)*h*phase142.w;
+  wisps+=mass142*.49;
+  c*=1.-.17*mass142*(1.-facing);
+  c+=vec3(.086,.091,.104)*mass142*facing*(1.-n);
+ }
  float l=dot(c,vec3(.2126,.7152,.0722));
  vec3 veil=mix(vec3(.29,.38,.56),vec3(1.,.96,.88),smoothstep(.18,.92,l));
  c=mix(c,veil,phase142.w*.26*h*wisps);
@@ -141,6 +150,29 @@ vec3 sky142(vec3 c,vec3 d){
  float side170=wisps*(1.-wisps)*4.;
  float halo170=grade170*pow(facing,9.)*side170;
  c+=mix(vec3(.115,.128,.15),vec3(.29,.12,.043),sunset)*phase142.w*(1.-n)*halo170*h;
+ // Single Rayleigh scattering approximation, optical depth increases toward the horizon.
+ if(grade170>.01&&n<.99&&d.y>0.){
+  float sunDot110=clamp(dot(d,dir142),-1.,1.);
+  float depth110=1./max(.12,d.y+.075);
+  vec3 trans110=exp(-vec3(.012,.028,.067)*depth110);
+  float day110=phase142.w*grade170*(1.-n)*h*(1.-.75*weather53.x);
+  c+=(1.-trans110)*(.34+.34*sunDot110*sunDot110)*day110*(1.-.62*wisps);
+  // Sample the cloud field along the projected path to the sun.
+  if(grade170>.56&&facing>.62&&dir142.y>.03){
+   vec2 light110=dir142.xz/(.18+dir142.y)*2.35+vec2(phase142.z,.17*phase142.z);
+   float rays110=0.;
+   for(int i=1;i<=5;i++){
+    vec2 q110=mix(p,light110,float(i)*.157);
+    rays110+=1.-smoothstep(.38,.66,noise142(q110*3.1+11.));
+   }
+   c+=vec3(1.,.82,.55)*day110*rays110*.031*smoothstep(.62,.97,facing)*(1.-.65*wisps);
+  }
+ }
+ // Solar aureole follows sky direction. Keep it behind clouds and below the storm layer.
+ float clear102=grade170*(1.-n)*h*(1.-.84*wisps);
+ float disk102=smoothstep(.99968,.99996,facing);
+ float haze102=pow(facing,48.)*.21+pow(facing,380.)*.24;
+ c+=mix(vec3(1.,.92,.73),vec3(1.,.47,.13),sunset)*clear102*(disk102*1.55+haze102);
  // Warm air at the horizon blends to a cooler overhead sky.
  float belt45=1.-smoothstep(.015,.235,abs(d.y));
  float glow45=grade170*sunset*(1.-n)*belt45*(.28+.72*facing);

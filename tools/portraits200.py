@@ -19,7 +19,7 @@ class Portrait:
   def mat(k,m):
    a=np.ascontiguousarray(m.T,dtype='f')
    gl('UniformMatrix%dfv'%len(m),I,I,U,P)(at(k),1,0,a.ctypes.data)
-  fox=key=='m_koko';x=640 if fox else 0
+  troop=key.startswith('m_merc_');fox=key=='m_koko';x=640 if fox or key=='m_merc_beret' else 0
   gl('Scissor',I,I,I,I)(x,0,640,720)
   gl('Viewport',I,I,I,I)(x,0,640,720)
   gl('ClearColor',F,F,F,F)(*((.17,.081,.052,1) if fox else (.029,.103,.15,1)))
@@ -37,6 +37,7 @@ class Portrait:
    handle=U();gl('GenBuffers',I,P)(1,C.byref(handle));gl('BindBuffer',U,U)(kind,handle)
    gl('BufferData',U,C.c_ssize_t,P,U)(kind,arr.nbytes,arr.ctypes.data,0x88e4)
   for k,attr in [('position','POSITION'),('normal','NORMAL'),('uv','TEXCOORD_0'),('color','COLOR_0')]:
+   if attr not in prim['attributes']:continue
    values=np.ascontiguousarray(data(prim['attributes'][attr]),dtype='f')
    if attr=='COLOR_0':values=values/255.
    i=proc(G,'glGetAttribLocation',I,U,C.c_char_p)(pg,k.encode())
@@ -54,10 +55,14 @@ class Portrait:
    gl('GenerateMipmap',U)(3553)
   angle=-.43 if fox else .52
   c,s=np.cos(angle),np.sin(angle);rot=np.array([[c,0,s],[0,1,0],[-s,0,c]])
+  if troop:
+   angle=.32 if x==0 else -.32
+   c,s=np.cos(angle),np.sin(angle);rot=np.array([[c,0,s],[0,1,0],[-s,0,c]])
   h=1 if fox else 1.90
   view=np.eye(4);view[:3,:3]=rot
   view[:3,3]=[-s*(.06 if fox else .09)*h,-(.829 if fox else .878)*h,-1.35*h]
-  if not fox:
+  if troop:view[:3,3]=[0,-1.36,-2.72]
+  if not fox and not troop:
    pitch=-.08
    co,si=np.cos(pitch),np.sin(pitch)
    tilt=np.array([[1,0,0],[0,co,-si],[0,si,co]])
@@ -65,6 +70,7 @@ class Portrait:
    view[:3,:3]=rot
    view[:3,3]=tilt@(view[:3,3]+[0,0,1.26*h])-[0,0,1.26*h]
   zoom=1.3/(.207 if fox else .16)
+  if troop:zoom=5.2
   proj=np.array([[zoom*720/640,0,0,0],[0,zoom,0,0],[0,0,-1.01,-.2],[0,0,-1,0]])
   for k,m in [('modelMatrix',np.eye(4)),('viewMatrix',view),('modelViewMatrix',view),('normalMatrix',rot),('projectionMatrix',proj),('uvTransform',np.eye(3))]:mat(k,m)
   for k,v in dict(diffuse=(1,1,1),normalScale=(.6,.6),roughness=(.75,),metalness=(.2,),opacity=(1,),toneMappingExposure=(1.12,),weight73=(1,),wet73=(.12,),key200=(-.5,.64,.58,.86),tone200=(.3,),face73=(.2,.1),look155=(.3,0,.9),strain200=(.22,.4),ambientLightColor=(.48,.57,.7)).items():uni(k,*v)
@@ -76,6 +82,8 @@ class Portrait:
    pixels=np.empty((720,640,4),dtype='uint8')
    gl('ReadPixels',I,I,I,I,U,U,P)(x,0,640,720,6408,5121,pixels.ctypes.data)
    return pixels[:,:,:3]
+  if troop:
+   uni('roughness',.8);uni('metalness',0.);uni('normalScale',.88,.88)
   uni('wet73',0)
   dry44=sample()
   uni('wet73',1)
@@ -88,6 +96,9 @@ class Portrait:
   dark=sample()
   uni('key200',-.5,.64,.58,.86)
   lit=sample()
+  if troop:
+   assert np.any(lit!=dark)
+   self.seen.add(key);return
   uni('strain200',0,0)
   calm=sample()
   uni('strain200',.22,.4)
@@ -104,7 +115,7 @@ class Portrait:
    for i,cue in enumerate(self.acting[key]):
     for k,v in cue.items():uni(k,*v)
     self.frames[i,:,x:x+640]=sample()[::-1]
-   for k,v in dict(face73=(.2,.1),look155=(.3,0,.9),strain200=(.22,.4),watch66=(0,0)).items():uni(k,*v)
+   for k,v in dict(face73=(.2,.1),look155=(.3,0,.9),strain200=(.22,.4),body70=(0,0),watch66=(0,0)).items():uni(k,*v)
    assert np.array_equal(sample(),lit)
   self.seen.add(key)
  def save(self):
@@ -112,7 +123,7 @@ class Portrait:
   if hasattr(self,'frames'):
    import subprocess,hashlib
    assert len(set(hashlib.sha256(frame).digest() for frame in self.frames))==96
-   with subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1280x720','-r','24','-i','-','-an','-c:v','libx264','-threads','3','-crf','15','-pix_fmt','yuv420p','-movflags','+faststart',str(self.root/'ERABORN_66_Acting.mp4')],stdin=subprocess.PIPE) as video:
+   with subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1280x720','-r','24','-i','-','-an','-c:v','libx264','-threads','3','-crf','15','-pix_fmt','yuv420p','-movflags','+faststart',str(self.root/'ERABORN_150_Acting.mp4')],stdin=subprocess.PIPE) as video:
     for frame in self.frames:video.stdin.write(frame.tobytes())
     video.stdin.close();assert video.wait()==0
    print('PASS 96 unique frames from expression drivers')
@@ -122,5 +133,5 @@ class Portrait:
   def chunk(kind,data):
    return struct.pack('>I',len(data))+kind+data+struct.pack('>I',zlib.crc32(kind+data))
   # Serialize bottom-up GL framebuffer without postprocessing.
-  (self.root/'ERABORN_62_Portraits.png').write_bytes(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',1280,720,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(b''.join(b'\0'+row.tobytes() for row in pix[::-1])))+chunk(b'IEND',b''))
+  (self.root/('ERABORN_150_Troops.png' if 'm_merc_helm' in self.seen else 'ERABORN_150_Portraits.png')).write_bytes(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',1280,720,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(b''.join(b'\0'+row.tobytes() for row in pix[::-1])))+chunk(b'IEND',b''))
   print('PASS two 640x720 model renders')

@@ -1,10 +1,116 @@
 // 26.0. Inertial offsets live in the pose, never in the collision or camera root.
+// Secondary load transfer on the existing human rig. No root, aim or hitbox offsets.
+// Signed heel contact and toe release, locked to distance rather than frame count.
+function roll121(phase,run){
+ const p=phase-Math.floor(phase);
+ const x=Math.abs(p-.055),heel=Math.max(0,1-Math.min(x,1-x)/.118);
+ const toe=Math.max(0,1-Math.abs(p-(.386-.064*run))/.139);
+ return (.156-.065*run)*heel*heel*(3-2*heel)-(.159+.114*run)*toe*toe*(3-2*toe)
+}
+// Separate pelvis and rib cage on a moving turn. Ignore camera cuts and respawns.
+// Accumulate exertion independently of gait so breathing continues after stopping.
+function breath134(b,dt,motion,reset){
+ if(reset){b.effort134=b.phase134=0;return 0}
+ const old=b.effort134||0;
+ const effort=b.effort134=old+(motion-old)*motion67Rate(dt,motion>old?2.8:.85);
+ if(effort<.001){b.phase134=0;return 0}
+ const phase=b.phase134=((b.phase134||0)+Math.min(.1,Math.max(0,dt))*(2.9+2.6*effort))%TAU;
+ return effort*(Math.sin(phase)+.17*Math.sin(2*phase))
+}
+function vault145(b,phase,vz,off){
+ if(off)return 0;
+ const reach=Math.sin(phase*TAU);
+ const climb=unit77(b.climb67);
+ const fall=clamp(char541Finite(vz)/320,-1,1);
+ return .135*climb*reach+.092*unit77(b.air67)*(1-climb)*fall
+}
+function pivot131(q,yaw,dt,weight,reset){
+ const delta=yaw-q.yaw131;
+ q.yaw131=yaw;
+ if(reset||!(dt>0&&dt<=.12)||!Number.isFinite(delta))return q.bank131=q.trail131=0;
+ const angle=Math.atan2(Math.sin(delta),Math.cos(delta));
+ if(Math.abs(angle)>.88)return q.bank131=q.trail131=0;
+ const target=clamp(angle/(dt*4.5),-1,1)*weight;
+ q.bank131+=(target-q.bank131)*motion67Rate(dt,15);
+ q.trail131+=(q.bank131-q.trail131)*motion67Rate(dt,8);
+ return q.bank131
+}
+function balance105(B,m,st,dt,yaw,size,kick,reset,off){
+ const q=B.balance105||(B.balance105={});
+ const c=Math.cos(yaw),s=Math.sin(yaw);
+ const vx=char541Finite(m.vx),vz=char541Finite(m.vz);
+ const speed=clamp(Math.hypot(vx,vz)/(240*size),0,1);
+ const forward=clamp((vx*c+vz*s)/(240*size),-1,1);
+ if(reset||off||!Number.isFinite(q.speed)){
+  pivot131(q,yaw,dt,0,true);
+  q.speed=speed;q.forward=forward;q.prev=kick;
+  q.brake=q.load=q.recover=q.cover=q.roll=q.pitch=q.stock=q.delay=q.lean=q.plant=q.side=0;
+  q.hit=!!st.hit;q.landed=false;q.cross111=q.shift111=q.cut111=0;
+  return q
+ }
+ const fast=motion67Rate(dt,23),slow=motion67Rate(dt,10);
+ const ground=(1-B.air67)*(1-B.dash67)*(1-B.climb67);
+ // A planted reversal loads the outside leg before the hips catch up.
+ const cross111=clamp((vz*c-vx*s)/(240*size),-1,1);
+ const prev111=q.cross111;
+ q.cross111+=(cross111-prev111)*motion67Rate(dt,8);
+ const strain111=clamp(prev111-cross111,-1,1)*ground*(1-B.bend);
+ q.cut111+=(strain111-q.cut111)*motion67Rate(dt,21);
+ q.shift111+=(q.cut111-q.shift111)*motion67Rate(dt,12);
+ pivot131(q,yaw,dt,speed*ground*(1-B.bend),false);
+ const loss=Math.max(0,q.speed-speed)*ground;
+ if(loss>.003&&q.brake<.07){
+  q.plant=Math.cos((m.ph-.13)*TAU);
+  q.side=q.forward<0?-1:1
+ }
+ q.speed=speed;q.forward=forward;
+ // Exact response of two cascaded exponential filters to a speed loss.
+ const impulse105=Math.min(1,q.brake+loss),decay105=Math.exp(-dt*8);
+ q.load=q.load*(1-fast)+impulse105*(23/15)*(decay105-(1-fast));
+ q.brake=impulse105*decay105;
+ q.lean+=(forward*B.run*ground-q.lean)*slow;
+ // Separate the first frame of contact from the delayed return through the hips.
+ if(st.land>.12&&!q.landed&&st.air!==1)q.recover=clamp(st.land,0,1);
+ else q.recover*=Math.exp(-dt*7);
+ q.landed=st.land>.12;
+ const cover=st.trooper98?clamp(char541Finite(st.cover105),-1,1)*B.bend:B.peek94;
+ q.cover+=(cover*(1-B.reload)*ground-q.cover)*slow;
+ q.stock=clamp(q.stock*Math.exp(-dt*20)+Math.max(0,kick-q.prev)*(1-B.reload),0,1);
+ q.prev=kick;q.delay+=(q.stock-q.delay)*fast;
+ q.roll*=Math.exp(-dt*10);q.pitch*=Math.exp(-dt*10);
+ if(st.hit&&!q.hit&&Number.isFinite(st.from105)){
+  q.roll=Math.sin(st.from105);q.pitch=Math.cos(st.from105)
+ }
+ q.hit=!!st.hit;
+ return q
+}
+
+// Additive rib-cage orientation in local space. The base pose is rebuilt every tick.
+function carry109(ch,q,m,yaw,size,dt,ground,reset){
+ const a=q.carry109||(q.carry109={rot:new THREE.Quaternion(),goal:new THREE.Quaternion(),angles:new THREE.Euler()});
+ const across=clamp(((m.vz||0)*Math.cos(yaw)-(m.vx||0)*Math.sin(yaw))/(240*size),-1,1);
+ if(reset||a.side===undefined){
+  a.side=across;a.recoil=a.shelter=a.compression=0;a.rot.identity();return
+ }
+ const lag=(across-a.side)*ground;
+ a.side+=(across-a.side)*motion67Rate(dt,9);
+ a.shelter+=(q.cover-a.shelter)*motion67Rate(dt,8);
+ a.recoil+=(q.delay-a.recoil)*motion67Rate(dt,12);
+ a.compression+=(q.recover+q.load*.62-a.compression)*motion67Rate(dt,12);
+ a.angles.set(-.078*lag+.056*(q.cover-a.shelter)-.045*q.roll,
+  -.06*q.stock+.044*a.recoil+.048*a.shelter,
+  .049*q.stock-.057*a.recoil+.061*(a.compression-q.recover)*ground+.04*q.pitch,'YXZ');
+ a.goal.setFromEuler(a.angles);
+ a.rot.slerp(a.goal,motion67Rate(dt,25));
+ ch.quaternion.multiply(a.rot)
+}
+
 function weight260(B,m,dt,yaw,size,rk,reset,off){
  const q=B.mass260||(B.mass260={});
  const scale=Math.max(1,240*size);
  const x=clamp((m.vx||0)/scale,-1,1),z=clamp((m.vz||0)/scale,-1,1);
  if(reset||off||!Number.isFinite(q.x)){
-  q.transfer55=q.bank43=q.brake43=q.rebound43=0;q.x=x;q.z=z;q.pitch=q.roll=q.sink=q.shoulder=q.heel=q.follow=q.breath=0;q.kick=rk;
+  q.push68=q.pivot68=q.transfer55=q.bank43=q.brake43=q.rebound43=0;q.x=x;q.z=z;q.pitch=q.roll=q.sink=q.shoulder=q.heel=q.follow=q.breath=0;q.kick=rk;
   if(off)return q
  }
  const c=Math.cos(yaw),s=Math.sin(yaw),ground=(1-B.air67)*(1-B.climb67);
@@ -23,6 +129,11 @@ function weight260(B,m,dt,yaw,size,rk,reset,off){
  q.transfer55+=(foot55-q.transfer55)*(1-Math.exp(-dt*26));
  const coast43=dx*c+dz*s;
  const lateral43=dz*c-dx*s;
+ // The outside leg accepts load on a planted turn. Keep the aim axis stable.
+ const turn68=clamp((B.turn||0)/5,-1,1)*support43*(1-.72*(B.aim||0));
+ q.pivot68+=(turn68-q.pivot68)*(1-Math.exp(-dt*14));
+ const push68=clamp(-coast43*stride*3,0,1)*support43;
+ q.push68+=(push68-q.push68)*(1-Math.exp(-dt*21));
  const load43=support43*clamp(stop+.34*Math.abs(lateral43)+.34*B.land67,0,1);
  q.brake43+=(load43-q.brake43)*relax;
  q.rebound43+=(q.brake43-q.rebound43)*lag;
@@ -171,6 +282,14 @@ function ruins260(g){
    }
   }
  }
+ // Broken lintel brackets unfold outside the Roman gate opening.
+ // No additional draw calls, excluded from the reduced-detail range.
+ if(!regional&&s.gw>0)for(const sign of [-1,1]){
+  const x=s.ax+sign*(s.gw/2+21);
+  piece(x,143,s.y0-19,13,83,11,0x486974,8,.16);
+  piece(x,190,s.y0-22,22,12,16,0xb07c46,8,.53);
+  piece(x,154,s.y0-27,4,62,3,0x42c4cb,8,.84)
+ }
  // Tail of the existing index buffer. No draw outside a live high-detail pulse.
  const resting=indices.length;
  for(let i=0;i<(regional?24:96);i++){
@@ -215,7 +334,13 @@ function ruins260(g){
      float arrival46=wave26.z-length(anchor26.xz+position.xz-wave26.xy);
      seam46=(2.*clock26.y-1.)*smoothstep(-76.,24.,arrival46)*(1.-smoothstep(30.,195.,arrival46));
     }
-    if(k>6.5){
+    if(k>7.5){
+     float lock123=smoothstep(.16+.30*h,.88+.1*h,f);
+     scale=lock123;
+     center.y-=34.*(1.-lock123);
+     center.z-=sin(lock123*3.14159)*17.;
+     light=lock123*(h>.75?.72:.03);
+    }else if(k>6.5){
      float lock58=smoothstep(.26,.98,f);
      scale=lock58;
      center.y+=(1.-lock58)*24.;
@@ -241,7 +366,13 @@ function ruins260(g){
      float fine59=1.-smoothstep(.9,2.8,max(abs(position.x),max(abs(position.y)/1.45,abs(position.z)/.8)));
      center.y+=fine59*arc*(24.+age*58.);
      center.x+=fine59*arc*sin(age*8.+h*33.)*21.;
-     scale=arc;light=arc*(.5+h+fine59*(1.-age)*3.);
+     // Bend light fragments around the watch origin. The same path runs backwards.
+     vec2 offset133=anchor26.xz-wave26.xy;
+     vec2 radial133=offset133/max(1.,range26);
+     float swirl133=arc*fine59*wave26.w;
+     center.xz+=swirl133*(radial133*(14.+32.*age)+vec2(-radial133.y,radial133.x)*(h-.5)*104.);
+     center.y+=swirl133*arc*18.;
+     scale=arc;light=arc*(.5+h+fine59*(1.-age)*3.)+.52*swirl133;
     }else if(k<.5||k>3.5){
      float collapse=k<.5?f:(k<4.5?max(f,boss26.x):max(1.-f,boss26.y));
      float u=smoothstep(.02+.20*h,.94,collapse);
@@ -257,8 +388,21 @@ function ruins260(g){
      center.xz+=vec2((h-.5)*56.,-18.-h*14.)*u;
      scale=1.-smoothstep(.75,1.,u);light=3.2*u*(1.-u);
     }else if(k<1.5){
-     scale=smoothstep(.02,.94,f);
+     // Delay growth down the wall and curl the young leaf away from the stone.
+     float hang123=1.-smoothstep(15.,130.,anchor26.y);
+     float open123=smoothstep(.025+.23*hang123+.055*h,.83+.16*hang123,f);
+     scale=open123;
+     float curl123=(1.-open123)*(h-.5)*2.8;
+     mat2 leaf123=mat2(cos(curl123),sin(curl123),-sin(curl123),cos(curl123));
+     local.yz=leaf123*local.yz;n.yz=leaf123*n.yz;
+     center.y+=hang123*(1.-open123)*16.;
+     local.x*=1.+.23*open123;
+     // The base of each vine opens first. Motion reverses on the return wave.
+     float bloom76=scale*(1.-scale)*4.;
+     local.x+=local.y*bloom76*(h-.5)*.98;
      center.y+=8.*(1.-scale);
+     center.z-=bloom76*(2.+h*8.);
+     light+=bloom76*.44;
      center.x+=clock26.w*(.7+abs(wind26))*sin(1.6*t+h*5.+anchor26.y*.035);
     }else{
      scale=1.-smoothstep(.0,.48,f);
@@ -276,12 +420,27 @@ function ruins260(g){
      float tip46=smoothstep(-6.,6.,local.y);
      rgb26*=mix(vec3(.44,.59,.46),vec3(1.3,1.2,.91),tip46);
      rgb26+=vec3(.055,.096,.028)*tip46*(1.-sun);
+     rgb26=mix(rgb26*vec3(1.62,1.21,.64),rgb26,smoothstep(.36,1.,f));
     }
     if(k<.5)rgb26*=.77+.23*smoothstep(-5.,6.,local.y);
     rgb26=mix(rgb26,vec3(.17,.21,.28),smoothstep(680.,2900.,distance(cameraPosition,world)));
     float edge=1.-smoothstep(0.,105.,abs(wave26.z-range26-110.));
     vec3 glow=mix(vec3(.64,.25,.035),vec3(.035,.32,.5),clock26.y);
-    rgb26+=glow*(edge*.85+light);
+    float echo76=1.-smoothstep(0.,57.,abs(wave26.z-range26-275.));
+    rgb26+=glow*(edge*.85+light+echo76*.48*wave26.w);
+    // Raking light travels up surviving stonework and across the replacement gate.
+    if(wave26.w>.5&&abs(wave26.z-range26)<610.){
+     float crest133=wave26.z-range26-64.-clamp(world.y,0.,260.)*1.25;
+     float rim133=1.-smoothstep(4.,82.,abs(crest133));
+     float spill133=1.-smoothstep(0.,178.,abs(crest133-42.));
+     rgb26+=glow*(.28*spill133+.8*rim133)*(1.-.48*abs(n.y));
+     // A travelling arc crosses the gate from opposite sides in the two eras.
+     float lateral149=(world.x-wave26.x)*(2.*clock26.y-1.);
+     float sweep149=crest133+.46*clamp(lateral149,-275.,275.);
+     float arc149=1.-smoothstep(9.,74.,abs(sweep149-68.));
+     rgb26+=mix(glow,vec3(.89,.96,1.),.35)*arc149*(.32+.7*rim133);
+     rgb26*=1.-.19*(1.-smoothstep(0.,94.,abs(sweep149+85.)));
+    }
     
     gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
    }`,
@@ -319,7 +478,7 @@ function ruinFrame260(g,get,t,low){
  const T=g.tf,q=T.revolution?.relay;
  if(T.s.regional&&!q)return;
  const m=get(T.s,()=>ruins260(g)),u=m.material.uniforms,d=m.userData;
- const simple=low||S.set.batt,compact=simple||PERF70.pressure||gfxLevel()<1;
+ const simple=low||S.set.batt||reduceMotion,compact=simple||PERF70.pressure||gfxLevel()<1;
  const w=T.wave;
  m.geometry.setDrawRange(0,compact?d.primary:w?m.geometry.index.count:d.resting);
  u.clock26.value.set(t,T.era,future260(T,simple),simple?0:1);
@@ -343,6 +502,13 @@ function ruinFrame260(g,get,t,low){
 
 // Feed cinematic offsets into existing intro and combat poses without moving boss hitboxes.
 const SHOTS260={koko:[-1.42,1.18,.78],hammer:[.84,.54,1.32],crab:[-1.06,.84,1.1],vex:[1.78,1.38,.61],crown:[-.75,1.3,1.04]};
+// Wind-up is driven by remaining attack time, never by the display frame.
+function tell139(e){
+ const timer=e.st==='wind'?e.stT:e.st==='mortar'||e.st==='claw'?e.cd:null;
+ if(!Number.isFinite(timer)||timer<0)return 0;
+ const p=unit77(1-timer/.38);
+ return p*p*(3-2*p)
+}
 function boss260(g,e,o,t){
  const data=o.userData;
  const phase=e.type==='koko'&&g.tf?Math.max(1,g.tf.phase):e.hp>e.max*.66?1:e.hp>e.max*.33?2:3;
@@ -354,7 +520,20 @@ function boss260(g,e,o,t){
  const pulse=a>=0&&a<.66?Math.sin(a*4.76)*(1-a/.66):0;
  const entry=e.intro>0&&e.cineDur?Math.sin(Math.PI*clamp(e.intro/e.cineDur,0,1)):0;
  const hit=e.flash>0?1:0;
+ // Keep attack anticipation independent of hit flashes and phase changes.
+ const target77=e.st==='wind'||e.st==='claw'||e.st==='mortar'||e.cloak||e.st==='shielded'?1:
+  e.st==='charge'||e.st==='open'||e.st==='dazed'?-.75:0;
+ const age77=t-data.time77;
+ data.time77=t;
+ const last77=data.brace77||0;
+ const brace77=data.brace77=reduceMotion?0:age77>=0&&age77<.2?
+  last77+(target77-last77)*(1-Math.exp(-age77*(target77>0?9:18))):target77;
  const u=data.hum?.userData;
+ const wind139=tell139(e);
+ const last139=data.wind139||0;
+ data.wind139=reduceMotion?0:age77>0&&age77<.2?
+  last139+(wind139-last139)*motion67Rate(age77,wind139>last139?22:12):wind139;
+ const load139=data.wind139;
  if(!u&&data.fly)return;
  if(reduceMotion){if(u?.bl)u.bl.threat300=0;data.at42=undefined;if(!u)o.rotation.z=o.rotation.x=0;return}
  if(u?.head&&u.chest){
@@ -370,7 +549,8 @@ function boss260(g,e,o,t){
   // Koko braces before a forced shift, then follows the phase change with his eyes.
   if(u.bl)u.bl.threat300=threat;
   if(e.type==='koko'){
-   u.head.rotation.x+=.13*threat-.15*pulse;
+   u.head.rotation.x+=.13*threat-.15*pulse+.095*load139;
+   u.chest.rotation.y-=.18*load139;
    u.head.rotation.y+=.23*pulse*(phase===3?-1:1);
    if(u.arms?.[0]){
     // Wind up before the forced shift and open the opposite arm on release.
@@ -383,17 +563,19 @@ function boss260(g,e,o,t){
    }
   }
   u.chest.rotation.y+=entry*.39+threat*.22;
-  u.chest.rotation.z+=pulse*.18-.13*threat;
+  u.chest.rotation.z+=pulse*.18-.13*threat-.15*brace77;
+  u.head.rotation.z+=.082*brace77;
+  if(u.arms?.[1])u.arms[1][0].rotation.z+=.26*brace77;
   u.head.rotation.y-=entry*.3;
   u.head.rotation.z+=.13*entry+.22*threat-.12*pulse
  }else if(!u){
   const k=1-Math.exp(-Math.max(0,t-(data.last260??t))*17);
   data.flinch260=(data.flinch260||0)+(hit-(data.flinch260||0))*k;data.last260=t;
   const r=data.flinch260;
-  if(e.type==='hammer')o.rotation.z=.045*r+.035*pulse;
-  if(e.type==='crab')o.rotation.x=.085*r-.09*pulse+.04*entry;
-  if(e.type==='vex')o.rotation.x=-.25*entry+.15*pulse+.095*r;
-  if(e.type==='crown')o.rotation.z=.09*Math.sin(t*3)*entry-.07*r
+  if(e.type==='hammer')o.rotation.z=.045*r+.035*pulse-.17*brace77-.14*load139;
+  if(e.type==='crab')o.rotation.x=.085*r-.09*pulse+.04*entry+.12*brace77+(e.st==='claw'?-.11:.13)*load139;
+  if(e.type==='vex')o.rotation.x=-.25*entry+.15*pulse+.095*r-.09*brace77;
+  if(e.type==='crown')o.rotation.z=.09*Math.sin(t*3)*entry-.07*r+.13*brace77
  }
 }
 const BEARING260=['N','NE','E','SE','S','SW','W','NW'];
@@ -404,6 +586,12 @@ function hud260(g,enabled){
  const a=g.hud260||(g.hud260={until:now+4});
  if(hp!==a.hp||ammo!==a.ammo||key!==a.key||p.reloadT>0||p.fireHeld59||watch?.t>=0||g.boss&&!g.boss.dead)a.until=now+3.2;
  a.hp=hp;a.ammo=ammo;a.key=key;
+ // Interrupt quiet mode for a forced shift or a newly affordable escape.
+ if(watch?.s?.free){
+  const enough79=watch.energy>=tfCost(g);
+  if(watch.warnT>0||a.ready79===false&&enough79)a.until=now+2.2;
+  a.ready79=enough79
+ }else a.ready79=undefined;
  const quiet=now>a.until&&hp>.4*p.max&&ammo>0;
  if(hudCache.quiet260!==quiet){hudCache.quiet260=quiet;$('#hud').classList.toggle('quiet260',quiet)}
  const deg=(Math.round((g.yaw||0)*180/Math.PI)+90)%360,b=(deg+360)%360;

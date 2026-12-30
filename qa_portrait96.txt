@@ -1,0 +1,19 @@
+EGL 1.5 | OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1 | llvmpipe (LLVM 19.1.7, 256 bits)
+PASS 66 dial energy, era, progress and reduced motion
+PASS 45 thirteen arch stones, sealed bevels, finite positions and unit normals
+PASS 7.1 ridge bounds, indices and finite attributes across 54 configurations, arch detail, grass and window hooks
+PASS 44 material path, timed facial release, discontinuity and reduced motion m_hero
+PASS 44 material path, timed facial release, discontinuity and reduced motion m_hero2
+PASS 44 material path, timed facial release, discontinuity and reduced motion m_hero3
+PASS 44 material path, timed facial release, discontinuity and reduced motion m_koko
+PASS 49 mineral relief and soil roughness reuse all four original triplanar reads
+PASS 52 ivy and grass vertex hooks in existing geometry batches
+PASS 6.4: 7890 checks — quality/battery/DRS gates, biome/weather/interior, setting, mission isolation, real Three r128 material hooks, cache keys, shader composition and no extra texture reads
+PASS 44 dry versus wet changed pixels m_hero 254975
+m_hero changed pixels for directional light 260425 and facial strain 29914
+PASS GLES compile+link: m_hero_face73
+PASS 44 dry versus wet changed pixels m_koko 223263
+m_koko changed pixels for directional light 223725 and facial strain 18054
+PASS GLES compile+link: m_koko_face73
+PASS 96 unique frames from expression drivers
+PASS two 640x720 model renders

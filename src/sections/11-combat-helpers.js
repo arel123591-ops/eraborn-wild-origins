@@ -3,7 +3,8 @@ function burst(g,x,y,n,col,spd,life,size){for(let i=0;i<n;i++){const a=rnd(0,TAU
 function bubbles(g,x,y,n,spread){for(let i=0;i<n;i++)g.parts.push({x:x+rnd(-spread,spread),y:y+rnd(-spread,spread),vx:rnd(-20,20),vy:rnd(-60,-20),life:rnd(.6,1.4),max:1.4,size:rnd(2,5),k:'bub'})}
 function ring(g,x,y,r,col,life){g.parts.push({x,y,vx:0,vy:0,life,max:life,size:r,col,k:'ring'})}
 function shake(n){if(!S.set.shake||!G)return;G.shake=Math.max(G.shake,n)}
-function eShot(e,ang,spd,dmg,o){const g=G;o=o||{};e.fk=1;e.mfl=performance.now();g.bl.push({h:bodyH(g.P),x:e.x+Math.cos(ang)*(e.r*.8),y:e.y+Math.sin(ang)*(e.r*.8),vx:Math.cos(ang)*spd*(e.spdMul||1),vy:Math.sin(ang)*spd*(e.spdMul||1),dmg:dmg*DIFF[S.set.diff].dmg*(e.dmgMul||1),f:false,source:{x:e.x,y:e.y},life:o.life||4,r:o.r||6,col:o.col||'#ff3d6e',split:o.split||0});A.sfx('eshoot',e.x,e.y)}
+function eShot(e,ang,spd,dmg,o){const g=G;o=o||{};e.fk=1;e.mfl=performance.now();const rise=g.v3&&g.L?.urb?.gallery100&&(e.type==='trooper'||g.P.z>60),origin100=42+(e.z||0);
+ g.bl.push({h:rise?origin100:bodyH(g.P),...(rise?{slope100:(bodyH(g.P)-origin100)/Math.max(35,hyp(g.P.x-e.x,g.P.y-e.y)-e.r*.8)}:{}),x:e.x+Math.cos(ang)*(e.r*.8),y:e.y+Math.sin(ang)*(e.r*.8),vx:Math.cos(ang)*spd*(e.spdMul||1),vy:Math.sin(ang)*spd*(e.spdMul||1),dmg:dmg*DIFF[S.set.diff].dmg*(e.dmgMul||1),f:false,source:{x:e.x,y:e.y},life:o.life||4,r:o.r||6,col:o.col||'#ff3d6e',split:o.split||0});A.sfx('eshoot',e.x,e.y)}
 function pShot(x,y,ang,dmg,pierce,col,spd,life){const g=G;spd=spd||760;g.bl.push({h:shotH(g.P),l0:life||.85,x,y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,dmg,f:true,life:life||.85,r:5,ang,pierce:pierce||0,hitSet:pierce?new Set():null,col})}
 function nearestEnemy(x,y,range){let best=null,bd=range;for(const e of G.en){if(!combatAimTarget59(e))continue;const d=hyp(e.x-x,e.y-y)-e.r;if(d<bd){bd=d;best=e}}return best}
 

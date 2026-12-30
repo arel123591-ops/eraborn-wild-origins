@@ -10,10 +10,34 @@ function select390(role,B,st,rk,spd,previous){
  if(previous>155&&spd<145)return 'stop';
  return spd>160?'run':'walk'
 }
+// Immutable source curves share one bounded tangent table per traversal mode.
+const slopes80=new WeakMap();
+function tangents80(rows,loop){
+ let cache=slopes80.get(rows);
+ if(!cache){cache=[];slopes80.set(rows,cache)}
+ const key=loop?1:0;
+ if(cache[key])return cache[key];
+ const n=rows.length,slopes=new Float32Array(n*6);
+ for(let i=0;i<n;i++){
+  if(!loop&&(i===0||i===n-1))continue;
+  const l=rows[(i+n-1)%n],r=rows[(i+1)%n],a=rows[i];
+  for(let j=0;j<6;j++){
+   const u=a[j]-l[j],v=r[j]-a[j];
+   slopes[i*6+j]=u*v>0?2*u*v/(u+v):0
+  }
+ }
+ return cache[key]=slopes
+}
 function sample390(name,phase,out,loop){
  const rows=MOT390[name].rows,n=rows.length,x=loop?((phase%1+1)%1)*n:Math.max(0,Math.min(1,phase))*(n-1),i=Math.floor(x),f=x-i;
  const a=rows[i%n],b=rows[loop?(i+1)%n:Math.min(n-1,i+1)];
- for(let j=0;j<6;j++)out[j]=a[j]+(b[j]-a[j])*f;
+ // Monotone cubic interpolation. A change of direction gets zero tangent.
+ // Use wrapped neighbours for gait loops and hold the end poses for actions.
+ const slopes=tangents80(rows,loop),next=(loop?(i+1)%n:Math.min(n-1,i+1))*6;
+ const w=f*f*(3-2*f),left=f*(1-f)*(1-f),right=f*f*(f-1);
+ for(let j=0;j<6;j++){
+  out[j]=a[j]+(b[j]-a[j])*w+slopes[6*i+j]*left+slopes[next+j]*right
+ }
 }
 function motion390(u,B,m,dt,st,rk,spd,reset,off,low){
  if(off||low){if(B.clip390){B.clip390.weight=0;B.clip390.disabled=true}return null}

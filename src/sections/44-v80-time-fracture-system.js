@@ -80,7 +80,7 @@ function tfTick(g,dt){if(!g.tf){if(g.m.tf)tfInit(g);if(!g.tf)return}const T=g.tf
 /* ---------------- Koko's temporal device ---------------- */
 function tfBoss(g,dt){const T=g.tf,b=g.boss,fr=b.hp/b.max;
  if(T.phase===0){T.phase=1;T.kera=T.era;queueRadio([["KOKO","A watch? Cute. I built a better one, shark. Let me show you what this arena looks like after you lose."]])}
- const want=fr>.7?1:fr>.35?2:3;if(want>T.phase){T.phase=want;if(want===2){T.flipT=.6;queueRadio([["LENA","He's dragging the arena into 2380! When he switches, switch it back on him. Out of his own timeline he can't defend himself."]])}
+ const want=fr>.7?1:fr>.35?2:3;if(want>T.phase){T.phase=want;if(g.v3)impact129(g,b,want);if(want===2){T.flipT=.6;queueRadio([["LENA","He's dragging the arena into 2380! When he switches, switch it back on him. Out of his own timeline he can't defend himself."]])}
   if(want===3){T.flipT=.4;tfMsg(g,'TEMPORAL COLLAPSE · THE ARENA IS COMING APART',2.6);queueRadio([["KOKO","Both centuries at once! Which one are you standing in, shark?"]])}}
  T.desyncT=Math.max(0,T.desyncT-dt);
  if(T.phase>=2&&T.t<0&&T.warnT<=0){T.flipT-=dt;if(T.flipT<=0){T.warnT=TF_CFG.warn;T.lock=TF_CFG.warn+.3;tfMsg(g,'KOKO IS BENDING TIME',TF_CFG.warn);tfSnd('warn');ring(g,b.x,b.y,140,'#c77dff',.9)}}
@@ -221,11 +221,54 @@ function tfBuild(g){const T3=THREE,s=g.tf.s,K={anc:new T3.Group(),fut:new T3.Gro
  /* every era prop remembers where it stands, so the wave can reveal the new era as it sweeps past */
  for(const[grp,e]of[[K.anc,0],[K.fut,1]])for(const c of grp.children){let x,z;if(c.userData.at){[x,z]=c.userData.at}else{c.updateMatrixWorld(true);const p=new T3.Vector3();c.getWorldPosition(p);x=p.x;z=p.z}K.items.push({o:c,e,x,z})}
  const root=new T3.Group();root.add(K.com,K.anc,K.fut);root.userData.K=K;return root}
+// Only the era-specific instanced boxes are batched across distant positions.
+// Preserve the exact rest matrix. Stagger each local reveal by distance to the watch.
+function reveal76(it,w,radius,era,enabled){
+ const o=it.o;
+ if(!o.isInstancedMesh)return false;
+ const attr=o.instanceMatrix,a=attr.array;
+ if(!enabled||!w){
+  if(it.active76){a.set(it.rest76);attr.needsUpdate=true;it.active76=false;it.wave76=null}
+  return false
+ }
+ if(!it.rest76){
+  it.rest76=a.slice();
+  it.range76=new Float32Array(o.count);
+  it.last76=new Float32Array(o.count)
+ }
+ const rest=it.rest76;
+ if(!it.active76||it.wave76!==w){
+  it.active76=true;it.wave76=w;
+  for(let i=0;i<o.count;i++){
+   const j=i*16;
+   it.range76[i]=Math.hypot(rest[j+12]-w.x,rest[j+14]-w.y);
+   it.last76[i]=-1
+  }
+ }
+ let visible=false,dirty=false;
+ for(let i=0;i<o.count;i++){
+  const j=i*16;
+  let k=Math.max(0,Math.min(1,(radius-it.range76[i]+42)/128));
+  k=k*k*(3-2*k);
+  const f=Math.fround(it.e===era?k:1-k);
+  if(f>0)visible=true;
+  if(it.last76[i]===f)continue;
+  dirty=true;it.last76[i]=f;
+  // Scale about the bottom face. Avoid a singular normal transform at zero.
+  a[j+5]=rest[j+5]*Math.max(.001,f);
+  a[j+13]=f===0?-10000:rest[j+13]-.5*rest[j+5]*(1-f)
+ }
+ if(dirty)attr.needsUpdate=true;
+ o.visible=visible;
+ return true
+}
 function v3TfFrame(g,get,DT,t){const T=g.tf;if(!T)return;
  ruinFrame260(g,get,t,reduceMotion||FXLOW);if(T.s.regional){tf61Render3D(g,get,t);tfWatch(g,t);return}const root=get(T,()=>tfBuild(g)),K=root.userData.K,P=g.P,low=reduceMotion||FXLOW||S.set.batt;
  /* era props: the wave reveals the new era as it passes (instant with reduced motion) */
  const W=T.wave,wr=W&&!low?wave260(W.t)+Math.max(0,W.t-1.1)*30000:1e9;const prev=1-T.era,collapse=T.phase>=3;
- for(const it of K.items){let vis;if(it.e===T.era)vis=!W||hyp(it.x-W.x,it.z-W.y)<wr;else vis=!!(W&&hyp(it.x-W.x,it.z-W.y)>=wr);
+ for(const it of K.items){
+  if(reveal76(it,W,wr,T.era,!low&&!PERF70.pressure))continue;
+  let vis;if(it.e===T.era)vis=!W||hyp(it.x-W.x,it.z-W.y)<wr;else vis=!!(W&&hyp(it.x-W.x,it.z-W.y)>=wr);
   if(collapse&&!low&&it.e!==T.era)vis=vis||((Math.sin(t*3.1+it.x*.01)+Math.sin(t*1.7+it.z*.013))>1.2);if(it.o.visible!==vis)it.o.visible=vis}
  K.anc.visible=K.fut.visible=true;
  if(T.era===0||W)for(let i=0;i<K.flags.length;i++)if(K.flags[i].visible&&(i<2||hyp(K.flags[i].position.x-P.x,K.flags[i].position.z-P.y)<2600))tfFlag(K.flags[i],t,i*1.3);
