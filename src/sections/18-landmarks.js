@@ -334,7 +334,7 @@ function render(g){
  const vis=(x,y,r)=>x+r>vl&&x-r<vr&&y+r>vt&&y-r<vb;
  cx.save();cx.beginPath();cx.rect(0,0,L.w,L.h);cx.clip();cx.fillStyle=act.bg[1];cx.fillRect(vl,vt,vr-vl,vb-vt);if(fx){const gp=landGround(act.gnd);fillPat(gp,0,0,1/(gp.__ts||1),vl,vt,vr-vl,vb-vt)}cx.restore();
  cx.fillStyle=AB===2?'rgba(255,255,255,.7)':AB===3?'rgba(255,120,60,.45)':'rgba(255,240,170,.5)';for(const m of L.motes){if(!vis(m.x,m.y,4))continue;cx.globalAlpha=.5+.3*Math.sin(t*1.5+m.ph);cx.beginPath();cx.arc(m.x,m.y,m.s,0,TAU);cx.fill()}cx.globalAlpha=1;
- if(L.sea)drawSea(g,t);if(L.urb)drawCity(g);else if(L.lm||(L.carve&&g.m.omr)){drawLandmarkGround(g,t);drawHerd(g,t)}
+ if(L.sea)drawSea(g,t);if(L.urb)drawCity(g);else if(L.lm||(L.carve&&(g.m.omr||g.m.lab151))){drawLandmarkGround(g,t);drawHerd(g,t)}
  if(g.ext){const e=g.ext;cx.save();cx.translate(e.x,e.y);cx.globalCompositeOperation='lighter';const pr=e.r+Math.sin(t*3)*6;cx.strokeStyle='rgba(63,240,255,.8)';cx.lineWidth=3;cx.beginPath();cx.arc(0,0,pr,0,TAU);cx.stroke();
   cx.setLineDash([14,10]);cx.lineDashOffset=-t*30;cx.strokeStyle='rgba(63,240,255,.45)';cx.lineWidth=2;cx.beginPath();cx.arc(0,0,pr+12,0,TAU);cx.stroke();cx.setLineDash([]);
   cx.strokeStyle='rgba(63,240,255,.3)';cx.lineWidth=12;cx.beginPath();cx.arc(0,0,((t*50)%e.r),0,TAU);cx.stroke();
@@ -348,7 +348,7 @@ function render(g){
  cx.strokeStyle='rgba(63,240,255,.15)';cx.lineWidth=2;cx.setLineDash([10,14]);cx.strokeRect(0,0,L.w,L.h);cx.setLineDash([]);
  drawMap90(g,cx,vis);
  for(const p of g.pods){if(p.got||!vis(p.x,p.y,30))continue;const col=p.secret?'#c77dff':'#ffd84a';const by=Math.sin(t*2+p.ph)*4;cx.save();cx.translate(p.x,p.y+by);archive70Icon(cx);cx.fillStyle=col;cx.font='800 8px Oxanium,sans-serif';cx.textAlign='center';cx.fillText('HISTORY',0,22);cx.strokeStyle=col;cx.lineWidth=1.5;cx.globalAlpha=.5+.5*Math.sin(t*4+p.ph);cx.beginPath();cx.arc(0,0,22,0,TAU);cx.stroke();cx.restore()}
- phys65Draw2D(g,cx,vis);story66Draw2D(g,cx,vis);lw60DrawGround(g,cx,vis);if(g.fv)fvDraw2D(g,t);if(g.tf)tfDraw2D(g);if(g.omr)guard('omr2d',()=>omrDraw2D(g,t));
+ phys65Draw2D(g,cx,vis);story66Draw2D(g,cx,vis);lw60DrawGround(g,cx,vis);if(g.fv)fvDraw2D(g,t);if(g.tf)tfDraw2D(g);if(g.omr)guard('omr2d',()=>omrDraw2D(g,t));if(g.lab)guard('lab2d',()=>labDraw2D(g,t));
  for(const c of g.cages){if(!vis(c.x,c.y,50))continue;
   if(c.open){/* open cage stays a solid frame: three barred sides, door swung out on its hinge */cx.save();cx.translate(c.x,c.y);cx.rotate((c.dir??Math.PI/2)-Math.PI/2);cx.strokeStyle='#8a99ad';cx.lineWidth=3;cx.beginPath();cx.moveTo(-36,36);cx.lineTo(-36,-36);cx.lineTo(36,-36);cx.lineTo(36,36);cx.stroke();
    cx.lineWidth=1.5;cx.beginPath();for(let i=-2;i<=2;i++){cx.moveTo(i*12,-36);cx.lineTo(i*12,-30)}cx.stroke();cx.lineWidth=3;cx.beginPath();cx.moveTo(-36,36);cx.lineTo(-36-27,36+66);cx.stroke();cx.restore()}

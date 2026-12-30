@@ -775,7 +775,7 @@ function v3Frame(g){const T=THREE,r=V3.r;{const nw=performance.now();const raw=V
   const ax=c.rescued&&c.ax!==undefined?c.ax:c.x,ay=c.rescued&&c.ay!==undefined?c.ay:c.y;an.position.set(ax,0,ay);const a0=an.userData.a;const mo=v3Track(an,ax,ay,DT);
   if(c.rescued)v3Face(an,mo,mo.spd>10?Math.atan2(mo.vz,mo.vx):(mo.yaw||0),DT,8);else an.rotation.y=Math.sin(t*.6+c.ph)*.6;
   if(a0&&(a0.userData.body||a0.userData.glb))v3AnimCreature(a0,mo,DT,t);if(c.rescued&&c.rt>3.6)an.scale.setScalar(.78*Math.max(.01,1-(c.rt-3.6)/.9))}
- if(g.omr)guard('omr3d',()=>omr3D(g,get,t,DT));/* v74 */
+ if(g.omr)guard('omr3d',()=>omr3D(g,get,t,DT));/* v74 */if(g.lab)guard('lab3d',()=>lab3D(g,get,t,DT));/* 151.1 */
  if(g.ext){const o=get(g.ext,()=>{const o=new T.Group();const tr=new T.Mesh(new T.TorusGeometry(g.ext.r||70,3,8,48),v3Mat('#3ff0ff',{basic:true}));tr.rotation.x=Math.PI/2;tr.position.y=3;o.add(tr);v3P(o,'cyl','#3ff0ff',g.ext.r||70,90,g.ext.r||70,0,45,0,{basic:true,op:.08,add:true,ds:true});return o});o.position.set(g.ext.x,0,g.ext.y)}
  for(const p of g.pk){const o=get(p,()=>{const o=new T.Group();if(pkModel(o,p))return o;if(p.type==='scrap')v3P(o,'sph','#ffd84a',5,5,5,0,0,0,{shiny:80,em:'#5a4000'});else if(p.type==='ammo')v3P(o,'box','#6f7a3c',14,8,9,0,0,0,{em:'#2a3010'});else if(p.type==='pw')v3P(o,'box','#9a7dff',9,9,9,0,0,0,{basic:true});else{v3P(o,'box','#5cf2a0',12,4,4,0,0,0,{basic:true});v3P(o,'box','#5cf2a0',4,12,4,0,0,0,{basic:true})}return o});pkFrame(o,p,t)}
  for(const c of g.caches||[]){const o=get(c,()=>v3SupplyCache());o.position.set(c.x,0,c.y);o.userData.lid.visible=!(c.cd>0)}

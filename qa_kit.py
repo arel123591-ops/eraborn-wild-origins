@@ -6,15 +6,15 @@ Exit code 0 = all missions won with no page errors and no security findings; 1 o
 Needs: python3, playwright (chromium). The game ships its fonts and three.js in assets/; the three.js CDN is only a fallback."""
 import argparse, json, os, re, shutil, socket, subprocess, sys, threading, time, http.server, functools
 
-BOT = """async (idx)=>{const N=__NS;N.S.set.resV21=1;N.S.set.res=0;const sleep=ms=>new Promise(r=>setTimeout(r,ms));N.start(idx);await sleep(400);const g=N.G;if(!g)return{idx,err:'noG'};
+BOT = """async (idx)=>{const N=__NS;N.S.set.resV21=1;N.S.set.res=0;const sleep=ms=>new Promise(r=>setTimeout(r,ms));if(N.M[idx].id==='m1'&&window.__LAB)__LAB.launch(idx);else N.start(idx);await sleep(400);let g=N.G;if(!g)return{idx,err:'noG'};
  let won=false,steps=0,issues=[];const T=60*200;
  for(;steps<T;steps++){const P=g.P;P.hp=P.max;P.inv=Math.max(P.inv||0,.5);
-  if(steps%12===0&&g.winT<=0&&g.failT<=0){const pod=(g.pods||[]).find(p=>!p.got&&!p.secret);const cage=(g.cages||[]).find(c=>!c.rescued);const live=(g.en||[]).filter(e=>!e.dead&&!e.friend&&!e.ally);
+  if(g.lab)__LAB.bot(g);else if(steps%12===0&&g.winT<=0&&g.failT<=0){const pod=(g.pods||[]).find(p=>!p.got&&!p.secret);const cage=(g.cages||[]).find(c=>!c.rescued);const live=(g.en||[]).filter(e=>!e.dead&&!e.friend&&!e.ally);
    if(g.fv&&!g.fv.done)g.fv.us=5;
    const ob=window.__V75&&__V75.bot?__V75.bot(g):null;const go=(x,y)=>{P.x=x;P.y=y;if(g.omr)for(const v of g.omr.vips)if(v.free&&!v.held){v.x=x-30;v.y=y+20}};
    if(pod)go(pod.x,pod.y);else if(cage){cage.open=true;go(cage.x+20,cage.y)}else if(ob)go(ob.x,ob.y);else if(live.length&&steps%24===0){N.kill(live[0])}else if(g.ext){go(g.ext.x,g.ext.y)}}
   try{N.update(1/60)}catch(e){issues.push('EXC '+e.message);break}
-  if(N.G!==g)break;if(isNaN(g.P.x)||isNaN(g.P.y))issues.push('NaN player');if(g.en.some(e=>isNaN(e.x)||isNaN(e.y)))issues.push('NaN enemy');
+  if(N.G!==g){if(g.lab&&N.G&&!N.G.lab){__LAB.botEnd();g=N.G;continue}break}if(isNaN(g.P.x)||isNaN(g.P.y))issues.push('NaN player');if(g.en.some(e=>isNaN(e.x)||isNaN(e.y)))issues.push('NaN enemy');
   if(g.winT>0)won=true;if(steps%90===0)await sleep(16);if(won&&N.mode!=='play')break}
  return{idx,kind:N.M[idx].kind,won,steps,issues:[...new Set(issues)].slice(0,4)}}"""
 

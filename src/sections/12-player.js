@@ -76,7 +76,7 @@ function updPlayer(dt){const g=G,P=g.P;if(!P.weapon)P.weapon='darts';if(P.hp<=0)
  if(P.climb)climbTick(g,P,dt);else climbHint(g,P);
  const moving=hyp(P.vx,P.vy);P.swim=lerp(P.swim,clamp(moving/spd,0,1),dt*4);
  const aim=g.v3?v3Aim(g):aimAngle();g.v3lock=!!(g.v3&&aim.t);
- if(g.fv)guard('fv',()=>fvTick(g,dt));if(g.m.tf)guard('tf',()=>tfTick(g,dt));else if(TF_DIRTY){TF_DIRTY=0;tfClear()}if(g.L.carve&&g.L.carve.def.puzzle)guard('puzzle',()=>puzzleTick(g,dt));if(g.m.nofire)guard('stealth',()=>domeStealth(g,dt));if(g.caches)cacheTick(g,dt);const wantFire=!g.inStealth&&!g.fv&&(I.fire||I.mdown||I.keys.KeyJ||(S.set.auto&&aim.locked&&aim.t&&!aim.blk));
+ if(g.fv)guard('fv',()=>fvTick(g,dt));if(g.m.tf)guard('tf',()=>tfTick(g,dt));else if(TF_DIRTY){TF_DIRTY=0;tfClear()}if(g.L.carve&&g.L.carve.def.puzzle)guard('puzzle',()=>puzzleTick(g,dt));if(g.m.nofire)guard('stealth',()=>domeStealth(g,dt));if(g.caches)cacheTick(g,dt);const wantFire=!g.inStealth&&!g.fv&&(I.fire||I.mdown||I.keys.KeyJ||I.kick151>g.t||(S.set.auto&&aim.locked&&aim.t&&!aim.blk));
  let face=aim.locked&&(wantFire||aim.t)?aim.a:(moving>30?Math.atan2(P.vy,P.vx):P.ang);
  P.ang+=angDiff(P.ang,face)*Math.min(1,dt*12);if(g.v3)P.ang=g.yaw;
  const priorCd59=Number.isFinite(P.fireCd)?Math.max(0,P.fireCd):0;P.fireCd=Math.max(0,priorCd59-dt);if(P.reloadT>0){P.reloadT-=dt;if(P.reloadT<=0){P.reloadT=0;doReloadFill(P);A.sfx('reloadDone69')}}

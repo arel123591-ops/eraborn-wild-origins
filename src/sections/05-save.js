@@ -90,7 +90,7 @@ addEventListener('pagehide',()=>{persist()});
 setTimeout(()=>csInit(0),1200);
 
 const hasSonar=()=>!!(S.cleared.m2||S.cleared.c2), hasFrenzy=()=>!!(S.cleared.m4||S.cleared.m5||S.cleared.c4);
-const ally=id=>S.equip===id;
+const ally=id=>S.equip===id&&!(id==='echo'&&typeof G!=='undefined'&&G&&G.lab);/* 151.1: nobody shoots for you in Koko's lab */
 function stats(){const u=S.up;return{dmg:1+.2*(u.dmg||0),rate:.2/(1+.12*(u.rate||0)),max:100+20*(u.armor||0),spd:235*(1+.08*(u.speed||0)),dashCd:3-.4*(u.dash||0),sonarCd:12-1.5*(u.sonar||0),sonarR:300+60*(u.sonar||0)}}
 const upCost=(u,l)=>{const c=ECON.upg[u.id];return c&&l<c.length?c[l]:Infinity};
 

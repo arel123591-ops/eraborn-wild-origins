@@ -185,10 +185,10 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(d.view){setView(d.view);A.sfx('ui');renderHub();return}
  if(b.id==='resetBtn'){if(!resetArmed){resetArmed=true;renderHub();return}S=JSON.parse(JSON.stringify(DEF));persist();resetArmed=false;A.setMusic();renderHub();return}
  if(d.retskill){if(retSkill(S.retention,d.retskill))persist();renderHub();return}
- if(d.retsecret!==undefined){const i=Number(d.retsecret);if(Number.isInteger(i)&&M[i]?.secret&&unlocked(i))flyThen(i,()=>startMission(i));return}
+ if(d.retsecret!==undefined){const i=Number(d.retsecret);if(Number.isInteger(i)&&M[i]?.secret&&unlocked(i))flyThen(i,()=>launchMission151(i));return}
  if(d.tab){hubTab=d.tab;A.sfx('ui');renderHub();return}
  if(d.m!==undefined){A.sfx('ui');showBrief(+d.m);return}
- if(d.start!==undefined){const si=+d.start;flyThen(si,()=>startMission(si));return}
+ if(d.start!==undefined){const si=+d.start;flyThen(si,()=>launchMission151(si));return}
  if(d.next!==undefined){if(+d.next>=SN)showBrief(+d.next);else storyGo(+d.next);return}
  if(wmClick(d))return;
  if(d.up){const u=UPG.find(x=>x.id===d.up),l=u?(S.up[u.id]||0):0,c=u?upCost(u,l):Infinity;if(u&&l<u.max&&S.scrap>=c){S.scrap-=c;S.up[u.id]=l+1;persist();A.sfx('buy')}renderHub();return}
@@ -211,7 +211,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(d.sstart!==undefined){startSnipe(+d.sstart);return}
  if(d.snext!==undefined){showSnipeBrief(+d.snext);return}
  if(d.act==='resume'){resume();return}
- if(d.act==='restart'){if(G.arena)startArena();else if(G.hunt)startHunt(G.idx);else if(G.snipe)startSnipe(G.idx);else startMission(G.idx);return}
+ if(d.act==='restart'){if(G.arena)startArena();else if(G.hunt)startHunt(G.idx);else if(G.snipe)startSnipe(G.idx);else launchMission151(G.idx);return}
  if(d.act==='abort'){goHub('missions');return}
 });
 

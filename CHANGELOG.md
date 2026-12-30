@@ -2,6 +2,11 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 151.1.0 Preview (2026-12-30)
+- The first World Map mission starts in Koko's lab: no weapons, inside a glass tank. Break the glass, beat the guards with fists and kicks, take their weapons, smash the shutter, and the city mission begins. Details and hooks: `LABESCAPE_151.md`.
+- New first-person fists (the usual tactical gloves, muscular forearms) and a kicking boot, sculpted for this game; punches and a front kick in third person and in the top view.
+- New: `tools/test_labescape151.js`; the QA bot plays the lab.
+
 ## 151.0.1 Preview (2026-12-30)
 - Merged the owner's 40.0 -> 151.0 Preview kit onto 73.0.0. Three-way, with 67.0.0 rebuilt as the common ancestor because 73.0.0 already contained the 40 -> 67 part. Details and hooks: `MERGE_151.md`.
 - New from 68-151: the eight World Map missions of North America (m1-m4, m6-m9) take place in Seattle, Chicago, Phoenix, Mexico City, Montréal, Toronto, Miami and New York, with a rooftop route, breakable gallery glass and walls, street art and cover; urban rain, wet roads with a mirror, window recesses, lamp glow; reload and recoil poses, soldier motion, wear map on weapons. Scope per version in `QA_80.md` ... `QA_151.md`.

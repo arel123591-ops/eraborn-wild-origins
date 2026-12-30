@@ -218,7 +218,7 @@ function v3Build(g){const T=THREE,L=g.L,act=ACTS[g.m.act];try{if(V3.scene&&V3.sc
  for(const entry of detailBatches.values()){const group=new T.Group();entry.b.build(group);group.userData.cx=(entry.cx+.5)*900;group.userData.cz=(entry.cz+.5)*900;sc.add(group);V3.detailChunks521.push(group)}
  if(g.m.jungle)guard('jungle',()=>v3Jungle(g,sc,B,BT));
  // landmark
- if(L.lm||(L.carve&&g.m.omr))v3Landmark(g,sc,B);if(L.lm)guard('access',()=>v3Access(g,B));if(L.urb)guard('city',()=>v3City(g,sc));if(g.m.omr)guard('omrBuild3D',()=>omrBuild3D(g,sc,B));/* v74 */
+ if(L.lm||(L.carve&&(g.m.omr||g.m.lab151)))v3Landmark(g,sc,B);if(L.lm)guard('access',()=>v3Access(g,B));if(L.urb)guard('city',()=>v3City(g,sc));if(g.m.omr)guard('omrBuild3D',()=>omrBuild3D(g,sc,B));/* v74 */if(g.m.lab151)guard('labBuild3D',()=>labBuild3D(g,sc,B));/* 151.1 */
  {const hg=new THREE.Group();
   if(visual64Strength()>.25&&!L.urb&&!L.sea&&!act.dark&&act.base!==3){
    hg.add(ridge71(T,L,ACT_SKY[g.m.act],g.m.seed,MOB||I.touch||gfxLevel()<3));hg.userData.ridge71=true;sc.userData.ridge110=true
