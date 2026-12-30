@@ -113,7 +113,7 @@ function streetView103(g,sc){
   const i=m.count++;m.setMatrixAt(i,tmp.matrix);m.setColorAt(i,rgb.setHex(col).convertSRGBToLinear())
  }
  const night=AIR170.street.value.x;
- for(const a of s.cars){
+ if(!(typeof traffic152==='function'&&traffic152(g,sc,s,cheap,b,part)))for(const a of s.cars){
   if(Math.abs(a.x-g.P.x)>(cheap?800:1380)||a.x< -90||a.x>g.L.w+90)continue;
   const X=a.x,Z=a.y,r=a.dir,paint=paint103[a.coat],dark=0x17202a;
   part(body,X,22,Z,172,23,70,paint);

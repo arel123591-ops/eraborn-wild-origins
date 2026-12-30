@@ -130,6 +130,8 @@
 /* @include sections/96-horizon730.js */
 /* @include sections/97-settlements740.js */
 /* @include sections/98-labescape151.js */
+/* @include sections/99-cars1520.js */
+/* @include sections/100-pathlight1520.js */
 /* All modules must share this private engine scope. */
 goTitle();requestAnimationFrame(frame);
 })();

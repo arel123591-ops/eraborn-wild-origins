@@ -2,6 +2,12 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 152.0.0 Preview (2026-12-30)
+- New cars: five procedural bodies (sedan, hatchback, station wagon, SUV, fifties classic) replace the box cars parked in the eight Sniper Ops cities and Washington, and the moving traffic of the North America cities. The rusty wreck keeps its model and gets new surfaces.
+- Instancing, PBR sheets (colour, relief, roughness, metal), planar reflections on hoods and roofs, and a paint grade for each city.
+- Path-traced light in the city levels: a new switch in Graphics effects. Notes, hooks and limits: `CARS_152.md`.
+- New: `tools/test1520.js`.
+
 ## 151.1.1 Preview (2026-12-30)
 - The lab escape (151.1.0) and the 74.0 settlements (151.0.2) merged into one build. The lab is now section 98.
 

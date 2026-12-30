@@ -859,7 +859,7 @@ function capture88(T,r,sc,cam,now,allowed,mobile){
   v.projectionMatrixInverse.copy(v.projectionMatrix).invert();
   a.vp.value.multiplyMatrices(v.projectionMatrix,v.matrixWorldInverse);
   a.road.visible=false;sh.autoUpdate=false;sh.needsUpdate=false;
-  r.setRenderTarget(a.rt);r.clear();r.render(sc,v);a.last=now;a.mix.value=1
+  r.setRenderTarget(a.rt);r.clear();if(typeof mir152==='function')mir152(1);try{r.render(sc,v)}finally{if(typeof mir152==='function')mir152(0)}a.last=now;a.mix.value=1
  }catch(err){
   a.failed=true;a.tex.value=null;a.rt?.dispose();a.rt=null;console.warn('Reflection fallback',err)
  }finally{a.road.visible=visible;sh.autoUpdate=auto;sh.needsUpdate=needs;r.setRenderTarget(prev)}
@@ -1747,7 +1747,7 @@ function urbProps(g,sc){const T=THREE,L=g.L,U=L.urb,list={};for(const p of U.pro
    im.castShadow=im.receiveShadow=true;sc.add(im)};
   if(UGLBM[k])go(UGLBM[k]);else if(THREE.GLTFLoader)assetLoad44('assets/m_'+k+'.json',gl=>{let mesh=null;gl.scene.traverse(o=>{if(o.isMesh&&!mesh)mesh=o});if(!mesh)return;gl.scene.updateMatrixWorld(true);
    const geo=mesh.geometry.clone();geo.applyMatrix4(mesh.matrixWorld);geo.computeBoundingBox();const bb=geo.boundingBox,sz=new T.Vector3();bb.getSize(sz);if(sz.z>sz.x){geo.rotateY(Math.PI/2);geo.computeBoundingBox();bb.copy(geo.boundingBox);bb.getSize(sz)}
-   const s=UGLB[k].L/sz.x;geo.translate(-(bb.min.x+bb.max.x)/2,-bb.min.y,-(bb.min.z+bb.max.z)/2);geo.scale(s,s,s);const mt=mesh.material;if(mt.map)mt.map.encoding=T.sRGBEncoding;mt.envMapIntensity=.5;
+   const s=UGLB[k].L/sz.x;geo.translate(-(bb.min.x+bb.max.x)/2,-bb.min.y,-(bb.min.z+bb.max.z)/2);geo.scale(s,s,s);const mt=mesh.material;if(mt.map)mt.map.encoding=T.sRGBEncoding;mt.envMapIntensity=.5;if(k==='ucar'&&typeof wreck152==='function')wreck152(mt);
    UGLBM[k]={geometry:geo,material:mt};go(UGLBM[k])},undefined,e=>console.warn('urb glb',k,e&&e.message||e))}}
 /* camera: stay inside the walls, and under the ceiling when indoors */
 function urbCam(L,P,yaw,back,sho,up){const b=urbIn(L,P.x,P.y);if(b)up=Math.min(up,U_CEIL-34-(P.z||0)*.8);const dx=Math.cos(yaw),dy=Math.sin(yaw);let clear=0;

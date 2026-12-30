@@ -16,7 +16,10 @@ for(const id of ['m1','m2','m3','m4','m6','m7','m8','m9']){
  assert.equal(s.signal,2);assert.equal(a.x,s.x-134);assert(a.brake);
  f.streetView103(g,sc);
  const meshes=sc.userData.street103.meshes;
- for(const m of meshes.slice(0,3))assert(m.count>0&&m.count<=m.instanceMatrix.count);
+ /* 152.0: the new cars bring their own wheels (car152w_*), so the old wheel mesh may be empty when they are drawn */
+ const wheels152=meshes.filter(m=>/^car152w_/.test(m.name));
+ for(const m of meshes.filter(m=>m.isInstancedMesh))assert(m.count<=m.instanceMatrix.count);
+ assert(meshes[0].count>0&&meshes[2].count>0&&meshes[1].count+wheels152.reduce((n,m)=>n+m.count,0)>0);
  for(const m of meshes.slice(0,3))assert(m.instanceColor.count===m.instanceMatrix.count&&m.instanceColor.array.every(Number.isFinite));
  g.t=12;f.streetTick103(g,.05);assert(a.x>s.x-134);
  P.x=a.x+128;P.y=a.y;
@@ -30,7 +33,7 @@ for(const id of ['m1','m2','m3','m4','m6','m7','m8','m9']){
   g.t+=.05;f.streetTick103(g,.05);
   for(const car of s.cars)assert(car.x>=-220&&car.x<=L.w+220&&car.v>=0);
  }
- f.streetView103(g,sc);assert.equal(sc.children.length,4);
+ f.streetView103(g,sc);assert.equal(sc.children.filter(m=>!/^car152/.test(m.name)).length,4);assert(sc.children.length<=12);
  P.y=100;f.streetView103(g,sc);assert(meshes.every(m=>!m.visible));
  ns.S.set.batt=true;f.streetTick103(g,.05);assert(!g.street103);
  console.log('PASS 103',id,'signal, player clearance, alert, 600 steps, reuse and culling');
