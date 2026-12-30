@@ -98,7 +98,16 @@ function furniture190(s,d,n,mesh,place,detail){
  const box=(x,y,z,w,h,depth,col,shade=1)=>place(mesh,n++,d.x+(vertical?-z:x),y,d.y+(vertical?x:z),w,h,depth,0,vertical?-Math.PI/2:0,0,col,shade);
  const shade=.53+.47*d.hp65/d.max65,wood=['#9a6948','#77573d','#8c6444'][d.id65%3],dark='#4b3023';
  if(!d.dead65){
-  box(0,H-2,0,W,4,D,wood,shade);
+  const split93=detail&&d.hp65<=d.max65*.5;
+  if(split93){
+   // The broken edge faces the last impact. The remaining half still supports the case.
+   const side=d.edge93||1;
+   box(-side*W*.14,H-2,0,W*.72,4,D,wood,shade);
+   for(let i=-1;i<=1;i++){
+    const length=W*(i===0?.105:i===side?.23:.19);
+    box(side*(.22*W+length*.5),H-2.4,i*D/3,length,3.2,D*.31,'#bf9469',shade)
+   }
+  }else box(0,H-2,0,W,4,D,wood,shade);
   if(d.furn==='table'){
    for(const x of [-1,1])for(const z of [-1,1])box(x*(W/2-4),(H-4)/2,z*(D/2-4),5,H-4,5,dark,shade);
    if(detail)for(const z of [-1,1])box(0,H-7,z*(D/2-4),W-9,7,3,wood,shade)
@@ -115,11 +124,17 @@ function furniture190(s,d,n,mesh,place,detail){
    box(12,H+2,0,12,4,15,'#314b50');box(12,H+4.5,0,10,1,14,'#b99e76')
   }
  }else if(detail){
-  for(let i=0;i<4;i++)box((i-1.5)*W*.18,1.2,(i%2?1:-1)*D*.24,W*.21,2.4,4,dark)
+  for(let i=0;i<4;i++){
+   const side=i%2?1:-1;
+   box((i-1.5)*W*.18,1.2,side*D*.24,W*.21,2.4,4,dark);
+   box((i-1.5)*W*.19,2.85,-side*D*.37,3+i,1.5,D*.22,'#af8356')
+  }
  }
  if(d.case190!==undefined&&!s.files[d.case190].got){
   const h=d.dead65?2.4:H;
-  box(0,h+6,0,27,12,10,'#11151e');box(0,h+12,-1,22,4,4,'#efdfbe');
+  box(0,h+6,0,27,12,10,'#11151e');
+  d.papers147=n;
+  box(0,h+12,-1,22,4,4,'#efdfbe');
   box(0,h+14,-1,17,3,2,'#fff2d8');
   for(const z of [-1,1])box(0,h+9,z*5,27,5,1,'#262632');
   for(const x of [-8,8])for(const z of [-1,1])box(x,h+7,z*5.6,2.4,4,1,'#e9ae54');
@@ -200,6 +215,33 @@ const excerpts191={
  af9:['The compass needle points to the old water tank.','Same serial number, same signature, forty years apart.','Hold the train. The surveyor is already on board.'],
  sa9:['Seat 12 was sold to the same passenger in both years.','The stamp shows a clock with its minute hand missing.','For sixty seconds the rails led into open water.']
 };
+// Lift the two paper packets from the desk or the remains of a broken counter.
+// Only their existing transform slots change. Restore both on interruption.
+function papers147(s,v,progress){
+ const active=progress>0?s.near?.d:null;
+ if(!active&&!v.open147)return;
+ // Once the papers finish rising only the individual sheet particles still move.
+ const travel150=active?Math.min(1,progress*2.5):0;
+ if(v.open147===active&&v.travel150===travel150&&v.rev150===v.revision&&v.tier150===v.market)return;
+ v.travel150=travel150;v.rev150=v.revision;v.tier150=v.market;
+ const attrs=v.blocks.instanceMatrix;
+ function pose(d,p){
+  if(!d||d.papers147===undefined||s.files[d.case190].got)return;
+  const h=d.dead65?2.4:d.top,vertical=d.hd>d.hw;
+  const a=unit77(p*2.5),rise=a*a*(3-2*a);
+  for(let i=0;i<2;i++){
+   const off=(d.papers147+i)*16+12;
+   const side=(i?1:-1)*rise*3;
+   attrs.array[off]=d.x+(vertical?1:side);
+   attrs.array[off+1]=h+(i?14:12)+rise*(i?7:4);
+   attrs.array[off+2]=d.y+(vertical?side:-1)
+  }
+ }
+ if(v.open147!==active)pose(v.open147,0);
+ if(active)pose(active,progress);
+ v.open147=active;
+ attrs.needsUpdate=true
+}
 function progress191(s){
  return s?.near?unit77(s.hold/(s.near.d.dead65?1.35:.85)):0
 }

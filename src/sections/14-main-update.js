@@ -20,7 +20,7 @@ function update(dt){const g=G;if(g.mini){updMini(dt);return}if(g.snipe){updSnipe
  if(surviving){g.waveT-=dt;if(g.waveT<=0){g.waveT=2.3;const alive=g.en.filter(e=>!e.stat).length;if(alive<14){const types=['drone','drone','trooper','eel'];spawnAround(types[rint(0,3)],2,560)}}}
  const killObj=g.objs.find(o=>o.t==='kill'&&o.have<o.n);
  if(killObj){g.reinf-=dt;if(g.reinf<=0){g.reinf=2.5;const alive=g.en.filter(e=>KILLABLE[e.type]&&!e.stat).length;if(alive<Math.min(4,killObj.n-killObj.have))spawnAround(Math.random()<.75?'drone':'trooper',1,600)}}
- guard('stage',checkStage);guard('living60',()=>livingTick60(g,dt));guard('time61',()=>tf61Tick(g,dt));guard('story66',()=>story66Tick(g,dt));guard('herd60',()=>lw60HerdTick(g,dt));guard('walkers90',()=>walk90(g,dt));if(g.L.urb)guard('district121',()=>district121(g,dt));if(g.rooms190)caseTick190(g,dt);
+ guard('stage',checkStage);guard('living60',()=>livingTick60(g,dt));guard('time61',()=>tf61Tick(g,dt));guard('story66',()=>story66Tick(g,dt));guard('herd60',()=>lw60HerdTick(g,dt));if(g.m.city98)guard('street103',()=>streetTick103(g,dt));guard('walkers90',()=>walk90(g,dt));if(g.L.urb)guard('district121',()=>district121(g,dt));if(g.rooms190)caseTick190(g,dt);
  guard('parts',()=>updParts(dt));guard('amb',()=>updAmbient(g,dt));guard('cam',()=>updCam(dt));guard('radio',()=>updRadio(dt));
  if(g.bannerT>0)g.bannerT-=dt;if(g.hintT>0)g.hintT-=dt;
  g.pingT-=dt;if(g.pingT<=0){g.pingT=g.boss&&!g.boss.dead?1.6:5.5;A.ping(g.boss&&!g.boss.dead)}
@@ -34,12 +34,12 @@ function updBullets(dt){const g=G,P=g.P;if(!Number.isFinite(dt)||dt<=0)return;
   if(!b||!Number.isFinite(b.life)||b.life<=0||!Number.isFinite(b.x)||!Number.isFinite(b.y)||!Number.isFinite(b.vx)||!Number.isFinite(b.vy)||!Number.isFinite(b.dmg)||!Number.isFinite(b.r)||b.r<0){g.bl.splice(i,1);continue}
   const step=Math.min(dt,b.life),ox=b.x,oy=b.y,sx=b.vx*step,sy=b.vy*step,dist=hyp(sx,sy),start=Number.isFinite(b.td)?b.td:0;
   if(!Number.isFinite(dist)){g.bl.splice(i,1);continue}b.life=Math.max(0,b.life-dt);
-  const h3=!!(b.f&&g.v3&&Number.isFinite(b.hv1)&&Number.isFinite(b.hd)&&b.hd>0&&!b.gren),bh=f=>h3?combatHeight59(b,start,dist,f):b.h;
+  const h3=!!(b.f&&g.v3&&Number.isFinite(b.hv1)&&Number.isFinite(b.hd)&&b.hd>0&&!b.gren),bh=f=>h3?combatHeight59(b,start,dist,f):b.slope100?b.h+b.slope100*dist*f:b.h;
   const exit=combatExit59(g.L,ox,oy,sx,sy),limit=Math.min(1,exit);
   let wall=Infinity,wallObj=null,stop=limit,dead=exit<=1,impact=false;
   // Existing 9-unit sampling, now clipped to the valid segment.
-  const n=Math.max(1,Math.min(512,Math.ceil(dist*limit/9)));
-  for(let j=1;j<=n;j++){const f=limit*j/n;const obstacle=shotBlock(g,ox+sx*f,oy+sy*f,b.r*.5,bh(f));if(obstacle){wall=f;wallObj=obstacle;break}}
+  const n=Math.max(1,Math.min(512,Math.ceil(Math.max(dist,g.L.urb?.gallery100?Math.abs(bh(1)-bh(0))||0:0)*limit/9)));
+  for(let j=1;j<=n;j++){const f=limit*j/n;const obstacle=shotBlock(g,ox+sx*f,oy+sy*f,b.r*.5,bh(f),!!g.m?.city98);if(obstacle){wall=f;wallObj=obstacle;break}}
   const blocker=Math.min(exit,wall);
   if(wall<=limit){stop=wall;dead=true;impact=true}
   if(b.nest&&oy+sy>g.L.h+10&&wall===Infinity){
@@ -56,7 +56,7 @@ function updBullets(dt){const g=G,P=g.P;if(!Number.isFinite(dt)||dt<=0)return;
      if(h3){const R=eVert(e),hz=bh(t);if(R&&(hz>R[1]||hz<R[0]))continue}
      ht=t;he=e;
     }
-    for(const c of g.cages){if(c.open)continue;const t=segT(ox,oy,sx,sy,c.x,c.y,34);if(t>=0&&t<ht&&t<blocker&&t<=limit){ht=t;hc=c;he=null}}
+    for(const c of g.cages){if(c.open)continue;const t=segT(ox,oy,sx,sy,c.x,c.y,34);if(g.v3&&g.L.urb?.gallery100&&t>=0&&bh(t)>76)continue;if(t>=0&&t<ht&&t<blocker&&t<=limit){ht=t;hc=c;he=null}}
     if(!he&&!hc)break;
     const x=ox+sx*ht,y=oy+sy*ht;
     if(he){const e=he;let hd=false,damaged=false;
@@ -78,7 +78,7 @@ function updBullets(dt){const g=G,P=g.P;if(!Number.isFinite(dt)||dt<=0)return;
    }
   }else if(P.hp>0){
    const t=segT(ox,oy,sx,sy,P.x,P.y,P.r*.7+b.r),top=(P.z||0)+(pStance(P)?52:84);
-   if(t>=0&&t<blocker&&t<=limit&&!(g.v3&&((b.h??40)>top||(P.z||0)>(b.h??40)+6))){
+   if(t>=0&&t<blocker&&t<=limit&&!(g.v3&&((bh(t)??40)>top||(P.z||0)>(bh(t)??40)+6))){
     hurtPlayer(b.dmg,b.source||{x:ox,y:oy});dead=true;impact=false;stop=t;
    }
   }
@@ -86,6 +86,11 @@ function updBullets(dt){const g=G,P=g.P;if(!Number.isFinite(dt)||dt<=0)return;
   if(impact&&g.v3&&!b.gren&&typeof record240==='function'){
    record240(g,material240(wallObj),b.x,bh(stop)??40,b.y,b.vx,b.vy,1)
   }
+  if(impact&&g.m?.city98&&!b.gren)strike104(g,wallObj,b.x,bh(stop)??40,b.y,b.f);
+  if(impact&&wallObj?.panel107&&!b.gren&&b.f)cut107(g,wallObj,b.y,bh(stop)??40);
+  if(impact&&g.v3&&!b.gren&&(wallObj?.infill108||wallObj?.car108))fracture108(g,wallObj,b.dmg*(b.f?1:.5));
+  if(impact&&wallObj?.glass100)shatter100(g,wallObj);
+  if(b.slope100)b.h=bh(stop);
   if(impact){if(!b.gren)A.sfx('wall69',b.x,b.y);if(wallObj&&wallObj.physics65&&!b.gren)phys65Hit(g,wallObj,b.dmg*(b.f?1:.55),ox,oy);burst(g,b.x,b.y,3,b.f?'#ffb25c':'#ff7b98',90,.25,2);}
   if(b.life<=0&&!dead){dead=true;if(b.gnd&&!b.gren)burst(g,b.x,b.y,4,'#c9b48a',80,.3,2)}
   if(dead){b.resolved240=true;if(b.gren&&b.f)pBlast(g,b.x,b.y,b.gren,b.dmg,b.weapon);

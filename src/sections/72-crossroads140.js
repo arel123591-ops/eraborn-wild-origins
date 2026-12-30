@@ -121,8 +121,11 @@ function play135(key){
 }
 function jaw135(fox=false){
  const v=radio135.active;if(!v||v.entry.done||(v.key==='boss')!==fox)return 0;
- const i=Math.floor((v.clip.c.currentTime-v.start)*40);
- return Math.min(.8,(v.clip.level[i]||0)*4.2)
+ // Interpolate the original voice envelope at the audio clock, including seeks.
+ const f=(v.clip.c.currentTime-v.start)*40,i=Math.floor(f),levels=v.clip.level;
+ if(!(i>=0&&i<levels.length))return 0;
+ const x=f-i,blend=x*x*(3-2*x);
+ return Math.min(.8,4.2*((levels[i]||0)*(1-blend)+(levels[i+1]||0)*blend))
 }
 if(window.__QA)window.__CROSS140={alley121,district121,open134,counter131,pressure132,pulse133,weather125,routeFrames121,play135,stop135,jaw135,radio135,A,VOICE135};
 
@@ -234,8 +237,13 @@ function profiles153(){
   return new T.ExtrudeGeometry(shape,{depth:.88,bevelThickness:.06,bevelSize:.03,bevelSegments:1,steps:1}).translate(0,0,-.44)
  }
  V3G.base153=profile([[-.43,.5],[.39,.5],[.46,-.18],[.5,-.24],[.5,-.4],[.4,-.5],[-.41,-.5],[-.5,-.42],[-.5,-.23],[-.43,-.18]]);
- V3G.optic153=profile([[-.49,-.5],[.49,-.5],[.42,-.26],[.15,-.26],[.27,.22],[.18,.5],[-.28,.5],[-.36,.35],[-.31,-.25],[-.49,-.25]]);
- V3G.band153=new T.LatheGeometry([[.74,-.5],[.94,-.5],[1,-.36],[1,-.14],[.92,-.12],[.92,.12],[1,.14],[1,.37],[.94,.5],[.74,.5],[.74,-.5]].map(([x,y])=>new T.Vector2(x,y)),16)
+ // Window through the sight housing, with a bevel on both faces.
+ const hood146=new T.Shape([[-.49,-.5],[.49,-.5],[.42,-.27],[.29,-.27],[.29,.29],[.15,.5],[-.27,.5],[-.39,.32],[-.39,-.26],[-.49,-.26]].map(([x,y])=>new T.Vector2(x,y)));
+ const lens146=new T.Path();
+ lens146.absellipse(-.05,.12,.213,.205,0,Math.PI*2,true);
+ hood146.holes.push(lens146);
+ V3G.optic153=new T.ExtrudeGeometry(hood146,{depth:.88,curveSegments:6,bevelThickness:.06,bevelSize:.026,bevelSegments:1,steps:1}).translate(0,0,-.44);
+ V3G.band153=new T.LatheGeometry([[.74,-.5],[.94,-.5],[1,-.36],[1,-.27],[.91,-.23],[.91,-.15],[1,-.11],[1,.11],[.91,.15],[.91,.23],[1,.27],[1,.37],[.94,.5],[.74,.5],[.74,-.5]].map(([x,y])=>new T.Vector2(x,y)),16)
 }
 function mods153(r,k,m=S.wm?.[k]||{}){
  const p=m.p||0,c=m.c||0,h=m.h||0;

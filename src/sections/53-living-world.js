@@ -37,7 +37,13 @@ function lw60Plan(g,era){
   const n=out.length,key=lw60Key(g,era,n);out.push({x,y,key,era,n,done:!!S.seen[key]});
  }return out;
 }
-function lw60Inside(g){const L=g.L,P=g.P;return !!(L.carve&&carveRoomAt(L,P.x,P.y,0))||!!(L.urb&&urbIn(L,P.x,P.y))}
+function lw60Inside(g){const L=g.L,P=g.P;
+ const site=L.urb?.gallery100;
+ if(site&&g.v3&&P.y>=30&&P.y<=230&&P.x>=site.west-180&&P.x<=site.east+180){
+  const z=P.z||0;
+  if(z<90||z>=100&&z<204&&(P.y<=118||Math.abs(P.x-site.west)<=180||Math.abs(P.x-site.east)<=180))return true
+ }
+ return !!(L.carve&&carveRoomAt(L,P.x,P.y,0))||!!(L.urb&&urbIn(L,P.x,P.y))}
 function lw60Active(g){return lw60Eligible(g)&&g.living60&&g.living60.era===lw60Era(g)&&(!g.tf||g.tf.t<0)?g.living60:null}
 function lw60Points(g){const s=lw60Active(g);return s?s.points:[]}
 function lw60Observe(g,s,p){

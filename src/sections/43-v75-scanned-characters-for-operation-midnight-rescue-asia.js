@@ -13,7 +13,7 @@ let mercN=0;
 function mercAttach(h,e){if(!mercOn()||h.userData.sold)return false;
  if(e&&e.rank!==undefined&&e.rank<2)return false;/* v81 sniper cities: privates and corporals keep the stock trooper, NCOs the helmet scan, officers the beret scan */
  const k=e&&e.rank!==undefined?(e.rank>=4?'merc_beret':'merc_helm'):MERC_V[(e&&Number.isFinite(e.id)?e.id:mercN++)&1];const S0=scanLoad(k);if(!S0.src)return false;
- if(!soldAttach(h,e,{src:S0.src,skin:heroSkin,fail:()=>{S0.fail=true},hScale:1.0}))return false;
+ if(!soldAttach(h,e,{src:S0.src,skin:root=>heroSkin(root,k==='merc_helm'?'field97':'officer97'),fail:()=>{S0.fail=true},hScale:1.0}))return false;
  const u=h.userData.sold;u.hero=false;u.keepArms=false;u.e=e;u.merc=k;
  try{soldRifle(u.gun)}catch(err){console.warn('mercRifle',err)}return true}
 /* portal scanner: a grey handset with a glowing blue ring, held in Everett's right hand (a prop, not baked in) */

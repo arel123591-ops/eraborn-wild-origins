@@ -2,21 +2,23 @@
 """Optional Linux Mesa EGL/GLES shader compilation/link QA, using the bundled r128 chunks.
 Not a browser test, FPS benchmark, or actual scene render. No external dependencies."""
 import sys
-combat="--combat-clip" in sys.argv
-clip="--storm-clip" in sys.argv or combat
-storm="--storm" in sys.argv or clip
+combat="--combat-clip" in sys.argv or "--impact" in sys.argv
+clip="--storm-clip" in sys.argv or "--combat-clip" in sys.argv
+storm="--storm" in sys.argv or clip or combat
 city="--city" in sys.argv or storm
-portrait="--portraits" in sys.argv
+troops="--troops" in sys.argv
+portrait="--portraits" in sys.argv or troops
 from egl200 import setup
 globals().update(setup(1280,720,True) if portrait or city else setup(4,4))
 # Read back the actual fused post shader on a tiny deterministic colour tile.
 # The legacy program is used as a control, not as a gameplay screenshot.
-def post_pixels(pg,look,motion=0):
+def post_pixels(pg,look,motion=0,grade90=0,blur=0):
  proc(G,'glUseProgram',None,U)(pg)
  loc=proc(G,'glGetUniformLocation',I,U,S)
  f1=proc(G,'glUniform1f',None,I,C.c_float);f2=proc(G,'glUniform2f',None,I,C.c_float,C.c_float);f3=proc(G,'glUniform3f',None,I,C.c_float,C.c_float,C.c_float)
  for k,val in [(b'amt',.4),(b'on',1),(b'tm',0),(b'grn',0)]:f1(loc(pg,k),val)
- f1(loc(pg,b'motion79'),motion)
+ f1(loc(pg,b'motion79'),motion);f1(loc(pg,b'city90'),grade90)
+ f2(loc(pg,b'blur98'),blur,0)
  f2(loc(pg,b'px'),.25,.25)
  f3(loc(pg,b'uLook64'),*look)
  ident=(C.c_float*16)(1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1)
@@ -55,7 +57,7 @@ elif portrait:
  display=Portrait(G,proc,R)
  if "--acting" in sys.argv:display.acting=j["actors66"]
 for q in j['cases']:
- if portrait and q['name'] not in ('m_hero_face73','m_koko_face73'):continue
+ if portrait and q['name'] not in (('m_merc_helm','m_merc_beret') if troops else ('m_hero_face73','m_koko_face73')):continue
  # WebGL1/GLSL ES 1 representative normal/material defines and actual r128 expanded chunks.
  # Three normally substitutes light counts, clipping planes and encoding helpers.
  defs='\n'.join('#define '+d for d in q['defines'])+'\n'
@@ -85,13 +87,16 @@ vec3 toneMapping(vec3 color){return ACESFilmicToneMapping(color);}
  elif portrait:display.draw(pg,q['name'].replace('_face73',''))
  if q['name']=='fused_post':
   readback['off']=post_pixels(pg,(.55,.06,0));readback['on']=post_pixels(pg,(.55,.06,1));readback['moving']=post_pixels(pg,(.55,.06,1),1)
+  blur=post_pixels(pg,(.55,.06,1),blur=1.8);assert blur!=readback['on'] and blur[3::4]==readback['on'][3::4];print('PASS 98 motion blur RGB and alpha')
+  g90=post_pixels(pg,(.55,.06,1),0,1);assert g90!=readback['on'] and g90[3::4]==readback['on'][3::4];print('PASS 90 city grading RGB and alpha')
  if q['name']=='legacy_post':readback['legacy']=post_pixels(pg,(0,0,0))
- if clip:display.commands.append((pg,q))
+ if city:display.commands.append((pg,q))
  else:deletep(pg)
  delete(vs);delete(fs);print('PASS GLES compile+link:',q['name'],flush=True)
 if portrait or city:
+ if city and (storm or 'street98' in j) and not clip and not j.get('ridge110'):display.reflect88()
  display.save()
- if clip:display.movie()
+ if clip or '--breach-clip' in sys.argv or '--shift-clip' in sys.argv:display.movie()
  sys.exit(0)
 print('PASS %d representative shader pairs (not rendered gameplay)'%len(j['cases']))
 

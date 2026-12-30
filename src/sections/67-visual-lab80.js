@@ -85,8 +85,16 @@ function motion79(s,yaw,pitch,dt,serial){
 function stabilize79(g,dt){
  const pass=V3.sharp;if(!pass||!pass.uniforms.motion79)return;
  const u=pass.uniforms,s=g.motion79||(g.motion79={});
+ const dy98=(g.yaw||0)-s.yaw,dx98=Math.atan2(Math.sin(dy98),Math.cos(dy98)),dp98=(g.pitch||0)-s.pitch;
  const k=motion79(s,g.yaw||0,g.pitch||0,dt,g.P.motion67?.serial);
  const a=mode==='play'&&S.set.stable79!==false&&!g.snipe?Math.max(k,unit77((g.P.motion67?.spd||0)/380)*.60):0;
+ if(u.blur98){
+  const b=u.blur98.value;b.set(0,0);
+  if(g.m?.city98&&a>.12&&k>.05&&dt>0&&dt<.08&&Math.hypot(dx98,dp98)<.18&&
+     !g.P.aim&&!g.aim&&!(V3.ads>.05)&&!reduceMotion&&!PERF70.pressure&&visual64Strength()>.58){
+   b.set(dx98,-dp98).multiplyScalar(.72*k/dt).clampLength(0,2.4)
+  }
+ }
  u.motion79.value=a;u.grn.value=S.set.grain===false?0:.026*(1-.78*a)
 }
 const PROFILES80=[

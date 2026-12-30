@@ -1,0 +1,32 @@
+EGL 1.5 | OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1 | llvmpipe (LLVM 19.1.7, 256 bits)
+PASS 50 loaded normalized vertex occlusion on the skinned character m_hero 34283
+bind hero 41.46246136240125 0.35 7.194713991202356 0.35
+rig 24 bones [
+  0.3282482750000005,
+  0.3551149187500007,
+  0.38462735416666666,
+  0.5684479812500001,
+  0.5982192645833332,
+  0.6006470145833334,
+  1.4559865041666669
+] median ms/frame 0.5684479812500001
+PASS 43 signed stop, turn weight and reduced reset at 30
+PASS 43 signed stop, turn weight and reduced reset at 60
+PASS 43 signed stop, turn weight and reduced reset at 120
+PASS 26 mass, inertia, landing, recoil, comfort, 30/60/120 simulation and animation LOD
+PASS 30 hysteresis, protected pose and watch gaze at 30/60/120 Hz
+PASS 28 four impact zones, recovery, nine distinct kick profiles and both dodge directions
+PASS 46 gate unit normals and wave shader on the active mesh 8666
+PASS 55 opposite support, reduced motion at 30/60/120 Hz
+PASS 60 arch and future ribs, primary/resting/full indices 3420 9432 11736
+PASS 29 triangles resting/pulse/battery 3144 3912 1140
+PASS 26 timeline geometry 3912 1140 triangles full/low
+PASS 76 split reveal, unchanged frame skips upload, low mode and reverse restored matrices
+PASS 26 live watch swap in motion, movement 206.60370370370174 units, no HP delta, static batches 109 weapon meshes 1
+PASS 48 real skinned ankle contact positions, 20 triangles, air and battery suppression, buffer reuse
+ankle deltas 8.999986580593433 0
+PASS 43 step to flat contact reset
+PASS 27 m_hero step, incline, air, reduced sampling, tall wall rejection, sprint to aim, cover exit
+PASS 26 return, two collapse thresholds, five boss profiles, contextual HUD, resource disposal
+PASS 26 regional wave, single batch reuse and reduced mode canyon nazca sphinx stonehenge greatwall rapanui pole
+PASS timeline program and GPU skinning, distinct frames 96

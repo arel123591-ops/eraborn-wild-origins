@@ -5,7 +5,8 @@ function fronts220(g,act,out,quality,inside,reduced,lightning){
  const phase=g.living60?.weather;
  const haze=unit77(((phase?.fog||1)-1)/.23);
  const power=inside||g.demo||g.mini||g.snipe||g.L?.carve||act.dark||act.base===2?0:unit77(quality);
- const rain=act.base===3?.29+.71*haze:coast?unit77((haze-.14)*1.23):0;
+ const shower106=g.m?.city98&&act.base===0&&(g.L?.urb?.st?.moist98||0)>.36;
+ const rain=act.base===3?.29+.71*haze:coast?unit77((haze-.14)*1.23):shower106?unit77((haze-.28)*1.22):0;
  const dust=act.base===1?unit77((haze-.19)*1.21):0;
  const seed=(g.m.seed||0)>>>0;
  // A single soft pulse per cycle, with a quiet interval of at least 16 seconds.
@@ -82,7 +83,9 @@ function build220(g,base,compact){
      float speed=415.+seed*106.;
      float top=max(0.,cameraPosition.y-165.);
      float y=mod(position.y-time*speed-top,306.)+top;
-     vec2 drift=vec2(.12+.15*wind,.035*sin(phase*6.28+time*.7));
+     // A coherent moving front, decorrelated by altitude, drives the drop field.
+     float gust75=sin(time*1.35+position.z*.008+position.x*.003);
+     vec2 drift=vec2(.12+.15*wind+.065*gust75,.035*sin(phase*6.28+time*.7)+.04*gust75);
      vec2 pos=position.xz+drift*(306.-(y-top));
      p=vec3(0.,y,0.);
      p.xz=cameraPosition.xz+mod(pos-cameraPosition.xz+340.,680.)-340.;
@@ -100,11 +103,15 @@ function build220(g,base,compact){
      float width;
      if(smoke){
       p+=vec3((24.+wind*41.)*u+11.*sin(phase*13.+time)*u,154.*u,17.*sin(u*5.+phase*4.));
-      width=16.+51.*u;
+      float curl75=sin(phase*11.+time*1.35+position.z*.008+u*5.);
+      p.xz+=vec2(19.,-12.)*curl75*u*u;
+      width=(16.+51.*u)*(1.+.12*curl75);
       tint220=vec4(mix(vec3(.17,.195,.21),vec3(.55,.6,.63),u),.41*clock220.z);
      }else{
       p.xz=cameraPosition.xz+mod(p.xz+vec2(80.*time,26.*sin(time*.5+phase))-cameraPosition.xz+550.,1100.)-550.;
-      p.y+=13.+16.*u;
+      float gust75=sin(time*1.35+p.z*.008+p.x*.003);
+      p.y+=13.+16.*u+9.*gust75*u;
+      p.z+=wind*gust75*32.;
       width=84.+88.*phase;
       tint220=vec4(.79,.59,.34,.32*front220.z*(1.-smoothstep(330.,540.,length(p.xz-cameraPosition.xz))));
      }
@@ -147,13 +154,29 @@ function build220(g,base,compact){
  mesh.name='Weather 22';mesh.renderOrder=4;mesh.frustumCulled=false;
  mesh.userData.batch220={prefix,drops,smoke};return mesh
 }
+// Surface water follows simulation time. Do not carry rain between missions or eras.
+function surface106(g,s,active,inside,compact,ads){
+ const out=AIR170.surface106.value,t=s.t,era=g.tf?.era;
+ const enabled=g.m?.city98&&active&&!S.set.batt&&S.set.visual64!==false;
+ if(!enabled){out.x=out.y=out.z=out.w=0;s.pool106=undefined;return}
+ const reset=s.pool106===undefined||era!==s.era106||s.game106!==g||t<s.time106;
+ const dt=reset?0:Math.min(.25,t-s.time106);
+ const target=inside&&!reset?s.pool106:s.rain;
+ const prev=reset?target:s.pool106;
+ s.pool106=prev+(target-prev)*(1-Math.exp(-dt*(target>prev?1.1:.095)));
+ s.time106=t;s.era106=era;s.game106=g;
+ out.x=s.pool106;out.y=compact?.44:1;
+ out.z=inside||!s.moving?0:t;
+ out.w=inside||compact||g.snipe||ads>.1?0:1
+}
 function weatherFrame220(g,v,act,quality,inside,reduced,lightning,compact){
  const sc=v.scene;if(!sc)return;
  const s=sc.userData.weather220||(sc.userData.weather220={});
  const state=fronts220(g,act,s,quality,inside,reduced,lightning);
+ surface106(g,s,quality>0&&!g.demo&&!g.snipe,inside,compact,v.ads);
  const fog=AIR170.front220.value;
  fog.x=state.rain;fog.y=state.dust;fog.z=state.bolt;fog.w=state.moving?state.t:0;
- const active=state.moving&&(act.base===1||act.base===3||state.coast);
+ const active=state.moving&&(act.base===1||act.base===3||state.coast||state.rain>0||!!g.street103);
  if(v.wx)v.wx.visible=!inside&&!reduced&&!active&&v.wx.geometry.drawRange.count>0;
  if(!active){
   if(s.mesh)s.mesh.visible=false;

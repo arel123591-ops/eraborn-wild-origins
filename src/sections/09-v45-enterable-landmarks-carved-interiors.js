@@ -472,10 +472,10 @@ function camClamp(L,P,yaw,back,sho,up){
 function rockMeta(L,k){if(k.mt)return k;k.mt=1;if(k.inv||k.water){k.top=1e9;return k}const act=ACTS[L.act]||{};
  if(k.jt||act.tree!=='none'&&(Math.floor(k.x*7+k.y*3))%100<(act.treeP??.6)*100){k.tree=true;k.top=1e9;k.tr=Math.max(7,k.r*.12);return k}
  const r=mulberry(Math.floor(k.x*7+k.y*13)+3);r();k.top=k.r*.12+k.r*(.55+r()*.25)*1.04;return k}
-function coverAt(L,x,y,r,h){if(L.decks)for(const d of L.decks){const t=deckAt(d,x,y,r);if(t>=0&&t>h&&deckBotL(d,deckLoc(d,x,y)[1])<h){if(d.physics65)return d;DECK_HIT.surface240=typeof material240==='function'?material240(d):0;DECK_HIT.x=x;DECK_HIT.y=y;return DECK_HIT}}for(const k of L.rocks){if(k.water)continue;if(!k.mt)rockMeta(L,k);const R=(k.tree?k.tr:k.cr)+r,dx=k.x-x,dy=k.y-y,d2=dx*dx+dy*dy;if(d2>=R*R)continue;if(k.top>=1e8)return k;if(k.top*Math.sqrt(Math.max(0,1-d2/(R*R)))>h)return k}
+function coverAt(L,x,y,r,h,detail104=false){if(L.decks)for(const d of L.decks){const t=deckAt(d,x,y,r);if(t>=0&&t>h&&deckBotL(d,deckLoc(d,x,y)[1])<h){if(detail104||d.physics65||d.glass100)return d;DECK_HIT.surface240=typeof material240==='function'?material240(d):0;DECK_HIT.x=x;DECK_HIT.y=y;return DECK_HIT}}for(const k of L.rocks){if(k.water)continue;if(!k.mt)rockMeta(L,k);const R=(k.tree?k.tr:k.cr)+r,dx=k.x-x,dy=k.y-y,d2=dx*dx+dy*dy;if(d2>=R*R)continue;if(k.top>=1e8)return k;if(k.top*Math.sqrt(Math.max(0,1-d2/(R*R)))>h)return k}
  if(L.carve&&!carveOK(L,x,y,Math.min(r,4))){CARVE_HIT.x=x;CARVE_HIT.y=y;return CARVE_HIT}return null}
 /* what stops a projectile at (x,y): 3D uses real heights, the 2D board keeps the classic "rocks are walls" rule */
-function shotBlock(g,x,y,r,h){return g.v3?coverAt(g.L,x,y,r,h??40):rockHitB(g.L,x,y,r)}
+function shotBlock(g,x,y,r,h,detail104=false){return g.v3?coverAt(g.L,x,y,r,h??40,detail104):rockHitB(g.L,x,y,r)}
 /* player stance: crouched behind cover = low and hard to see; firing pops you up for a moment (peek) */
 function pStance(P){return!!P.crouchOn&&!(P.peekT>0)&&(P.z||0)<2}
 function shotH(P){return(P.z||0)+(pStance(P)?26:42)}
@@ -504,7 +504,7 @@ const V3SPD=1.9;
 function eVert(e){if(!V3.dyn)return null;const v=V3._ev||(V3._ev=new THREE.Vector3());const r=hsHeadPos(e,v);if(r)return[(e.z||0)-8,v.y+14*r.s];const o=V3.dyn.get(e),u=o&&o.userData;if(u&&u.fly){const h=u.h||44;return[h-36,h+30]}return null}
 function sprMul(g,P){const mv=clamp(hyp(P.vx||0,P.vy||0)/260,0,1),ads=g.v3?(V3.ads||0):0;let m=(1+.6*mv)*(1-.35*(P.crouch||0))*(1-.65*ads)*((P.z||0)>2?1.6:1);if((g.t-(P.lastShotT??-9))>.4)m*=.12;return m*.75}
 /* can an enemy at (x0,y0) see the player? crouched behind anything taller than your head hides you */
-function losSee(g,x0,y0,P){const L=g.L;if(!g.v3)return losClear(L,x0,y0,P.x,P.y);const th=(P.z||0)+(pStance(P)?30:66),d=hyp(P.x-x0,P.y-y0),n=Math.ceil(d/24);for(let i=1;i<n;i++){const f=i/n;if(coverAt(L,x0+(P.x-x0)*f,y0+(P.y-y0)*f,2,lerp(62,th,f)))return false}return true}
+function losSee(g,x0,y0,P){const L=g.L;if(!g.v3)return losClear(L,x0,y0,P.x,P.y);const th=(P.z||0)+(pStance(P)?30:66),d=hyp(P.x-x0,P.y-y0),n=Math.ceil(Math.max(d,L.urb?.gallery100?Math.abs(th-62):0)/(L.urb?.gallery100?9:24));for(let i=1;i<n;i++){const f=i/n;if(coverAt(L,x0+(P.x-x0)*f,y0+(P.y-y0)*f,2,lerp(62,th,f)))return false}return true}
 /* v53: the Dome of the Rock is a no-fire zone. Guards inside never shoot either; a guard who keeps you in sight for about
    a second (longer when you crouch) has you thrown back out of the north door, and the guards go back to their rounds. */
 function domeStealth(g,dt){const L=g.L,P=g.P,C=L.carve;if(!C){g.inStealth=false;return}const inr=!!carveRoomAt(L,P.x,P.y,0)&&P.y>C.z.y0;
@@ -551,12 +551,12 @@ function deckLoc(d,x,y){const dx=x-d.x,dy=y-d.y;return[dx*d.c+dy*d.s,-dx*d.s+dy*
 function deckTopL(d,ly){return d.t1!==undefined?d.t0+(d.t1-d.t0)*clamp((ly+d.hd)/(2*d.hd),0,1):d.top}
 function deckBotL(d,ly){return d.th?Math.max(0,deckTopL(d,ly)-d.th):d.bot}
 /* height of deck d under (x,y) with an edge allowance m, or -1 */
-function deckAt(d,x,y,m){const dx=x-d.x,dy=y-d.y,R=d.br+m;if(dx*dx+dy*dy>R*R)return-1;const[lx,ly]=deckLoc(d,x,y);if(Math.abs(lx)>d.hw+m||Math.abs(ly)>d.hd+m)return-1;return deckTopL(d,ly)}
+function deckAt(d,x,y,m){if(d.broken100)return -1;const dx=x-d.x,dy=y-d.y,R=d.br+m;if(dx*dx+dy*dy>R*R)return-1;const[lx,ly]=deckLoc(d,x,y);if(Math.abs(lx)>d.hw+m||Math.abs(ly)>d.hd+m)return-1;return deckTopL(d,ly)}
 /* highest walkable top at (x,y) that a body standing at height z can be on */
 function deckFloor(L,x,y,z,m){let gz=0;if(L.decks)for(const d of L.decks){if(d.solid)continue;const t=deckAt(d,x,y,m);if(t>gz&&t<=z+DSTEP&&deckBotL(d,deckLoc(d,x,y)[1])<=z+DSTEP)gz=t}
  if(L.ring){const R=L.ring,t=colT(x-R.cx,y-R.cy);if(t>=0&&t<=1){const c=colCav(t);if(c>gz&&c<=z+DSTEP)gz=c}}return gz}
 /* does a body of radius r with feet at z overlap a deck it cannot step onto? */
-function deckBlock(d,x,y,r,z){const dx=x-d.x,dy=y-d.y,R=d.br+r;if(dx*dx+dy*dy>R*R)return null;const[lx,ly]=deckLoc(d,x,y);const qx=clamp(lx,-d.hw,d.hw),qy=clamp(ly,-d.hd,d.hd),ex=lx-qx,ey=ly-qy;if(ex*ex+ey*ey>=r*r)return null;
+function deckBlock(d,x,y,r,z){if(d.broken100)return null;const dx=x-d.x,dy=y-d.y,R=d.br+r;if(dx*dx+dy*dy>R*R)return null;const[lx,ly]=deckLoc(d,x,y);const qx=clamp(lx,-d.hw,d.hw),qy=clamp(ly,-d.hd,d.hd),ex=lx-qx,ey=ly-qy;if(ex*ex+ey*ey>=r*r)return null;
  const h=d.solid?1e9:deckTopL(d,qy),b=deckBotL(d,qy);if(h<=z+DSTEP||b>=z+DBODY)return null;return[lx,ly,qx,qy,ex,ey]}
 function deckHitZ(L,x,y,r,z){if(!L.decks)return null;for(const d of L.decks)if(deckBlock(d,x,y,r,z))return d;return null}
 function deckFix(L,o,r,z){if(!L.decks||!L.decks.length)return false;let hit=false;for(const d of L.decks){const q=deckBlock(d,o.x,o.y,r,z);if(!q)continue;const[lx,ly,qx,qy,ex,ey]=q;let nx,ny,pen;const ed=hyp(ex,ey);

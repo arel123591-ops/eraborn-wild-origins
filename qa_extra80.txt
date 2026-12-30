@@ -1,0 +1,4 @@
+PASS 68/69/80 bounded clip curves, shared slopes and five grip profiles
+PASS 40 source curves, real proxy transforms, action selection, authoritative phase, battery fallback and film routing
+PASS 77/79 five boss anticipation and release curves, camera aim reset at 30/60/120 Hz
+PASS 42 assembled hero impulses, repeat sampling, cancellation, Koko windup and release at 30/60/120 Hz

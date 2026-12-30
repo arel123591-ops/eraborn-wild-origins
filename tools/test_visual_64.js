@@ -98,6 +98,12 @@ ok(sh.fragmentShader.includes('near143'));
  cases.push({name:'material77_'+kind,vertex:sh.vertexShader,fragment:sh.fragmentShader,defines:defs})
 }
 
+for(const name of ['m_merc_helm','m_merc_beret']){
+ const material=c.surface73(mat(),name==='m_merc_helm'?'field97':'officer97');
+ const sh={vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader,uniforms:{}};
+ material.onBeforeCompile(sh);
+ cases.push({name,vertex:sh.vertexShader,fragment:sh.fragmentShader,defines:['USE_UV','USE_MAP','USE_NORMALMAP','USE_METALNESSMAP','USE_ROUGHNESSMAP','DOUBLE_SIDED']})
+}
 for(const id of ['m_hero','m_hero2','m_hero3','m_koko']){
  const m=c.surface73(mat(),id==='m_koko'?'fur':'shark');c.face73Material(m,id);
  const sh={vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader,uniforms:{}};
@@ -125,15 +131,22 @@ for(const id of ['m_hero','m_hero2','m_hero3','m_koko']){
   const threat300=Math.max(0,Math.min(1,2.5*t-1,4-2*t));
   const hit=Math.max(0,1-Math.abs(t-2.83)*5);
   c.drive73(driver66,{turn:Math.sin(t*2)*3,aim:hit,hit,run:.21,threat300,shot42:hit},t,id==='m_koko'?2.32:4.4,watch);
-  const vals={};for(const k of ['strain200','look155','face73','watch66'])vals[k]=sh.uniforms[k].value.toArray();
+  const vals={};for(const k of ['strain200','look155','face73','watch66','body70'])vals[k]=sh.uniforms[k].value.toArray();
   if(id==='m_koko')eq(vals.watch66[0],0);
   timeline66.push(vals)
  }
+ eq(sh.fragmentShader.includes('lens96'),id==='m_hero');
+ ok(timeline66.every(v=>v.body70.every(Number.isFinite)&&Math.abs(v.body70[0])<.005));
+ ok(timeline66.some(v=>Math.abs(v.body70[0])>.001));
+ const batt96=st.set.batt;st.set.batt=true;
+ c.drive73({mats:[m]},{run:1},.3,0);eq(sh.uniforms.body70.value.length(),0);
+ st.set.batt=batt96;
  ok(id==='m_koko'||timeline66[29].watch66[0]>.99);
  c.char54Blink=blink66;
  console.log('PASS 44 material path, timed facial release, discontinuity and reduced motion',id);
  c.reduceMotion=true;c.drive73({mats:[m]},{hit:1,run:1},.2,0);eq(sh.uniforms.face73.value.length(),0);
  eq(sh.uniforms.look155.value.length(),0);eq(sh.uniforms.strain200.value.length(),0);
+ eq(sh.uniforms.body70.value.length(),0);console.log('PASS 96 bounded chest motion, material isolation, battery and reduced motion',id);
  cases.push({name:id+'_face73',vertex:sh.vertexShader,fragment:sh.fragmentShader,defines:['USE_COLOR','USE_UV','USE_MAP','USE_NORMALMAP','USE_ROUGHNESSMAP','USE_METALNESSMAP']})
 }
 vm.runInContext(read('72').slice(read('72').indexOf('function suit152(')),c);

@@ -2,7 +2,7 @@
 'use strict';
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
-const script=html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>')).replace('function v3City(g,sc)', 'window.rig26={boss260,attachFox65,watchArc63,KOKO,v3Enemy,react240,lean240,recoil230,get HAND68(){return HAND68},get HIT240(){return HIT240},v3AnimHuman2,soldPose,heroAttach,HERO,tfBuild,hwLoad};window.fx22={fronts220,weatherFrame220,build220,get AIR170(){return AIR170},get SHOW77(){return SHOW77},v3InstallSunFog,lw60Weather};window.sky21=photoSky142;window.trees21=cityTrees;window.free21=v3FreeScene;window.plan151=streetArt151;window.city15=v3City;function v3City(g,sc)');
+const script=html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>')).replace('function v3City(g,sc)', 'window.rig26={camera76,reveal76,cant69,boss260,attachFox65,watchArc63,KOKO,v3Enemy,react240,lean240,recoil230,get HAND68(){return HAND68},get HIT240(){return HIT240},v3AnimHuman2,soldPose,heroAttach,HERO,tfBuild,hwLoad};window.fx22={fronts220,weatherFrame220,build220,get AIR170(){return AIR170},get SHOW77(){return SHOW77},v3InstallSunFog,lw60Weather};window.sky21=photoSky142;window.trees21=cityTrees;window.free21=v3FreeScene;window.plan151=streetArt151;window.city15=v3City;function v3City(g,sc)');
 const noop=()=>{},raf=[],errors=[],storage=new Map();
 let clock=1000;
 const gradient={addColorStop:noop};
@@ -222,6 +222,21 @@ if(process.argv[2]==='--rig'){
  const out={sky:data(new T.Mesh(new T.SphereGeometry(3200,48,32))),origin:[ax,y0],frames:[],gate:data(mm),hero:data(sk),vertex:mm.material.vertexShader,fragment:mm.material.fragmentShader,static:[],hand:[]};
  console.log('PASS 26 timeline geometry',max/3,mm.userData.primary/3,'triangles full/low');
  const root=R.tfBuild(g),K=root.userData.K;root.updateMatrixWorld(true);
+ const objects76=[];
+ const item76=K.items.find(it=>it.o.isInstancedMesh&&it.o.count>8);
+ const original76=item76.o.instanceMatrix.array.slice();
+ const testWave76={x:original76[12],y:original76[14]};
+ assert(R.reveal76(item76,testWave76,12,item76.e,true));
+ assert(new Set(item76.last76).size>1);
+ const revision76=item76.o.instanceMatrix.version;
+ R.reveal76(item76,testWave76,12,item76.e,true);
+ assert.equal(item76.o.instanceMatrix.version,revision76);
+ R.reveal76(item76,testWave76,12,item76.e,false);
+ assert.deepEqual(item76.o.instanceMatrix.array,original76);
+ R.reveal76(item76,testWave76,12,1-item76.e,true);
+ R.reveal76(item76,null,0,1-item76.e,true);
+ assert.deepEqual(item76.o.instanceMatrix.array,original76);
+ console.log('PASS 76 split reveal, unchanged frame skips upload, low mode and reverse restored matrices');
  for(const [group,era] of [[K.com,-1],[K.anc,0],[K.fut,1]])for(const o of group.children){
   if(!o.isMesh||o.material.transparent||o===K.kring||o===K.wave||o===K.wall)continue;
   for(let i=0;i<(o.isInstancedMesh?o.count:1);i++){
@@ -229,7 +244,8 @@ if(process.argv[2]==='--rig'){
    matrix.premultiply(o.matrixWorld);
    const e=matrix.elements;e[12]-=ax;e[14]-=y0;
    if(Math.abs(e[12])>820||Math.abs(e[14])>900)continue;
-   out.static.push({...data(o),color:o.material.color.toArray(),matrix:matrix.toArray(),era,tex:o.scale.y>=100&&o.material.isMeshStandardMaterial?1:0})
+   const id76=era!==-1&&o.isInstancedMesh?objects76.push([o,i])-1:-1;
+   out.static.push({id76,...data(o),color:o.material.color.toArray(),matrix:matrix.toArray(),era,tex:o.scale.y>=100&&o.material.isMeshStandardMaterial?1:0})
   }
  }
  const hands=[];const gun=U.sold.gun;
@@ -288,7 +304,13 @@ if(process.argv[2]==='--rig'){
    bones.push(...b.elements)
   }
   assert(bones.every(Number.isFinite));
-  out.frames.push({x:g.P.x-ax,z:g.P.y-y0,bones,clock:un.clock26.value.toArray(),wave:un.wave26.value.toArray(),era:g.tf.era,hands:hands.map(o=>new T.Matrix4().multiplyMatrices(offset,o.matrixWorld).toArray())});
+  let state76;
+  if(process.env.REVIEW80){
+   for(const it of K.items)R.reveal76(it,g.tf.wave,un.wave26.value.z,g.tf.era,true);
+   if(g.tf.wave)state76=objects76.map(([o,j])=>[o.instanceMatrix.array[j*16+5],o.instanceMatrix.array[j*16+13]])
+  }
+  const zoom125=process.env.LENS125?R.camera76(g,dt,0,false,true).zoom:0;
+  out.frames.push({zoom125,state76,x:g.P.x-ax,z:g.P.y-y0,bones,clock:un.clock26.value.toArray(),wave:un.wave26.value.toArray(),era:g.tf.era,hands:hands.map(o=>new T.Matrix4().multiplyMatrices(offset,o.matrixWorld).toArray())});
  }
  assert.equal(g.tf.era,1);assert(last-first>140);assert.equal(g.P.hp,hp);assert.equal(map.size,1);
  assert.equal(un.clock26.value.z,1);assert(!U.sold.ikErr);assert.equal(g.tf.successful,1);

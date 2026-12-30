@@ -21,8 +21,30 @@ function visual64Look(act,weather,inside){
 }
 function visual64GradeShader(source){
  return source.replace('vec3 wt=a*(-1./mix(10.,7.,amt));','float contrast79=max(mx.r-mn.r,max(mx.g-mn.g,mx.b-mn.b));vec3 wt=a*(-1./mix(10.,7.,amt))*(1.-motion79*(.24+.54*smoothstep(.09,.55,contrast79)));')
- .replace('varying vec2 vUv;vec3 gr(', 'uniform float motion79;uniform vec3 uLook64;varying vec2 vUv;vec3 gr(')
- .replace('float dn=fract(', `if(uLook64.z>0.){float l64=dot(o,vec3(.299,.587,.114));vec3 oc64=mix(vec3(l64),o,1.+uLook64.y*uLook64.z);float mid64=4.*l64*(1.-l64);oc64+=vec3(.035,.004,-.036)*uLook64.x*mid64*uLook64.z;oc64+=vec3(-.012,.001,.016)*(1.-smoothstep(0.,.45,l64))*uLook64.z;oc64+=(oc64-.5)*.14*max(mid64,0.)*uLook64.z;oc64-=vec3(.015,.025,.045)*smoothstep(.67,1.,l64)*uLook64.z;o=clamp(oc64,0.,1.);}float dn=fract(`);
+ .replace('varying vec2 vUv;vec3 gr(', 'uniform vec2 blur98;uniform float city90;uniform float motion79;uniform vec3 uLook64;varying vec2 vUv;vec3 gr(')
+ .replace('float dn=fract(', `if(dot(blur98,blur98)>.05){
+   vec2 span98=blur98*px*smoothstep(.06,.54,length(vUv-.5));
+   o=.60*o+.20*(gr(clamp(vUv+span98,0.,1.))+gr(clamp(vUv-span98,0.,1.)));
+  }
+  if(uLook64.z>0.){float l64=dot(o,vec3(.299,.587,.114));vec3 oc64=mix(vec3(l64),o,1.+uLook64.y*uLook64.z);float mid64=4.*l64*(1.-l64);oc64+=vec3(.035,.004,-.036)*uLook64.x*mid64*uLook64.z;oc64+=vec3(-.012,.001,.016)*(1.-smoothstep(0.,.45,l64))*uLook64.z;oc64+=(oc64-.5)*.14*max(mid64,0.)*uLook64.z;oc64-=vec3(.015,.025,.045)*smoothstep(.67,1.,l64)*uLook64.z;o=clamp(oc64,0.,1.);}
+ if(city90>.001){
+  float lum90=dot(o,vec3(.2126,.7152,.0722));
+  float zone90=smoothstep(.18,.81,lum90);
+  vec3 split90=mix(vec3(-.032,.008,.036),vec3(.049,.016,-.041),zone90);
+  split90-=vec3(dot(split90,vec3(.2126,.7152,.0722)));
+  float mask104=smoothstep(.045,.28,lum90)*(1.-smoothstep(.68,.97,lum90));
+  float chroma104=max(o.r,max(o.g,o.b))-min(o.r,min(o.g,o.b));
+  o+=city90*mask104*((o-vec3(lum90))*(.095-.17*chroma104)+vec3(.038*(lum90-.43)));
+  // Keep fine detail in low mids without raising absolute black. Roll off
+  // the highest channel uniformly so saturated shop lights preserve hue.
+  float low120=smoothstep(.025,.17,lum90)*(1.-smoothstep(.20,.45,lum90));
+  o+=city90*(split90*(4.*lum90*(1.-lum90))+.017*low120*vec3(.82,.97,1.));
+  float peak120=max(o.r,max(o.g,o.b));
+  float excess120=max(peak120-.82,0.);
+  float knee120=.82+excess120/(1.+2.2*excess120);
+  o=clamp(o*mix(1.,min(1.,knee120/max(.001,peak120)),city90),0.,1.);
+ }
+ float dn=fract(`);
 }
 /* PBR variation from colour already sampled by each existing material. The
    subtle range avoids inventing metalness or replacing authored normal/PBR maps.
@@ -76,7 +98,7 @@ function visual64Frame(g,dt){
  if(!st||st.game!==g)st=V3.visual64={game:g,warm:look.warm,sat:look.sat,exposure:look.exposure,wet:look.wet};
  st.warm+=(look.warm-st.warm)*k;st.sat+=(look.sat-st.sat)*k;st.exposure+=(look.exposure-st.exposure)*k;st.wet+=(look.wet-st.wet)*k;
  const city=g.L?.urb?.style;
- const damp=(city==='hashima'||city==='pripyat') ? .26+.55*look.haze:0;
+ const damp=(city==='hashima'||city==='pripyat') ? .26+.55*look.haze:(g.m?.urban?.moist98||0);
  st.moist156=st.moist156===undefined?damp:st.moist156+(damp-st.moist156)*k;
  VIS64.moist156.value=target?st.moist156:0;
  VIS64.strength.value=target;VIS64.wet.value=st.wet;

@@ -2,7 +2,7 @@
 'use strict';
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
-const script=html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>')).replace('function v3City(g,sc)', 'window.fx22={fronts220,weatherFrame220,build220,get AIR170(){return AIR170},get SHOW77(){return SHOW77},v3InstallSunFog,lw60Weather};window.sky21=photoSky142;window.trees21=cityTrees;window.free21=v3FreeScene;window.plan151=streetArt151;window.city15=v3City;function v3City(g,sc)');
+const script=html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>')).replace('function v3City(g,sc)', 'window.view103={updBullets,phys65Blast,streetView103,streetTick103};window.cap88=capture88;window.fx22={atmosphere170,fronts220,weatherFrame220,build220,get AIR170(){return AIR170},get SHOW77(){return SHOW77},v3InstallSunFog,lw60Weather};window.ridge110=ridge71;window.sky21=photoSky142;window.trees21=cityTrees;window.free21=v3FreeScene;window.plan151=streetArt151;window.city15=v3City;function v3City(g,sc)');
 const noop=()=>{},raf=[],errors=[],storage=new Map();
 let clock=1000;
 const gradient={addColorStop:noop};
@@ -45,11 +45,69 @@ function tick(n=1){for(let i=0;i<n;i++){clock+=50;ns.update(.05)}}
 const h=c.__LAB80,v=ns.V3,T=c.THREE=require('../assets/vendor/three/three.min.js');
 const a=c.__CROSS140;h.profile80(2);
 T.TextureLoader.prototype.load=function(url){let x=new T.Texture();x.name=url;return x};
+function inspect88(sc,street){
+ const m=sc.userData.mirror88,cam=new T.PerspectiveCamera(2*Math.atan(1/1.67)*180/Math.PI,16/9,1,5000);
+ cam.position.set(1086,56,1932);cam.lookAt(1265,106,1390);
+ if(street){cam.position.fromArray(street.eye);cam.lookAt(...street.focus)}
+ let target=null,count=0;
+ const r={shadowMap:{autoUpdate:true,needsUpdate:true},getRenderTarget:()=>target,setRenderTarget:t=>target=t,clear(){},render(scene,eye){
+  assert(!m.road.visible&&target.width===320&&eye.position.y<0);count++
+ }};
+ const run=(t,on)=>c.cap88(T,r,sc,cam,t,on,false);
+ run(0,false);assert(!m.rt);run(1,true);run(20,true);assert.equal(count,1);
+ run(100,true);assert.equal(count,2);assert(m.road.visible&&r.shadowMap.autoUpdate&&r.shadowMap.needsUpdate&&!target);
+ const [x,y,z]=street?.focus||[1110,0,1550],a=new T.Vector3(x,1,z).project(m.cam),b=new T.Vector3(x,-1,z).project(m.cam);
+ assert(a.z>=-1&&b.z< -1);assert(m.vp.value.elements.every(Number.isFinite));
+ run(110,false);assert.equal(m.mix.value,0);
+ console.log('PASS 88 mirror clipping, throttle, renderer restoration and fallback');
+ return {eye:m.cam.position.toArray(),view:m.cam.matrixWorldInverse.toArray(),projection:m.cam.projectionMatrix.toArray(),vp:m.vp.value.toArray()}
+}
 if(process.argv[2]==='--city'){
- const id='eu9';ns.start(ns.M.findIndex(m=>m.id===id));tick(2);
+ const id=process.env.CITY98||'eu9';ns.start(ns.M.findIndex(m=>m.id===id));tick(2);
  const g=ns.G,U=g.L.urb;ns.S.set.batt=false;
- const sc=new T.Scene();c.city15(g,sc);sc.updateMatrixWorld(true);
- const skyMat=new T.MeshBasicMaterial({map:new T.TextureLoader().load('assets/sky_storm.jpg'),fog:false});
+ const sc=new T.Scene();
+ if(process.env.DEMO108)process.env.GLASS104='1';
+ if(process.env.GLASS104){
+  g.v3=true;g.t=1;
+  if(process.env.DEMO108){g.P.x=U.gallery100.west;g.P.y=330}
+  const pane=U.gallery100.panes[0];
+  c.view103.phys65Blast(g,pane.x,pane.y+44,process.env.DEMO108?145:100,process.env.DEMO108?11:5);
+  c.__ACTION250.record240(g,3,pane.x,4,pane.y+44,0,0,100);
+  g.t+=Number(process.env.DEMO108)||.32;
+ }
+ c.city15(g,sc);
+ if(process.env.BREAK107){
+  v.scene=sc;v.g=g;g.v3=true;g.en=[];
+  const d=U.gallery100.parts.find(q=>q.panel107);
+  g.bl=[{x:d.x,y:246,h:44,vx:0,vy:-850,r:3,dmg:2,f:true,life:1}];
+  c.view103.updBullets(.05);assert(d.off107)
+ }
+ if(process.env.GLASS104)c.__ACTION250.frame250(g,sc,false);
+ if(process.env.DEMO108&&sc.userData.scars119?.visible){
+  const m=sc.userData.scars119;
+  for(let i=0;i<m.count;i++){
+   const mat=m.material.clone();mat.color.fromArray(m.instanceColor.array,3*i);
+   const o=new T.Mesh(m.geometry,mat);m.getMatrixAt(i,o.matrix);o.matrixAutoUpdate=false;o.name=m.name;sc.add(o)
+  }
+ }
+ if(process.env.TRAFFIC103){
+  const s=g.street103;
+  g.P.x=s.x-460;g.P.y=g.L.h-36;g.en=[];g.walk90=null;
+  for(let i=0;i<70;i++){g.t=8-g.m.seed%3+i*.05;c.view103.streetTick103(g,.05)}
+  c.fx22.AIR170.street.value.x=.82;
+  c.view103.streetView103(g,sc);
+  // Static Mesa exporter accepts individual mesh matrices only.
+  for(const m of sc.userData.street103.meshes){
+   if(!m.isInstancedMesh||!m.visible)continue;
+   for(let i=0;i<m.count;i++){
+    const mat=m.material.clone();mat.color.fromArray(m.instanceColor.array,3*i);
+    const o=new T.Mesh(m.geometry,mat);m.getMatrixAt(i,o.matrix);o.matrixAutoUpdate=false;o.name=m.name;sc.add(o)
+   }
+  }
+ }
+ sc.updateMatrixWorld(true);
+ const alpine110=process.env.RIDGE110==='1';
+ const skyMat=new T.MeshBasicMaterial({map:new T.TextureLoader().load(alpine110?'assets/sky_alpine.jpg':'assets/sky_storm.jpg'),fog:false});
  c.sky21(skyMat,new T.Vector3(-.55,.72,-.42));
  const sky53={uniforms:{},vertexShader:T.ShaderLib.basic.vertexShader,fragmentShader:T.ShaderLib.basic.fragmentShader};
  skyMat.onBeforeCompile(sky53);assert.equal(sky53.uniforms.weather53,c.fx22.AIR170.front220);
@@ -58,6 +116,7 @@ if(process.argv[2]==='--city'){
  skyMesh.scale.x=-1;skyMesh.name='Dusk sky';skyMesh.updateMatrixWorld(true);
  sc.add(skyMesh);
  const storm=process.argv[4]==='storm';
+ if(process.env.WAVE113)c.fx22.v3InstallSunFog(T);
  if(storm){
   const f=c.fx22;f.v3InstallSunFog(T);f.SHOW77.wind.value=.7;
   // Controlled storm and azimuth for the fixed street camera.
@@ -68,7 +127,10 @@ if(process.argv[2]==='--city'){
  if(storm){
   const s=sc.userData.weather220,un=s.mesh.material.uniforms;
   out.effects={front:un.front220.value.toArray(),clock:un.clock220.value.toArray(),fog:Object.values(c.fx22.AIR170.front220.value)};
-  assert(s.bolt>.98&&s.rain>.98);
+  if(id==='m1'){
+   assert(s.rain>.8);
+   out.surface106=Object.values(c.fx22.AIR170.surface106.value);
+  }else assert(s.bolt>.98&&s.rain>.98);
   if(process.argv[5]==='clip'){
    out.frames=[];
    const f=c.fx22;
@@ -101,6 +163,38 @@ if(process.argv[2]==='--city'){
  const expand=s=>s.replace(/#include <(\w+)>/g,(_,k)=>expand(T.ShaderChunk[k]));
  const bytes=a=>Buffer.from(a.buffer,a.byteOffset,a.byteLength).toString('base64');
  const road=sc.children.find(o=>o.material?.blockMap210);
+ if(g.m.city98){
+  const x=U.M0+U.BW+U.ST/2-U.ST*.32,z=g.L.h-166;
+  const s=g.street103;
+  if(process.env.WAVE113){
+   const state={scene:sc,sun:new T.DirectionalLight(),sunDir:new T.Vector3(-.55,.72,-.42),r:{toneMappingExposure:1}};
+   g.tf={era:0};g.P.x=x;g.P.y=z-95;
+   const frame=()=>c.fx22.atmosphere170(g,state,{},.9/96,1,false,false);
+   frame();g.tf.era=1;
+   out.frames=Array.from({length:96},()=>{frame();return {wave113:Object.values(c.fx22.AIR170.wave113.value)}});
+   out.wave113=out.frames[Number(process.env.WAVE113)].wave113
+  }
+  if(process.env.TRAFFIC103)out.beams103=[s.cars[0].x,s.cars[1].x,g.L.h,1];
+  if(process.env.GLASS104){
+   out.action=true;out.effects={t:g.t,light:[680,25,265,2.5],front:[0,0,0,0],fog:[0,0,0,0],clock:[0,0,0,0]}
+  }
+  if(process.env.DEMO108)out.frames=Array.from({length:96},(_,i)=>({...out.effects,t:1+i/60,light:[680,25,265,20*Math.max(0,1-i/23)**2]}));
+  out.street98=process.env.GLASS104?{id,eye:['m2','m7','m9'].includes(id)?[897,95,249]:[810,84,493],focus:[680,127,221]}:process.env.TRAFFIC103?{id,eye:[s.x+116,116,g.L.h+218],focus:[s.x,66,g.L.h-133]}:process.env.GALLERY100==='plaza'?{id,eye:[x+90,96,590],focus:[680,125,165]}:process.env.GALLERY100?{id,eye:[118,95,280],focus:[780,136,101]}:{id,eye:[x,65,z],focus:[x+162,125,z-490]};
+ }
+ if(sc.userData.light102){
+  const field=sc.userData.light102;
+  out.district=bytes(field.map.value.image.data);out.scale102=field.scale.value.toArray()
+ }
+ if(process.env.ART106){
+  const p=c.plan151(U,g.m.seed,12)[Number(process.env.ART106)-1];
+  assert(p);
+  out.street98={id,eye:[p.x+131*p.nx-39*p.nz,65,p.z+131*p.nz+39*p.nx],focus:[p.x,74,p.z]}
+ }
+ if(alpine110){
+  const ridge=c.ridge110(T,{w:3200,h:3400},'alpine',5202,false);
+  sc.add(ridge);out.ridge110=true;
+  out.street98={id:'Alpine',eye:[1600,420,1350],focus:[2100,652,-800]}
+ }else out.mirror=inspect88(sc,out.street98);
  const map=road.material.blockMap210.image;
  out.panes=bytes(road.material.paneMap210.image.data);
  out.grid=[U.BW,U.BH,U.ST,U.M0];out.size=[U.nc,U.nr];out.blocks=bytes(map.data);
@@ -109,9 +203,10 @@ if(process.argv[2]==='--city'){
   if(!obj.isMesh||obj.isInstancedMesh||(obj.material.isShaderMaterial&&obj.name!=='Weather 22'&&obj.name!=='Impact 25'&&!obj.name.startsWith('Street lights'))||(obj.material.side===T.BackSide&&!ring45))continue;
   const m=obj.material,geo=obj.geometry;
   if(!geo.index||!geo.attributes.position||(m.alphaMap&&!ring45))continue;
+  if(alpine110&&obj!==skyMesh&&obj.name!=='Horizon71')continue;
   const basic=m.isMeshBasicMaterial;
-  if(!basic&&!m.isMeshStandardMaterial&&!m.isShaderMaterial)continue;
-  const lib=T.ShaderLib[basic?'basic':'standard'];
+  if(!basic&&!m.isMeshStandardMaterial&&!m.isShaderMaterial&&!m.isMeshLambertMaterial)continue;
+  const lib=T.ShaderLib[basic?'basic':m.isMeshLambertMaterial?'lambert':'standard'];
   const sh={vertexShader:lib.vertexShader,fragmentShader:lib.fragmentShader,uniforms:{}};
   if(m.isShaderMaterial){sh.vertexShader=m.vertexShader;sh.fragmentShader=m.fragmentShader}
   else m.onBeforeCompile(sh);
@@ -120,16 +215,17 @@ if(process.argv[2]==='--city'){
   if(ring45)sh.fragmentShader=sh.fragmentShader.replace('#include <alphamap_fragment>','diffuseColor.a*=clamp((.58-vUv.y)*5.,0.,1.);');
   const defines=[],attributes={};
   if(m.map)defines.push('USE_MAP','USE_UV');
+  if(m.roughnessMap)defines.push('USE_ROUGHNESSMAP');
   if(m.normalMap)defines.push('USE_NORMALMAP');
   if(m.vertexColors)defines.push('USE_COLOR');
   if(m.fog)defines.push('USE_FOG','FOG_EXP2');
   if(m.side===T.DoubleSide)defines.push('DOUBLE_SIDED');
   for(const [key,att] of Object.entries(geo.attributes))attributes[key]=[att.itemSize,bytes(att.array)];
   out.cases.push({name:m.userData.street156||obj.name||m.map?.name||'plain',defines,attributes,vertex:expand(sh.vertexShader),fragment:expand(sh.fragmentShader),
-   indices:bytes(new Uint32Array(geo.index.array.subarray(0,geo.drawRange.count))),color:m.color?.toArray()||[1,1,1],map:m.map?.name,normal:m.normalMap?.name,repeat:m.map?.repeat.toArray(),opacity:m.opacity,rough:m.roughness,metal:m.metalness,world:obj.matrixWorld.toArray(),multiply:m.blending===T.MultiplyBlending,transparent:m.transparent})
+   indices:bytes(new Uint32Array(geo.index.array.subarray(0,geo.drawRange.count))),color:m.color?.toArray()||[1,1,1],map:m.map?.name,normal:m.normalMap?.name,wearMap:sh.uniforms.wear101?.value.name,roughMap:m.roughnessMap?.name,repeat:m.map?.repeat.toArray(),opacity:m.opacity,rough:m.roughness,metal:m.metalness,world:obj.matrixWorld.toArray(),multiply:m.blending===T.MultiplyBlending,transparent:m.transparent})
  }
  out.cases.sort((a,b)=>Number(a.transparent)-Number(b.transparent)||Number(b.map==='assets/u_skyline.webp')-Number(a.map==='assets/u_skyline.webp'));
- assert(out.cases.some(q=>q.map==='assets/u_skyline.webp'));
+ if(alpine110)assert.equal(out.cases.length,2);else assert(out.cases.some(q=>q.map==='assets/u_skyline.webp'));
  fs.writeFileSync(process.argv[3],JSON.stringify(out));process.exit(0)
 }
 // Exercise the assembled shader batch and settings gates in a separate scene.
@@ -254,10 +350,34 @@ for(const id of ['eu9','as9','af9','sa9']){
  for(const low of [false,true]){
   ns.S.set.batt=low;
   const sc=new T.Scene();c.city15(g,sc);
+  const stats91=sc.userData.facades91;
+  if(low)assert(Object.values(stats91).every(n=>n===0));
+  else if(sc.children.some(o=>/^c69_/.test(o.name||''))){
+   // 151.0.1: real cities draw windows and balconies with the 69.0 kits, so the procedural 91 ones stay off
+   assert(stats91.rooms>0);assert.equal(stats91.rails+stats91.units,0)
+  }
+  else if(U.st.paved)assert(stats91.rails>0&&stats91.units>0&&stats91.rooms>0);
+  assert(stats91.rails<=96&&stats91.units<=64&&stats91.rooms<=48&&stats91.wires<=32);
+  console.log('PASS 91/92',id,low,JSON.stringify(stats91));
   const stage=sc.userData.street210,road=sc.children.find(o=>o.material?.blockMap210),shadow=sc.children.find(o=>o.name==='Contact shade 21');
   assert.equal(!!road,!!U.st.paved&&!low);
   assert.equal(!!shadow,!!U.st.paved&&!low);
   if(!low)assert(stage.awnings>0);else assert(!stage.awnings&&!stage.ivy&&!stage.shade);
+  const lane81=sc.children.find(o=>o.name==='Lane markings 81');
+  assert.equal(!!lane81,!!U.st.paved);
+  if(lane81){
+   const m81=new T.Matrix4(),seen81=new Set();
+   for(let i=0;i<lane81.count;i++){
+    lane81.getMatrixAt(i,m81);
+    const a=m81.elements,x=a[12],z=a[14],vertical=Math.abs(a[2])>.9;
+    const axis=vertical?x:z,extent=vertical?g.L.w:g.L.h;
+    if(!low)assert(axis<U.M0||axis>extent-U.M0);
+    const v=vertical?z:x,offset=(v-U.M0)%((vertical?U.BH:U.BW)+U.ST);
+    assert(offset>=18&&offset<=(vertical?U.BH:U.BW)-18);
+    const id81=x+','+z;assert(!seen81.has(id81));seen81.add(id81)
+   }
+   assert(seen81.size>0);console.log('PASS 81 distinct lane markers clear of junctions',id,low,seen81.size)
+  }
   if(road){
    const map=road.material.blockMap210,bytes=map.image.data;
    assert.equal(bytes.length,U.nc*U.nr*4);assert.equal(map.minFilter,T.NearestFilter);
@@ -274,17 +394,28 @@ for(const id of ['eu9','as9','af9','sa9']){
    }
    const mat=road.material,sh={uniforms:{},vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader};
    mat.onBeforeCompile(sh);assert.equal(sh.uniforms.blockMap210.value,map);
+   for(const k of ['paint82','tint83','shade85'])assert(sh.fragmentShader.includes(k));
    assert(sh.fragmentShader.includes('wall210')&&sh.fragmentShader.includes('dash210'));
   }
   console.log('PASS 21.0',id,low?'battery':'detail',JSON.stringify(stage));
   const lights=sc.children.filter(o=>o.name==='Street lights 17.0');
   assert.equal(lights.length,U.st.paved&&!low&&U.lamps.length?1:0);
+  const bands=sc.children.find(o=>o.name==='Pole bands 86');
+  assert.equal(!!bands,!!lights.length);
+  if(bands){
+   assert.equal(bands.count,3*Math.min(U.lamps.length,96));
+   assert(bands.instanceMatrix.array.every(Number.isFinite)&&bands.instanceColor.array.every(Number.isFinite))
+  }
+  if(road){
+   assert.equal(road.material.roughnessMap.encoding,T.LinearEncoding);
+   inspect88(sc);
+  }else assert(!sc.userData.mirror88);
   if(lights.length){
    const lm=lights[0];assert.equal(lm.geometry.index.count,18*U.lamps.length);
    const uv47=lm.geometry.getAttribute('uv');
    let count47=0;
    for(let index=0;index<uv47.count;index++)if(uv47.getX(index)>3.5)count47++;
-   assert.equal(count47,4*U.lamps.length);assert(lm.material.fragmentShader.includes('shaft47'));
+   assert.equal(count47,4*U.lamps.length);assert(lm.material.fragmentShader.includes('shaft47'));assert(lm.material.fragmentShader.includes('depth84'));
    console.log('PASS 47 one shaft quad per lamp in shared light batch',U.lamps.length);
    assert(!lm.visible&&!lm.castShadow&&!lm.material.depthWrite);
    assert(lm.geometry.attributes.position.array.every(Number.isFinite))
@@ -320,7 +451,8 @@ for(const id of ['eu9','as9','af9','sa9']){
   if(road){
    let freed=0;
    for(const tex of [road.material.blockMap210,road.material.paneMap210])tex.addEventListener('dispose',()=>freed++);
-   c.free21(sc);assert.equal(freed,2)
+   let released=0;sc.userData.mirror88.rt.addEventListener('dispose',()=>released++);
+   c.free21(sc);assert.equal(freed,2);assert.equal(released,1)
   }
   if(id==='eu9'){
    for(const trees of ['palm','plane']){
@@ -375,7 +507,11 @@ for(const id of ['eu9','as9','af9','sa9']){
    const fire=damage=>{g.bl=[{x:p.x,y:p.y,vx:(d.x-p.x)*10,vy:(d.y-p.y)*10,h:18,r:2,life:1,dmg:damage,f:true}];api.updBullets(.1)};
    fire(1);assert.equal(d.hp65,d.max65-1);
    const contact=c.__ACTION250.events(g)?.items.at(-1);assert(contact?.kind===1&&contact.y===18);
-   render();hold(6);assert(r.hold>0);fire(25);assert.equal(r.hold,0);assert(d.dead65&&!L.decks.includes(d));
+   const before93=render();
+   fire(Math.floor(d.max65/2));assert(!d.dead65&&d.hp65<=d.max65*.5&&Math.abs(d.edge93)===1);
+   const after93=render();if(v.physics65.market)assert.equal(after93,before93+3);
+   console.log('PASS 93 partial fracture',id,before93,after93);
+   hold(6);assert(r.hold>0);fire(25);assert.equal(r.hold,0);assert(d.dead65&&!L.decks.includes(d));
    assert(!api.phys65Hit(g,d,100,p.x,p.y));assert.equal(r.broken,1);
    assert.notEqual(api.radarMap(g).c,oldMap);assert(api.radarItems(g).some(o=>o.k==='trace190'));
    assert.equal(api.shotBlock(g,d.x,d.y,1,18),null);

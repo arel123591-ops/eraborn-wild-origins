@@ -6,7 +6,7 @@ const PHYS65_KINDS=[{w:46,d:38,h:48,hp:5,col:'#98704a',trim:'#57402d',bounce:.29
 function phys65Finite(...v){return v.every(Number.isFinite)}
 function phys65Eligible(g){
  const m=g&&g.m,L=g&&g.L;
- return !!(m&&L&&m.kind==='Mission'&&!g.demo&&!g.snipe&&!g.mini&&!g.arena&&!g.fv&&!m.tf&&!m.nofire&&!m.omr&&!m.iceWall&&!m.koko&&(!L.urb||!!L.urb.st?.d7)&&!L.carve&&!L.portals&&!L.sea&&!L.river&&!m.jungle);
+ return !!(m&&L&&m.kind==='Mission'&&!g.demo&&!g.snipe&&!g.mini&&!g.arena&&!g.fv&&!m.tf&&!m.nofire&&!m.omr&&!m.iceWall&&!m.koko&&(!L.urb||!!L.urb.st?.d7||m.city98)&&!L.carve&&!L.portals&&!L.sea&&!L.river&&!m.jungle);
 }
 function phys65Protected(g){
  const out=[g.P,...(g.en||[]),...(g.cages||[]),...(g.pods||[]),...(g.caches||[]),g.ext].filter(Boolean);
@@ -25,7 +25,7 @@ function phys65Plan(g){
  // Strict clearance, bounded probes, no forced placement or orphaned objective.
  for(let i=0;i<52&&state.props.length<PHYS65_MAX;i++){
   const a=(i*2.399963229728653+rng()*.2),r=260+Math.floor(i/8)*85+rng()*30,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;
-  if(x<110||y<110||x>L.w-110||y>L.h-110||Math.abs(y-P.y)<110)continue;
+  if(x<110||y<110||(L.urb?.gallery100&&(y<325||y>L.h-335))||x>L.w-110||y>L.h-110||Math.abs(y-P.y)<110)continue;
   if(L.lm&&Math.abs(x-L.lm.x)<(L.lm.w||0)/2+160&&Math.abs(y-L.lm.y)<(L.lm.h||0)/2+160)continue;
   if(protectedPoints.some(o=>phys65Finite(o.x,o.y)&&Math.hypot(o.x-x,o.y-y)<(o.r||35)+125))continue;
   if(state.props.some(o=>Math.hypot(o.x-x,o.y-y)<195))continue;
@@ -56,12 +56,14 @@ function phys65Spawn(g,d,sx,sy){
  s.peak=Math.max(s.peak,s.fragments.length);
  if(typeof joltAdd72==='function')try{joltAdd72(g,s,d,sx,sy)}catch(e){reportErr('jolt72',e)}
 }
-function phys65Hit(g,d,damage,x,y){
+function phys65Hit(g,d,damage,x,y,blast93=false){
  const s=g&&(g.physics65||g.rooms190);
  if(!s||!d||!d.physics65||d.dead65||!s.props.includes(d)||!phys65Finite(damage,x,y)||damage<=0||g.winT>0||g.failT>0)return false;
+ if(d.room190)d.edge93=(d.hd>d.hw?y-d.y:x-d.x)<0?-1:1;
  d.hp65=Math.max(0,d.hp65-Math.min(damage,40));s.impacts++;s.revision++;
  if(d.hp65<=0){
   d.dead65=true;s.broken++;
+  if(!blast93&&d.room190&&typeof record240==='function')record240(g,1,d.x,d.top*.65,d.y,d.x-x,d.y-y,1);
   if(d.room190&&s.near?.d===d){s.hold=0;s.near=null;s.line=""}
   // Replace the array, not just a flag: 6.3 vision caches invalidate on this topology change.
   g.L.decks=g.L.decks.filter(q=>q!==d);
@@ -71,6 +73,7 @@ function phys65Hit(g,d,damage,x,y){
  return true;
 }
 function phys65Blast(g,x,y,rad,dmg){
+ if(g?.m?.city98&&phys65Finite(x,y,rad,dmg)&&rad>0&&dmg>0){glassBurst104(g,x,y,rad);blastCity108(g,x,y,rad,dmg)}
  const s=g&&(g.physics65||g.rooms190);if(!s||!phys65Finite(x,y,rad,dmg)||rad<=0||dmg<=0)return;
  const hits=[];
  for(const d of s.props){
@@ -86,7 +89,7 @@ function phys65Blast(g,x,y,rad,dmg){
   if(!blocked)hits.push([d,dmg*2.4*(1-.6*dist/reach)]);
  }
  if(typeof joltBlast72==='function')joltBlast72(g,x,y,rad);
- for(const [d,damage]of hits)phys65Hit(g,d,damage,x,y);
+ for(const [d,damage]of hits)phys65Hit(g,d,damage,x,y,true);
 }
 function phys65Ceiling(g,P,from,to){
  if(!g.v3||P.climb||!(to>from)||!phys65Finite(from,to))return to;
@@ -171,7 +174,7 @@ function phys65Build3D(g,sc){
  const s=(g.physics65||g.rooms190);if(!s)return null;
  const T=THREE,geo=new T.BoxGeometry(1,1,1),mat=new T.MeshStandardMaterial({roughness:.87,metalness:0,envMapIntensity:.38});
  if(typeof visual64WrapMaterial==='function')visual64WrapMaterial(mat,.16,.65);
- const blocks=new T.InstancedMesh(geo,mat,g.rooms190?s.props.length*38:PHYS65_MAX*18),debris=new T.InstancedMesh(geo,mat,PHYS65_FRAG+(g.rooms190?3:0));
+ const blocks=new T.InstancedMesh(geo,mat,g.rooms190?s.props.length*40:PHYS65_MAX*18),debris=new T.InstancedMesh(geo,mat,PHYS65_FRAG+(g.rooms190?3:0));
  // Three r128 allocates instanceColor using the current draw count on first write.
  for(const mesh of [blocks,debris]){mesh.setColorAt(0,new T.Color(0xffffff));mesh.instanceColor.setUsage(T.DynamicDrawUsage)}
  blocks.count=debris.count=0;blocks.castShadow=blocks.receiveShadow=true;debris.castShadow=false;debris.receiveShadow=true;
@@ -184,7 +187,7 @@ function phys65Frame3D(g,sc){
  const s=(g.physics65||g.rooms190);if(!s)return;let v=V3.physics65;if(!v){v=V3.physics65=phys65Build3D(g,sc);if(!v)return}
  if(g.rooms190)trace190(g,sc,v);const o=v.obj,c=v.color;
  const place=(mesh,i,x,y,z,w,h,d,rx,ry,rz,col,shade=1)=>{o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.scale.set(w,h,d);o.updateMatrix();mesh.setMatrixAt(i,o.matrix);c.set(col).convertSRGBToLinear().multiplyScalar(shade);mesh.setColorAt(i,c)};
- const market=typeof market94==='function'&&gfxLevel()>=2&&!S.set.batt&&!!g.m?.site;
+ const market=gfxLevel()>=2&&!S.set.batt&&(g.rooms190?S.set.hq!==false&&S.set.visual64!==false:typeof market94==='function'&&!!g.m?.site);
  if(v.revision!==s.revision||v.market!==market){
   v.market=market;
   let n=0;
@@ -198,6 +201,7 @@ function phys65Frame3D(g,sc){
  }
  // Avoid resubmitting identical matrices when no debris is visible.
  const scan=g.rooms190&&!reduceMotion&&!S.set.batt&&!FXLOW&&gfxLevel()>0?progress191(s):0;
+ if(g.rooms190)papers147(s,v,scan);
  if(!scan&&!s.fragments.length&&!v.debris.count)return;
  let n=0;
  for(const p of s.fragments){const k=PHYS65_KINDS[p.kind],size=p.size*Math.min(1,p.life/.28);place(v.debris,n++,p.x,p.z,p.y,size,size*(p.kind===1?.33:.63),size*(p.kind===1?.84:.49),p.rot*.6,p.rot,p.rot*.3,k.col);if(p.j72){o.quaternion.copy(p.j72);o.updateMatrix();v.debris.setMatrixAt(n-1,o.matrix)}}

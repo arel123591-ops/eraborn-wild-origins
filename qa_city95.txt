@@ -1,0 +1,35 @@
+EGL 1.5 | OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1 | llvmpipe (LLVM 19.1.7, 256 bits)
+PASS 53 panorama shares weather and lightning state
+PASS 88 mirror clipping, throttle, renderer restoration and fallback
+Road wetness and reflected window deltas 185402 559
+PASS GLES compile+link: road
+PASS GLES compile+link: walk
+PASS GLES compile+link: assets/u_concrete.webp
+PASS GLES compile+link: detail156
+PASS GLES compile+link: plain
+PASS GLES compile+link: wall
+PASS GLES compile+link: assets/u_windows.webp
+PASS GLES compile+link: assets/u_ceiling.webp
+PASS GLES compile+link: wall
+PASS GLES compile+link: plain
+PASS GLES compile+link: assets/u_concrete.webp
+PASS GLES compile+link: assets/u_tiles.webp
+PASS GLES compile+link: assets/u_ceiling.webp
+PASS GLES compile+link: assets/u_parquet.webp
+PASS GLES compile+link: assets/u_windows.webp
+PASS GLES compile+link: assets/u_parquet.webp
+PASS GLES compile+link: assets/u_wallpaper.webp
+PASS GLES compile+link: assets/u_plaster.webp
+PASS GLES compile+link: assets/u_signs.webp
+PASS GLES compile+link: assets/u_shopfront.webp
+PASS GLES compile+link: assets/u_plaster.webp
+PASS GLES compile+link: Dusk sky
+PASS GLES compile+link: assets/u_skyline.webp
+PASS GLES compile+link: gutter156
+PASS GLES compile+link: Contact shade 21
+PASS GLES compile+link: Street lights 17.0
+PASS GLES compile+link: Street Art 15.1
+Weather 22 pixels with RGB delta above 3 49191
+PASS GLES compile+link: Weather 22
+Mirror delta on road 126610
+PASS Pripyat static street batches 28
