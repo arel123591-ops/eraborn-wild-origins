@@ -57,7 +57,10 @@ def free_port():
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--html", required=True); ap.add_argument("--assets", default="assets")
     ap.add_argument("--out", default="qa_out"); ap.add_argument("--views", default="top,fp"); ap.add_argument("--missions", default="")
+    ap.add_argument("--slice", default="1/1", help="k/n: play every n-th mission starting at the k-th, so n jobs together play them all")
     ap.add_argument("--shots", action="store_true"); a = ap.parse_args()
+    sk, sn = (int(x) for x in a.slice.split("/"))
+    if not 1 <= sk <= sn: ap.error("--slice needs k/n with 1 <= k <= n")
     os.makedirs(a.out, exist_ok=True); src = open(a.html, encoding="utf-8").read()
     report = {"security": security_scan(src), "runs": {}, "page_errors": []}
     page = '<meta charset="utf-8"><script>window.__QA=1;window.__noAutoFx=true</script>' + re.sub(r'<link[^>]*fonts.googleapis[^>]*>', '', src)
@@ -78,6 +81,8 @@ def main():
             pg.goto(f"http://127.0.0.1:{port}/qa.html"); pg.wait_for_timeout(1200)
             pg.evaluate(f"__NS.S.set.view='{view}';__NS.S.set.flight=false")
             n = pg.evaluate("__NS.M.length"); idxs = [int(x) for x in a.missions.split(",")] if a.missions else range(n)
+            idxs = list(idxs)[sk - 1::sn]
+            if not idxs: raise SystemExit("no missions in this slice")
             res = []
             for i in idxs:
                 e0 = len(errs)

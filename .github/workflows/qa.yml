@@ -1,6 +1,7 @@
 name: QA
 # Plays every mission with a bot in the 2D and first-person views, runs the touch/robustness and 3D hit tests,
 # and the static security scan (secrets, eval, unexpected origins, SRI, CSP). Fails the build on any regression.
+# Each view is split into slices that run side by side; together they play every mission, new ones included.
 on:
   push: { branches: [main] }
   pull_request:
@@ -10,13 +11,18 @@ permissions: { contents: read }
 jobs:
   qa:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [top, fp]
+        slice: [1, 2, 3]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with: { python-version: '3.12' }
       - run: pip install playwright==1.47.0 && python -m playwright install --with-deps chromium
-      - run: python dev/qa_kit.py --html index.html --assets assets --out qa_out --views top,fp
+      - run: python qa_kit.py --html index.html --assets assets --out qa_out --views ${{ matrix.view }} --slice ${{ matrix.slice }}/3
       - if: always()
         uses: actions/upload-artifact@v6
-        with: { name: qa-report, path: qa_out/report.json }
+        with: { name: "qa-report-${{ matrix.view }}-${{ matrix.slice }}", path: qa_out/report.json }

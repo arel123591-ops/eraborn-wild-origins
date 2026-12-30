@@ -111,3 +111,4 @@
 2026-12-30 | 151.0.2: the 74.0 graphics work (settlements round the districts, 72.0 horizon) merged onto the live 151.0.1 build
 2026-12-30 | 151.1.0: m1 opens with the escape from Koko's lab (tank, fists, kicks, taken weapons, then the unchanged city); sculpted first-person gloves, muscular forearms and boot (LABESCAPE_151.md) | npm test 115/115 commands; qa_kit m1 top/fp/tp and all other missions top: all won, security 0; live game not updated
 2026-12-30 | 151.1.1: lab escape (151.1.0) and 74.0 settlements (151.0.2) merged | npm test 116/116 commands; qa_kit 47/47 missions top, 5 fp and 5 tp samples incl. m1 all won, security 0 | no phone testing
+2026-12-30 | QA workflow | GitHub QA ran an outdated bot (dev/qa_kit.py) in one 90-minute job; now the root qa_kit.py in six side-by-side jobs (--slice k/n), dev/qa_kit.py forwards to it | missions 8, 43, 45, 46 won locally; game files unchanged
