@@ -2,6 +2,9 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 151.1.1 Preview (2026-12-30)
+- The lab escape (151.1.0) and the 74.0 settlements (151.0.2) merged into one build. The lab is now section 98.
+
 ## 151.1.0 Preview (2026-12-30)
 - The first World Map mission starts in Koko's lab: no weapons, inside a glass tank. Break the glass, beat the guards with fists and kicks, take their weapons, smash the shutter, and the city mission begins. Details and hooks: `LABESCAPE_151.md`.
 - New first-person fists (the usual tactical gloves, muscular forearms) and a kicking boot, sculpted for this game; punches and a front kick in third person and in the top view.
@@ -15,6 +18,13 @@ Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*
 - Tests adapted: two older tests assumed facts the merge changed (reasons in `MERGE_151.md`). New: `tools/test_merge151.js`.
 - No phone, tablet or real-GPU testing.
 - Live save-check edit ported into `src/`; nothing spawns inside the Vostok Station ice wall any more.
+## 151.0.2 Preview (2026-12-30): the 74.0 graphics work on top of 151.0.1
+Details, limits and hooks in `SETTLEMENTS_74.md`.
+- The horizon photos of 72.0 are back: no more raised hills round the districts.
+- Cities, towns and villages round the eight districts, with roads, rivers, fields and woods, lit at night.
+- Facades with frames, shutters, shops and wear; contact and sun shade; reflecting water; lamp light in the air.
+- Rockets leave a motion smear. Split-tone colour grade in all cities.
+- Includes the daily task's save-sanitizer cleanup of 2026-12-30.
 
 ## 73.0.0 Preview (2026-12-29)
 Ten techniques in the cities; details, limits and hooks in `HORIZON_73.md`.

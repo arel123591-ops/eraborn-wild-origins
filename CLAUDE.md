@@ -66,6 +66,12 @@ ERABORN 72.0.0 Preview (2026-12-29): Recast (enemy routes), Jolt (debris), Effek
 
 ERABORN 73.0.0 Preview (2026-12-29): land to the horizon, outskirts, Rayleigh sky, cloud-gap rays, interior mapping, shock diamonds, see `HORIZON_73.md` (hooks, rules). Land only through `terr73(g)` (districts), everything else through `fxCity690(g)`.
 
+ERABORN 74.0.0 Preview (2026-12-30): cities, towns and villages round the districts (`97-settlements740.js`), hills off at the owner's request (keep the horizon photos in view), see `SETTLEMENTS_74.md`.
+
 ERABORN 151.0.1 Preview (merged 2026-12-30): the owner's cumulative 40-151 kit three-way merged onto 73.0.0, see `MERGE_151.md` (ancestor, joint hooks, limits). `m.city98` marks the owner's eight North America cities (m1-m4, m6-m9); `st.d7` marks Claude's districts (c1-c8). They are separate systems: `fxCity690(g)` stays false on `city98` levels, and the owner's `capture88` mirror / `urban89` bloom stay off where `fxCity690(g)` is true. Next owner kit: the common ancestor is 151.0.0 (this kit's `update151` files over 40.0.0).
 
-ERABORN 151.1.0 Preview (2026-12-30): m1 opens with the escape from Koko's lab (`97-labescape151.js`: tank, fists, kicks, taken weapons, then the unchanged city), see `LABESCAPE_151.md` (hooks to re-apply). Launch m1 through `launchMission151`; `startMission(m1)` is the city alone.
+ERABORN 151.0.2 Preview (2026-12-30): 74.0.0 merged onto 151.0.1. Both lines stay separate: settlements (section 97) and horizon run only where `terr73(g)`/`fxCity690(g)` is true, never on `m.city98` levels.
+
+ERABORN 151.1.0 Preview (2026-12-30): m1 opens with the escape from Koko's lab (`98-labescape151.js`: tank, fists, kicks, taken weapons, then the unchanged city), see `LABESCAPE_151.md` (hooks to re-apply). Launch m1 through `launchMission151`; `startMission(m1)` is the city alone.
+
+ERABORN 151.1.1 Preview (2026-12-30): 151.0.2 (settlements, section 97) and 151.1.0 (lab escape, now section 98) merged; `main` is where other sessions push, so fetch it and compare the live page before every update.

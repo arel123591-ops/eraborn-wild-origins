@@ -1,5 +1,7 @@
 # 73.0: land, light and sky around the cities
 
+> 74.0 turned the raised hills off and replaced the outskirts, see `SETTLEMENTS_74.md`.
+
 | Technique | What it does here | Where |
 |---|---|---|
 | Hydraulic erosion | 1.4 million water droplets carved the hills. Baked once by `tools/bake_terrain.mjs` into `assets/terrain73.png` | districts c1..c8 |

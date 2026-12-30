@@ -1,4 +1,4 @@
-// 151.1: m1 begins with the escape from Koko's lab (src/sections/97-labescape151.js). Plays it in the assembled game with real punches.
+// 151.1: m1 begins with the escape from Koko's lab (src/sections/98-labescape151.js). Plays it in the assembled game with real punches.
 'use strict';
 const src=require('fs').readFileSync('tools/test_field152.js','utf8'),cut=src.indexOf('const h=c.__LAB80');if(cut<0)throw new Error('harness moved');
 globalThis.__labRun=(ns,c,tick,assert)=>{

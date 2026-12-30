@@ -1,6 +1,6 @@
 # 151.1.0: escape from Koko's lab
 
-The first World Map mission (m1, North America) now opens inside the lab. Code: `src/sections/97-labescape151.js`.
+The first World Map mission (m1, North America) now opens inside the lab. Code: `src/sections/98-labescape151.js`.
 
 1. MerfShark wakes up in a glass tank with no weapons. Five blows (a kick counts double) break the glass.
 2. Two guards, bare hands. Jab, cross, kick is the combo; a kick is also its own move.

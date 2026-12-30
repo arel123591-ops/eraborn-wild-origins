@@ -7,14 +7,15 @@ const MIR7={on:{value:0},rip:{value:0},tex:{value:null},mat:{value:null},rt:null
 function budget700(level,phone){if(phone||level<=0)return{mir:0,every:0,steps:0};return[null,{mir:.25,every:3,steps:0},{mir:.5,every:3,steps:14},{mir:.5,every:2,steps:20},{mir:.6,every:1,steps:26},{mir:.75,every:1,steps:34}][Math.min(level,5)]}
 /* colour grading: lift, gamma, gain, contrast, saturation, with a soft highlight shoulder. After tone mapping, before dithering, never on the HUD */
 function grade700(src){const cut='gl_FragColor=vec4(clamp(o+(dn-.5)/255.';if(!src.includes(cut)||!src.includes('uniform sampler2D tDiffuse;'))return src;
- return src.replace('uniform sampler2D tDiffuse;','uniform sampler2D tDiffuse;uniform vec4 uGA7,uGC7;uniform vec3 uGB7;uniform float uGS7;').replace(cut,`if(uGA7.w>0.){vec3 L7=vec3(.2126,.7152,.0722),q7=max(o*uGC7.rgb+uGA7.rgb*(1.-o),0.);q7=pow(q7,1./uGB7);
+ return src.replace('uniform sampler2D tDiffuse;','uniform sampler2D tDiffuse;uniform vec4 uGA7,uGC7;uniform vec3 uGB7;uniform float uGS7;uniform vec3 uGT7;').replace(cut,`if(uGA7.w>0.){vec3 L7=vec3(.2126,.7152,.0722),q7=max(o*uGC7.rgb+uGA7.rgb*(1.-o),0.);q7=pow(q7,1./uGB7);
   /* contrast mostly on brightness, so colours do not shift; the toe keeps detail in the dark */
   float y7=max(dot(q7,L7),1e-4),k7=(y7-.42)*uGC7.w+.42;k7=mix(max(k7,0.),y7*.96+.006,1.-smoothstep(.02,.24,y7));q7=mix((q7-y7)+k7,q7*(k7/y7),.65);y7=dot(q7,L7);
   /* vibrance: dull colours gain, strong ones hold */
   float s7=clamp(max(q7.r,max(q7.g,q7.b))-min(q7.r,min(q7.g,q7.b)),0.,1.);q7=mix(vec3(y7),q7,uGS7+.16*(1.-smoothstep(.05,.55,s7)));
   /* shoulder on the brightest channel: highlights roll off without turning grey or changing hue */
+  /* split tone: shadows lean one way and lights the other; the sum of each tint is zero, so exposure holds */y7=dot(q7,L7);q7=max(q7+uGT7*((1.-smoothstep(.0,.42,y7))*smoothstep(.0,.07,y7)-smoothstep(.45,.95,y7)),0.);
   float m7=max(q7.r,max(q7.g,q7.b)),h7=max(m7-.80,0.),t7=min(m7,.80)+h7/(1.+h7*2.4);q7*=t7/max(m7,1e-4);q7=max(q7,o*.4);o=mix(o,q7,uGA7.w);}`+cut)}
-function gradeU700(){const T=THREE;/* ShaderPass clones these: always change them through V3.sharp.uniforms */return{uGA7:{value:new T.Vector4(0,0,0,0)},uGB7:{value:new T.Vector3(1,1,1)},uGC7:{value:new T.Vector4(1,1,1,1)},uGS7:{value:1}}}
+function gradeU700(){const T=THREE;/* ShaderPass clones these: always change them through V3.sharp.uniforms */return{uGA7:{value:new T.Vector4(0,0,0,0)},uGB7:{value:new T.Vector3(1,1,1)},uGC7:{value:new T.Vector4(1,1,1,1)},uGS7:{value:1},uGT7:{value:new T.Vector3()}}}
 /* ---------- sun shafts: a half-resolution march through the sun's own shadow map, depth limited, then a depth-aware blur ---------- */
 let v7n=0;
 const V7_VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
@@ -83,7 +84,7 @@ function fx700Frame(g,sc,cam,q){const D=fxCity690(g),on=!!D,b=V3.bloom,phone=MOB
  if(!on){if(V3.vol7)V3.vol7.comp.enabled=false;MIR7.on.value=0;if(V3.sharp&&V3.sharp.uniforms.uGA7)V3.sharp.uniforms.uGA7.value.w=0;if(V3.b7&&b){b.strength=.30;b.radius=.40;b.threshold=.99;V3.b7=0}V3.k7=0;return}
  const lv=gfxLevel(),B=budget700(lv,phone),inside=!g.snipe&&lw60Inside(g),dt=V3.dts||.016;V3.k7=k=Math.min(1,k+dt*1.2);V3.in7=lerp(V3.in7||0,inside?1:0,1-Math.exp(-dt*3));
  VIS64.wet.value=Math.max(VIS64.wet.value,D.wet*VIS64.strength.value);
- if(V3.sharp&&V3.sharp.uniforms.uGA7){const U=V3.sharp.uniforms,s=S.set.grade700===false?0:k*(1-.35*V3.in7);U.uGA7.value.set(D.lift[0],D.lift[1],D.lift[2],s);U.uGB7.value.set(...D.gamma);U.uGC7.value.set(D.gain[0],D.gain[1],D.gain[2],D.con);U.uGS7.value=D.sat}
+ if(V3.sharp&&V3.sharp.uniforms.uGA7){const U=V3.sharp.uniforms,s=S.set.grade700===false?0:k*(1-.35*V3.in7);U.uGA7.value.set(D.lift[0],D.lift[1],D.lift[2],s);U.uGB7.value.set(...D.gamma);U.uGC7.value.set(D.gain[0],D.gain[1],D.gain[2],D.con);U.uGS7.value=D.sat;const t7=D.split||(ACTS[g.m.act].dark?[-.006,.000,.012]:[-.014,.002,.012]);U.uGT7.value.set(...t7)}
  if(b){b.strength=D.bloom*flashK();b.radius=.52;b.threshold=1.02;V3.b7=1}
  cam.updateMatrixWorld();mirror700(g,sc,cam,q,B,inside?0:VIS64.wet.value);
  vol700(g,sc,cam,S.set.vol700===false?0:D.shaft*(1-.55*V3.in7),B.steps)}
