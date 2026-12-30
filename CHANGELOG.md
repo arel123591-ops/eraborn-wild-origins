@@ -9,6 +9,7 @@ Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*
 - Joined by hand: districts and real cities keep their own mirror, bloom and colour profile, so the reflection is drawn once per frame.
 - Tests adapted: two older tests assumed facts the merge changed (reasons in `MERGE_151.md`). New: `tools/test_merge151.js`.
 - No phone, tablet or real-GPU testing.
+- Live save-check edit ported into `src/`; nothing spawns inside the Vostok Station ice wall any more.
 
 ## 73.0.0 Preview (2026-12-29)
 Ten techniques in the cities; details, limits and hooks in `HORIZON_73.md`.

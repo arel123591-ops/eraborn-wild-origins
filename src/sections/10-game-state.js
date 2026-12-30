@@ -33,6 +33,7 @@ function findSpot(g,minP,clr,tries){tries=tries||250;const L=g.L;
   // Keep objective and patrol spawns on the connected street network.
   if(g.m?.city98&&(y<270||y>L.h-238-(clr||0)||L.urb?.bld.some(b=>x>b.x0&&x<b.x1&&y>b.y0&&y<b.y1)))continue;
   if(L.rocks.some(k=>hyp(k.x-x,k.y-y)<k.cr+clr))continue;if(L.decks&&deckHitZ(L,x,y,clr,0))continue;if(L.carve&&!carveOK(L,x,y,Math.min(clr,60)))continue;if(L.carve){const q=carveRoomAt(L,x,y,0),Z=L.carve.def.puzzle;if(q&&(q.maze||q.sealed||/arm$/.test(q.id)||(Z&&q.id===Z.room)))continue}
+  /* 151.0.1: nothing may spawn inside the ice wall (an3) */if(g.m?.iceWall&&Math.abs(x-L.w*g.m.iceWall)<ICE_T+clr+20)continue;
   if(g.cages.some(c=>hyp(c.x-x,c.y-y)<clr+60))continue;
   if(g.pods.some(c=>hyp(c.x-x,c.y-y)<clr+60))continue;
   if(g.en.some(e=>e.stat&&hyp(e.x-x,e.y-y)<clr+e.r+40))continue;

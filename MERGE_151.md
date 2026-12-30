@@ -29,3 +29,14 @@ In an3 (Vostok) a history piece can appear inside an ice wall (10 of 261 layouts
 
 ## Not in the kit
 22 preview images and clips of the owner's line, and the notes of 26.0.
+
+## Added after the first merge commit
+
+* `05-save.js`: the live page had one edit that was not in the repository (the save check split into `saveInt`, `saveNum`, `saveCleanLevels`, `saveCleanStars`, `saveCleanWorldMap`, `saveCleanSettings`). It is now in `src/`.
+* `findSpot` (`10-game-state.js`) no longer puts a history piece or an enemy inside the ice wall of Vostok Station (an3). It happened in about 3 of 100 runs, also in 73.0.0, and made the test bot lose the mission now and then.
+
+## Test results
+
+* `npm test`: all 114 commands pass. Build check passes.
+* Mission bot: all 47 missions in the top, first-person and third-person views. The only loss was an3, for the reason above; after the fix it wins 100 of 100.
+* Not tested: a real phone, a real graphics card, the Android and iOS apps.

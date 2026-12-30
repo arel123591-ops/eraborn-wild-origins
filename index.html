@@ -1327,27 +1327,40 @@ const SAVE_BAD_KEY=k=>k==='__proto__'||k==='constructor'||k==='prototype'||k.len
 function cleanFlagMap(o,lo,hi){const r={};if(!o||typeof o!=='object'||Array.isArray(o))return r;for(const k of Object.keys(o).slice(0,4096)){if(SAVE_BAD_KEY(k))continue;const v=o[k];
  if(typeof v==='boolean')r[k]=v;else if(typeof v==='number'&&Number.isFinite(v))r[k]=Math.max(lo,Math.min(hi,v))}return r}
 function cleanIdList(a){return Array.isArray(a)?[...new Set(a.filter(v=>(typeof v==='string'&&v.length<=64)||Number.isSafeInteger(v)))].slice(0,2000):[]}
-function sanitizeSave(d){d.retention=retClean(d.retention);const MAPS=['relics','cleared','scleared','gun','permits','trophies','hbest','seen','medals','stats','best','up','sanc'];
- for(const k of MAPS)d[k]=cleanFlagMap(d[k],0,1e9);
- for(const [field,table] of [['up',ECON.upg],['gun',ECON.gun]]){const clean={};for(const k of Object.keys(table))if(Object.prototype.hasOwnProperty.call(d[field],k))clean[k]=Math.min(table[k].length,Math.floor(+d[field][k]||0));d[field]=clean;}
- d.scrap=Math.max(0,Math.min(1e7,Math.floor(Number.isFinite(d.scrap)?d.scrap:0)));d.cash=Math.max(0,Math.min(1e9,Number.isFinite(d.cash)?d.cash:0));
- const ss=cleanFlagMap(d.sstars,0,3);for(const k in ss)ss[k]=Math.round(+ss[k]);d.sstars=ss;   // stars feed String.repeat(): must stay 0..3
- const wm={};if(d.wm&&typeof d.wm==='object'&&!Array.isArray(d.wm))for(const k of Object.keys(d.wm).slice(0,64)){if(!SAVE_BAD_KEY(k))wm[k]=cleanFlagMap(d.wm[k],0,99)}d.wm=wm;
- for(const k of['intel','allies','sancClaim','skinSeen'])d[k]=cleanIdList(d[k]);
- d.arenaBest=Math.max(0,Math.min(1e6,Math.floor(Number.isFinite(d.arenaBest)?d.arenaBest:0)));if(typeof d.vmSkin!=='string'||d.vmSkin.length>64)d.vmSkin=DEF.vmSkin;
- if(typeof d.set.view==='string'&&!['top','fp','tp'].includes(d.set.view))delete d.set.view;
- for(const k in DEF.set)if(typeof d.set[k]!==typeof DEF.set[k]|| (typeof d.set[k]==='number'&&!Number.isFinite(d.set[k])))d.set[k]=DEF.set[k];
- for(const k of ['batt','fps','pmon','photo','flight'])if(d.set[k]!==undefined&&typeof d.set[k]!=='boolean')delete d.set[k];
- if(![0,1,2].includes(d.set.res))d.set.res=DEF.set.res;
- if(d.set.fcap!==undefined&&![0,30,60,90,120].includes(d.set.fcap))d.set.fcap=0;
- if(d.set.gq!==undefined&&![ -1,0,1,2,3,4,5,9].includes(d.set.gq))delete d.set.gq;
+/* Clamp an untrusted stored number into 0..hi; anything that is not a finite number becomes 0. */
+const saveInt=(v,hi)=>Math.max(0,Math.min(hi,Math.floor(Number.isFinite(v)?v:0)));
+const saveNum=(v,hi)=>Math.max(0,Math.min(hi,Number.isFinite(v)?v:0));
+const SAVE_FLAG_MAPS=['relics','cleared','scleared','gun','permits','trophies','hbest','seen','medals','stats','best','up','sanc'];
+const SAVE_ID_LISTS=['intel','allies','sancClaim','skinSeen'];
+/* Upgrade / gun levels: keep only ids the economy table knows, each capped at that table's number of levels. */
+function saveCleanLevels(levels,table){const clean={};for(const k of Object.keys(table))if(Object.prototype.hasOwnProperty.call(levels,k))clean[k]=Math.min(table[k].length,Math.floor(+levels[k]||0));return clean}
+/* Sniper stars feed String.repeat(), so every value must be a whole number 0..3. */
+function saveCleanStars(o){const ss=cleanFlagMap(o,0,3);for(const k in ss)ss[k]=Math.round(+ss[k]);return ss}
+/* World-map progress: up to 64 regions, each a flag map with values 0..99. */
+function saveCleanWorldMap(o){const wm={};if(o&&typeof o==='object'&&!Array.isArray(o))for(const k of Object.keys(o).slice(0,64)){if(!SAVE_BAD_KEY(k))wm[k]=cleanFlagMap(o[k],0,99)}return wm}
+/* Settings: every known setting keeps the type of its default; optional settings keep only their allowed values. */
+function saveCleanSettings(set){
+ if(typeof set.view==='string'&&!['top','fp','tp'].includes(set.view))delete set.view;
+ for(const k in DEF.set)if(typeof set[k]!==typeof DEF.set[k]|| (typeof set[k]==='number'&&!Number.isFinite(set[k])))set[k]=DEF.set[k];
+ for(const k of ['batt','fps','pmon','photo','flight'])if(set[k]!==undefined&&typeof set[k]!=='boolean')delete set[k];
+ if(![0,1,2].includes(set.res))set.res=DEF.set.res;
+ if(set.fcap!==undefined&&![0,30,60,90,120].includes(set.fcap))set.fcap=0;
+ if(set.gq!==undefined&&![ -1,0,1,2,3,4,5,9].includes(set.gq))delete set.gq}
+function sanitizeSave(d){d.retention=retClean(d.retention);
+ for(const k of SAVE_FLAG_MAPS)d[k]=cleanFlagMap(d[k],0,1e9);
+ d.up=saveCleanLevels(d.up,ECON.upg);d.gun=saveCleanLevels(d.gun,ECON.gun);
+ d.scrap=saveInt(d.scrap,1e7);d.cash=saveNum(d.cash,1e9);d.arenaBest=saveInt(d.arenaBest,1e6);
+ d.sstars=saveCleanStars(d.sstars);d.wm=saveCleanWorldMap(d.wm);
+ for(const k of SAVE_ID_LISTS)d[k]=cleanIdList(d[k]);
+ if(typeof d.vmSkin!=='string'||d.vmSkin.length>64)d.vmSkin=DEF.vmSkin;
+ saveCleanSettings(d.set);
  return d}
 function normalizeSave58(s){
  const d=JSON.parse(JSON.stringify(DEF));
  if(s&&typeof s==='object'&&!Array.isArray(s)){for(const k in d){if(k==='set'||s[k]===undefined)continue;const a=d[k],b=s[k];if(a!==null&&(b===null||typeof b!==typeof a||Array.isArray(a)!==Array.isArray(b)))continue;if(typeof b==='number'&&!Number.isFinite(b))continue;d[k]=b}
-  const st=s.set&&typeof s.set==='object'?s.set:{};d.set=Object.assign({},DEF.set);for(const k in st){if(Object.prototype.hasOwnProperty.call(st,k)&&k!=='__proto__'&&k!=='constructor'&&k!=='prototype'&&['number','boolean','string'].includes(typeof st[k]))d.set[k]=st[k]}
-  d.scrap=Math.max(0,Math.min(1e7,Math.floor(+d.scrap||0)));d.cash=Math.max(0,Math.min(1e9,+d.cash||0))}
- sanitizeSave(d);d.heroSkin=typeof d.heroSkin==='string'?d.heroSkin.slice(0,24):'classic';d.hskinSeen=Array.isArray(d.hskinSeen)?d.hskinSeen.filter(x=>typeof x==='string').slice(0,16):[];/* v75 */
+  const st=s.set&&typeof s.set==='object'?s.set:{};d.set=Object.assign({},DEF.set);for(const k in st){if(Object.prototype.hasOwnProperty.call(st,k)&&k!=='__proto__'&&k!=='constructor'&&k!=='prototype'&&['number','boolean','string'].includes(typeof st[k]))d.set[k]=st[k]}}
+ sanitizeSave(d);   // also clamps scrap / cash (the copy of that clamp that used to sit here was redundant)
+d.heroSkin=typeof d.heroSkin==='string'?d.heroSkin.slice(0,24):'classic';d.hskinSeen=Array.isArray(d.hskinSeen)?d.hskinSeen.filter(x=>typeof x==='string').slice(0,16):[];/* v75 */
  if(!Number.isInteger(d.set.diff)||!DIFF[d.set.diff])d.set.diff=DEF.set.diff;if(!Number.isInteger(d.set.sens)||d.set.sens<0||d.set.sens>3)d.set.sens=1;if(!Number.isInteger(d.set.mvol)||d.set.mvol<0||d.set.mvol>3)d.set.mvol=2;d.set.lefty=d.set.lefty===true;d.set.flashLo=d.set.flashLo===true;d.set.clut68=d.set.clut68!==false;d.set.pbr69=d.set.pbr69!==false;for(const k of['mir700','vol700','grade700','city690','noise70','nrm70','rgh70','hdri70','soft70','motes70','sss70','land73','ray73','crep73','room73','jet73'])d.set[k]=d.set[k]!==false;if(typeof d.set.mblur70!=='boolean')d.set.mblur70=!reduceMotion;d.set.fps=d.set.fps===true;if(d.set.view!==undefined&&!['top','fp','tp'].includes(d.set.view))delete d.set.view;
  if(d.equip!==null&&!ALLIES.some(a=>a.id===d.equip))d.equip=null;
  if(!Number.isSafeInteger(d.ts)||d.ts<0)d.ts=0;
@@ -2198,6 +2211,7 @@ function findSpot(g,minP,clr,tries){tries=tries||250;const L=g.L;
   // Keep objective and patrol spawns on the connected street network.
   if(g.m?.city98&&(y<270||y>L.h-238-(clr||0)||L.urb?.bld.some(b=>x>b.x0&&x<b.x1&&y>b.y0&&y<b.y1)))continue;
   if(L.rocks.some(k=>hyp(k.x-x,k.y-y)<k.cr+clr))continue;if(L.decks&&deckHitZ(L,x,y,clr,0))continue;if(L.carve&&!carveOK(L,x,y,Math.min(clr,60)))continue;if(L.carve){const q=carveRoomAt(L,x,y,0),Z=L.carve.def.puzzle;if(q&&(q.maze||q.sealed||/arm$/.test(q.id)||(Z&&q.id===Z.room)))continue}
+  /* 151.0.1: nothing may spawn inside the ice wall (an3) */if(g.m?.iceWall&&Math.abs(x-L.w*g.m.iceWall)<ICE_T+clr+20)continue;
   if(g.cages.some(c=>hyp(c.x-x,c.y-y)<clr+60))continue;
   if(g.pods.some(c=>hyp(c.x-x,c.y-y)<clr+60))continue;
   if(g.en.some(e=>e.stat&&hyp(e.x-x,e.y-y)<clr+e.r+40))continue;
