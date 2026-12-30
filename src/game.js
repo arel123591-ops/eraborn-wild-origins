@@ -128,6 +128,7 @@
 /* @include sections/94-effects700.js */
 /* @include sections/95-libs720.js */
 /* @include sections/96-horizon730.js */
+/* @include sections/97-settlements740.js */
 /* All modules must share this private engine scope. */
 goTitle();requestAnimationFrame(frame);
 })();

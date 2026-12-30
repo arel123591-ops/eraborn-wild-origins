@@ -65,3 +65,5 @@ ERABORN 70.0.0 Preview (2026-12-28): twelve graphics-effect switches in one sett
 ERABORN 72.0.0 Preview (2026-12-29): Recast (enemy routes), Jolt (debris), Effekseer (two city effects), meshoptimizer and FastNoise Lite (build steps), see `LIBRARIES_72.md` (hooks to re-apply when merging owner kits). Libraries load lazily through `lib72` and must keep a fallback; allow `'wasm-unsafe-eval'` only, never `'unsafe-eval'`.
 
 ERABORN 73.0.0 Preview (2026-12-29): land to the horizon, outskirts, Rayleigh sky, cloud-gap rays, interior mapping, shock diamonds, see `HORIZON_73.md` (hooks, rules). Land only through `terr73(g)` (districts), everything else through `fxCity690(g)`.
+
+ERABORN 74.0.0 Preview (2026-12-30): cities, towns and villages round the districts (`97-settlements740.js`), hills off at the owner's request (keep the horizon photos in view), see `SETTLEMENTS_74.md`.

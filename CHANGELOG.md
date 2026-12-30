@@ -2,6 +2,14 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 74.0.0 Preview (2026-12-30)
+Details, limits and hooks in `SETTLEMENTS_74.md`.
+- The horizon photos of 72.0 are back: no more raised hills round the districts.
+- Cities, towns and villages round the eight districts, with roads, rivers, fields and woods, lit at night.
+- Facades with frames, shutters, shops and wear; contact and sun shade; reflecting water; lamp light in the air.
+- Rockets leave a motion smear. Split-tone colour grade in all cities.
+- Includes the daily task's save-sanitizer cleanup of 2026-12-30.
+
 ## 73.0.0 Preview (2026-12-29)
 Ten techniques in the cities; details, limits and hooks in `HORIZON_73.md`.
 - The districts now stand in a landscape: eroded hills to the horizon with grass, rock and snow, and outskirts with roads, houses, fields and woods (wave function collapse).
