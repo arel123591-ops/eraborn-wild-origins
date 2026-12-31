@@ -1,7 +1,7 @@
 /* ================= HUD ================= */
 let hudCache={};
 function setT(id,v){if(hudCache[id]!==v){hudCache[id]=v;$(id).textContent=v}}
-function updHUD(){{const on=!!(G&&G.fv&&!G.fv.done);if(document.body.classList.contains('fvon')!==on)document.body.classList.toggle('fvon',on)}const g=G;if(!g)return;const P=g.P;guard('crimeHud',()=>crimeHud(g));lootHud152(g);
+function updHUD(){{const on=!!(G&&G.fv&&!G.fv.done);if(document.body.classList.contains('fvon')!==on)document.body.classList.toggle('fvon',on)}const g=G;if(!g)return;const P=g.P;if(typeof hud170==='function')guard('hud170',()=>hud170(g));guard('crimeHud',()=>crimeHud(g));lootHud152(g);
  combatGuide101(g);const time61=timeGuide101(g,tf61HudText(g));if(hudCache.time61!==time61){hudCache.time61=time61;const el=$('#time61');el.textContent=time61;el.hidden=!time61}
  const st66=story66Hud(g);if(hudCache.story66!==st66){hudCache.story66=st66;const el=$('#story66');el.textContent=st66;el.hidden=!st66}
  const lw=g.contact108>g.t?'Dash · Stagger':g.rooms190?.line||cover108(g)||g.district121?.line||lw60Hud(g);if(hudCache.lw60!==lw){hudCache.lw60=lw;const el=$('#living60');el.textContent=lw;el.hidden=!lw;

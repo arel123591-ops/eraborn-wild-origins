@@ -35,7 +35,7 @@ function net155(U,w,h,free){
  N.edge=best;for(const k in N.edge)join(N.edge[k]);
  N.all=Object.values(all);N.list=Object.values(N.edge);return N}
 function spawn155(g,c,far){const N=CITY155.net,P=g.P;for(let q=0;q<14;q++){const e=N.list[Math.floor(Math.random()*N.list.length)],q155=.2+Math.random()*.6,o=at155(e.s,q155,[0,0,0,0]);if(Math.hypot(o[0]-P.x,o[1]-P.y)<far||CITY155.cars.some(k=>k!==c&&!k.off&&Math.hypot(k.x-o[0],k.y-o[1])<280))continue;
-  Object.assign(c,{off:false,e,s:e.s,x:o[0],y:o[1],z:0,u:q155*e.s.l,v:80,a:Math.atan2(o[3],o[2]),rx:0,rz:0,hits:0,panic:0,wait:0,brake:false,w:null,roll:0,cross:null,next:null,dent:[0,0,0,0]});return true}c.off=true;return false}
+  Object.assign(c,{off:false,e,s:e.s,x:o[0],y:o[1],z:0,u:q155*e.s.l,v:80,a:Math.atan2(o[3],o[2]),rx:0,rz:0,hits:0,panic:0,wait:0,park:0,me:false,hp170:0,brake:false,w:null,roll:0,cross:null,next:null,dent:[0,0,0,0]});return true}c.off=true;return false}
 function drive155(g,c,dt){
  const N=CITY155.net,fx=Math.cos(c.a),fy=Math.sin(c.a);let gap=1e4;const see=(x,y,r,car)=>{const dx=x-c.x,dy=y-c.y,l=dx*fx+dy*fy,s=dy*fx-dx*fy;if(l>4&&l<520&&Math.abs(s)<40+r)gap=Math.min(gap,l-104-r-(car?96:30))};
  for(const o of CITY155.cars)if(o!==c&&!o.off&&(o.w||Math.cos(o.a-c.a)>-.4))see(o.x,o.y,o.w?46:26,true);
@@ -67,9 +67,9 @@ function shots155(g){const B=g.bl;if(!B||!B.length)return;for(const c of CITY155
 function tick155(g,dt){const C=CITY155,B=budget155(gfxLevel(),MOB||I.touch);if(C.g!==g){C.g=g;C.net=null;C.cars=[];C.era=lw60Era(g);C.slow=0;C.slowCd=0;C.scare=null}
  const ok=here155(g)&&sw155('traf155')&&!low155()&&!g.arena&&B.cars>0&&g.L.urb.st.cars&&lw60Era(g)===C.era&&!(g.tf&&g.tf.t>=0);C.live=ok;if(!ok)return;
  if(!C.net){C.net=net155(g.L.urb,g.L.w,g.L.h,(x,y,r)=>x>30&&y>30&&x<g.L.w-30&&y<g.L.h-30&&!solidHit(g.L,x,y,r));C.cars=[]}
- const max=Math.min(B.cars,Math.floor(C.net.list.length*.7));while(C.cars.length>max){const c=C.cars.pop();for(const k in C.net.busy)if(C.net.busy[k]===c)delete C.net.busy[k]}
+ const max=Math.min(B.cars,Math.floor(C.net.list.length*.7));while(C.cars.length>max){const c=C.cars.splice(C.cars[C.cars.length-1].me&&C.cars.length>1?-2:-1,1)[0];for(const k in C.net.busy)if(C.net.busy[k]===c)delete C.net.busy[k]}
  while(C.cars.length<max){const c={n:C.cars.length,kind:null,col:0xffffff};C.cars.push(c);spawn155(g,c,C.cars.length<3?380:520)}
- const st=Math.min(.08,Math.max(0,dt)),on=typeof before156==='function'?before156(g):null;for(const c of C.cars){if(PERF70.pressure&&!c.off&&Math.hypot(c.x-g.P.x,c.y-g.P.y)>950){for(const k in C.net.busy)if(C.net.busy[k]===c)delete C.net.busy[k];c.off=true}if(c.off){if(!PERF70.pressure&&Math.random()<st*.5)spawn155(g,c,700);continue}if(c.w)wreck155(g,c,st);else drive155(g,c,st)}if(typeof after156==='function')after156(g,on);if(typeof solid156!=='function'||!solid156(g))shots155(g)}
+ const st=Math.min(.08,Math.max(0,dt)),on=typeof before156==='function'?before156(g):null;for(const c of C.cars){if(PERF70.pressure&&!c.off&&!c.me&&Math.hypot(c.x-g.P.x,c.y-g.P.y)>950){for(const k in C.net.busy)if(C.net.busy[k]===c)delete C.net.busy[k];c.off=true}if(c.off){if(!PERF70.pressure&&Math.random()<st*.5)spawn155(g,c,700);continue}if(c.w)wreck155(g,c,st);else if(c.me);else if(c.park)park170(g,c);else drive155(g,c,st)}if(typeof dodge169==='function')dodge169(g);if(typeof after156==='function')after156(g,on);if(typeof solid156!=='function'||!solid156(g))shots155(g)}
 /* time scale for the frame loop */
 function slow155(dt){const C=CITY155;if(!(C.slow>0))return 1;C.slow-=dt;if(!sw155('slow155')||reduceMotion){C.slow=0;return 1}return C.slow>.5?.35:lerp(1,.35,clamp(C.slow/.5,0,1))}
 /* ---------- crowd system: more walkers, some of them in company ---------- */

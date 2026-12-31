@@ -596,3 +596,6 @@ body.lefty #hud.h3d.tch #h3am{right:auto;left:calc(204px + var(--sal));text-alig
 /* v25.1 controller: console mode hides the touch layout while a pad is in use; focus ring for D-pad menu navigation */
 body.padOn #touch,body.padOn #snipeTouch,body.padOn #stickZone{display:none!important}
 .padFocus,body.padOn .screen button:focus-visible{outline:3px solid #7ff6ff!important;outline-offset:3px;box-shadow:0 0 0 6px rgba(127,246,255,.22)!important}
+/* 170 driving: one button, and no crosshair, weapon or walking buttons while at the wheel */
+#car170{position:absolute;left:50%;bottom:calc(158px + var(--sab));transform:translateX(-50%);min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(10,16,24,.82);color:#fff;font:600 15px/1.2 inherit;font-family:inherit;white-space:pre;pointer-events:auto;cursor:pointer;z-index:6}#car170[hidden]{display:none}
+body.drive170 #xhair,body.drive170 #wbar,body.drive170 #xhair,body.drive170 #tDash,body.drive170 #tHide,body.drive170 #tHook,body.drive170 #tDive,body.drive170 #tReload,body.drive170 #tSnipe,body.drive170 #tFrenzy{display:none!important}

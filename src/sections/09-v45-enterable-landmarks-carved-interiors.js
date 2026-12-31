@@ -523,8 +523,8 @@ function guardian2D(c,e,t,fl){c.fillStyle='#1c140c';for(const s of[-1,1]){const 
  c.strokeStyle='#4a3420';c.lineWidth=2.4;c.beginPath();c.moveTo(4,6);c.lineTo(34,6);c.stroke();c.fillStyle='#9be36a';c.fillRect(33,5,2,2);
  c.fillStyle=fl?'#fff':'#b8874a';c.beginPath();c.arc(10,0,8.5,0,TAU);c.fill();c.fillStyle='#1f5a4a';c.fillRect(12,-1,6,2);c.fillStyle='#4fe0b0';c.fillRect(14,-4.5,3,2);c.fillRect(14,2.5,3,2);
  c.fillStyle='#2fb59a';c.beginPath();c.moveTo(4,-8);c.lineTo(10,-14);c.lineTo(16,-8);c.closePath();c.fill()}
-function doJump(){const g=G;if(!g||mode!=='play'||g.snipe||g.mini)return;const P=g.P;if(P.hp<=0)return;if(g.fv&&!g.fv.done){g.fv.jbuf=g.t;return}if(climbTry(g,P))return;P.jumpQ=.15}
-function toggleCrouch(){const g=G;if(!g||mode!=='play'||g.snipe||g.mini)return;const P=g.P;if(P.hp<=0)return;P.crouchOn=!P.crouchOn;A.sfx('ui');const b=document.getElementById('tHide');if(b){b.classList.toggle('on',P.crouchOn);b.setAttribute('aria-pressed',P.crouchOn?'true':'false')}}
+function doJump(){const g=G;if(!g||mode!=='play'||g.snipe||g.mini||g.car170)return;const P=g.P;if(P.hp<=0)return;if(g.fv&&!g.fv.done){g.fv.jbuf=g.t;return}if(climbTry(g,P))return;P.jumpQ=.15}
+function toggleCrouch(){const g=G;if(!g||mode!=='play'||g.snipe||g.mini||g.car170)return;const P=g.P;if(P.hp<=0)return;P.crouchOn=!P.crouchOn;A.sfx('ui');const b=document.getElementById('tHide');if(b){b.classList.toggle('on',P.crouchOn);b.setAttribute('aria-pressed',P.crouchOn?'true':'false')}}
 /* v66 solid cages: a cage is an 80x80 steel box (door on side c.dir); nothing walks through its bars */
 const CAGE_H=40;
 function cageHit(x,y,r,skip){const cs=G&&G.cages;if(!cs)return null;for(const c of cs){if(c===skip)continue;const qx=clamp(x,c.x-CAGE_H,c.x+CAGE_H),qy=clamp(y,c.y-CAGE_H,c.y+CAGE_H);if((x-qx)**2+(y-qy)**2<r*r)return c}return null}

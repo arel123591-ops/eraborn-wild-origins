@@ -61,10 +61,10 @@ function padPlay(st){const g=G,P=g.P,{down,up,L,R,c,dt}=st;padMoveStick(L);padHo
  if(down[4])padCall(()=>{if(g.tf)tfActivate(g,false);else doHook()});   /* L1: time watch, or the grapple where the mission has no time watch */
  if(down[5])padCall(()=>{if(P.weapon==='launcher'){const b=PAD.lastW&&PAD.lastW!=='launcher'&&wpnHave(PAD.lastW)?PAD.lastW:'darts';selectWeapon(b)}else if(wpnHave('launcher')){PAD.lastW=P.weapon;selectWeapon('launcher')}}); /* R1: grenade launcher in / out */
  if(down[10])padCall(doDash);                                             /* L3: sprint burst */
- if(down[11])padCall(doFrenzy);                                           /* R3: frenzy (close-range bite attack) */
+ if(down[11])padCall(()=>{if(g.car170)horn170(g);else doFrenzy()});                                           /* R3: frenzy (close-range bite attack) */
  if(down[12])padCall(doSonar);                                            /* D-pad up: shock pulse */
  if(down[13])padCall(toggleCrouch);                                       /* D-pad down: crouch / hide */
- if(down[14])padCall(()=>cycleWeapon(-1));if(down[15])padCall(()=>cycleWeapon(1)); /* D-pad left/right: cycle weapons */
+ if(down[14])padCall(()=>{if(typeof toggle170==='function'&&(g.car170||near170(g)))toggle170();else cycleWeapon(-1)});if(down[15])padCall(()=>cycleWeapon(1)); /* D-pad left/right: cycle weapons */
  if(down[8])padCall(cycleView);                                          /* Create: camera view */
  if(down[17])padCall(openTac);                                            /* touchpad: map / tactical screen */
  /* Options: tap pauses; held for half a second it opens the map instead, for pads whose touchpad click is not reported */

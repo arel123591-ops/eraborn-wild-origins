@@ -2,6 +2,19 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 170.0.0 Preview (2026-12-31)
+- 161 Three Open World races: City and desert, City sprint, Desert rally. Press R again during the countdown for the next one. Each has its own medals and saved best time.
+- 162 Ghost: a see-through buggy drives your best run. It is kept in this browser only.
+- 163 Courier jobs (C, JOB button, right on the controller's cross): fetch and bring parcels against the clock. Hard hits break the parcel, a clean run gives extra seconds. The best shift is saved.
+- 164 Night in the Open World (H): stars, lit windows, lamp light on the street, headlights.
+- 165 Weather in the Open World (Y, or by itself): rain with wider puddles and less grip, sandstorms with wind.
+- 166 Soldiers take cover behind wrecks and standing cars in the city levels.
+- 167 Speed: soldiers, drones and mines more than 850 units away cast no shadow (about 240 fewer parts in the shadow map in one test view).
+- 168 Boost for the buggy (Shift, BOOST, cross button), filled by blue bottles and by drifting.
+- 169 Street people jump aside when a car comes at them.
+- 170 Drive a city car (F, the Drive button, or left on the controller's cross when a car is near) in the city levels, 3D views only. The car takes most of the damage, runs soldiers over and can be wrecked.
+- Notes, hooks and limits: `DRIVE_170.md`. New: `tools/test1700.js`.
+
 ## 160.0.0 Preview (2026-12-31)
 - 156 Solid cars: in the city levels cars stop bullets from both sides and nobody walks through them. Crouch behind one for cover, stand on its roof and ride along. Many hits wreck it. Soldiers and street people walk round.
 - 157 Open World people: shaped bodies with different clothes, hair, hats and bags for each time. They walk round the buggy, cars, ramps and shops.

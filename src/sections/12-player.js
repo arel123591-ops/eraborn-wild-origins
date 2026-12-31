@@ -3,7 +3,7 @@ function inputVec(){let x=0,y=0;const k=I.keys;
  if(k.KeyA||k.ArrowLeft)x-=1;if(k.KeyD||k.ArrowRight)x+=1;if(k.KeyW||k.ArrowUp)y-=1;if(k.KeyS||k.ArrowDown)y+=1;
  const s=I.stick;if(s.on){const dx=s.x-s.bx,dy=s.y-s.by,l=hyp(dx,dy);if(l>6){const m=motion67Stick(l);x+=dx/l*m;y+=dy/l*m}}
  const l=hyp(x,y);if(l>1){x/=l;y/=l}return{x,y}}
-function doDash(){const g=G;if(!g||mode!=='play')return;const P=g.P;if(P.dashCd>0||P.dash>0||P.hp<=0)return;
+function doDash(){const g=G;if(!g||mode!=='play'||g.car170)return;const P=g.P;if(P.dashCd>0||P.dash>0||P.hp<=0)return;
  const v=g.v3?v3Input(g,0):inputVec();let a=(hyp(v.x,v.y)>.2)?Math.atan2(v.y,v.x):P.ang;P.crouchOn=false;{const hb=document.getElementById('tHide');if(hb)hb.classList.remove('on')}P.vx=Math.cos(a)*780;P.vy=Math.sin(a)*780;P.contact108=false;P.dash=.24;P.dashCd=P.st.dashCd;A.sfx('dash');bubbles(g,P.x,P.y,10,14)}
 function doSonar(){const g=G;if(!g||mode!=='play'||!hasSonar())return;const P=g.P;if(P.sonarCd>0||P.hp<=0)return;P.sonarCd=P.st.sonarCd;const R=P.st.sonarR;
  A.sfx('sonar');ring(g,P.x,P.y,R,'#3ff0ff',.7);ring(g,P.x,P.y,R*.6,'#3ff0ff',.5);
@@ -39,7 +39,7 @@ const MK=['','','DOUBLE KILL','TRIPLE KILL','MULTI KILL','RAMPAGE','UNSTOPPABLE'
 function multiKill(g,e){const now=g.t||0;g.mkN=(now-(g.mkT??-9)<3.2)?(g.mkN||0)+1:1;g.mkT=now;g.streak=(g.streak||0)+1;const pts=e.boss?1000:100;g.score=(g.score||0)+pts*(g.mkN>1?g.mkN:1);
  if(g.v3||I.touch!==undefined)xpPop('+'+pts*(g.mkN>1?g.mkN:1),e.boss);let title=null,sub='';if(e.boss){title='BOSS DOWN';sub='+1000'}else if(g.mkN>=2){guard('kbanner',()=>killBanner(g.mkN))}else if(g.streak%5===0){title='KILLSTREAK '+g.streak;sub='KEEP IT UP'}
  if(title){const el=$('#medal');el.innerHTML=`<div class="mdw"><b>${esc(title)}</b><span>${esc(sub)}</span></div>`;el.hidden=false;clearTimeout(g.mdT);g.mdT=setTimeout(()=>{el.hidden=true},1150);try{A.sfx(e.boss?'win':'intel')}catch(_){}}}
-function killFeed(g,e,weapon){const ul=$('#kfeed');if(!ul)return;const w=(WPN[weapon]||WPN[g.P.weapon]||WPN.darts).name;const nm=e.boss?(e.bname||(ET[e.type]&&ET[e.type].boss)||'BOSS'):String(e.type==='eel'?'assault bot':(e.type||'target')).toUpperCase();
+function killFeed(g,e,weapon){const ul=$('#kfeed');if(!ul)return;const w=weapon==='ram'?'CAR':(WPN[weapon]||WPN[g.P.weapon]||WPN.darts).name;const nm=e.boss?(e.bname||(ET[e.type]&&ET[e.type].boss)||'BOSS'):String(e.type==='eel'?'assault bot':(e.type||'target')).toUpperCase();
  const li=document.createElement('li');if(e.boss)li.className='boss';li.innerHTML=`${esc(w)} ▸ <em>${esc(String(nm).toUpperCase())}</em>`;ul.appendChild(li);while(ul.children.length>4)ul.firstChild.remove();setTimeout(()=>li.remove(),3300)}
 function dmgDir(g,P,source){g.lastHitRel=null;let best=source&&Number.isFinite(source.x)&&Number.isFinite(source.y)?source:null,bd=1e9;if(!best)for(const e of g.en){if(!combatTarget59(e))continue;const d=hyp(e.x-P.x,e.y-P.y);if(d<bd&&d<1100){bd=d;best=e}}if(!best)return;
  const a=Math.atan2(best.y-P.y,best.x-P.x),rel=g.v3&&!g.snipe?a-(g.yaw||0):a+Math.PI/2;g.lastHitRel=a-(g.yaw||0);const box=$('#dmgdir');if(!box)return;const i=document.createElement('i');i.style.transform=`rotate(${rel}rad)`;box.appendChild(i);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>i.remove(),950)}
@@ -66,8 +66,8 @@ function updPlayer(dt){const g=G,P=g.P;if(!P.weapon)P.weapon='darts';if(P.hp<=0)
  if(P.diveCd>0)P.diveCd-=dt;
  if(DV.on)diveTick(g,P,dt);else if(P.dash>0){P.dash-=dt;if(Math.random()<.6)bubbles(g,P.x,P.y,1,8);if(P.dash<=0&&ally('ink')){g.parts.push({x:P.x,y:P.y,vx:0,vy:0,life:1.6,max:1.6,size:130,k:'ink'});for(const e of g.en){if(!e.dead&&hyp(e.x-P.x,e.y-P.y)<140+e.r)e.stun=Math.max(e.stun,e.boss?.5:1.6)}}}
  else if(g.fv||g.m.nofire){const k=Math.min(1,dt*10);P.vx+=(v.x*spd-P.vx)*k;P.vy+=(v.y*spd-P.vy)*k}else motion67Steer(P,v,spd,dt);
- const x108=P.x,y108=P.y;
- movePlayerPhysics(g,P,dt);if(motion.dashing&&!DV.on)dash108(g,x108,y108);if(g.L.portals)portalTick(g,dt);unstick(g,P,dt);
+ const x108=P.x,y108=P.y;if(typeof car170==='function'&&car170(g,P,v,dt));else{
+ movePlayerPhysics(g,P,dt);if(motion.dashing&&!DV.on)dash108(g,x108,y108);if(g.L.portals)portalTick(g,dt);unstick(g,P,dt)}
  /* v48 jump (onto / over low rocks in 3D) and crouch (hide behind cover, firing peeks up) */
  {const gz=pGround(g,P);ground67=gz;if(P.jumpQ>0){P.jumpQ-=dt;if((P.z||0)<=gz+.5&&!(P.vz>0)){P.vz=285;P.jumpQ=0;P.crouchOn=false;const hb=document.getElementById('tHide');if(hb)hb.classList.remove('on');A.sfx('dash')}}
   if((P.z||0)>gz+.5||P.vz>0){P.fz0=Math.max(P.fz0??(P.z||0),P.z||0);const vz0=P.vz||0;P.vz=vz0-950*dt;const z0=P.z||0;P.z=phys65Ceiling(g,P,z0,z0+(vz0+P.vz)*.5*dt);P.fz0=Math.max(P.fz0,P.z);if(vz0>0&&P.vz<0)P.fz0=Math.max(P.fz0,P.z+P.vz*P.vz/1900);if(P.z<=gz){P.landV=-P.vz;if(P.vz<-300){shake(1.5);burst(g,P.x,P.y,5,'#c9b48a',90,.3,2)}P.z=gz;P.vz=0;fallLand(g,P,(P.fz0??gz)-gz)}}else{P.z=gz;P.vz=0;if((P.fz0??gz)>gz+DSTEP)fallLand(g,P,P.fz0-gz);P.fz0=gz}
@@ -76,7 +76,7 @@ function updPlayer(dt){const g=G,P=g.P;if(!P.weapon)P.weapon='darts';if(P.hp<=0)
  if(P.climb)climbTick(g,P,dt);else climbHint(g,P);
  const moving=hyp(P.vx,P.vy);P.swim=lerp(P.swim,clamp(moving/spd,0,1),dt*4);
  const aim=g.v3?v3Aim(g):aimAngle();g.v3lock=!!(g.v3&&aim.t);
- if(g.fv)guard('fv',()=>fvTick(g,dt));if(g.m.tf)guard('tf',()=>tfTick(g,dt));else if(TF_DIRTY){TF_DIRTY=0;tfClear()}if(g.L.carve&&g.L.carve.def.puzzle)guard('puzzle',()=>puzzleTick(g,dt));if(g.m.nofire)guard('stealth',()=>domeStealth(g,dt));if(g.caches)cacheTick(g,dt);const wantFire=!g.inStealth&&!g.fv&&(I.fire||I.mdown||I.keys.KeyJ||I.kick151>g.t||(S.set.auto&&aim.locked&&aim.t&&!aim.blk));
+ if(g.fv)guard('fv',()=>fvTick(g,dt));if(g.m.tf)guard('tf',()=>tfTick(g,dt));else if(TF_DIRTY){TF_DIRTY=0;tfClear()}if(g.L.carve&&g.L.carve.def.puzzle)guard('puzzle',()=>puzzleTick(g,dt));if(g.m.nofire)guard('stealth',()=>domeStealth(g,dt));if(g.caches)cacheTick(g,dt);const wantFire=!g.inStealth&&!g.fv&&!g.car170&&(I.fire||I.mdown||I.keys.KeyJ||I.kick151>g.t||(S.set.auto&&aim.locked&&aim.t&&!aim.blk));
  let face=aim.locked&&(wantFire||aim.t)?aim.a:(moving>30?Math.atan2(P.vy,P.vx):P.ang);
  P.ang+=angDiff(P.ang,face)*Math.min(1,dt*12);if(g.v3)P.ang=g.yaw;
  const priorCd59=Number.isFinite(P.fireCd)?Math.max(0,P.fireCd):0;P.fireCd=Math.max(0,priorCd59-dt);if(P.reloadT>0){P.reloadT-=dt;if(P.reloadT<=0){P.reloadT=0;doReloadFill(P);A.sfx('reloadDone69')}}

@@ -1,6 +1,6 @@
 /* ================= v73 shootdodge dive: slow-motion sideways leap, auto-targets up to 4 enemies ================= */
 const DV={on:false,t:0};
-function diveOK(g){return !!(g&&g.m&&g.m.urban&&g.v3&&!g.snipe&&!g.mini)}
+function diveOK(g){return !!(g&&g.m&&g.m.urban&&g.v3&&!g.snipe&&!g.mini&&!g.car170)}
 function doDive(){const g=G;if(!diveOK(g)||mode!=='play')return;const P=g.P;if(P.hp<=0||DV.on||(P.diveCd||0)>0||P.climb)return;
  const aim=P.ang||g.yaw||0;let side=1;{const vx=P.vx||0,vy=P.vy||0,sp=hyp(vx,vy);if(sp>40){const rx=-Math.sin(aim),ry=Math.cos(aim);side=(vx*rx+vy*ry)<0?-1:1}else if(I.keys&&(I.keys.KeyA||I.keys.ArrowLeft))side=-1}
  const da=aim+side*Math.PI/2;Object.assign(DV,{on:true,g,t:0,gt:0,side,da,aim,kills:0,shots:0,next:.06,land:0,cam0:null,lock:null});P.diveCd=6;P.dive=1;P.vz=250;P.vx=Math.cos(da)*470;P.vy=Math.sin(da)*470;P.crouchOn=false;

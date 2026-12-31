@@ -534,13 +534,13 @@ function trooperAI(e,dt,d,ux,uy,dx,dy,pAlive){const g=G,P=g.P,L=g.L,T=ET.trooper
  // separation from squadmates
  let sx=0,sy=0;for(const o of g.en){if(o===e||o.dead||o.type!=='trooper')continue;const ox=e.x-o.x,oy=e.y-o.y,od=hyp(ox,oy);if(od<70&&od>0){sx+=ox/od*(70-od)/70;sy+=oy/od*(70-od)/70}}
  e.aiT-=dt;
- if(e.ai==='fight'){const hurt=e.hp<e.max*.5;if(sees&&((hurt&&!e.usedCover)||(e.mag===0)||pressure104(g,e))){const c=urbanCover98(g,e,P,choose108(g,e,P,findCover(L,e,P)));if(c){e.cov=c;e.ai='cover';e.aiT=rnd(2.2,3.6);e.usedCover=hurt}}
+ if(e.ai==='fight'){const hurt=e.hp<e.max*.5;if(sees&&((hurt&&!e.usedCover)||(e.mag===0)||pressure104(g,e))){let c=urbanCover98(g,e,P,choose108(g,e,P,findCover(L,e,P)));if(typeof cover166==='function')c=cover166(g,e,P,c);if(c){e.cov=c;e.ai='cover';e.aiT=rnd(2.2,3.6);e.usedCover=hurt}}
   if(e.ai==='fight'){if(e.aiT<=0){if(!(e.plan132>g.t))e.sd*=-1;e.aiT=rnd(1.4,2.8);let sq=0,flanking=false;for(const o of g.en)if(!o.dead&&o.type==='trooper'&&o.aggro){sq++;if(o.ai==='flank')flanking=true}
     if(sees&&!flanking&&sq>=3&&Math.random()<(e.habit97?.still>1.4?.52:.3)){e.ai='flank';e.aiT=rnd(2.5,4);e.fa=Math.atan2(-dy,-dx)+e.sd*1.25}}
    const spacing=e.pref+(sees&&e.habit97?.rush>.5?45:0);
    const corner=!sees&&e.lsx!==undefined&&route72(g,e,e.lsx,e.lsy);if(corner){const w=walk72(g,e,e.lsx,e.lsy,ux,uy);steer(e,w[0]+sx*.5,w[1]+sy*.5,T.spd,dt,2.6)}else{const rad=d>spacing+50?1:d<spacing-60?-1:0;let tx=ux*rad-uy*e.sd*.8+sx*1.4,ty=uy*rad+ux*e.sd*.8+sy*1.4;const l=hyp(tx,ty)||1;steer(e,tx/l,ty/l,T.spd*(rad?1:.75),dt,2.6)}}}
  if(e.ai==='flank'){const tx0=(sees?P.x:(e.lsx??e.x))+Math.cos(e.fa)*e.pref,ty0=(sees?P.y:(e.lsy??e.y))+Math.sin(e.fa)*e.pref,tx=tx0-e.x,ty=ty0-e.y,tl=hyp(tx,ty)||1,w=walk72(g,e,tx0,ty0,tx/tl,ty/tl);steer(e,w[0]+sx,w[1]+sy,T.spd*1.15,dt,3);if(tl<40||e.aiT<=0){e.ai='fight';e.aiT=rnd(1.5,2.5)}}
- if(e.ai==='cover'&&e.cov?.prop108?.dead65){e.ai='fight';e.aiT=.45;e.cov=null}
+ if(e.ai==='cover'&&(e.cov?.prop108?.dead65||e.cov?.car166&&gone166(e))){e.ai='fight';e.aiT=.45;e.cov=null}
  if(e.ai==='cover'){const c=e.cov,tx=c.x-e.x,ty=c.y-e.y,tl=hyp(tx,ty)||1;if(tl>14){const w=walk72(g,e,c.x,c.y,tx/tl,ty/tl);steer(e,w[0],w[1],T.spd*1.2,dt,3.2)}else steer(e,0,0,0,dt,5);if(e.mag===0&&e.rlT<=0)e.mag=3+(kit?.c||0);if(e.aiT<=0){e.ai='fight';e.aiT=rnd(1.4,2.4)}}
  // burst fire with settling aim; holds fire without line of sight
  e.cd-=dt;e.rlT=(e.rlT||0)-dt;e.err=Math.max(.04,e.err-dt*.05);if(e.mag===undefined)e.mag=3;

@@ -96,7 +96,7 @@ function hookPick(g,P){const A=g.L.anchors;if(!A||!A.length||P.climb||!g.v3)retu
  for(const a of A){if(a.z<z+30)continue;const dx=a.x-P.x,dy=a.y-P.y,d=hyp(dx,dy);if(d>700||d<24)continue;const da=Math.abs(angDiff(Math.atan2(dy,dx),yaw));if(da>.75)continue;
   let ok=true;const n=Math.ceil(d/24);for(let i=1;i<n;i++){const f=i/n;if(d*(1-f)<48)break;const h=z+42+(a.z-z-42)*f;if(shotBlock(g,P.x+dx*f,P.y+dy*f,2,h)){ok=false;break}}if(!ok)continue;
   const sc=d*(1+da*2);if(sc<bs){bs=sc;best=a}}return best}
-function doHook(){const g=G;if(!g||mode!=='play'||g.snipe||g.mini)return;const P=g.P;if(P.hp<=0||P.climb)return;const a=hookPick(g,P);
+function doHook(){const g=G;if(!g||mode!=='play'||g.snipe||g.mini||g.car170)return;const P=g.P;if(P.hp<=0||P.climb)return;const a=hookPick(g,P);
  if(!a){g.banner=g.L.anchors&&g.L.anchors.length?'NO ANCHOR IN REACH':'NOTHING TO HOOK HERE';g.bannerT=.8;A.sfx('ui');return}
  const d=hyp(a.x-P.x,a.y-P.y);P.climb={x0:P.x,y0:P.y,t:0,T:.5+d/700+(a.z-(P.z||0))/650,x1:a.lx,y1:a.ly,mx:a.x,my:a.y,H:a.z+(a.over||22),z0:P.z||0,zEnd:a.z,mf:1,rope:a};P.vx=P.vy=0;P.crouchOn=false;A.sfx('dash');g.banner='GRAPPLE';g.bannerT=.6}
 function climbTry(g,P){if(!P.climb&&P.hp>0&&ladderTry(g,P))return true;const m=g.m;if(!m.climb||P.climb||P.hp<=0)return false;let best=null;
