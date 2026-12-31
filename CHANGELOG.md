@@ -2,6 +2,13 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 153.0.0 Preview (2026-12-31)
+- Planted steps: the hero and the soldiers no longer slide their feet. The foot that carries the weight stays on its spot, heels land first, toes push off, and a turning figure takes real steps.
+- Physical falls: a defeated soldier falls from the pose and speed of that moment, away from the shot, with a different fall for head, chest, hips, legs and blasts. The rifle drops to the ground. Walls stop the body.
+- Street people: shaped figures with clothes, faces and hair, walking and running on the same planted steps (they were ten plain balls each).
+- Fixed: the ground in the paved cities flickered between road and sand (two sheets at almost the same height). The effect buffers now also use 24-bit depth.
+- Notes, hooks and limits: `MOTION_153.md`. New: `tools/test1530.js`.
+
 ## 152.0.0 Preview (2026-12-30)
 - New cars: five procedural bodies (sedan, hatchback, station wagon, SUV, fifties classic) replace the box cars parked in the eight Sniper Ops cities and Washington, and the moving traffic of the North America cities. The rusty wreck keeps its model and gets new surfaces.
 - Instancing, PBR sheets (colour, relief, roughness, metal), planar reflections on hoods and roofs, and a paint grade for each city.

@@ -49,18 +49,18 @@ ns.start(ns.M.findIndex(m=>m.id==='m3'));const g=ns.G;
 tick(10);assert(g.walk90.list.length>0);
 const scene=new T.Scene(),en=g.en.length,pods=g.pods.length;
 for(const [low,touch,stress,n] of [[true,true,true,0],[false,false,true,2],[false,true,false,4],[false,false,false,6]])assert.equal(api.budget90(low,touch,stress),n);
-api.draw90(g,scene);const mesh=scene.getObjectByName('Travellers90');
-assert(mesh&&mesh.count===10*g.walk90.list.length);
+api.draw90(g,scene);const parts=scene.children.filter(m=>/^crowd153_/.test(m.name));/* 153.0: shaped people, one instanced mesh per body part */
+assert(parts.length===11&&scene.getObjectByName('crowd153_thigh').count===2*g.walk90.list.length);
 const p=g.walk90.list[0];g.P.handling68={shot:g.t};p.x=g.P.x+30;p.y=g.P.y;
 api.walk90(g,.016);assert(p.alert>g.t);
 for(let i=0;i<600;i++){
  g.t+=1/60;api.walk90(g,1/60);api.draw90(g,scene);
- assert(mesh.count<=60&&scene.children.length===1);
- assert(mesh.instanceMatrix.array.every(Number.isFinite));
+ assert(scene.children.length===parts.length&&parts.every(m=>m.count<=m.instanceMatrix.count));
+ assert(parts.every(m=>m.instanceMatrix.array.every(Number.isFinite)));
  for(const a of g.walk90.list)assert(api.open90(g,a.x,a.y))
 }
 assert.equal(en,g.en.length);assert.equal(pods,g.pods.length);
-g.tf={t:.5};api.walk90(g,.02);api.draw90(g,scene);assert(!mesh.visible);
+g.tf={t:.5};api.walk90(g,.02);api.draw90(g,scene);assert(parts.every(m=>!m.visible));
 const a={t:3};assert(api.burst90(a,{burst:0}));assert(!api.burst90(a,{burst:0}));assert(api.burst90(a,{burst:1}));a.t+=.22;assert(api.burst90(a,{burst:0}));
 const cam={P:{hp:1,motion67:{spd:0}},tf:{t:api.TF_CFG.dur/2}};
 assert(api.camera76(cam,.05,0,false,true).zoom>0);
@@ -86,6 +86,6 @@ console.log('PASS geometry');
 v.glowTex=new T.Texture();const boxes=[],dc=new T.Scene();
 api.omrBuild3D({m:{omr:1},L:{omrHall:{x0:1000,x1:2200,y0:100,y1:900,bk:{x0:1000,x1:2200,y0:910,y1:1200}}}},dc,{box:(...args)=>boxes.push(args),sph:noop,cyl:noop});
 assert.equal(boxes.filter(([w,h,z])=>w===8&&h===9&&z===9).length,29);
-let released=0;mesh.addEventListener('dispose',()=>released++);
-api.v3FreeScene(scene);assert.equal(released,1);
+let released=0;for(const m of parts)m.addEventListener('dispose',()=>released++);
+api.v3FreeScene(scene);assert.equal(released,parts.length);
 console.log('PASS Washington portico and scene instance cleanup');

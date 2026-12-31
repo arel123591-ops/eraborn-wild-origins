@@ -12,7 +12,7 @@ function v3Init(){if(V3.ready)return;const T=THREE;let r;try{r=new T.WebGLRender
 /* iOS can drop the WebGL context under memory pressure: hold the action, let the browser restore it, re-warm; if it never comes back, carry on in 2D */
 {const cvs=$('#v3');cvs.addEventListener('webglcontextlost',e=>{e.preventDefault();V3.lost=performance.now();resetInput()},false);
  cvs.addEventListener('webglcontextrestored',()=>{V3.lost=0;V3.needCompile=true;V3.pend=new Set();V3.gate={t0:0,ok:0}},false)}
- v3InstallSunFog(T);if(!MOB&&typeof installSoft70==='function')V3.soft70=installSoft70(T);r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.10;r.shadowMap.enabled=true;r.shadowMap.type=MOB?T.PCFShadowMap:T.PCFSoftShadowMap;V3.r=r;V3.cam=new T.PerspectiveCamera(72,1,1.5,16000);V3.cam.rotation.order='YXZ';
+ if(typeof depth153==='function')depth153(r);v3InstallSunFog(T);if(!MOB&&typeof installSoft70==='function')V3.soft70=installSoft70(T);r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.10;r.shadowMap.enabled=true;r.shadowMap.type=MOB?T.PCFShadowMap:T.PCFSoftShadowMap;V3.r=r;V3.cam=new T.PerspectiveCamera(72,1,1.5,16000);V3.cam.rotation.order='YXZ';
  const gc=document.createElement('canvas');gc.width=gc.height=128;const q=gc.getContext('2d');const gr=q.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.2,'rgba(255,255,255,.9)');gr.addColorStop(.5,'rgba(255,255,255,.25)');gr.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=gr;q.fillRect(0,0,128,128);V3.glowTex=new T.CanvasTexture(gc);
  V3.ready=true;setTimeout(()=>{try{soldLoad();heroLoad()}catch(_){}},600)}
 function v3Quality(){const rm=resMode(),dp=window.devicePixelRatio||1,gp=gfxP();let pr=(rm===2?Math.min(Math.max(dp*1.5,2),4):rm===1?Math.min(dp,3):Math.min(dp,MOB?1.75:2))*Math.min(V3.drs||1,gp.ceil);pr=Math.round(pr*8)/8;pr=Math.min(pr,Math.sqrt((rm===2?16e6:11e6)/Math.max(1,W*H)));const mts=V3.r?V3.r.capabilities.maxTextureSize:4096;pr=Math.min(pr,mts/Math.max(1,W,H));if(MOB||I.touch)pr=Math.min(pr,Math.sqrt(([2.5e6,3.5e6,5e6,7e6,9e6,9e6][gfxLevel()])/Math.max(1,W*H)));return{pr:Math.max(.01,pr),shadow:Math.min(mts,(I.touch||MOB)?Math.min(2048,gp.shadow):gp.shadow),post:!V3.noPost&&S.set.post!==false&&!!THREE.EffectComposer&&!!THREE.UnrealBloomPass}}
@@ -225,7 +225,7 @@ function v3Build(g){const T=THREE,L=g.L,act=ACTS[g.m.act];try{if(V3.scene&&V3.sc
   }else{const BH=v3Batch();v3Horizon(sc,g,act,BH);BH.build(hg)}
   sc.add(hg);V3.horizonG=hg}
  B.build(sc);V3.procTrees=BT.build(sc);phys65Frame3D(g,sc);
- V3.grass=(V3_GRASS[g.m.act]&&!L.river&&!g.m.paved&&S.set.hq!==false)?v3Grass(sc,g,act,V3_GRASS[g.m.act]):null;if(typeof cl68Build==="function")guard("clutter68",()=>cl68Build(g,sc));
+ V3.grass=(V3_GRASS[g.m.act]&&!L.river&&!g.m.paved&&S.set.hq!==false)?v3Grass(sc,g,act,V3_GRASS[g.m.act]):null;if(typeof cl68Build==="function")guard("clutter68",()=>cl68Build(g,sc));if(typeof sheet153==='function')guard('sheet153',()=>sheet153(g,sc));
  V3.w=0;
  // dynamic pools
  const mkPts=(size,add)=>{const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(new Float32Array(3*900),3));geo.setAttribute('color',new T.BufferAttribute(new Float32Array(3*900),3));const p=new T.Points(geo,new T.PointsMaterial({size,map:V3.glowTex,vertexColors:true,transparent:true,depthWrite:false,blending:add?T.AdditiveBlending:T.NormalBlending,sizeAttenuation:true,opacity:add?1:.55,toneMapped:!add}));p.frustumCulled=false;sc.add(p);return p};
@@ -735,7 +735,7 @@ function v3AnimHuman2(o,m,dt,t,face,rk,s,st){const u=o.userData,B=u.bl;if(!B)ret
  B.bend=lerp(B.bend||0,clamp(char541Finite(st.bend),0,1),1-Math.exp(-dt*12));B.reload=lerp(B.reload||0,Number.isFinite(st.reloadPose)?clamp(st.reloadPose,0,1):st.reload?1:0,1-Math.exp(-dt*14));B.equip68=lerp(B.equip68||0,clamp(char541Finite(st.equipPose),0,1),1-Math.exp(-dt*16));const mov=B.mov*(1-B.air67)*(1-.75*B.dash67)*(1-B.climb67),run=B.run*(1-.85*B.bend);let yr=0;if(B.ly!=null){let d=face-B.ly;d=((d+Math.PI)%TAU+TAU)%TAU-Math.PI;yr=d/Math.max(dt,.001)}B.ly=face;B.turn+=(clamp(yr,-6,6)-B.turn)*k;
  let rel=0,dir=1;if(spd>8){rel=Math.atan2(char541Finite(m.vz),char541Finite(m.vx))-face;rel=((rel+Math.PI)%TAU+TAU)%TAU-Math.PI;if(Math.abs(rel)>Math.PI/2+.25){dir=-1;rel=rel>0?rel-Math.PI:rel+Math.PI}}
  m.hip=angLerp(char541Finite(m.hip),clamp(rel,-1.1,1.1)*mov,1-Math.exp(-dt*9));
- B.vs=(B.vs??spd)+(spd-(B.vs??spd))*k;const stride=motion67Stride(B.vs,s,B.bend);m.ph=Number.isFinite(m.simPhase)?m.simPhase:motion67Wrap(m.ph+dir*(Number.isFinite(m.d)?Math.max(0,m.d):0)/stride+(mov<.2?Math.abs(B.turn)*dt*.18:0));const th=m.ph*TAU,stepAmt=Math.max(mov,mov<.2?clamp(Math.abs(B.turn)*.35,0,.5):0);
+ B.vs=(B.vs??spd)+(spd-(B.vs??spd))*k;const stride=motion67Stride(B.vs,s,B.bend);m.dir153=Number.isFinite(m.simPhase)?(G&&G.P&&G.P.motion67&&G.P.motion67.dir||1):dir;m.stride153=Number.isFinite(m.simPhase)?motion67Stride(spd,s,B.bend):stride;m.ph=Number.isFinite(m.simPhase)?m.simPhase:motion67Wrap(m.ph+dir*(Number.isFinite(m.d)?Math.max(0,m.d):0)/stride+(mov<.2?Math.abs(B.turn)*dt*.18:0));const th=m.ph*TAU,stepAmt=Math.max(mov,mov<.2&&!u.sold?.pl153?.on?clamp(Math.abs(B.turn)*.35,0,.5):0);
  const mass=weight260(B,m,dt,face,s,rk,reset200,reduceMotion);
  // Blend lateral dodges in facing space, including the trailing leg on recovery.
  const dodge280=reduceMotion?0:B.dash67*(1-B.air67)*(1-B.climb67);
@@ -849,7 +849,7 @@ function v3AnimHuman2(o,m,dt,t,face,rk,s,st){const u=o.userData,B=u.bl;if(!B)ret
  if(typeof shoulder42==="function"&&(st.handling42||B.shot42))shoulder42(u,B,st.handling42,t,reset200||reduceMotion);
  if(u.eyes){const blink=char54Blink(t,m.gr);expression73(u,B,blink,rk,t)}if(u.tail)u.tail.rotation.y=Math.sin(th*.5+t*2)*(.12+.25*mov)}
 /* knocked-out fall for defeated troopers: knees buckle, fall back, sink */
-function v3Corpse(c,dt){const o=c.o,u=o.userData.hum||o,uu=u.userData;c.t+=dt;const t=c.t;const k1=clamp(t/.28,0,1),k2=clamp((t-.18)/.5,0,1);const e2=k2*k2*(3-2*k2);
+function v3Corpse(c,dt){if(typeof fall153==='function'&&c.k){const r=fall153(c,dt);if(r!==null)return r}const o=c.o,u=o.userData.hum||o,uu=u.userData;c.t+=dt;const t=c.t;const k1=clamp(t/.28,0,1),k2=clamp((t-.18)/.5,0,1);const e2=k2*k2*(3-2*k2);
  if(uu&&uu.legs){uu.legs.forEach(([up,kn,ft])=>{up.rotation.z=.5*k1-.2*e2;kn.rotation.z=-1.3*k1*(1-e2*.7)});if(uu.arms)uu.arms.forEach(([up,lo])=>{up.rotation.z+=(.3-up.rotation.z)*(1-Math.exp(-dt*6.32));lo.rotation.z*=Math.exp(-dt*3.08)})}
  const inner=o.userData.hum||o;inner.rotation.z=e2*1.45+(t>.68?Math.sin((t-.68)*18)*.05*Math.max(0,1-(t-.68)*3):0);inner.position.x=-e2*16;inner.position.y=-k1*6*(1-e2*.5);
  corpseFade(o,dt,t,2.2);
@@ -1294,7 +1294,7 @@ function soldAttach(h,ent,opt){const SRC=opt?opt.src:SOLD.src,FAIL=()=>{if(opt)o
  if(!opt)try{soldRifle(u.gun)}catch(e){console.warn('rifle',e)}const py0=u.hy!==undefined?u.hy:P.position.y,wy0=wrap.position.y;
  if(opt)for(const[S1,lg]of[[L,legL],[R,legR]]){const toe=S1.ft&&S1.ft.children.find(c=>c.isBone);if(!toe)continue;S1.ft.getWorldPosition(_v1);toe.getWorldPosition(_v2);_v3.subVectors(_v2,_v1);
   const vt=new T.Object3D();lg[2].add(vt);lg[2].updateMatrixWorld(true);lg[2].getWorldPosition(_v4);_v4.add(_v3);lg[2].worldToLocal(_v4);vt.position.copy(_v4);dirs.push([S1.ft,toe,lg[2],vt])}
- u.sold={hero:!!opt,keepArms:!!opt,armL:{ua:L.ua,fa:L.fa,ha:L.ha},armR:{ua:R.ua,fa:R.fa,ha:R.ha},py0,wy0,haR:R.ha,haL:L.ha,gun0:u.gun?u.gun.position.clone():null,gun:u.gun,e:ent,mats,root,wrap,B,spine,rest,pr,br,dirs,inv:new T.Quaternion(),P,CH:CH||TO,HD,legL,legR};u.sold.face541=char541Face(root);for(const mat of mats)char541Surface(mat,u.characterRole);SOLD.list.add(h);if(!opt)try{soldGear(h,u.sold,ent)}catch(e){console.warn('soldGear',e)}return true}
+ const ank153=B.lft?B.lft.getWorldPosition(new T.Vector3()).y-h.getWorldPosition(new T.Vector3()).y:NaN;u.sold={ank153,hero:!!opt,keepArms:!!opt,armL:{ua:L.ua,fa:L.fa,ha:L.ha},armR:{ua:R.ua,fa:R.fa,ha:R.ha},py0,wy0,haR:R.ha,haL:L.ha,gun0:u.gun?u.gun.position.clone():null,gun:u.gun,e:ent,mats,root,wrap,B,spine,rest,pr,br,dirs,inv:new T.Quaternion(),P,CH:CH||TO,HD,legL,legR};u.sold.face541=char541Face(root);for(const mat of mats)char541Surface(mat,u.characterRole);SOLD.list.add(h);if(!opt)try{soldGear(h,u.sold,ent)}catch(e){console.warn('soldGear',e)}return true}
 /* ---------- v61: soldier realism: body builds, field gear, faces, fabric wear ----------
    Every scanned trooper is the same mesh, so variety is layered on at attach time:
    a seeded "look" (height/build, gear loadout, face, colours) per enemy, kit pieces baked into one
@@ -1722,7 +1722,9 @@ function soldPose(h){const S0=h.userData.sold;if(!S0)return;soldFlash(S0);if(S0.
   const nw=pool[3].copy(sw).multiply(_q2);
   b.parent.matrixWorld.decompose(_v1,pool[4],_v2);const pw=pool[4];b.quaternion.copy(pw.invert().multiply(nw));refresh260(b)}
  if(S0.vil)try{vilLife(h,S0)}catch(e){if(!S0.vlErr){S0.vlErr=1;console.warn('vilLife',e)}}
+ /* 153 */if(typeof plant153==='function')try{plant153(h,S0)}catch(e){if(!S0.plErr){S0.plErr=1;console.warn('plant153',e)}}
  // feet/hands keep the proxy's foot/hand delta for ground contact
+ if(S0.fall153){h.updateMatrixWorld(true);return}
  if(S0.fox65){h.updateMatrixWorld(true);return}
  if(!S0.hero){if(!S0.keepArms)try{soldHands(S0)}catch(_){}try{soldMuzzle(S0)}catch(_){}}else if(G&&G.fv&&!G.fv.done){/* footvolley: no hands on a weapon */if(S0.gun&&S0.gun.visible){S0.gun.visible=false;S0.fvHid=1}}else try{if(S0.fvHid&&S0.gun){S0.gun.visible=true;S0.fvHid=0}heroWeapons(S0);heroIK(h,S0)}catch(e){if(!S0.ikErr){S0.ikErr=1;console.warn('heroIK',e)}}}
 /* v77 living villains: the scanned bosses keep their sculpted arm pose (props, sleeves), which made them march like robots.

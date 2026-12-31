@@ -39,7 +39,7 @@ function ground270(g,h,s,dt){
  if(dz)for(const leg of f.legs)leg.lift=clamp(leg.lift-dz,-7,12);
  f.deckCount41=L.decks?.length;f.level41=L;f.valid=true;f.time=g.t;f.era=era;f.serial=serial;f.z=z;f.x=p.x;f.y=p.y;
  if(sample)f.next=g.t+(low?1/20:1/40);
- const gait=p.motion67,lock=!low&&!reduceMotion&&gait&&Math.abs(gait.dir)===1&&gait.spd>12&&gait.land<.1&&!p.crouchOn;
+ const gait=p.motion67,lock=!s.pl153?.on&&!low&&!reduceMotion&&gait&&Math.abs(gait.dir)===1&&gait.spd>12&&gait.land<.1&&!p.crouchOn;
  if(!sample&&!f.active&&!dz&&!lock)return;
  const dir=f.dir.set(1,0,0).applyQuaternion(h.quaternion);dir.y=0;dir.normalize();
  f.axis.set(-dir.z,0,dir.x);f.active=false;

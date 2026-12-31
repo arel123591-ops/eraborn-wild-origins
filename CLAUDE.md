@@ -77,3 +77,5 @@ ERABORN 151.1.0 Preview (2026-12-30): m1 opens with the escape from Koko's lab (
 ERABORN 151.1.1 Preview (2026-12-30): 151.0.2 (settlements, section 97) and 151.1.0 (lab escape, now section 98) merged; `main` is where other sessions push, so fetch it and compare the live page before every update.
 
 ERABORN 152.0.0 Preview (2026-12-30): cars (`99-cars1520.js`) and path-traced light (`100-pathlight1520.js`), see `CARS_152.md` (hooks to re-apply when merging owner kits, limits). Traffic meshes must never get `userData.depth7`. Everything that reads the street mirror must be switched off while the mirror is drawn (`mir152`). The next free section number is 101.
+
+ERABORN 153.0.0 Preview (2026-12-31): `101-motion1530.js` = planted steps, physical falls, street people, ground-sheet and depth fix, see `MOTION_153.md` (hooks to re-apply when merging owner kits, limits). Visual only: never read hits, aim, AI or timing back from it.

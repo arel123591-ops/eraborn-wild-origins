@@ -285,6 +285,7 @@ function drawMap90(g,ctx,vis){
  ctx.restore()
 }
 function draw90(g,sc){
+ if(typeof crowd153==='function'&&crowd153(g,sc))return;
  let b=walkers90.get(sc);
  if(!g.walk90?.list.length){if(b){b.mesh.visible=false;b.list=null}return}
  if(b&&b.list===g.walk90.list&&b.time===g.t&&b.length===g.walk90.list.length)return;

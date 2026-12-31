@@ -326,6 +326,7 @@ function bearing112(g,e,yaw){
  return Math.atan2(g.P.y-e.y,g.P.x-e.x)-yaw
 }
 function react240(g,e,vx,vz,power,head=false,height=null){
+ if(e&&e.dead&&typeof hit153==='function')hit153(g,e,vx,vz,power,head,height);
  if(!g.v3||!e||e.dead||reduceMotion||S.set.shake===false)return;
  const l=Math.hypot(vx,vz);
  if(!(l>.001)||!Number.isFinite(l+power+g.t))return;
