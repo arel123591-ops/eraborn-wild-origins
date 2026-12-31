@@ -2,6 +2,13 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 154.0.0 Preview (2026-12-31)
+- Displacement: the road of the paved cities has real shape near the camera. Points sink into cracks, stones shade each other, feet follow the stones.
+- Skin: red light spreads further than blue, and curved parts let more light through. Street people have it too.
+- Hair curves: the hair of street people is drawn strand by strand. Fur for Koko is ready but off, because he only appears in protected levels.
+- Global illumination: live bounce light between everything on the screen, and people now stand in the path-traced light of the street.
+- Notes, hooks and limits: `SURFACE_154.md`. New: `tools/test1540.js`.
+
 ## 153.0.0 Preview (2026-12-31)
 - Planted steps: the hero and the soldiers no longer slide their feet. The foot that carries the weight stays on its spot, heels land first, toes push off, and a turning figure takes real steps.
 - Physical falls: a defeated soldier falls from the pose and speed of that moment, away from the shot, with a different fall for head, chest, hips, legs and blasts. The rifle drops to the ground. Walls stop the body.

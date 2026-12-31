@@ -46,7 +46,7 @@ function plant153(h,S0){
   const left=l.ua===S0.dirs[0][0],off=(left?S0.legL:S0.legR)===u.legs[0]?0:.5,p=(m.ph||0)+off,f=p-Math.floor(p),q=step153(f,stride,l.L,run,STEP153);
   // sideways place of the foot comes from the animated leg, so stance width and pelvis turn stay as they were
   const px=an.x-hp.x,pz=an.z-hp.z,al=px*ax+pz*az,sx=(px-al*ax)*.85,sz=(pz-al*az)*.85;
-  const mx=hp.x+sx+ax*q[0],mz=hp.z+sz+az*q[0],my=gy+S0.ank153+q[1];
+  const mx=hp.x+sx+ax*q[0],mz=hp.z+sz+az*q[0],gd=typeof ground154==='function'&&gy<1&&gy>-1?ground154(mx,mz):0,my=gy+gd+S0.ank153+q[1];
   // standing: a foot stays where it is until the body has moved or turned away from it, then it takes one step
   const oth=st.legs[l===st.legs[0]?1:0];let dy=0;
   if(fresh||w>.55){l.step=-1}
@@ -54,7 +54,7 @@ function plant153(h,S0){
    if(l.step<0&&oth.step<0&&w<.4&&(Math.hypot(an.x-l.x,an.z-l.z)>4.2*s||Math.abs(dyaw)>.42)){l.step=0;l.sx=l.x;l.sz=l.z;l.syaw=l.yaw}
    if(l.step>=0){l.step+=dt/.27;const c=sm153(l.step);l.x=l.sx+(an.x-l.sx)*c;l.z=l.sz+(an.z-l.sz)*c;let y2=yaw-l.syaw;y2=Math.atan2(Math.sin(y2),Math.cos(y2));l.yaw=l.syaw+y2*c;dy=Math.sin(Math.PI*Math.min(1,l.step))*2.7*s;if(l.step>=1)l.step=-1}}
   if(fresh){l.x=an.x;l.z=an.z;l.yaw=yaw}
-  l.tx=l.x+(mx-l.x)*w;l.tz=l.z+(mz-l.z)*w;l.ty=(Math.max(gy+S0.ank153,an.y-(w>.02?0:.6*s))+dy)*(1-w)+my*w;l.pit=q[2]*w+dy*.1/s*(1-w);
+  l.tx=l.x+(mx-l.x)*w;l.tz=l.z+(mz-l.z)*w;l.ty=(Math.max(gy+S0.ank153,an.y-(w>.02?0:.6*s))+gd+dy)*(1-w)+my*w;l.pit=q[2]*w+dy*.1/s*(1-w);
   l.fy=l.yaw+Math.atan2(Math.sin(hipYaw-l.yaw),Math.cos(hipYaw-l.yaw))*w;
   if(w>.55){l.x=l.tx;l.z=l.tz;l.yaw=l.fy}
   l.tx=an.x+(l.tx-an.x)*k;l.ty=an.y+(l.ty-an.y)*k;l.tz=an.z+(l.tz-an.z)*k;
@@ -174,7 +174,7 @@ if(window.__QA)window.__MOVE153={M153,FALL153,step153,plant153,fall153,fallStart
 
 /* ---- street people: shaped figures drawn in instanced parts, walking on the same planted steps ---- */
 const CROWD153={map:new WeakMap(),geo:null,
- coat:[0x527978,0xa66847,0x65607e,0x2f3b4c,0x7c2f32,0x8a8468,0x3d5a3c,0xb9a37e],leg:[0x23262d,0x3a4a63,0x4d4438,0x6b6558,0x1c2330],skin:[0xf0c8a4,0xd9a57c,0xb07a52,0x8a5a3a,0x5d3b27],hair:[0x1a1412,0x3b2417,0x6a4426,0xa9803f,0x8d8a86]};
+ coat:[0x527978,0xa66847,0x65607e,0x2f3b4c,0x7c2f32,0x8a8468,0x3d5a3c,0xb9a37e],leg:[0x23262d,0x3a4a63,0x4d4438,0x6b6558,0x1c2330],skin:[0xf0c8a4,0xd9a57c,0xb07a52,0x8a5a3a,0x5d3b27],skin154:[0xf0d2c0,0xd9b29a,0xb08870,0x87664f,0x5a4338],hair:[0x1a1412,0x3b2417,0x6a4426,0xa9803f,0x8d8a86]};
 function crowdGeo153(){if(CROWD153.geo)return CROWD153.geo;const T=THREE,N=MOB?10:18,up=Math.PI/2,W={top:v3c('#fff'),mid:v3c('#fff'),belly:v3c('#fff'),tip:v3c('#fff')};
  // rows: [height, front, back, half width, forward shift]; tan points up
  const L=(rows,seg)=>v3Loft(rows.map(([y,f,b,z,x])=>({x:x||0,y,a:up,ry:b,ryb:f,rz:z})),seg||N,W);
@@ -199,11 +199,13 @@ function crowdGeo153(){if(CROWD153.geo)return CROWD153.geo;const T=THREE,N=MOB?1
   eyes:join(S(.42,2.78,3.15,-1.12,.7,.75,1.1),S(.42,2.78,3.15,1.12,.7,.75,1.1)),
   hair:L([[2,-1.2,3.05,2.95,-.45],[3.2,-.6,3.55,3.2,-.35],[4.9,3.05,3.75,3.3,-.05],[6.3,3.05,3.55,3.1],[7.6,2.1,2.7,2.3,-.1],[8.35,.5,.7,.6,-.2]]),
   hair2:join(L([[-3.2,-1.4,2.6,2.7,-.8],[-.6,-1.3,3.1,3.1,-.6],[2.4,-.9,3.6,3.35,-.4],[4.9,3.1,3.8,3.4,-.05],[6.4,3.05,3.55,3.15],[7.7,2.1,2.7,2.3,-.1],[8.4,.5,.7,.6,-.2]]))}}
-const PARTS153=[['coat',1,'coat'],['arm',2,'coat'],['fore',2,'coat'],['hand',2,'skin'],['thigh',2,'leg'],['shin',2,'leg'],['shoe',2,'shoe'],['head',1,'skin'],['eyes',1,'eye'],['hair',1,'hair'],['hair2',1,'hair']];
-function crowdMat153(k){const m=k==='coat'||k==='leg'?(typeof fabMat==='function'?fabMat('#ffffff',k==='leg'?'plain':'plain',[2,2]).clone():v3S('#ffffff',{rough:.86}).clone()):new THREE.MeshStandardMaterial({color:0xffffff,roughness:k==='skin'?.56:k==='hair'?.62:k==='shoe'?.42:k==='eye'?.2:.8,metalness:0,envMapIntensity:k==='skin'?.5:.75});m.vertexColors=false;m.name='crowd153_'+k;return m}
+const PARTS153=[['coat',1,'coat'],['arm',2,'coat'],['fore',2,'coat'],['hand',2,'skin'],['thigh',2,'leg'],['shin',2,'leg'],['shoe',2,'shoe'],['head',1,'skin'],['eyes',1,'eye'],['hair',1,'hair'],['hair2',1,'hair']];/* 154.0 adds strands154_* to these when hair curves are available */
+/* 154.0: new skin, tones and strands only in the city levels */
+const city154=()=>typeof fxCity690==='function'&&typeof G!=='undefined'&&!!fxCity690(G);
+function crowdMat153(k){const m=k==='coat'||k==='leg'?(typeof fabMat==='function'?fabMat('#ffffff',k==='leg'?'plain':'plain',[2,2]).clone():v3S('#ffffff',{rough:.86}).clone()):new THREE.MeshStandardMaterial({color:0xffffff,roughness:k==='skin'?.56:k==='hair'?.62:k==='shoe'?.42:k==='eye'?.2:.8,metalness:0,envMapIntensity:k==='skin'?.5:.75});m.vertexColors=false;m.name='crowd153_'+k;if(k!=='eye'&&city154()&&typeof sss70==='function')sss70(m,k==='skin'?'skin':'cloth');return m}
 function crowdMake153(sc){const T=THREE,G0=crowdGeo153(),mats={},b={mesh:{},who:new Map(),o:new T.Object3D(),col:new T.Color(),n:0,t:0};
  for(const[k,c,m]of PARTS153){const me=new T.InstancedMesh(G0[k],mats[m]||(mats[m]=crowdMat153(m)),6*c);me.instanceMatrix.setUsage(T.DynamicDrawUsage);me.setColorAt(0,b.col);me.frustumCulled=false;me.castShadow=k!=='eyes';me.receiveShadow=true;me.name='crowd153_'+k;me.count=0;b.mesh[k]=me;sc.add(me)}
- CROWD153.map.set(sc,b);return b}
+ if(typeof crowdHair154==='function'&&city154()&&typeof document!=='undefined'){try{const m=strandMat154({width:.07,wind:.03,rise:.45,root:.8});for(const k of['hair','hair2']){const G=crowdHair154(k);if(!G)continue;const me=new T.InstancedMesh(G,m,6);me.instanceMatrix.setUsage(T.DynamicDrawUsage);me.setColorAt(0,b.col);me.frustumCulled=false;me.receiveShadow=true;me.name='strands154_'+k;me.count=0;me.userData.on=b.mesh[k];b.mesh['s_'+k]=me;sc.add(me);HAIR154.all.push(me)}}catch(e){reportErr('crowdHair154',e)}}CROWD153.map.set(sc,b);return b}
 function crowdPose153(w,p,dt,g){
  // smooth speed, heading and crouch from the walker's own travel; the feet use the distance really covered
  const dx=p.x-w.px,dz=p.y-w.pz,d=Math.hypot(dx,dz);w.px=p.x;w.pz=p.y;const jump=d>40;
@@ -219,14 +221,14 @@ function crowd153(g,sc){
  const loc=(out,par,x,y,z,rx,ry,rz)=>{if(out===par)par=pr.t.copy(par);pr.q.setFromEuler(pr.e.set(rx||0,ry||0,rz||0,'YXZ'));out.compose(pr.v.set(x,y,z),pr.q,pr.s.set(1,1,1)).premultiply(par);return out};
  let w;const R=x=>{x=Math.sin(x*127.1+3.7)*43758.5453;return x-Math.floor(x)};const st=[0,0,0,0];
  for(const p of list.slice(0,6)){
-  w=b.who.get(p);if(!w){const r=((p.phase||0)%97)+(p.ox||0)*.01;w={px:p.x,pz:p.y,v:0,yaw:p.angle,duck:0,run:0,mov:0,ph:R(r),s:.95+R(r+1)*.1,c:0,ci:Math.floor(R(r+2)*8),l:CROWD153.leg[Math.floor(R(r+3)*5)],k:CROWD153.skin[Math.floor(R(r+4)*5)],h:CROWD153.hair[Math.floor(R(r+5)*5)],long:R(r+6)<.45,wide:.93+R(r+7)*.16,r,stride:30};b.who.set(p,w)}
+  w=b.who.get(p);if(!w){const r=((p.phase||0)%97)+(p.ox||0)*.01;w={px:p.x,pz:p.y,v:0,yaw:p.angle,duck:0,run:0,mov:0,ph:R(r),s:.95+R(r+1)*.1,c:0,ci:Math.floor(R(r+2)*8),l:CROWD153.leg[Math.floor(R(r+3)*5)],k:(city154()?CROWD153.skin154:CROWD153.skin)[Math.floor(R(r+4)*5)],h:CROWD153.hair[Math.floor(R(r+5)*5)],long:R(r+6)<.45,wide:.93+R(r+7)*.16,r,stride:30};b.who.set(p,w)}
   crowdPose153(w,p,dt,g);w.c=CROWD153.coat[(w.ci+(p.coat||0)*3)%8];
   const s=w.s,a=w.ph*TAU,mv=w.mov,run=w.run,dk=w.duck,th=13.4,sn=13.2,LL=th+sn,hop=run*Math.abs(Math.sin(a+.6))*1.6,hip=30.6-dk*10-mv*(.75+.55*Math.cos(a*2))-run*1.5+hop,br=Math.sin(g.t*1.7+w.r)*(1-mv);
   pr.q.setFromAxisAngle(t.up,-w.yaw);pr.base.compose(pr.v.set(p.x,0,p.y),pr.q,pr.s.set(s,s,s));
   const tw=Math.sin(a)*.1*mv,lean=.03*mv+.2*run+dk*.75,sway=Math.sin(a)*.045*mv;
   loc(pr.chest,pr.base,0,hip,Math.sin(a)*.7*mv,sway,tw,-lean);pr.a.copy(pr.chest);O.matrix.makeScale(1+.012*br,1,w.wide);pr.a.multiply(O.matrix);put('coat',pr.a,w.c);
   // head keeps level and looks about when standing
-  const look=(1-mv)*Math.sin(g.t*.43+w.r*3)*.5+(p.alert>g.t?Math.sin(g.t*5+w.r)*.25:0);loc(pr.head,pr.chest,.25+dk*1.2,22.6,0,-sway*.7,look-tw,lean*.72);put('head',pr.head,w.k);put('eyes',pr.head,0x15100d);put(w.long?'hair2':'hair',pr.head,w.h);
+  const look=(1-mv)*Math.sin(g.t*.43+w.r*3)*.5+(p.alert>g.t?Math.sin(g.t*5+w.r)*.25:0);loc(pr.head,pr.chest,.25+dk*1.2,22.6,0,-sway*.7,look-tw,lean*.72);put('head',pr.head,w.k);put('eyes',pr.head,0x15100d);put(w.long?'hair2':'hair',pr.head,w.h);if(M.s_hair)put(w.long?'s_hair2':'s_hair',pr.head,w.h);
   for(let i=0;i<2;i++){const sd=i?1:-1,ph=a+i*Math.PI,f=((w.ph+i*.5)%1+1)%1;
    // arms swing against the legs; elbows close when running or frightened
    const sw=Math.sin(ph+Math.PI*.5)*(-.5-.35*run)*mv,el=.14+.1*mv+1.2*run+dk*1.5+Math.max(0,-sw)*.3;
@@ -243,5 +245,5 @@ function crowd153(g,sc){
 function depth153(r){try{const gl=r.getContext();if(typeof WebGL2RenderingContext==='undefined'||!(gl instanceof WebGL2RenderingContext)||gl.d153)return;gl.d153=1;const a=gl.renderbufferStorage,b=gl.renderbufferStorageMultisample,f=x=>x===gl.DEPTH_COMPONENT16?gl.DEPTH_COMPONENT24:x;gl.renderbufferStorage=function(t,i,w,h){return a.call(gl,t,f(i),w,h)};gl.renderbufferStorageMultisample=function(t,s,i,w,h){return b.call(gl,t,s,f(i),w,h)}}catch(e){}}
 /* In paved cities the road sheet lies .4 above the level's own ground sheet and hides all of it; the two flickered
    against each other. The hidden one goes a little lower. */
-function sheet153(g,sc){const U=g&&g.L&&g.L.urb;if(!U||!U.st||!U.st.paved)return 0;let n=0;for(const o of sc.children)if(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry'&&o.position.y===0&&Math.abs(o.rotation.x+Math.PI/2)<.01&&o.material&&!o.material.transparent&&(o.geometry.parameters.width||0)>=g.L.w){o.position.y=-1.6;o.updateMatrixWorld();n++}return n}
+function sheet153(g,sc){const U=g&&g.L&&g.L.urb;if(!U||!U.st||!U.st.paved)return 0;let n=0;for(const o of sc.children)if(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry'&&o.position.y===0&&Math.abs(o.rotation.x+Math.PI/2)<.01&&o.material&&!o.material.transparent&&(o.geometry.parameters.width||0)>=g.L.w){o.position.y=city154()?-5:-1.6;o.updateMatrixWorld();n++}return n}
 if(window.__QA)window.__CROWD153={CROWD153,crowd153,crowdGeo153,depth153,sheet153};

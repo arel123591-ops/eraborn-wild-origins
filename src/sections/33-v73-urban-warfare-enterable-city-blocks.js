@@ -858,11 +858,11 @@ function capture88(T,r,sc,cam,now,allowed,mobile){
   c.multiplyScalar(2/c.dot(q));e[2]=c.x;e[6]=c.y;e[10]=c.z+1;e[14]=c.w;
   v.projectionMatrixInverse.copy(v.projectionMatrix).invert();
   a.vp.value.multiplyMatrices(v.projectionMatrix,v.matrixWorldInverse);
-  a.road.visible=false;sh.autoUpdate=false;sh.needsUpdate=false;
+  a.road.visible=false;a.d154=typeof DISP154!=='undefined'&&DISP154.mesh&&DISP154.mesh.visible?DISP154.mesh:null;if(a.d154)a.d154.visible=false;sh.autoUpdate=false;sh.needsUpdate=false;
   r.setRenderTarget(a.rt);r.clear();if(typeof mir152==='function')mir152(1);try{r.render(sc,v)}finally{if(typeof mir152==='function')mir152(0)}a.last=now;a.mix.value=1
  }catch(err){
   a.failed=true;a.tex.value=null;a.rt?.dispose();a.rt=null;console.warn('Reflection fallback',err)
- }finally{a.road.visible=visible;sh.autoUpdate=auto;sh.needsUpdate=needs;r.setRenderTarget(prev)}
+ }finally{a.road.visible=visible;if(a.d154)a.d154.visible=true;sh.autoUpdate=auto;sh.needsUpdate=needs;r.setRenderTarget(prev)}
 }
 // RGB stores light falling from nearby fixtures. Alpha is the height of
 // solid blocks, sampled along the sun direction for the urban light mask.
@@ -1082,7 +1082,7 @@ function v3City(g,sc){const T=THREE,L=g.L,U=L.urb,st=U.st,M=urbMats(st),G={},A7=
  const wt=r=>st.win?st.win[Math.floor(r()*st.win.length)]:Math.floor(r()*4),pick=r=>{const c=hexRGB(st.pal[Math.floor(r()*st.pal.length)]),v=1.04+r()*.14;return[c[0]*v,c[1]*v,c[2]*v]},roofs=[];
  const facAO=y=>y<1?.62:y<30?.8:1, inAO=y=>y<1?.5:y>U_CEIL-1?.6:1;
  // ground: road + raised sidewalks with kerbs (paved towns); dusty streets keep the desert ground
- if(st.paved){const RW=L.w+2*(U.BW+U.ST)*2+800,RH=L.h+2*(U.BH+U.ST)*2+800;const rd=new T.Mesh(new T.PlaneGeometry(RW,RH),M.road);for(const t of[M.road.map,M.road.normalMap])t.repeat.set(RW/520,RH/520);rd.rotation.x=-Math.PI/2;rd.position.set(L.w/2,.4,L.h/2);rd.receiveShadow=true;sc.add(rd);
+ if(st.paved){const RW=L.w+2*(U.BW+U.ST)*2+800,RH=L.h+2*(U.BH+U.ST)*2+800;const rd=new T.Mesh(new T.PlaneGeometry(RW,RH),M.road);for(const t of[M.road.map,M.road.normalMap])t.repeat.set(RW/520,RH/520);rd.rotation.x=-Math.PI/2;rd.position.set(L.w/2,.4,L.h/2);rd.receiveShadow=true;sc.add(rd);sc.userData.road154=rd;
   if(rich156)sc.userData.mirror88=M.road.mirror88={road:rd,tex:{value:null},vp:{value:new T.Matrix4()},mix:{value:0}};
   for(const k of U.blocks){const bs=U.bld.filter(q=>q.x0>=k.x0&&q.x1<=k.x1&&q.y0>=k.y0&&q.y1<=k.y1),xs=[...new Set([k.x0,k.x1,...bs.flatMap(q=>[q.x0-U_T/2,q.x1+U_T/2])])].sort((p,q)=>p-q),ys=[...new Set([k.y0,k.y1,...bs.flatMap(q=>[q.y0-U_T/2,q.y1+U_T/2])])].sort((p,q)=>p-q);
    aoF=(y,v)=>bs.some(q=>Math.abs(v[0]-(q.x0-U_T/2))<1||Math.abs(v[0]-(q.x1+U_T/2))<1||Math.abs(v[2]-(q.y0-U_T/2))<1||Math.abs(v[2]-(q.y1+U_T/2))<1)?.72:1;

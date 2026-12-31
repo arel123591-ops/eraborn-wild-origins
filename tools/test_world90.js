@@ -49,8 +49,8 @@ ns.start(ns.M.findIndex(m=>m.id==='m3'));const g=ns.G;
 tick(10);assert(g.walk90.list.length>0);
 const scene=new T.Scene(),en=g.en.length,pods=g.pods.length;
 for(const [low,touch,stress,n] of [[true,true,true,0],[false,false,true,2],[false,true,false,4],[false,false,false,6]])assert.equal(api.budget90(low,touch,stress),n);
-api.draw90(g,scene);const parts=scene.children.filter(m=>/^crowd153_/.test(m.name));/* 153.0: shaped people, one instanced mesh per body part */
-assert(parts.length===11&&scene.getObjectByName('crowd153_thigh').count===2*g.walk90.list.length);
+api.draw90(g,scene);const parts=scene.children.filter(m=>/^(crowd153|strands154)_/.test(m.name));/* 153.0: shaped people, one instanced mesh per body part */
+assert(parts.filter(m=>/^crowd153_/.test(m.name)).length===11&&parts.length<=13&&/* 154.0: two strand meshes on top */scene.getObjectByName('crowd153_thigh').count===2*g.walk90.list.length);
 const p=g.walk90.list[0];g.P.handling68={shot:g.t};p.x=g.P.x+30;p.y=g.P.y;
 api.walk90(g,.016);assert(p.alert>g.t);
 for(let i=0;i<600;i++){

@@ -1321,7 +1321,7 @@ function parseSaveRaw(raw){if(typeof raw!=='string'||raw.length>SAVE_LIMIT)retur
 function readSaveRecord(key){try{const raw=localStorage.getItem(key);const d=parseSaveRaw(raw);return d?{raw,d}:null}catch(_){return null}}
 /* 5.8: commit primary first. A quota/storage failure must not rotate the backup. */
 function saveLocalRecord(state=S){try{const raw=JSON.stringify(state);if(raw.length>SAVE_LIMIT)return false;const old=readSaveRecord(KEY);if(old&&old.raw===raw)return true;localStorage.setItem(KEY,raw);if(old){try{localStorage.setItem(SAVE_BACKUP,old.raw)}catch(e){console.warn("Save backup refresh failed",e)}}return true}catch(_){return false}}
-const DEF={v:3,ts:0,retention:{},relics:{},scrap:0,cleared:{},scleared:{},sstars:{},cash:0,gun:{},permits:{},trophies:{},hbest:{},seen:{},medals:{},stats:{kills:0,combo:0,cash:0,pw:0,flawless:0},arenaBest:0,best:{},up:{},intel:[],allies:[],equip:null,wm:{},vmSkin:'stock',sanc:{},sancClaim:[],skinSeen:[],heroSkin:'classic',hskinSeen:[],set:{diff:1,auto:false,sound:true,music:true,mvol:2,vib:true,shake:!reduceMotion,hq:true,res:1,post:true,sens:1,lefty:false,killcam:true,voice135:true,cine62:true,stable79:true,visual64:true,air170:true,lightning220:true,grain:true,ao:true,clut68:true,pbr69:true,mir700:true,vol700:true,grade700:true,city690:true,noise70:true,nrm70:true,rgh70:true,hdri70:true,soft70:true,motes70:true,sss70:true,mblur70:!reduceMotion,land73:true,ray73:true,crep73:true,path152:true,room73:true,jet73:true}};
+const DEF={v:3,ts:0,retention:{},relics:{},scrap:0,cleared:{},scleared:{},sstars:{},cash:0,gun:{},permits:{},trophies:{},hbest:{},seen:{},medals:{},stats:{kills:0,combo:0,cash:0,pw:0,flawless:0},arenaBest:0,best:{},up:{},intel:[],allies:[],equip:null,wm:{},vmSkin:'stock',sanc:{},sancClaim:[],skinSeen:[],heroSkin:'classic',hskinSeen:[],set:{diff:1,auto:false,sound:true,music:true,mvol:2,vib:true,shake:!reduceMotion,hq:true,res:1,post:true,sens:1,lefty:false,killcam:true,voice135:true,cine62:true,stable79:true,visual64:true,air170:true,lightning220:true,grain:true,ao:true,clut68:true,pbr69:true,mir700:true,vol700:true,grade700:true,city690:true,noise70:true,nrm70:true,rgh70:true,hdri70:true,soft70:true,motes70:true,sss70:true,mblur70:!reduceMotion,land73:true,ray73:true,crep73:true,path152:true,disp154:true,hair154:true,gi154:true,room73:true,jet73:true}};
 /* Save hardening: a tampered or corrupted localStorage save must never inject markup or crash the hub.
    Nested maps keep only safe own keys with finite-number / boolean values; id lists keep only short strings or integers. */
 const SAVE_BAD_KEY=k=>k==='__proto__'||k==='constructor'||k==='prototype'||k.length>64;
@@ -1362,7 +1362,7 @@ function normalizeSave58(s){
   const st=s.set&&typeof s.set==='object'?s.set:{};d.set=Object.assign({},DEF.set);for(const k in st){if(Object.prototype.hasOwnProperty.call(st,k)&&k!=='__proto__'&&k!=='constructor'&&k!=='prototype'&&['number','boolean','string'].includes(typeof st[k]))d.set[k]=st[k]}}
  sanitizeSave(d);   // also clamps scrap / cash (the copy of that clamp that used to sit here was redundant)
 d.heroSkin=typeof d.heroSkin==='string'?d.heroSkin.slice(0,24):'classic';d.hskinSeen=Array.isArray(d.hskinSeen)?d.hskinSeen.filter(x=>typeof x==='string').slice(0,16):[];/* v75 */
- if(!Number.isInteger(d.set.diff)||!DIFF[d.set.diff])d.set.diff=DEF.set.diff;if(!Number.isInteger(d.set.sens)||d.set.sens<0||d.set.sens>3)d.set.sens=1;if(!Number.isInteger(d.set.mvol)||d.set.mvol<0||d.set.mvol>3)d.set.mvol=2;d.set.lefty=d.set.lefty===true;d.set.flashLo=d.set.flashLo===true;d.set.clut68=d.set.clut68!==false;d.set.pbr69=d.set.pbr69!==false;for(const k of['mir700','vol700','grade700','city690','noise70','nrm70','rgh70','hdri70','soft70','motes70','sss70','land73','ray73','crep73','path152','room73','jet73'])d.set[k]=d.set[k]!==false;if(typeof d.set.mblur70!=='boolean')d.set.mblur70=!reduceMotion;d.set.fps=d.set.fps===true;if(d.set.view!==undefined&&!['top','fp','tp'].includes(d.set.view))delete d.set.view;
+ if(!Number.isInteger(d.set.diff)||!DIFF[d.set.diff])d.set.diff=DEF.set.diff;if(!Number.isInteger(d.set.sens)||d.set.sens<0||d.set.sens>3)d.set.sens=1;if(!Number.isInteger(d.set.mvol)||d.set.mvol<0||d.set.mvol>3)d.set.mvol=2;d.set.lefty=d.set.lefty===true;d.set.flashLo=d.set.flashLo===true;d.set.clut68=d.set.clut68!==false;d.set.pbr69=d.set.pbr69!==false;for(const k of['mir700','vol700','grade700','city690','noise70','nrm70','rgh70','hdri70','soft70','motes70','sss70','land73','ray73','crep73','path152','disp154','hair154','gi154','room73','jet73'])d.set[k]=d.set[k]!==false;if(typeof d.set.mblur70!=='boolean')d.set.mblur70=!reduceMotion;d.set.fps=d.set.fps===true;if(d.set.view!==undefined&&!['top','fp','tp'].includes(d.set.view))delete d.set.view;
  if(d.equip!==null&&!ALLIES.some(a=>a.id===d.equip))d.equip=null;
  if(!Number.isSafeInteger(d.ts)||d.ts<0)d.ts=0;
  return d}
@@ -5232,7 +5232,7 @@ function v3Build(g){const T=THREE,L=g.L,act=ACTS[g.m.act];try{if(V3.scene&&V3.sc
   }else{const BH=v3Batch();v3Horizon(sc,g,act,BH);BH.build(hg)}
   sc.add(hg);V3.horizonG=hg}
  B.build(sc);V3.procTrees=BT.build(sc);phys65Frame3D(g,sc);
- V3.grass=(V3_GRASS[g.m.act]&&!L.river&&!g.m.paved&&S.set.hq!==false)?v3Grass(sc,g,act,V3_GRASS[g.m.act]):null;if(typeof cl68Build==="function")guard("clutter68",()=>cl68Build(g,sc));if(typeof sheet153==='function')guard('sheet153',()=>sheet153(g,sc));
+ V3.grass=(V3_GRASS[g.m.act]&&!L.river&&!g.m.paved&&S.set.hq!==false)?v3Grass(sc,g,act,V3_GRASS[g.m.act]):null;if(typeof cl68Build==="function")guard("clutter68",()=>cl68Build(g,sc));if(typeof sheet153==='function')guard('sheet153',()=>sheet153(g,sc));if(typeof disp154Build==='function')guard('disp154',()=>disp154Build(g,sc));
  V3.w=0;
  // dynamic pools
  const mkPts=(size,add)=>{const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(new Float32Array(3*900),3));geo.setAttribute('color',new T.BufferAttribute(new Float32Array(3*900),3));const p=new T.Points(geo,new T.PointsMaterial({size,map:V3.glowTex,vertexColors:true,transparent:true,depthWrite:false,blending:add?T.AdditiveBlending:T.NormalBlending,sizeAttenuation:true,opacity:add?1:.55,toneMapped:!add}));p.frustumCulled=false;sc.add(p);return p};
@@ -6228,7 +6228,7 @@ function attachFox65(h,e){
  try{
   if(!soldAttach(h,null,{src:KOKO.src,skin:root=>heroSkin(root,'fur','m_koko'),fail:()=>{KOKO.fail=true},hScale:1}))return false;
   const rig=h.userData.sold;
-  rig.e=e;rig.fox65=true;rig.keepArms=false;
+  rig.e=e;rig.fox65=true;rig.keepArms=false;if(typeof foxHair154==='function')foxHair154(h);
   return true
  }catch(err){KOKO.fail=true;console.warn('kokoAttach',err);return false}
 }
@@ -7928,11 +7928,11 @@ function capture88(T,r,sc,cam,now,allowed,mobile){
   c.multiplyScalar(2/c.dot(q));e[2]=c.x;e[6]=c.y;e[10]=c.z+1;e[14]=c.w;
   v.projectionMatrixInverse.copy(v.projectionMatrix).invert();
   a.vp.value.multiplyMatrices(v.projectionMatrix,v.matrixWorldInverse);
-  a.road.visible=false;sh.autoUpdate=false;sh.needsUpdate=false;
+  a.road.visible=false;a.d154=typeof DISP154!=='undefined'&&DISP154.mesh&&DISP154.mesh.visible?DISP154.mesh:null;if(a.d154)a.d154.visible=false;sh.autoUpdate=false;sh.needsUpdate=false;
   r.setRenderTarget(a.rt);r.clear();if(typeof mir152==='function')mir152(1);try{r.render(sc,v)}finally{if(typeof mir152==='function')mir152(0)}a.last=now;a.mix.value=1
  }catch(err){
   a.failed=true;a.tex.value=null;a.rt?.dispose();a.rt=null;console.warn('Reflection fallback',err)
- }finally{a.road.visible=visible;sh.autoUpdate=auto;sh.needsUpdate=needs;r.setRenderTarget(prev)}
+ }finally{a.road.visible=visible;if(a.d154)a.d154.visible=true;sh.autoUpdate=auto;sh.needsUpdate=needs;r.setRenderTarget(prev)}
 }
 // RGB stores light falling from nearby fixtures. Alpha is the height of
 // solid blocks, sampled along the sun direction for the urban light mask.
@@ -8152,7 +8152,7 @@ function v3City(g,sc){const T=THREE,L=g.L,U=L.urb,st=U.st,M=urbMats(st),G={},A7=
  const wt=r=>st.win?st.win[Math.floor(r()*st.win.length)]:Math.floor(r()*4),pick=r=>{const c=hexRGB(st.pal[Math.floor(r()*st.pal.length)]),v=1.04+r()*.14;return[c[0]*v,c[1]*v,c[2]*v]},roofs=[];
  const facAO=y=>y<1?.62:y<30?.8:1, inAO=y=>y<1?.5:y>U_CEIL-1?.6:1;
  // ground: road + raised sidewalks with kerbs (paved towns); dusty streets keep the desert ground
- if(st.paved){const RW=L.w+2*(U.BW+U.ST)*2+800,RH=L.h+2*(U.BH+U.ST)*2+800;const rd=new T.Mesh(new T.PlaneGeometry(RW,RH),M.road);for(const t of[M.road.map,M.road.normalMap])t.repeat.set(RW/520,RH/520);rd.rotation.x=-Math.PI/2;rd.position.set(L.w/2,.4,L.h/2);rd.receiveShadow=true;sc.add(rd);
+ if(st.paved){const RW=L.w+2*(U.BW+U.ST)*2+800,RH=L.h+2*(U.BH+U.ST)*2+800;const rd=new T.Mesh(new T.PlaneGeometry(RW,RH),M.road);for(const t of[M.road.map,M.road.normalMap])t.repeat.set(RW/520,RH/520);rd.rotation.x=-Math.PI/2;rd.position.set(L.w/2,.4,L.h/2);rd.receiveShadow=true;sc.add(rd);sc.userData.road154=rd;
   if(rich156)sc.userData.mirror88=M.road.mirror88={road:rd,tex:{value:null},vp:{value:new T.Matrix4()},mix:{value:0}};
   for(const k of U.blocks){const bs=U.bld.filter(q=>q.x0>=k.x0&&q.x1<=k.x1&&q.y0>=k.y0&&q.y1<=k.y1),xs=[...new Set([k.x0,k.x1,...bs.flatMap(q=>[q.x0-U_T/2,q.x1+U_T/2])])].sort((p,q)=>p-q),ys=[...new Set([k.y0,k.y1,...bs.flatMap(q=>[q.y0-U_T/2,q.y1+U_T/2])])].sort((p,q)=>p-q);
    aoF=(y,v)=>bs.some(q=>Math.abs(v[0]-(q.x0-U_T/2))<1||Math.abs(v[0]-(q.x1+U_T/2))<1||Math.abs(v[2]-(q.y0-U_T/2))<1||Math.abs(v[2]-(q.y1+U_T/2))<1)?.72:1;
@@ -10351,7 +10351,7 @@ function v3Frame(g){const T=THREE,r=V3.r;{const nw=performance.now();const raw=V
  if(sc.userData?.mirror88)capture88(T,r,sc,cam,performance.now(),
   !(typeof MIR7!=='undefined'&&MIR7.on.value>.01)&&!in220&&!S.set.batt&&!PERF70.pressure&&!V3.lost&&!(V3.warmN>0)&&VIS64.strength.value>.65&&
   Math.max(VIS64.wet.value,VIS64.moist156.value)>.24,MOB||I.touch);
- const wl=V3.warmN>0?v3WarmBegin(sc):null;try{if(V3.comp){V3.rp.scene=sc;V3.rp.camera=cam;if(V3.ao){V3.ao.live=false;V3.ao.comp.enabled=S.set.ao!==false;guard('ao',()=>v3AOPre(sc,cam))}if(typeof fx70Frame==='function')guard('fx70',()=>fx70Frame(g,sc,cam,t));if(typeof libs72Frame==='function')guard('libs72',()=>libs72Frame(g,sc,t));if(typeof horizon73Frame==='function')guard('horizon73',()=>horizon73Frame(g,sc,cam,t));if(typeof fx700Frame==='function')guard('fx700',()=>fx700Frame(g,sc,cam,q));if(typeof path152Frame==='function')guard('path152',()=>path152Frame(g,sc,dt152(t)));if(typeof cars152Frame==='function')guard('cars152',()=>cars152Frame(g,sc));if(V3.msRT&&V3.comp.readBuffer!==V3.msRT)V3.comp.swapBuffers();V3.comp.render()}else r.render(sc,cam)}finally{if(wl){v3WarmEnd(wl);V3.warmN--}}}
+ const wl=V3.warmN>0?v3WarmBegin(sc):null;try{if(V3.comp){V3.rp.scene=sc;V3.rp.camera=cam;if(V3.ao){V3.ao.live=false;V3.ao.comp.enabled=S.set.ao!==false;guard('ao',()=>v3AOPre(sc,cam))}if(typeof fx70Frame==='function')guard('fx70',()=>fx70Frame(g,sc,cam,t));if(typeof libs72Frame==='function')guard('libs72',()=>libs72Frame(g,sc,t));if(typeof horizon73Frame==='function')guard('horizon73',()=>horizon73Frame(g,sc,cam,t));if(typeof fx700Frame==='function')guard('fx700',()=>fx700Frame(g,sc,cam,q));if(typeof fx154Frame==='function')guard('fx154',()=>fx154Frame(g,sc,cam));if(typeof path152Frame==='function')guard('path152',()=>path152Frame(g,sc,dt152(t)));if(typeof cars152Frame==='function')guard('cars152',()=>cars152Frame(g,sc));if(V3.msRT&&V3.comp.readBuffer!==V3.msRT)V3.comp.swapBuffers();V3.comp.render()}else r.render(sc,cam)}finally{if(wl){v3WarmEnd(wl);V3.warmN--}}}
 /* v48 aim: the shot goes where the crosshair (screen centre) points. The camera ray is cast through the scene,
    the first enemy or wall it meets is the aim point, and the round is fired from the shark toward it (no shoulder
    parallax in third person). Aim assist only locks targets you have a clear line of fire to, and leads them. */
@@ -10519,7 +10519,7 @@ const DIAG43=(()=>{
   if(!auto){slow=fast=0;return 0}slow=p95>budget*1.65?slow+1:0;fast=p95<budget*1.15?fast+1:0;
   if(slow>=3){slow=fast=0;return -1}if(fast>=12){slow=fast=0;return 1}return 0;
  }
- return {tick,event,reset,snapshot:()=>({version:'153.0.0',atmosphere:typeof report170==='function'?report170():null,performance70:typeof perf70Stats==='function'?perf70Stats():null,frame:latest&&{...latest},events:events.map(e=>({...e})),loadMs:loads.slice(),scriptInitMs:Math.round(boot43),ai:typeof G!=='undefined'&&typeof ai63Stats==='function'?ai63Stats(G):null,audio:typeof A!=='undefined'&&typeof audio69Stats==='function'?audio69Stats(A):null,weapon:typeof G!=='undefined'&&typeof handling68Stats==='function'?handling68Stats(G):null,motion:typeof G!=='undefined'&&typeof motion67Stats==='function'?motion67Stats(G):null,story:typeof G!=='undefined'&&typeof story66Stats==='function'?story66Stats(G):null,physics:typeof G!=='undefined'&&typeof phys65Stats==='function'?phys65Stats(G):null})};
+ return {tick,event,reset,snapshot:()=>({version:'154.0.0',atmosphere:typeof report170==='function'?report170():null,performance70:typeof perf70Stats==='function'?perf70Stats():null,frame:latest&&{...latest},events:events.map(e=>({...e})),loadMs:loads.slice(),scriptInitMs:Math.round(boot43),ai:typeof G!=='undefined'&&typeof ai63Stats==='function'?ai63Stats(G):null,audio:typeof A!=='undefined'&&typeof audio69Stats==='function'?audio69Stats(A):null,weapon:typeof G!=='undefined'&&typeof handling68Stats==='function'?handling68Stats(G):null,motion:typeof G!=='undefined'&&typeof motion67Stats==='function'?motion67Stats(G):null,story:typeof G!=='undefined'&&typeof story66Stats==='function'?story66Stats(G):null,physics:typeof G!=='undefined'&&typeof phys65Stats==='function'?phys65Stats(G):null})};
 })();
 const boot43=performance.now();
 let diagPanel43=null,diagDraw43=0;
@@ -10527,7 +10527,7 @@ function diagToggle43(){if(!diagPanel43){const p=document.createElement('pre');p
 function diagFrame43(now,iv,js){const active=mode==='play'&&!!G&&!G.mini&&!document.hidden,holding=!!(active&&gateEl&&!gateEl.hidden),auto=active&&G.v3&&gfxAuto()&&resMode()===0&&!window.__noAutoFx;const budget=1000/Math.min(60,REFRESH,gfxCap()||REFRESH);const action=DIAG43.tick(now,iv,js,holding,active,budget,auto);
  // Existing controller owns recovery; tail latency only adds a conservative reduction.
  if(action<0&&auto)DIAG43.event('quality-pressure'); // main frame controller is the sole resolution writer
- if(diagPanel43&&!diagPanel43.hidden&&now-diagDraw43>=1000){diagDraw43=now;const s=DIAG43.snapshot(),m=V3.r&&V3.r.info.memory;diagPanel43.textContent=`ERABORN 153.0 | ${mode}\n${s.frame?`${s.frame.fps} FPS | p95 ${s.frame.p95Ms} ms\nHeap ${s.frame.heapMB??'n/a'} MB`:'Waiting for gameplay'}\nResolution ${Math.round((V3.drs||1)*100)}% | GPU objects ${m?m.geometries+'/'+m.textures:'n/a'}${s.atmosphere&&G?.v3?'\nHaze '+s.atmosphere.haze.toFixed(2)+' | Lamps '+s.atmosphere.light.toFixed(2)+' | EV gain '+s.atmosphere.adapt.toFixed(2):''}\nLoads ${s.loadMs.length} | Events ${s.events.length}${s.ai?'\nAI sight '+s.ai.used+'/'+s.ai.limit+' | peak '+s.ai.peak+' | deferred '+s.ai.deferred:''}${s.audio?'\nAudio '+s.audio.track+' | '+s.audio.scene+' | voices '+s.audio.voices+' | dropped '+s.audio.dropped:''}${s.weapon?'\nWeapon '+s.weapon.weapon+' | shots '+s.weapon.shots+' | reload '+s.weapon.progress+'%':''}${s.motion?'\nMotion '+s.motion.state+' | speed '+s.motion.speed+' | steps '+s.motion.steps:''}${s.physics?'\nCover '+s.physics.cover+' | broken '+s.physics.broken+' | fragments '+s.physics.fragments+'/'+s.physics.peak:''}`}
+ if(diagPanel43&&!diagPanel43.hidden&&now-diagDraw43>=1000){diagDraw43=now;const s=DIAG43.snapshot(),m=V3.r&&V3.r.info.memory;diagPanel43.textContent=`ERABORN 154.0 | ${mode}\n${s.frame?`${s.frame.fps} FPS | p95 ${s.frame.p95Ms} ms\nHeap ${s.frame.heapMB??'n/a'} MB`:'Waiting for gameplay'}\nResolution ${Math.round((V3.drs||1)*100)}% | GPU objects ${m?m.geometries+'/'+m.textures:'n/a'}${s.atmosphere&&G?.v3?'\nHaze '+s.atmosphere.haze.toFixed(2)+' | Lamps '+s.atmosphere.light.toFixed(2)+' | EV gain '+s.atmosphere.adapt.toFixed(2):''}\nLoads ${s.loadMs.length} | Events ${s.events.length}${s.ai?'\nAI sight '+s.ai.used+'/'+s.ai.limit+' | peak '+s.ai.peak+' | deferred '+s.ai.deferred:''}${s.audio?'\nAudio '+s.audio.track+' | '+s.audio.scene+' | voices '+s.audio.voices+' | dropped '+s.audio.dropped:''}${s.weapon?'\nWeapon '+s.weapon.weapon+' | shots '+s.weapon.shots+' | reload '+s.weapon.progress+'%':''}${s.motion?'\nMotion '+s.motion.state+' | speed '+s.motion.speed+' | steps '+s.motion.steps:''}${s.physics?'\nCover '+s.physics.cover+' | broken '+s.physics.broken+' | fragments '+s.physics.fragments+'/'+s.physics.peak:''}`}
 }
 window.addEventListener('keydown',e=>{if(e.code==='F8'&&!e.repeat){e.preventDefault();diagToggle43()}});
 document.addEventListener('visibilitychange',()=>{DIAG43.reset();DIAG43.event(document.hidden?'background':'foreground')});
@@ -11427,7 +11427,7 @@ function nativeSuspend41(){if(typeof A!=='undefined'&&A.suspend69)A.suspend69('n
 /* 4.7: optional onboarding and user-controlled beta report. */
 function betaReport47(category,comment,includeMetrics){
  const allowed=['Gameplay','Performance','Controls','Visuals','Other'];
- const report={version:'153.0.0',category:allowed.includes(category)?category:'Other',comment:String(comment||'').slice(0,2000)};
+ const report={version:'154.0.0',category:allowed.includes(category)?category:'Other',comment:String(comment||'').slice(0,2000)};
  if(includeMetrics){const s=window.ERABORN_DIAGNOSTICS?.snapshot();if(s)report.metrics={frame:s.frame,loadMs:s.loadMs,events:s.events,performance:s.performance70,display:typeof display90==="function"?display90():undefined};const assets=window.ERABORN_ASSETS?.snapshot();if(assets)report.assets=assets;}
  return JSON.stringify(report,null,2);
 }
@@ -17884,7 +17884,7 @@ function mirror700(g,sc,cam,q,b,wet){const T=THREE,r=V3.r,M=MIR7;const off=!b.mi
  M.mat.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
  /* oblique near plane (Lengyel): nothing below the road gets into the reflection */
  const pl=new T.Plane(new T.Vector3(0,1,0),-MH7).applyMatrix4(c.matrixWorldInverse),cp=new T.Vector4(pl.normal.x,pl.normal.y,pl.normal.z,pl.constant),e=c.projectionMatrix.elements,k=new T.Vector4((Math.sign(cp.x)+e[8])/e[0],(Math.sign(cp.y)+e[9])/e[5],-1,(1+e[10])/e[14]);cp.multiplyScalar(2/cp.dot(k));e[2]=cp.x;e[6]=cp.y;e[10]=cp.z+1;e[14]=cp.w;c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
- const hid=[],hide=o=>{if(o&&o.visible){o.visible=false;hid.push(o)}};hide(V3.vm);if(PVM&&PVM.g)hide(PVM.g);const P7=sc.userData.d700;if(P7)for(const q of P7.kits)if(SMALL700[q.k]||q.k==='acunit')hide(q.im);hide(sc.userData.lamps170);if(V3.pD)hide(V3.pD);if(V3.wx)hide(V3.wx);const hv=V3.hero&&V3.hero.visible;if(V3.hero&&g.P.hp>0&&!hv)V3.hero.visible=true;
+ const hid=[],hide=o=>{if(o&&o.visible){o.visible=false;hid.push(o)}};hide(V3.vm);if(PVM&&PVM.g)hide(PVM.g);if(typeof DISP154!=='undefined')hide(DISP154.mesh);const P7=sc.userData.d700;if(P7)for(const q of P7.kits)if(SMALL700[q.k]||q.k==='acunit')hide(q.im);hide(sc.userData.lamps170);if(V3.pD)hide(V3.pD);if(V3.wx)hide(V3.wx);const hv=V3.hero&&V3.hero.visible;if(V3.hero&&g.P.hp>0&&!hv)V3.hero.visible=true;
  const au=r.shadowMap.autoUpdate,nu=r.shadowMap.needsUpdate,prev=r.getRenderTarget(),on=M.on.value,tx=M.tex.value;M.on.value=0;pbr69Slot('surf_grass');M.tex.value=PBR69.flat;/* the road never samples the picture it is being drawn into */
  if(typeof mir152==='function')mir152(1);try{r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=false;r.setRenderTarget(M.rt);r.clear();r.render(sc,c)}finally{if(typeof mir152==='function')mir152(0);M.on.value=on;M.tex.value=tx;r.shadowMap.autoUpdate=au;r.shadowMap.needsUpdate=nu;r.setRenderTarget(prev);for(const o of hid)o.visible=true;if(V3.hero)V3.hero.visible=hv}}
 /* road shader, inside the puddle branch: real reflection when there is one, otherwise the painted street reflection that was there before */
@@ -18135,7 +18135,7 @@ const FX70_LIST=[['noise70','Procedural noise','Natural variation in colour and 
  ['hdri70','HDRI sky','The sky lights the scene with bright sun and clouds'],['mblur70','Motion blur','A short camera blur on fast turns'],
  ['soft70','Soft shadows','Sharp at the contact, softer with distance'],['grade700','Color grade','A film colour profile for each city']];
 const on70=k=>S.set[k]!==false;
-function fxPanel70(){const st=S.set,lv=gfxLevel(),L73=(typeof FX73_LIST==='undefined'?FX70_LIST:FX70_LIST.concat(FX73_LIST)).concat(typeof PT152_LIST==='undefined'?[]:PT152_LIST),n=L73.filter(q=>!!st[q[0]]).length;return`<div class="card fx70"><h4>Graphics effects <span class="mono">${n}/${L73.length}</span></h4><div class="fx70g">${L73.map(([k,t,d])=>`<button class="toggle" role="switch" aria-checked="${!!st[k]}" data-set="${k}" title="${esc(d)}"><span class="sw"></span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div><p>${MOB||I.touch?'On phones and tablets, reflection, ambient occlusion, volumetric light, soft shadows and motion blur stay off to keep play smooth.':lv<2?'Some effects need the High graphics level or above.':'City effects run in the urban districts and the real cities. Historic sites and nature keep their own look.'}</p></div>`}
+function fxPanel70(){const st=S.set,lv=gfxLevel(),L73=(typeof FX73_LIST==='undefined'?FX70_LIST:FX70_LIST.concat(FX73_LIST)).concat(typeof PT152_LIST==='undefined'?[]:PT152_LIST).concat(typeof FX154_LIST==='undefined'?[]:FX154_LIST),n=L73.filter(q=>!!st[q[0]]).length;return`<div class="card fx70"><h4>Graphics effects <span class="mono">${n}/${L73.length}</span></h4><div class="fx70g">${L73.map(([k,t,d])=>`<button class="toggle" role="switch" aria-checked="${!!st[k]}" data-set="${k}" title="${esc(d)}"><span class="sw"></span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div><p>${MOB||I.touch?'On phones and tablets, reflection, ambient occlusion, volumetric light, soft shadows and motion blur stay off to keep play smooth.':lv<2?'Some effects need the High graphics level or above.':'City effects run in the urban districts and the real cities. Historic sites and nature keep their own look.'}</p></div>`}
 /* graphics level -> [noise, sss, leaves, soft shadows, particles, blur samples] */
 function budget70(level,phone){if(level<=0)return{noise:0,sss:0,soft:0,motes:0,blur:0};if(phone)return{noise:0,sss:level>=2?.8:0,soft:0,motes:level===1?160:320,blur:0};
  return[null,{noise:.7,sss:.8,soft:0,motes:320,blur:0},{noise:1,sss:1,soft:1,motes:800,blur:8},{noise:1,sss:1,soft:1,motes:1300,blur:11},{noise:1,sss:1,soft:1,motes:1800,blur:14},{noise:1,sss:1,soft:1,motes:2600,blur:16}][Math.min(level,5)]}
@@ -18172,7 +18172,7 @@ function noise70(m,kit){if(!m||!m.isMeshStandardMaterial||N70.has(m))return m;N7
  m.onBeforeCompile=function(sh,r){old.call(this,sh,r);sh.uniforms.uNoise70=FX70.noise;sh.uniforms.uNt72=FX70.nt;sh.uniforms.uNk72=FX70.nk;sh.uniforms.uNrm70=FX70.nrm;sh.uniforms.uRgh70=FX70.rgh;
   sh.vertexShader='varying vec3 vW70;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{vec4 w70=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nw70=instanceMatrix*w70;\n#endif\nvW70=(modelMatrix*w70).xyz;}');
   /* appended after every other block that edits the same place, so it sees their result */
-  const end=(s,mark,code)=>{const i=s.indexOf(mark);return i<0?s:s.slice(0,i)+code+'\n'+s.slice(i)};const pt=typeof PTGLSL152==='string';if(pt)ptUni152(sh);let f=NOISE70+'\n'+(pt?PTGLSL152:'')+sh.fragmentShader;sh.uniforms.uBnc70=FX70.bounce;sh.uniforms.uFil71=FX70.fill;
+  const end=(s,mark,code)=>{const i=s.indexOf(mark);return i<0?s:s.slice(0,i)+code+'\n'+s.slice(i)};const pt=typeof PTGLSL152==='string'&&!sh.fragmentShader.includes('uPt152');if(pt)ptUni152(sh);let f=NOISE70+'\n'+(pt?PTGLSL152:'')+sh.fragmentShader;sh.uniforms.uBnc70=FX70.bounce;sh.uniforms.uFil71=FX70.fill;
   f=end(f,'#include <alphamap_fragment>',`if(uNoise70>.01){float dv70=length(vViewPosition),far70=1.-smoothstep(500.,1900.,dv70);vec3 fn70=normalize(cross(dFdx(vW70),dFdy(vW70)));float wall70=1.-smoothstep(.35,.75,abs(fn70.y));
    vec3 wq70=vW70*.0061;wq70+=.55*vec3(n70(wq70*1.7+3.),n70(wq70*1.7+11.),n70(wq70*1.7+19.));big70=n70(wq70)*.62+n70(vW70*.021+7.)*.38;fine70=n70(vW70*vec3(.11,.045,.11))*.6+n70(vW70*.31+5.)*.4;
    diffuseColor.rgb*=1.+uNoise70*((big70-.5)*${kit?'.36':'.62'}+(fine70-.5)*${kit?'.26':'.22'}*far70);
@@ -18195,8 +18195,8 @@ function noise70(m,kit){if(!m||!m.isMeshStandardMaterial||N70.has(m))return m;N7
 /* ---------- subsurface scattering: light that enters near the lit edge comes out, warmer, on the shaded side. The shadow map gives
    the thickness of what stands between the point and the sun, so nobody glows behind a wall ---------- */
 function sss70(m,kind){if(!m||!m.isMeshStandardMaterial||S70.has(m))return m;S70.add(m);const old=m.onBeforeCompile,prior=m.customProgramCacheKey(),leaf=kind==='leaf';
- m.onBeforeCompile=function(sh,r){old.call(this,sh,r);sh.uniforms.uSss70=leaf?FX70.leaf:FX70.sss;
-  sh.fragmentShader='uniform float uSss70;\n'+sh.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+ m.onBeforeCompile=function(sh,r){old.call(this,sh,r);sh.uniforms.uSss70=leaf?FX70.leaf:FX70.sss;if(!leaf&&typeof person154==='function'){person154(sh);sh.uniforms.uSk154=SKU154}
+  sh.fragmentShader='uniform float uSss70,uSk154;\n'+sh.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
 #if NUM_DIR_LIGHTS > 0
  if(uSss70>.01){vec3 L70=directionalLights[0].direction;float nl70=dot(normal,L70),th70=0.;
 #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
@@ -18207,7 +18207,7 @@ function sss70(m,kind){if(!m||!m.isMeshStandardMaterial||S70.has(m))return m;S70
   :`vec3 a70=diffuseColor.rgb;float skin70=smoothstep(.015,.13,a70.r-a70.b)*smoothstep(.02,.10,a70.r)*(1.-smoothstep(.10,.30,a70.g-a70.b));
   float flesh70=${kind==='shark'?'max(skin70,.62*smoothstep(.05,.17,dot(a70,vec3(.333))))':'skin70'};
   /* red travels furthest under skin, blue the least */
-  vec3 wd70=vec3(.62,.26,.16),wrap70=max(vec3(0.),(nl70+wd70)/(1.+wd70))-max(nl70,0.);
+  ${typeof SKIN154==='string'?SKIN154:'vec3 wd70=vec3(.62,.26,.16),wrap70=max(vec3(0.),(nl70+wd70)/(1.+wd70))-max(nl70,0.);'}
   reflectedLight.directDiffuse+=directionalLights[0].color*(a70*.75+.06)*flesh70*tr70*uSss70*(wrap70*vec3(1.35,.95,.85)+back70*vec3(1.05,.36,.20));`}}
 #endif`)};
  m.customProgramCacheKey=()=>prior+'|sss70'+kind;m.needsUpdate=true;return m}
@@ -18283,23 +18283,24 @@ if(window.__QA)window.__FX70={S:FX70,list:FX70_LIST,budget:budget70,M:M70,envHdr
 /* ================= 71.0 quality pass =================
    Same twelve switches, better maths. Everything here runs in cities only (fxCity690). */
 /* ground-truth style occlusion: for each pixel the true horizon is searched in a few directions; radius about one metre */
-function ao71Mat(A,sl){const T=THREE;return new T.ShaderMaterial({defines:{SL:sl},uniforms:{tD:{value:A.drt.depthTexture},pmi:{value:new T.Matrix4()},p11:{value:1},asp:{value:1},rad:{value:52},px:{value:new T.Vector2()}},depthTest:false,depthWrite:false,vertexShader:V7_VS,
- fragmentShader:`uniform sampler2D tD;uniform mat4 pmi;uniform float p11,asp,rad;uniform vec2 px;varying vec2 vUv;
+function ao71Mat(A,sl,gs){const T=THREE;return new T.ShaderMaterial({defines:{SL:sl,GS:gs||0},uniforms:{tC:{value:null},tD:{value:A.drt.depthTexture},pmi:{value:new T.Matrix4()},p11:{value:1},asp:{value:1},rad:{value:52},px:{value:new T.Vector2()}},depthTest:false,depthWrite:false,vertexShader:V7_VS,
+ fragmentShader:`uniform sampler2D tD,tC;uniform mat4 pmi;uniform float p11,asp,rad;uniform vec2 px;varying vec2 vUv;
 vec3 vp(vec2 u){vec4 v=pmi*vec4(u*2.-1.,texture2D(tD,u).x*2.-1.,1.);return v.xyz/v.w;}
-void main(){if(texture2D(tD,vUv).x>.99995){gl_FragColor=vec4(1.);return;}vec3 P=vp(vUv),V=normalize(-P);
+void main(){if(texture2D(tD,vUv).x>.99995){gl_FragColor=vec4(0.,0.,0.,1.);return;}vec3 P=vp(vUv),V=normalize(-P);
  /* normal from the nearer neighbour on each side: no dark lines along silhouettes */
  vec3 r=vp(vUv+vec2(px.x,0.))-P,l=P-vp(vUv-vec2(px.x,0.)),u=vp(vUv+vec2(0.,px.y))-P,d=P-vp(vUv-vec2(0.,px.y));vec3 N=normalize(cross(abs(r.z)<abs(l.z)?r:l,abs(u.z)<abs(d.z)?u:d));if(dot(N,V)<0.)N=-N;P+=N*max(.12,-P.z*.0012);
  float nz=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),n2=fract(dot(floor(gl_FragCoord.xy),vec2(.7548777,.5698403))),rs=min(rad*p11*.5/max(-P.z,1.),.16),vis=0.;
  for(int s=0;s<SL;s++){float ph=(float(s)+nz)*3.14159265/float(SL);vec2 w=vec2(cos(ph),sin(ph));vec3 D=vec3(w,0.),O=D-dot(D,V)*V,ax=normalize(cross(D,V)),pn=N-ax*dot(N,ax);float ln=length(pn),sg=sign(dot(O,pn)),cn=clamp(dot(pn,V)/max(ln,1e-4),0.,1.),n=sg*acos(cn);
   for(int side=0;side<2;side++){float q=float(side)*2.-1.,hc=cos(n+q*1.5707963),lo=hc;for(int i=0;i<5;i++){float t=(float(i)+.15+n2*.85)/5.;t*=t;vec3 S=vp(vUv+q*vec2(w.x/asp,w.y)*max(rs*t,px.y*1.5*float(i+1)))-P;float L=length(S);hc=max(hc,mix(lo,dot(S/max(L,1e-3),V),clamp(1.35-L/rad*1.35,0.,1.)));}
    float h=n+clamp(q*acos(clamp(hc,-1.,1.))-n,-1.5707963,1.5707963);vis+=ln*(cn+2.*h*sin(n)-cos(2.*h-n))*.25;}}
- float a=clamp(vis/float(SL),0.,1.);a=pow(a,1.35);gl_FragColor=vec4(vec3(mix(a,1.,smoothstep(1100.,2600.,-P.z))),1.);}`})}
-const AO71_BLUR=`vec3 ao71(vec3 c){float z0=vz(vUv),s=0.,ws=0.;for(int x=-2;x<=2;x++)for(int y=-2;y<=2;y++){vec2 o=vec2(float(x),float(y)),u=vUv+o*px;float w=exp(-dot(o,o)*.16-abs(vz(u)-z0)/(.012*abs(z0)+.6));s+=texture2D(tAO,u).r*w;ws+=w;}
+ float a=clamp(vis/float(SL),0.,1.);a=pow(a,1.35);vec3 gi70=vec3(0.);${typeof GI154==='string'?GI154+'\n #if GS > 0\n gi70=gi;\n #endif\n':''}gl_FragColor=vec4(sqrt(clamp(gi70*.25,0.,1.)),mix(a,1.,smoothstep(1100.,2600.,-P.z)));}`})}
+const AO71_BLUR=`vec3 ao71(vec3 c){float z0=vz(vUv),s=0.,ws=0.;vec3 g154=vec3(0.);for(int x=-2;x<=2;x++)for(int y=-2;y<=2;y++){vec2 o=vec2(float(x),float(y)),u=vUv+o*px;float w=exp(-dot(o,o)*.16-abs(vz(u)-z0)/(.012*abs(z0)+.6));vec4 t154=texture2D(tAO,u);s+=t154.a*w;g154+=t154.rgb*t154.rgb*4.*w;ws+=w;}g154/=max(ws,1e-4);
  float a=s/max(ws,1e-4),l=dot(c,vec3(.2126,.7152,.0722));a=mix(a,1.,smoothstep(.45,1.6,l)*.6);/* sunlit surfaces and lamps are not in the shade */
- vec3 b=clamp(c/(l+.35),0.,.75),m=max(vec3(a),((a*(2.0404*b-.3324)+(-4.7951*b+.6417))*a+(2.7552*b+.6903))*a);return c*mix(vec3(1.),m,str);}/* light between coloured surfaces */
+ vec3 b=clamp(c/(l+.35),0.,.75),m=max(vec3(a),((a*(2.0404*b-.3324)+(-4.7951*b+.6417))*a+(2.7552*b+.6903))*a);return c*mix(vec3(1.),m,str)+g154*(b*.95+.03)*.9*(1.-.45*smoothstep(.5,1.6,l));}/* light between coloured surfaces */
 `;
-function ao71(A,sc,cam){const r=V3.r,sl=gfxLevel()>=4?3:2;if(!A.ch70){volDepth700(sc,cam);A.ch70=1}const M=(A.m71||(A.m71={}))[sl]||(A.m71[sl]=ao71Mat(A,sl)),U=M.uniforms,q=A.qs.children[0],prev=r.getRenderTarget();
+function ao71(A,sc,cam){const r=V3.r,sl=gfxLevel()>=4?3:2;if(!A.ch70){volDepth700(sc,cam);A.ch70=1}const gs=typeof giSteps154==='function'?giSteps154():0,k154=sl+'_'+gs,M=(A.m71||(A.m71={}))[k154]||(A.m71[k154]=ao71Mat(A,sl,gs)),U=M.uniforms,q=A.qs.children[0],prev=r.getRenderTarget();
  U.tD.value=A.drt.depthTexture;U.pmi.value.copy(cam.projectionMatrixInverse);U.p11.value=cam.projectionMatrix.elements[5];U.asp.value=A.w/A.h;U.px.value.set(1/A.w,1/A.h);const C=A.comp.uniforms;C.pmi.value.copy(cam.projectionMatrixInverse);C.tD.value=A.drt.depthTexture;C.pro.value=1;
+ if(gs){giWrap154(A);A.job154={M,U};return}A.job154=null;
  try{q.material=M;r.setRenderTarget(A.art);r.render(A.qs,A.qc)}finally{q.material=A.aoM;r.setRenderTarget(prev)}}
 /* what the windows and cars of this street really see: one picture of the street around the player's start, taken once */
 function probe71(g,sc,on){let p=FX70.probe;if(p&&p.sc!==sc){try{p.rt&&p.rt.dispose()}catch(_){}p=FX70.probe=null}if(!on){if(p&&p.on){p.on=false;for(const m of p.mats)m.envMap=null}return}
@@ -19297,7 +19298,7 @@ function plant153(h,S0){
   const left=l.ua===S0.dirs[0][0],off=(left?S0.legL:S0.legR)===u.legs[0]?0:.5,p=(m.ph||0)+off,f=p-Math.floor(p),q=step153(f,stride,l.L,run,STEP153);
   // sideways place of the foot comes from the animated leg, so stance width and pelvis turn stay as they were
   const px=an.x-hp.x,pz=an.z-hp.z,al=px*ax+pz*az,sx=(px-al*ax)*.85,sz=(pz-al*az)*.85;
-  const mx=hp.x+sx+ax*q[0],mz=hp.z+sz+az*q[0],my=gy+S0.ank153+q[1];
+  const mx=hp.x+sx+ax*q[0],mz=hp.z+sz+az*q[0],gd=typeof ground154==='function'&&gy<1&&gy>-1?ground154(mx,mz):0,my=gy+gd+S0.ank153+q[1];
   // standing: a foot stays where it is until the body has moved or turned away from it, then it takes one step
   const oth=st.legs[l===st.legs[0]?1:0];let dy=0;
   if(fresh||w>.55){l.step=-1}
@@ -19305,7 +19306,7 @@ function plant153(h,S0){
    if(l.step<0&&oth.step<0&&w<.4&&(Math.hypot(an.x-l.x,an.z-l.z)>4.2*s||Math.abs(dyaw)>.42)){l.step=0;l.sx=l.x;l.sz=l.z;l.syaw=l.yaw}
    if(l.step>=0){l.step+=dt/.27;const c=sm153(l.step);l.x=l.sx+(an.x-l.sx)*c;l.z=l.sz+(an.z-l.sz)*c;let y2=yaw-l.syaw;y2=Math.atan2(Math.sin(y2),Math.cos(y2));l.yaw=l.syaw+y2*c;dy=Math.sin(Math.PI*Math.min(1,l.step))*2.7*s;if(l.step>=1)l.step=-1}}
   if(fresh){l.x=an.x;l.z=an.z;l.yaw=yaw}
-  l.tx=l.x+(mx-l.x)*w;l.tz=l.z+(mz-l.z)*w;l.ty=(Math.max(gy+S0.ank153,an.y-(w>.02?0:.6*s))+dy)*(1-w)+my*w;l.pit=q[2]*w+dy*.1/s*(1-w);
+  l.tx=l.x+(mx-l.x)*w;l.tz=l.z+(mz-l.z)*w;l.ty=(Math.max(gy+S0.ank153,an.y-(w>.02?0:.6*s))+gd+dy)*(1-w)+my*w;l.pit=q[2]*w+dy*.1/s*(1-w);
   l.fy=l.yaw+Math.atan2(Math.sin(hipYaw-l.yaw),Math.cos(hipYaw-l.yaw))*w;
   if(w>.55){l.x=l.tx;l.z=l.tz;l.yaw=l.fy}
   l.tx=an.x+(l.tx-an.x)*k;l.ty=an.y+(l.ty-an.y)*k;l.tz=an.z+(l.tz-an.z)*k;
@@ -19425,7 +19426,7 @@ if(window.__QA)window.__MOVE153={M153,FALL153,step153,plant153,fall153,fallStart
 
 /* ---- street people: shaped figures drawn in instanced parts, walking on the same planted steps ---- */
 const CROWD153={map:new WeakMap(),geo:null,
- coat:[0x527978,0xa66847,0x65607e,0x2f3b4c,0x7c2f32,0x8a8468,0x3d5a3c,0xb9a37e],leg:[0x23262d,0x3a4a63,0x4d4438,0x6b6558,0x1c2330],skin:[0xf0c8a4,0xd9a57c,0xb07a52,0x8a5a3a,0x5d3b27],hair:[0x1a1412,0x3b2417,0x6a4426,0xa9803f,0x8d8a86]};
+ coat:[0x527978,0xa66847,0x65607e,0x2f3b4c,0x7c2f32,0x8a8468,0x3d5a3c,0xb9a37e],leg:[0x23262d,0x3a4a63,0x4d4438,0x6b6558,0x1c2330],skin:[0xf0c8a4,0xd9a57c,0xb07a52,0x8a5a3a,0x5d3b27],skin154:[0xf0d2c0,0xd9b29a,0xb08870,0x87664f,0x5a4338],hair:[0x1a1412,0x3b2417,0x6a4426,0xa9803f,0x8d8a86]};
 function crowdGeo153(){if(CROWD153.geo)return CROWD153.geo;const T=THREE,N=MOB?10:18,up=Math.PI/2,W={top:v3c('#fff'),mid:v3c('#fff'),belly:v3c('#fff'),tip:v3c('#fff')};
  // rows: [height, front, back, half width, forward shift]; tan points up
  const L=(rows,seg)=>v3Loft(rows.map(([y,f,b,z,x])=>({x:x||0,y,a:up,ry:b,ryb:f,rz:z})),seg||N,W);
@@ -19450,11 +19451,13 @@ function crowdGeo153(){if(CROWD153.geo)return CROWD153.geo;const T=THREE,N=MOB?1
   eyes:join(S(.42,2.78,3.15,-1.12,.7,.75,1.1),S(.42,2.78,3.15,1.12,.7,.75,1.1)),
   hair:L([[2,-1.2,3.05,2.95,-.45],[3.2,-.6,3.55,3.2,-.35],[4.9,3.05,3.75,3.3,-.05],[6.3,3.05,3.55,3.1],[7.6,2.1,2.7,2.3,-.1],[8.35,.5,.7,.6,-.2]]),
   hair2:join(L([[-3.2,-1.4,2.6,2.7,-.8],[-.6,-1.3,3.1,3.1,-.6],[2.4,-.9,3.6,3.35,-.4],[4.9,3.1,3.8,3.4,-.05],[6.4,3.05,3.55,3.15],[7.7,2.1,2.7,2.3,-.1],[8.4,.5,.7,.6,-.2]]))}}
-const PARTS153=[['coat',1,'coat'],['arm',2,'coat'],['fore',2,'coat'],['hand',2,'skin'],['thigh',2,'leg'],['shin',2,'leg'],['shoe',2,'shoe'],['head',1,'skin'],['eyes',1,'eye'],['hair',1,'hair'],['hair2',1,'hair']];
-function crowdMat153(k){const m=k==='coat'||k==='leg'?(typeof fabMat==='function'?fabMat('#ffffff',k==='leg'?'plain':'plain',[2,2]).clone():v3S('#ffffff',{rough:.86}).clone()):new THREE.MeshStandardMaterial({color:0xffffff,roughness:k==='skin'?.56:k==='hair'?.62:k==='shoe'?.42:k==='eye'?.2:.8,metalness:0,envMapIntensity:k==='skin'?.5:.75});m.vertexColors=false;m.name='crowd153_'+k;return m}
+const PARTS153=[['coat',1,'coat'],['arm',2,'coat'],['fore',2,'coat'],['hand',2,'skin'],['thigh',2,'leg'],['shin',2,'leg'],['shoe',2,'shoe'],['head',1,'skin'],['eyes',1,'eye'],['hair',1,'hair'],['hair2',1,'hair']];/* 154.0 adds strands154_* to these when hair curves are available */
+/* 154.0: new skin, tones and strands only in the city levels */
+const city154=()=>typeof fxCity690==='function'&&typeof G!=='undefined'&&!!fxCity690(G);
+function crowdMat153(k){const m=k==='coat'||k==='leg'?(typeof fabMat==='function'?fabMat('#ffffff',k==='leg'?'plain':'plain',[2,2]).clone():v3S('#ffffff',{rough:.86}).clone()):new THREE.MeshStandardMaterial({color:0xffffff,roughness:k==='skin'?.56:k==='hair'?.62:k==='shoe'?.42:k==='eye'?.2:.8,metalness:0,envMapIntensity:k==='skin'?.5:.75});m.vertexColors=false;m.name='crowd153_'+k;if(k!=='eye'&&city154()&&typeof sss70==='function')sss70(m,k==='skin'?'skin':'cloth');return m}
 function crowdMake153(sc){const T=THREE,G0=crowdGeo153(),mats={},b={mesh:{},who:new Map(),o:new T.Object3D(),col:new T.Color(),n:0,t:0};
  for(const[k,c,m]of PARTS153){const me=new T.InstancedMesh(G0[k],mats[m]||(mats[m]=crowdMat153(m)),6*c);me.instanceMatrix.setUsage(T.DynamicDrawUsage);me.setColorAt(0,b.col);me.frustumCulled=false;me.castShadow=k!=='eyes';me.receiveShadow=true;me.name='crowd153_'+k;me.count=0;b.mesh[k]=me;sc.add(me)}
- CROWD153.map.set(sc,b);return b}
+ if(typeof crowdHair154==='function'&&city154()&&typeof document!=='undefined'){try{const m=strandMat154({width:.07,wind:.03,rise:.45,root:.8});for(const k of['hair','hair2']){const G=crowdHair154(k);if(!G)continue;const me=new T.InstancedMesh(G,m,6);me.instanceMatrix.setUsage(T.DynamicDrawUsage);me.setColorAt(0,b.col);me.frustumCulled=false;me.receiveShadow=true;me.name='strands154_'+k;me.count=0;me.userData.on=b.mesh[k];b.mesh['s_'+k]=me;sc.add(me);HAIR154.all.push(me)}}catch(e){reportErr('crowdHair154',e)}}CROWD153.map.set(sc,b);return b}
 function crowdPose153(w,p,dt,g){
  // smooth speed, heading and crouch from the walker's own travel; the feet use the distance really covered
  const dx=p.x-w.px,dz=p.y-w.pz,d=Math.hypot(dx,dz);w.px=p.x;w.pz=p.y;const jump=d>40;
@@ -19470,14 +19473,14 @@ function crowd153(g,sc){
  const loc=(out,par,x,y,z,rx,ry,rz)=>{if(out===par)par=pr.t.copy(par);pr.q.setFromEuler(pr.e.set(rx||0,ry||0,rz||0,'YXZ'));out.compose(pr.v.set(x,y,z),pr.q,pr.s.set(1,1,1)).premultiply(par);return out};
  let w;const R=x=>{x=Math.sin(x*127.1+3.7)*43758.5453;return x-Math.floor(x)};const st=[0,0,0,0];
  for(const p of list.slice(0,6)){
-  w=b.who.get(p);if(!w){const r=((p.phase||0)%97)+(p.ox||0)*.01;w={px:p.x,pz:p.y,v:0,yaw:p.angle,duck:0,run:0,mov:0,ph:R(r),s:.95+R(r+1)*.1,c:0,ci:Math.floor(R(r+2)*8),l:CROWD153.leg[Math.floor(R(r+3)*5)],k:CROWD153.skin[Math.floor(R(r+4)*5)],h:CROWD153.hair[Math.floor(R(r+5)*5)],long:R(r+6)<.45,wide:.93+R(r+7)*.16,r,stride:30};b.who.set(p,w)}
+  w=b.who.get(p);if(!w){const r=((p.phase||0)%97)+(p.ox||0)*.01;w={px:p.x,pz:p.y,v:0,yaw:p.angle,duck:0,run:0,mov:0,ph:R(r),s:.95+R(r+1)*.1,c:0,ci:Math.floor(R(r+2)*8),l:CROWD153.leg[Math.floor(R(r+3)*5)],k:(city154()?CROWD153.skin154:CROWD153.skin)[Math.floor(R(r+4)*5)],h:CROWD153.hair[Math.floor(R(r+5)*5)],long:R(r+6)<.45,wide:.93+R(r+7)*.16,r,stride:30};b.who.set(p,w)}
   crowdPose153(w,p,dt,g);w.c=CROWD153.coat[(w.ci+(p.coat||0)*3)%8];
   const s=w.s,a=w.ph*TAU,mv=w.mov,run=w.run,dk=w.duck,th=13.4,sn=13.2,LL=th+sn,hop=run*Math.abs(Math.sin(a+.6))*1.6,hip=30.6-dk*10-mv*(.75+.55*Math.cos(a*2))-run*1.5+hop,br=Math.sin(g.t*1.7+w.r)*(1-mv);
   pr.q.setFromAxisAngle(t.up,-w.yaw);pr.base.compose(pr.v.set(p.x,0,p.y),pr.q,pr.s.set(s,s,s));
   const tw=Math.sin(a)*.1*mv,lean=.03*mv+.2*run+dk*.75,sway=Math.sin(a)*.045*mv;
   loc(pr.chest,pr.base,0,hip,Math.sin(a)*.7*mv,sway,tw,-lean);pr.a.copy(pr.chest);O.matrix.makeScale(1+.012*br,1,w.wide);pr.a.multiply(O.matrix);put('coat',pr.a,w.c);
   // head keeps level and looks about when standing
-  const look=(1-mv)*Math.sin(g.t*.43+w.r*3)*.5+(p.alert>g.t?Math.sin(g.t*5+w.r)*.25:0);loc(pr.head,pr.chest,.25+dk*1.2,22.6,0,-sway*.7,look-tw,lean*.72);put('head',pr.head,w.k);put('eyes',pr.head,0x15100d);put(w.long?'hair2':'hair',pr.head,w.h);
+  const look=(1-mv)*Math.sin(g.t*.43+w.r*3)*.5+(p.alert>g.t?Math.sin(g.t*5+w.r)*.25:0);loc(pr.head,pr.chest,.25+dk*1.2,22.6,0,-sway*.7,look-tw,lean*.72);put('head',pr.head,w.k);put('eyes',pr.head,0x15100d);put(w.long?'hair2':'hair',pr.head,w.h);if(M.s_hair)put(w.long?'s_hair2':'s_hair',pr.head,w.h);
   for(let i=0;i<2;i++){const sd=i?1:-1,ph=a+i*Math.PI,f=((w.ph+i*.5)%1+1)%1;
    // arms swing against the legs; elbows close when running or frightened
    const sw=Math.sin(ph+Math.PI*.5)*(-.5-.35*run)*mv,el=.14+.1*mv+1.2*run+dk*1.5+Math.max(0,-sw)*.3;
@@ -19494,8 +19497,144 @@ function crowd153(g,sc){
 function depth153(r){try{const gl=r.getContext();if(typeof WebGL2RenderingContext==='undefined'||!(gl instanceof WebGL2RenderingContext)||gl.d153)return;gl.d153=1;const a=gl.renderbufferStorage,b=gl.renderbufferStorageMultisample,f=x=>x===gl.DEPTH_COMPONENT16?gl.DEPTH_COMPONENT24:x;gl.renderbufferStorage=function(t,i,w,h){return a.call(gl,t,f(i),w,h)};gl.renderbufferStorageMultisample=function(t,s,i,w,h){return b.call(gl,t,s,f(i),w,h)}}catch(e){}}
 /* In paved cities the road sheet lies .4 above the level's own ground sheet and hides all of it; the two flickered
    against each other. The hidden one goes a little lower. */
-function sheet153(g,sc){const U=g&&g.L&&g.L.urb;if(!U||!U.st||!U.st.paved)return 0;let n=0;for(const o of sc.children)if(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry'&&o.position.y===0&&Math.abs(o.rotation.x+Math.PI/2)<.01&&o.material&&!o.material.transparent&&(o.geometry.parameters.width||0)>=g.L.w){o.position.y=-1.6;o.updateMatrixWorld();n++}return n}
+function sheet153(g,sc){const U=g&&g.L&&g.L.urb;if(!U||!U.st||!U.st.paved)return 0;let n=0;for(const o of sc.children)if(o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry'&&o.position.y===0&&Math.abs(o.rotation.x+Math.PI/2)<.01&&o.material&&!o.material.transparent&&(o.geometry.parameters.width||0)>=g.L.w){o.position.y=city154()?-5:-1.6;o.updateMatrixWorld();n++}return n}
 if(window.__QA)window.__CROWD153={CROWD153,crowd153,crowdGeo153,depth153,sheet153};
+/* 154.0: displacement, skin that lets light through, hair curves, global illumination on everything (SURFACE_154.md).
+   Four extensions of systems that already exist: the city road material (89), sss70 (94), the path-traced light (100) and the
+   ambient occlusion pass (32 / ao71). Switches join the "Graphics effects" panel, strength comes from the graphics level.
+   Visual only: hits, collision, aim and AI never read anything here. */
+const FX154_LIST=[['disp154','Displacement','Stones and cracks in the road have real shape, and the sun shades them'],['hair154','Hair curves','Hair and fur drawn as thousands of single strands'],['gi154','Global illumination','People, walls and ground throw their colour on each other']];
+/* graphics level -> [cells of the road sheet per side, strands (share), steps of live bounce light] */
+function budget154(level,phone){if(phone)return{cells:0,hair:level>=2?.18:0,gi:0};return[{cells:0,hair:0,gi:0},{cells:0,hair:.25,gi:0},{cells:110,hair:.55,gi:0},{cells:150,hair:.8,gi:5},{cells:190,hair:1,gi:6},{cells:230,hair:1,gi:7}][clamp(level,0,5)]}
+
+/* ---------- displacement: a fine sheet of the same road follows the camera; its points sink into cracks and between stones ---------- */
+const DISP154={c:{value:null},h:{value:0},a:{value:0},sun:{value:null},uv:{value:null},k:{value:0},mesh:null,road:null,sc:null,cells:0,slot:null,px:null,q:3};
+function dispShader154(sh,s){const D=DISP154;sh.uniforms.uDc154=D.c;sh.uniforms.uDh154=D.h;sh.uniforms.uDa154=D.a;sh.uniforms.uDs154=D.sun;sh.uniforms.uDu154=D.uv;sh.uniforms.uDk154=D.k;sh.uniforms.tDh154=s;
+ sh.vertexShader='attribute float aD154;varying float vD154;varying vec3 vP154;uniform vec2 uDc154;uniform float uDh154,uDa154;uniform vec4 uDu154;uniform sampler2D tDh154;\n'+sh.vertexShader
+  .replace('#include <uv_vertex>','#include <uv_vertex>\n vD154=aD154;if(aD154>.5){vec2 w154=vec2(position.x,-position.y)+uDc154;vUv=(uvTransform*vec3((w154.x-uDu154.x)*uDu154.z,(uDu154.y-w154.y)*uDu154.w,1.)).xy;}')
+  .replace('#include <begin_vertex>',`#include <begin_vertex>
+ if(aD154>.5){float e154=max(abs(position.x),abs(position.y))/uDh154;transformed.z-=(1.-textureLod(tDh154,vUv,2.).x)*uDa154*(1.-smoothstep(.72,.97,e154));}
+ vP154=(modelMatrix*vec4(transformed,1.)).xyz;`);
+ sh.fragmentShader='varying float vD154;varying vec3 vP154;uniform vec2 uDc154;uniform float uDh154,uDa154,uDk154;uniform vec3 uDs154;uniform vec4 uDu154;uniform sampler2D tDh154;uniform mat3 uvT154;\n'+sh.fragmentShader
+  /* the big flat road leaves a hole where the fine sheet lies */
+  .replace('void main() {','void main() {\n if(vD154<.5&&uDa154>0.&&abs(vP154.y-.4)<.06&&all(lessThan(abs(vP154.xz-uDc154),vec2(uDh154-.4))))discard;')
+  /* the sun looks for higher stones on its way: small, sharp shade inside the relief */
+  .replace('#include <aomap_fragment>',`#include <aomap_fragment>
+ if(uDk154>.01&&abs(vP154.y-.4)<4.){float d154=length(vViewPosition),f154=uDk154*(1.-smoothstep(260.,620.,d154));if(f154>.01){vec2 u154=rawUv154();float l154=1.5+log2(max(1.,d154/220.)),h154=textureLod(tDh154,u154,l154).x,s154=0.;
+  vec2 st154=vec2(uDs154.x,-uDs154.z)*vec2(uvT154[0][0]*uDu154.z,uvT154[1][1]*uDu154.w)/max(uDs154.y,.18);
+  for(int i=1;i<=6;i++){float r154=float(i)*.55;s154=max(s154,(textureLod(tDh154,u154+st154*r154,l154).x-h154)*3.4-r154);}
+  float k154=1.-clamp(s154*1.1,0.,.8)*f154;reflectedLight.directDiffuse*=k154;reflectedLight.directSpecular*=k154;}}`)
+  .replace('void main() {','vec2 rawUv154(){return vUv;}\nvoid main() {')}
+function sheetGeo154(n,c){const T=THREE,g=new T.PlaneGeometry(n*c,n*c,n,n);g.setAttribute('aD154',new T.BufferAttribute(new Float32Array(g.attributes.position.count).fill(1),1));return g}
+/* any other wide flat sheet just under the road (Washington's suburbs have one at .15) gets the same moving hole, or sunken stones would drop through it */
+function hole154(o){const m=o.material,D=DISP154;if(m.userData.hole154)return;m.userData.hole154=1;const old=m.onBeforeCompile,prior=m.customProgramCacheKey();m.onBeforeCompile=function(sh,r){old.call(this,sh,r);sh.uniforms.uHc154=D.c;sh.uniforms.uHh154=D.h;sh.uniforms.uHa154=D.a;
+ sh.vertexShader='varying vec3 vH154;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vH154=(modelMatrix*vec4(transformed,1.)).xyz;');
+ sh.fragmentShader='varying vec3 vH154;uniform vec2 uHc154;uniform float uHh154,uHa154;\n'+sh.fragmentShader.replace('void main() {','void main() {\n if(uHa154>0.&&all(lessThan(abs(vH154.xz-uHc154),vec2(uHh154-.4))))discard;')};m.customProgramCacheKey=()=>prior+'|h154';m.needsUpdate=true}
+function under154(o,rd){const p=o.isMesh&&!o.isInstancedMesh&&o.geometry&&o.geometry.type==='PlaneGeometry'&&o.geometry.parameters;return!!(p&&o!==rd&&o.material&&o.material.isMeshStandardMaterial&&o.material!==rd.material&&!o.material.transparent&&Math.abs(o.rotation.x+Math.PI/2)<.01&&o.position.y>-4&&o.position.y<.4&&p.width>690&&p.height>690)}
+function disp154Build(g,sc){const D=DISP154,T=THREE,rd=sc.userData.road154;D.mesh=null;D.road=null;D.sc=sc;D.a.value=0;D.k.value=0;D.cells=0;if(!D.c.value){D.c.value=new T.Vector2();D.sun.value=new T.Vector3(0,1,0);D.uv.value=new T.Vector4()}
+ if(!rd||!fxCity690(g)||!V3.r.capabilities.isWebGL2||MOB||typeof pbr69Slot!=='function')return;
+ for(const o of sc.children)if(under154(o,rd))hole154(o);
+ const m=rd.material,p=rd.geometry.parameters,s=pbr69Slot('u_asphalt_h');D.road=rd;D.slot=s;D.uv.value.set(rd.position.x-p.width/2,rd.position.z+p.height/2,1/p.width,1/p.height);
+ if(!m.userData.disp154){m.userData.disp154=1;const old=m.onBeforeCompile,prior=m.customProgramCacheKey();m.onBeforeCompile=function(sh,r){old.call(this,sh,r);sh.uniforms.uvT154={value:this.map?this.map.matrix:new T.Matrix3()};dispShader154(sh,s)};m.customProgramCacheKey=()=>prior+'|d154';m.needsUpdate=true}}
+/* height of the road under a foot, read from a small copy of the same picture; 0 where the road is flat */
+function ground154(x,z){const D=DISP154;if(!D.mesh||!(D.a.value>0)||!D.px)return 0;const c=D.c.value,e=Math.max(Math.abs(x-c.x),Math.abs(z-c.y))/D.h.value;if(e>.97)return 0;
+ const q=D.uv.value,r=D.road.material.map.repeat,N=D.px.n,fr=v=>v-Math.floor(v),u=fr((x-q.x)*q.z*r.x)*N,v=(1-fr((q.y-z)*q.w*r.y))*N,i=Math.floor(u)%N,j=Math.floor(v)%N,a=u-Math.floor(u),b=v-Math.floor(v),P=(X,Y)=>D.px.d[((Y+N)%N*N+(X+N)%N)*4]/255;
+ const h=lerp(lerp(P(i,j),P(i+1,j),a),lerp(P(i,j+1),P(i+1,j+1),a),b),k=clamp((e-.72)/.25,0,1);return-(1-h)*D.a.value*(1-k*k*(3-2*k))}
+function disp154Frame(g,sc,cam,B){const D=DISP154,T=THREE;if(D.sc!==sc||!D.road)return;const on=on70('disp154')&&S.set.hq!==false&&S.set.pbr69!==false&&B.cells>0&&D.slot.st===2&&V3.ready&&!g.snipe;
+ if(!on){if(D.mesh)D.mesh.visible=false;D.a.value=0;D.k.value=0;return}
+ if(!D.px){try{const n=128,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(D.slot.value.image,0,0,n,n);D.px={n,d:x.getImageData(0,0,n,n).data}}catch(e){D.px={n:1,d:[255,255,255,255]}}}
+ if(D.cells!==B.cells){if(D.mesh){sc.remove(D.mesh);D.mesh.geometry.dispose()}D.cells=B.cells;const me=D.mesh=new T.Mesh(sheetGeo154(B.cells,D.q),D.road.material);me.name='disp154';me.rotation.x=-Math.PI/2;me.receiveShadow=true;me.frustumCulled=false;D.h.value=B.cells*D.q/2;sc.add(me)}
+ /* centred a little ahead of the camera, moved in whole cells so no point ever slides over the stones */
+ const f=D.f||(D.f=new T.Vector3());cam.getWorldDirection(f);const l=Math.hypot(f.x,f.z)||1,ah=D.h.value*.55,q=D.q,cx=Math.round((cam.position.x+f.x/l*ah)/q)*q,cz=Math.round((cam.position.z+f.z/l*ah)/q)*q;
+ D.c.value.set(cx,cz);D.mesh.position.set(cx,.4,cz);D.mesh.visible=cam.position.y<420;D.a.value=D.mesh.visible?3.4:0;if(V3.sunDir){D.sun.value.copy(V3.sunDir);D.k.value=1}}
+
+/* ---------- skin: used by sss70 in place of its single wrap. Red light travels far under skin, blue hardly: red sees the smooth form,
+   blue the pores; where the form bends quickly (nose, ears, fingers, fins) more light comes round to the dark side ---------- */
+const SKIN154=`vec3 ng154=normalize(vNormal);if(dot(ng154,normal)<0.)ng154=-ng154;
+  float cv154=clamp(length(fwidth(ng154))/max(length(fwidth(vViewPosition)),1e-4)*2.4,0.,1.);vec3 wd70=vec3(.62,.26,.16)*mix(1.,mix(.62,1.35,cv154),uSk154);
+  vec3 nl154=vec3(dot(normalize(mix(normal,ng154,.8)),L70),dot(normalize(mix(normal,ng154,.42)),L70),dot(normalize(mix(normal,ng154,.2)),L70));nl154=mix(vec3(nl70),nl154,uSk154);
+  vec3 wrap70=max(max(vec3(0.),(nl154+wd70)/(1.+wd70))-max(nl70,0.),vec3(-.12*uSk154));`;
+const SKU154={value:0};/* 1 only in the city levels: everywhere else the skin formula is exactly the old one */
+/* ---------- the traced light of the streets, on people ---------- */
+function person154(sh){if(typeof PTGLSL152!=='string'||sh.fragmentShader.includes('uPt152'))return;ptUni152(sh);sh.vertexShader='varying vec3 vG154;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 g154=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n g154=instanceMatrix*g154;\n#endif\n vG154=(modelMatrix*g154).xyz;}');
+ /* softer than on walls: a person in a dark lane must stay easy to see */
+ sh.fragmentShader='varying vec3 vG154;\n'+PTGLSL152+sh.fragmentShader.replace('#include <aomap_fragment>',`if(uPk152>.01){vec4 p154=pt152(vG154,inverseTransformDirection(normal,viewMatrix)*.5);reflectedLight.indirectDiffuse*=mix(.62,1.04,smoothstep(0.,1.,p154.a));reflectedLight.indirectDiffuse+=diffuseColor.rgb*p154.rgb*1.35;reflectedLight.indirectSpecular*=mix(.6,1.,p154.a);}
+#include <aomap_fragment>`)}
+
+/* ---------- live bounce light: the occlusion pass already walks over the neighbourhood of every pixel; a second, wider walk collects
+   the light of what it meets. Same buffer: light in rgb, occlusion in alpha ---------- */
+const GI154=`
+ #if GS > 0
+ vec3 gi=vec3(0.);float R=230.,rg=min(R*p11*.5/max(-P.z,1.),.34);
+ for(int s=0;s<SL;s++){float ph=(float(s)+.5+nz)*3.14159265/float(SL);vec2 w=vec2(cos(ph),sin(ph));
+  for(int side=0;side<2;side++){float q=float(side)*2.-1.,top=-1.;vec3 T=normalize(cross(cross(V,vec3(w*q,0.)),N));
+   for(int i=0;i<GS;i++){float t=(float(i)+.2+n2*.8)/float(GS);t*=t;vec2 u=vUv+q*vec2(w.x/asp,w.y)*max(rg*t,px.y*2.*float(i+1));if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)break;vec3 S=vp(u)-P;float L=length(S);vec3 d=S/max(L,1e-3);float up=dot(d,N);
+    if(up>top){float a0=asin(clamp(max(top,0.),0.,1.)),a1=asin(clamp(up,0.,1.));top=up;float m=sin(a1)*sin(a1)-sin(a0)*sin(a0);if(m>0.){vec3 c=min(textureLod(tC,u,2.).rgb,vec3(4.));gi+=c*m*clamp(1.6-L/R*1.6,0.,1.);}}}}}
+ gi*=.5/float(SL);gi*=1.-smoothstep(700.,1700.,-P.z);
+ #endif`;
+/* called by ao71: first the depth work, then, when the picture of the scene exists, this pass with it */
+function giWrap154(A){const c=A.comp;if(c.gi154)return;c.gi154=1;const old=c.render;c.render=function(r,wb,rb,dt,ma){const J=A.job154;if(J){A.job154=null;J.U.tC.value=rb.texture;const q=A.qs.children[0],prev=r.getRenderTarget();try{q.material=J.M;r.setRenderTarget(A.art);r.render(A.qs,A.qc)}finally{q.material=A.aoM;r.setRenderTarget(prev);J.U.tC.value=null}}return old.call(this,r,wb,rb,dt,ma)}}
+function giSteps154(){const b=budget154(gfxLevel(),MOB||I.touch);return on70('gi154')&&S.set.hq!==false&&!(typeof PERF70!=='undefined'&&PERF70.pressure)?b.gi:0}
+
+/* ---------- hair curves: every strand is a narrow ribbon that starts on the skin, rises, bends along the comb direction and turns
+   its flat side to the camera. Light runs along it: one white and one coloured highlight, dark roots, bright rims against the sun ---------- */
+const HAIR154={geo:new WeakMap(),mats:new Set(),t:{value:0},share:{value:1},sun:{value:null},all:[]};
+/* geo: source surface. o: {n, seg, pick(point,normal,colour)->length or 0, comb(point,normal)->direction, img: colour picture} */
+function strandGeo154(geo,o){const T=THREE,P=geo.attributes.position,N=geo.attributes.normal,U=geo.attributes.uv,SI=geo.attributes.skinIndex,SW=geo.attributes.skinWeight,ix=geo.index?geo.index.array:null,tc=(ix?ix.length:P.count)/3,r=mulberry(o.seed||154),id=i=>ix?ix[i]:i;
+ let px=null,pn=0;if(o.img){try{pn=256;const c=document.createElement('canvas');c.width=c.height=pn;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(o.img,0,0,pn,pn);px=x.getImageData(0,0,pn,pn).data}catch(_){px=null}}
+ const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),n=new T.Vector3(),p=new T.Vector3(),fr=v=>v-Math.floor(v),col=[1,1,1],cum=new Float64Array(tc),len=new Float32Array(tc);let sum=0;
+ const colAt=(u,v)=>{if(!px)return col;const X=Math.min(pn-1,Math.floor(fr(u)*pn)),Y=Math.min(pn-1,Math.floor(fr(v)*pn)),k=(Y*pn+X)*4;return[px[k]/255,px[k+1]/255,px[k+2]/255]};
+ for(let t=0;t<tc;t++){const i=id(t*3),j=id(t*3+1),k=id(t*3+2);a.fromBufferAttribute(P,i);b.fromBufferAttribute(P,j);c.fromBufferAttribute(P,k);n.fromBufferAttribute(N,i);p.copy(a).add(b).add(c).divideScalar(3);const l=o.pick(p,n,U?colAt((U.getX(i)+U.getX(j)+U.getX(k))/3,(U.getY(i)+U.getY(j)+U.getY(k))/3):col);len[t]=l;if(l>0)sum+=b.sub(a).cross(c.sub(a)).length()*.5;cum[t]=sum}
+ if(!(sum>0))return null;const seg=o.seg||3,V=seg*2+1,cnt=o.n*V,pos=new Float32Array(cnt*3),nor=new Float32Array(cnt*3),cmb=new Float32Array(cnt*3),shp=new Float32Array(cnt*4),uv=new Float32Array(cnt*2),si=SI?new Uint16Array(cnt*4):null,sw=SI?new Float32Array(cnt*4):null,I=[],q=new T.Vector3(),d=new T.Vector3();
+ for(let s=0;s<o.n;s++){const w=r()*sum;let lo=0,hi=tc-1;while(lo<hi){const m=(lo+hi)>>1;if(cum[m]<w)lo=m+1;else hi=m}const t=lo,i=id(t*3),j=id(t*3+1),k=id(t*3+2);let e=r(),f=r();if(e+f>1){e=1-e;f=1-f}const g=1-e-f,mix3=(A,out)=>out.set(A.getX(i)*g+A.getX(j)*e+A.getX(k)*f,A.getY(i)*g+A.getY(j)*e+A.getY(k)*f,A.getZ(i)*g+A.getZ(j)*e+A.getZ(k)*f);
+  mix3(P,p);mix3(N,n).normalize();d.copy(o.comb(p,n));d.addScaledVector(n,-d.dot(n));if(d.lengthSq()<1e-6)d.set(n.y,-n.x,0);d.normalize();/* a little disorder, more in some tufts */q.set(r()-.5,r()-.5,r()-.5).multiplyScalar(.42);d.add(q).normalize();
+  const L=len[t]*(.65+r()*.6),rn=r(),big=g>e?(g>f?i:k):(e>f?j:k);
+  for(let v=0;v<V;v++){const z=s*V+v,row=v===V-1?seg:v>>1,sd=v===V-1?0:v&1?1:-1;pos.set([p.x,p.y,p.z],z*3);nor.set([n.x,n.y,n.z],z*3);cmb.set([d.x,d.y,d.z],z*3);shp.set([row/seg,sd,L,rn],z*4);if(U)uv.set([U.getX(i)*g+U.getX(j)*e+U.getX(k)*f,U.getY(i)*g+U.getY(j)*e+U.getY(k)*f],z*2);
+   if(SI)for(let h=0;h<4;h++){si[z*4+h]=SI.getComponent?SI.getComponent(big,h):[SI.getX(big),SI.getY(big),SI.getZ(big),SI.getW(big)][h];sw[z*4+h]=[SW.getX(big),SW.getY(big),SW.getZ(big),SW.getW(big)][h]}}
+  for(let y=0;y<seg-1;y++){const z=s*V+y*2;I.push(z,z+1,z+2,z+1,z+3,z+2)}const z=s*V+(seg-1)*2;I.push(z,z+1,z+2)}
+ const G=new T.BufferGeometry(),at=(k2,A,n2)=>G.setAttribute(k2,new T.BufferAttribute(A,n2));at('position',pos,3);at('normal',nor,3);at('aC154',cmb,3);at('aS154',shp,4);at('uv',uv,2);if(SI){at('skinIndex',si,4);at('skinWeight',sw,4)}G.setIndex(I);geo.computeBoundingSphere();G.boundingSphere=geo.boundingSphere.clone();G.userData={n:o.n,tri:(seg*2-1)*3};return G}
+function strandMat154(o){const T=THREE,m=new T.MeshStandardMaterial({color:0xffffff,map:o.map||null,roughness:.55,metalness:0,envMapIntensity:.45,side:T.DoubleSide});if(o.skinning)m.skinning=true;m.name='hair154';m.userData.keep=true;if(!HAIR154.sun.value)HAIR154.sun.value=new T.Vector3(0,1,0);
+ m.onBeforeCompile=sh=>{sh.uniforms.uT154=HAIR154.t;sh.uniforms.uW154={value:o.width};sh.uniforms.uB154={value:o.wind||0};sh.uniforms.uRise154={value:o.rise??.5};
+  sh.vertexShader='attribute vec3 aC154;attribute vec4 aS154;uniform float uT154,uW154,uB154,uRise154;varying vec3 vT154;varying vec2 vS154;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ float t154=aS154.x,L154=aS154.z,wv154=sin(uT154*1.9+position.y*3.+aS154.w*6.28)*uB154;
+ vec3 rs154=normal*uRise154+aC154*(.25+wv154),bd154=aC154*(1.+wv154)-normal*uRise154*.62;
+ transformed+=L154*(rs154*t154+bd154*t154*t154);vec3 tn154=normalize(rs154+2.*bd154*t154);`).replace('#include <project_vertex>',`#ifdef USE_SKINNING
+ tn154=(bindMatrixInverse*(boneMatX*skinWeight.x+boneMatY*skinWeight.y+boneMatZ*skinWeight.z+boneMatW*skinWeight.w)*bindMatrix*vec4(tn154,0.)).xyz;
+#endif
+#ifdef USE_INSTANCING
+ tn154=mat3(instanceMatrix)*tn154;
+#endif
+#include <project_vertex>
+ vT154=normalize((modelViewMatrix*vec4(tn154,0.)).xyz);vS154=vec2(t154,aS154.w);
+ {vec3 sd154=normalize(cross(vT154,normalize(mvPosition.xyz)));/* never thinner than about half a pixel, so far hair does not sparkle */float w154=max(uW154*length(modelViewMatrix[0].xyz),-mvPosition.z*.00055);
+ mvPosition.xyz+=sd154*aS154.y*w154*(1.-t154*t154*.75);gl_Position=projectionMatrix*mvPosition;}`);
+  sh.fragmentShader='varying vec3 vT154;varying vec2 vS154;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>\n diffuseColor.rgb*=mix(${(o.root??.5).toFixed(2)},1.14,smoothstep(0.,.75,vS154.x))*(.8+.4*vS154.y);`)
+  .replace('#include <normal_fragment_begin>',`vec3 T154=normalize(vT154),n0154=normalize(vNormal);vec3 normal=normalize(n0154-T154*dot(n0154,T154)+n0154*.35);vec3 geometryNormal=normal;`)
+  .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+#if NUM_DIR_LIGHTS > 0
+ {vec3 Ld=directionalLights[0].direction,Vd=normalize(vViewPosition),Hd=normalize(Ld+Vd),Lc=directLight.color;float sh1=(vS154.y-.5)*.16;
+  float a1=dot(normalize(T154+normal*(sh1+.07)),Hd),a2=dot(normalize(T154+normal*(sh1-.11)),Hd),lit=smoothstep(-.25,.35,dot(n0154,Ld));
+  reflectedLight.directSpecular+=Lc*lit*(vec3(.09)*pow(max(1.-a1*a1,0.),90.)+diffuseColor.rgb*.6*pow(max(1.-a2*a2,0.),16.)*vS154.x);
+  float rim=pow(clamp(dot(-Vd,Ld),0.,1.),5.);reflectedLight.directDiffuse+=Lc*diffuseColor.rgb*rim*vS154.x*.7;}
+#endif`);person154(sh)};
+ m.customProgramCacheKey=()=>'hair154'+(o.root??.5);return m}
+/* Koko: head, cheeks and tail. The picture decides what is fur (orange, cream, near-black ear tips on the head), not cloth */
+/* His two missions (Colosseum, Vostok) are protected levels, so FOX154.on stays false until the owner allows a visible change there */
+const FOX154={on:false};
+function foxHair154(h){if(!FOX154.on)return;const S0=h&&h.userData.sold;if(!S0||S0.hair154!==undefined)return;S0.hair154=null;const T=THREE;let src=null;h.traverse(o=>{if(o.isSkinnedMesh&&!src&&o.material&&o.material.map&&o.material.map.image)src=o});if(!src)return void(S0.hair154=undefined);
+ let G=HAIR154.geo.get(src.geometry);if(G===undefined){const g=src.geometry;g.computeBoundingBox();const b=g.boundingBox,H=b.max.y-b.min.y||1,y0=b.min.y,zc=0,share=MOB||I.touch?.2:1;
+  /* bind pose, height 1: the snout looks along +z, the tail hangs behind (-z) below the jacket */
+  try{G=strandGeo154(g,{n:Math.round(15000*share),seg:3,img:src.material.map.image,seed:47,pick:(p,n,c)=>{const y=(p.y-y0)/H,z=(p.z-zc)/H,sat=Math.max(...c)-Math.min(...c),lum=(c[0]+c[1]+c[2])/3;
+     if(y>.845){const face=clamp((z+.045)/.06,0,1);if(y>.96)return H*.010;if(face>.95||lum<.12)return 0;return sat>.25||lum>.5?H*(.032-.027*face):0}
+     if(z<-.075&&y<.62&&(sat>.25||lum>.42))return H*.042;return 0},comb:(()=>{const v=new T.Vector3();return(p,n)=>{const y=(p.y-y0)/H;return y>.8?v.set(p.x*1.2,-.75,-.55):v.set(0,-.72,-.7)}})()})}catch(e){reportErr('hair154',e);G=null}HAIR154.geo.set(g,G||null)}
+ if(!G)return;const b=src.geometry.boundingBox,H=b.max.y-b.min.y,m=strandMat154({map:src.material.map,skinning:true,width:H*.00085,wind:.12,rise:.5}),me=new T.SkinnedMesh(G,m);me.name='hair154_fox';me.receiveShadow=true;me.castShadow=false;me.frustumCulled=false;src.parent.add(me);me.position.copy(src.position);me.quaternion.copy(src.quaternion);me.scale.copy(src.scale);me.bind(src.skeleton,src.bindMatrix);S0.hair154=me;HAIR154.all.push(me)}
+/* street people: strands over the hair shape, one more instanced part */
+function crowdHair154(k){const T=THREE,g=crowdGeo153()[k],long=k==='hair2';return strandGeo154(g,{n:MOB||I.touch?600:900,seg:3,seed:long?91:33,pick:(p,n)=>n.y<-.75?0:long?2.6:1.35,comb:(()=>{const v=new T.Vector3();return p=>long?v.set(-.25,-1,p.z*.05):v.set(p.x>1?.9:-.5,-.55,p.z*.12)})()})}
+function hair154Frame(g,cam,B){const A=HAIR154;A.t.value=g.t%1e4;const on=on70('hair154')&&S.set.hq!==false&&!S.set.batt&&A.city?B.hair:0;A.all=A.all.filter(m=>{let p=m;while(p.parent)p=p.parent;if(p!==V3.scene)return m.userData.w154=(m.userData.w154||0)+1,m.userData.w154<600;m.userData.w154=0;
+  const u=m.geometry.userData,u2=m.userData,d=m.isInstancedMesh?Math.min(1e4,...((g.walk90&&g.walk90.list)||[]).map(p=>Math.hypot(p.x-cam.position.x,p.y-cam.position.z))):m.getWorldPosition(A.v||(A.v=new THREE.Vector3())).distanceTo(cam.position),f=clamp(1.35-d/700,0,1),/* a head with few strands looks worse than one without: street people get full hair or none */k=m.isInstancedMesh?(on>0&&gfxLevel()>=2&&f>.45?f:0):on*f;m.visible=k>.02&&(!u2.on||u2.on.visible);m.geometry.setDrawRange(0,Math.floor(u.n*Math.min(1,k))*u.tri);return true})}
+
+function fx154Frame(g,sc,cam){const city=!!fxCity690(g);SKU154.value=city?1:0;HAIR154.city=city||FOX154.on;const B=budget154(gfxLevel(),MOB||I.touch);disp154Frame(g,sc,cam,B);hair154Frame(g,cam,B)}
+if(window.__QA)window.__SURF154={DISP154,HAIR154,budget154,disp154Build,ground154,strandGeo154,strandMat154,foxHair154,crowdHair154,sheetGeo154,giSteps154,FOX154,SKU154,kokoAt:(x,y)=>{FOX154.on=true;const o=V3.koko=v3KokoBuild(G,{x,y});V3.scene.add(o)}};
 /* All modules must share this private engine scope. */
 goTitle();requestAnimationFrame(frame);
 })();

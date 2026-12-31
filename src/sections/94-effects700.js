@@ -12,7 +12,7 @@ const FX70_LIST=[['noise70','Procedural noise','Natural variation in colour and 
  ['hdri70','HDRI sky','The sky lights the scene with bright sun and clouds'],['mblur70','Motion blur','A short camera blur on fast turns'],
  ['soft70','Soft shadows','Sharp at the contact, softer with distance'],['grade700','Color grade','A film colour profile for each city']];
 const on70=k=>S.set[k]!==false;
-function fxPanel70(){const st=S.set,lv=gfxLevel(),L73=(typeof FX73_LIST==='undefined'?FX70_LIST:FX70_LIST.concat(FX73_LIST)).concat(typeof PT152_LIST==='undefined'?[]:PT152_LIST),n=L73.filter(q=>!!st[q[0]]).length;return`<div class="card fx70"><h4>Graphics effects <span class="mono">${n}/${L73.length}</span></h4><div class="fx70g">${L73.map(([k,t,d])=>`<button class="toggle" role="switch" aria-checked="${!!st[k]}" data-set="${k}" title="${esc(d)}"><span class="sw"></span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div><p>${MOB||I.touch?'On phones and tablets, reflection, ambient occlusion, volumetric light, soft shadows and motion blur stay off to keep play smooth.':lv<2?'Some effects need the High graphics level or above.':'City effects run in the urban districts and the real cities. Historic sites and nature keep their own look.'}</p></div>`}
+function fxPanel70(){const st=S.set,lv=gfxLevel(),L73=(typeof FX73_LIST==='undefined'?FX70_LIST:FX70_LIST.concat(FX73_LIST)).concat(typeof PT152_LIST==='undefined'?[]:PT152_LIST).concat(typeof FX154_LIST==='undefined'?[]:FX154_LIST),n=L73.filter(q=>!!st[q[0]]).length;return`<div class="card fx70"><h4>Graphics effects <span class="mono">${n}/${L73.length}</span></h4><div class="fx70g">${L73.map(([k,t,d])=>`<button class="toggle" role="switch" aria-checked="${!!st[k]}" data-set="${k}" title="${esc(d)}"><span class="sw"></span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div><p>${MOB||I.touch?'On phones and tablets, reflection, ambient occlusion, volumetric light, soft shadows and motion blur stay off to keep play smooth.':lv<2?'Some effects need the High graphics level or above.':'City effects run in the urban districts and the real cities. Historic sites and nature keep their own look.'}</p></div>`}
 /* graphics level -> [noise, sss, leaves, soft shadows, particles, blur samples] */
 function budget70(level,phone){if(level<=0)return{noise:0,sss:0,soft:0,motes:0,blur:0};if(phone)return{noise:0,sss:level>=2?.8:0,soft:0,motes:level===1?160:320,blur:0};
  return[null,{noise:.7,sss:.8,soft:0,motes:320,blur:0},{noise:1,sss:1,soft:1,motes:800,blur:8},{noise:1,sss:1,soft:1,motes:1300,blur:11},{noise:1,sss:1,soft:1,motes:1800,blur:14},{noise:1,sss:1,soft:1,motes:2600,blur:16}][Math.min(level,5)]}
@@ -49,7 +49,7 @@ function noise70(m,kit){if(!m||!m.isMeshStandardMaterial||N70.has(m))return m;N7
  m.onBeforeCompile=function(sh,r){old.call(this,sh,r);sh.uniforms.uNoise70=FX70.noise;sh.uniforms.uNt72=FX70.nt;sh.uniforms.uNk72=FX70.nk;sh.uniforms.uNrm70=FX70.nrm;sh.uniforms.uRgh70=FX70.rgh;
   sh.vertexShader='varying vec3 vW70;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{vec4 w70=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nw70=instanceMatrix*w70;\n#endif\nvW70=(modelMatrix*w70).xyz;}');
   /* appended after every other block that edits the same place, so it sees their result */
-  const end=(s,mark,code)=>{const i=s.indexOf(mark);return i<0?s:s.slice(0,i)+code+'\n'+s.slice(i)};const pt=typeof PTGLSL152==='string';if(pt)ptUni152(sh);let f=NOISE70+'\n'+(pt?PTGLSL152:'')+sh.fragmentShader;sh.uniforms.uBnc70=FX70.bounce;sh.uniforms.uFil71=FX70.fill;
+  const end=(s,mark,code)=>{const i=s.indexOf(mark);return i<0?s:s.slice(0,i)+code+'\n'+s.slice(i)};const pt=typeof PTGLSL152==='string'&&!sh.fragmentShader.includes('uPt152');if(pt)ptUni152(sh);let f=NOISE70+'\n'+(pt?PTGLSL152:'')+sh.fragmentShader;sh.uniforms.uBnc70=FX70.bounce;sh.uniforms.uFil71=FX70.fill;
   f=end(f,'#include <alphamap_fragment>',`if(uNoise70>.01){float dv70=length(vViewPosition),far70=1.-smoothstep(500.,1900.,dv70);vec3 fn70=normalize(cross(dFdx(vW70),dFdy(vW70)));float wall70=1.-smoothstep(.35,.75,abs(fn70.y));
    vec3 wq70=vW70*.0061;wq70+=.55*vec3(n70(wq70*1.7+3.),n70(wq70*1.7+11.),n70(wq70*1.7+19.));big70=n70(wq70)*.62+n70(vW70*.021+7.)*.38;fine70=n70(vW70*vec3(.11,.045,.11))*.6+n70(vW70*.31+5.)*.4;
    diffuseColor.rgb*=1.+uNoise70*((big70-.5)*${kit?'.36':'.62'}+(fine70-.5)*${kit?'.26':'.22'}*far70);
@@ -72,8 +72,8 @@ function noise70(m,kit){if(!m||!m.isMeshStandardMaterial||N70.has(m))return m;N7
 /* ---------- subsurface scattering: light that enters near the lit edge comes out, warmer, on the shaded side. The shadow map gives
    the thickness of what stands between the point and the sun, so nobody glows behind a wall ---------- */
 function sss70(m,kind){if(!m||!m.isMeshStandardMaterial||S70.has(m))return m;S70.add(m);const old=m.onBeforeCompile,prior=m.customProgramCacheKey(),leaf=kind==='leaf';
- m.onBeforeCompile=function(sh,r){old.call(this,sh,r);sh.uniforms.uSss70=leaf?FX70.leaf:FX70.sss;
-  sh.fragmentShader='uniform float uSss70;\n'+sh.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+ m.onBeforeCompile=function(sh,r){old.call(this,sh,r);sh.uniforms.uSss70=leaf?FX70.leaf:FX70.sss;if(!leaf&&typeof person154==='function'){person154(sh);sh.uniforms.uSk154=SKU154}
+  sh.fragmentShader='uniform float uSss70,uSk154;\n'+sh.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
 #if NUM_DIR_LIGHTS > 0
  if(uSss70>.01){vec3 L70=directionalLights[0].direction;float nl70=dot(normal,L70),th70=0.;
 #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
@@ -84,7 +84,7 @@ function sss70(m,kind){if(!m||!m.isMeshStandardMaterial||S70.has(m))return m;S70
   :`vec3 a70=diffuseColor.rgb;float skin70=smoothstep(.015,.13,a70.r-a70.b)*smoothstep(.02,.10,a70.r)*(1.-smoothstep(.10,.30,a70.g-a70.b));
   float flesh70=${kind==='shark'?'max(skin70,.62*smoothstep(.05,.17,dot(a70,vec3(.333))))':'skin70'};
   /* red travels furthest under skin, blue the least */
-  vec3 wd70=vec3(.62,.26,.16),wrap70=max(vec3(0.),(nl70+wd70)/(1.+wd70))-max(nl70,0.);
+  ${typeof SKIN154==='string'?SKIN154:'vec3 wd70=vec3(.62,.26,.16),wrap70=max(vec3(0.),(nl70+wd70)/(1.+wd70))-max(nl70,0.);'}
   reflectedLight.directDiffuse+=directionalLights[0].color*(a70*.75+.06)*flesh70*tr70*uSss70*(wrap70*vec3(1.35,.95,.85)+back70*vec3(1.05,.36,.20));`}}
 #endif`)};
  m.customProgramCacheKey=()=>prior+'|sss70'+kind;m.needsUpdate=true;return m}
@@ -160,23 +160,24 @@ if(window.__QA)window.__FX70={S:FX70,list:FX70_LIST,budget:budget70,M:M70,envHdr
 /* ================= 71.0 quality pass =================
    Same twelve switches, better maths. Everything here runs in cities only (fxCity690). */
 /* ground-truth style occlusion: for each pixel the true horizon is searched in a few directions; radius about one metre */
-function ao71Mat(A,sl){const T=THREE;return new T.ShaderMaterial({defines:{SL:sl},uniforms:{tD:{value:A.drt.depthTexture},pmi:{value:new T.Matrix4()},p11:{value:1},asp:{value:1},rad:{value:52},px:{value:new T.Vector2()}},depthTest:false,depthWrite:false,vertexShader:V7_VS,
- fragmentShader:`uniform sampler2D tD;uniform mat4 pmi;uniform float p11,asp,rad;uniform vec2 px;varying vec2 vUv;
+function ao71Mat(A,sl,gs){const T=THREE;return new T.ShaderMaterial({defines:{SL:sl,GS:gs||0},uniforms:{tC:{value:null},tD:{value:A.drt.depthTexture},pmi:{value:new T.Matrix4()},p11:{value:1},asp:{value:1},rad:{value:52},px:{value:new T.Vector2()}},depthTest:false,depthWrite:false,vertexShader:V7_VS,
+ fragmentShader:`uniform sampler2D tD,tC;uniform mat4 pmi;uniform float p11,asp,rad;uniform vec2 px;varying vec2 vUv;
 vec3 vp(vec2 u){vec4 v=pmi*vec4(u*2.-1.,texture2D(tD,u).x*2.-1.,1.);return v.xyz/v.w;}
-void main(){if(texture2D(tD,vUv).x>.99995){gl_FragColor=vec4(1.);return;}vec3 P=vp(vUv),V=normalize(-P);
+void main(){if(texture2D(tD,vUv).x>.99995){gl_FragColor=vec4(0.,0.,0.,1.);return;}vec3 P=vp(vUv),V=normalize(-P);
  /* normal from the nearer neighbour on each side: no dark lines along silhouettes */
  vec3 r=vp(vUv+vec2(px.x,0.))-P,l=P-vp(vUv-vec2(px.x,0.)),u=vp(vUv+vec2(0.,px.y))-P,d=P-vp(vUv-vec2(0.,px.y));vec3 N=normalize(cross(abs(r.z)<abs(l.z)?r:l,abs(u.z)<abs(d.z)?u:d));if(dot(N,V)<0.)N=-N;P+=N*max(.12,-P.z*.0012);
  float nz=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),n2=fract(dot(floor(gl_FragCoord.xy),vec2(.7548777,.5698403))),rs=min(rad*p11*.5/max(-P.z,1.),.16),vis=0.;
  for(int s=0;s<SL;s++){float ph=(float(s)+nz)*3.14159265/float(SL);vec2 w=vec2(cos(ph),sin(ph));vec3 D=vec3(w,0.),O=D-dot(D,V)*V,ax=normalize(cross(D,V)),pn=N-ax*dot(N,ax);float ln=length(pn),sg=sign(dot(O,pn)),cn=clamp(dot(pn,V)/max(ln,1e-4),0.,1.),n=sg*acos(cn);
   for(int side=0;side<2;side++){float q=float(side)*2.-1.,hc=cos(n+q*1.5707963),lo=hc;for(int i=0;i<5;i++){float t=(float(i)+.15+n2*.85)/5.;t*=t;vec3 S=vp(vUv+q*vec2(w.x/asp,w.y)*max(rs*t,px.y*1.5*float(i+1)))-P;float L=length(S);hc=max(hc,mix(lo,dot(S/max(L,1e-3),V),clamp(1.35-L/rad*1.35,0.,1.)));}
    float h=n+clamp(q*acos(clamp(hc,-1.,1.))-n,-1.5707963,1.5707963);vis+=ln*(cn+2.*h*sin(n)-cos(2.*h-n))*.25;}}
- float a=clamp(vis/float(SL),0.,1.);a=pow(a,1.35);gl_FragColor=vec4(vec3(mix(a,1.,smoothstep(1100.,2600.,-P.z))),1.);}`})}
-const AO71_BLUR=`vec3 ao71(vec3 c){float z0=vz(vUv),s=0.,ws=0.;for(int x=-2;x<=2;x++)for(int y=-2;y<=2;y++){vec2 o=vec2(float(x),float(y)),u=vUv+o*px;float w=exp(-dot(o,o)*.16-abs(vz(u)-z0)/(.012*abs(z0)+.6));s+=texture2D(tAO,u).r*w;ws+=w;}
+ float a=clamp(vis/float(SL),0.,1.);a=pow(a,1.35);vec3 gi70=vec3(0.);${typeof GI154==='string'?GI154+'\n #if GS > 0\n gi70=gi;\n #endif\n':''}gl_FragColor=vec4(sqrt(clamp(gi70*.25,0.,1.)),mix(a,1.,smoothstep(1100.,2600.,-P.z)));}`})}
+const AO71_BLUR=`vec3 ao71(vec3 c){float z0=vz(vUv),s=0.,ws=0.;vec3 g154=vec3(0.);for(int x=-2;x<=2;x++)for(int y=-2;y<=2;y++){vec2 o=vec2(float(x),float(y)),u=vUv+o*px;float w=exp(-dot(o,o)*.16-abs(vz(u)-z0)/(.012*abs(z0)+.6));vec4 t154=texture2D(tAO,u);s+=t154.a*w;g154+=t154.rgb*t154.rgb*4.*w;ws+=w;}g154/=max(ws,1e-4);
  float a=s/max(ws,1e-4),l=dot(c,vec3(.2126,.7152,.0722));a=mix(a,1.,smoothstep(.45,1.6,l)*.6);/* sunlit surfaces and lamps are not in the shade */
- vec3 b=clamp(c/(l+.35),0.,.75),m=max(vec3(a),((a*(2.0404*b-.3324)+(-4.7951*b+.6417))*a+(2.7552*b+.6903))*a);return c*mix(vec3(1.),m,str);}/* light between coloured surfaces */
+ vec3 b=clamp(c/(l+.35),0.,.75),m=max(vec3(a),((a*(2.0404*b-.3324)+(-4.7951*b+.6417))*a+(2.7552*b+.6903))*a);return c*mix(vec3(1.),m,str)+g154*(b*.95+.03)*.9*(1.-.45*smoothstep(.5,1.6,l));}/* light between coloured surfaces */
 `;
-function ao71(A,sc,cam){const r=V3.r,sl=gfxLevel()>=4?3:2;if(!A.ch70){volDepth700(sc,cam);A.ch70=1}const M=(A.m71||(A.m71={}))[sl]||(A.m71[sl]=ao71Mat(A,sl)),U=M.uniforms,q=A.qs.children[0],prev=r.getRenderTarget();
+function ao71(A,sc,cam){const r=V3.r,sl=gfxLevel()>=4?3:2;if(!A.ch70){volDepth700(sc,cam);A.ch70=1}const gs=typeof giSteps154==='function'?giSteps154():0,k154=sl+'_'+gs,M=(A.m71||(A.m71={}))[k154]||(A.m71[k154]=ao71Mat(A,sl,gs)),U=M.uniforms,q=A.qs.children[0],prev=r.getRenderTarget();
  U.tD.value=A.drt.depthTexture;U.pmi.value.copy(cam.projectionMatrixInverse);U.p11.value=cam.projectionMatrix.elements[5];U.asp.value=A.w/A.h;U.px.value.set(1/A.w,1/A.h);const C=A.comp.uniforms;C.pmi.value.copy(cam.projectionMatrixInverse);C.tD.value=A.drt.depthTexture;C.pro.value=1;
+ if(gs){giWrap154(A);A.job154={M,U};return}A.job154=null;
  try{q.material=M;r.setRenderTarget(A.art);r.render(A.qs,A.qc)}finally{q.material=A.aoM;r.setRenderTarget(prev)}}
 /* what the windows and cars of this street really see: one picture of the street around the player's start, taken once */
 function probe71(g,sc,on){let p=FX70.probe;if(p&&p.sc!==sc){try{p.rt&&p.rt.dispose()}catch(_){}p=FX70.probe=null}if(!on){if(p&&p.on){p.on=false;for(const m of p.mats)m.envMap=null}return}
