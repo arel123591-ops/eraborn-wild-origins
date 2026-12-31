@@ -10243,6 +10243,14 @@ function v3TexFor(type){const T=THREE;if(type==='sph'||type==='cone')return v3Pa
  if(type==='cyl'||type==='cyl6')return v3Pat('bark',(x,n)=>{x.fillStyle='#d0d0d0';x.fillRect(0,0,n,n);const r=mulberry(8);for(let i=0;i<260;i++){const v=130+Math.floor(r()*110);x.strokeStyle=`rgb(${v},${v},${v})`;x.lineWidth=1+r()*3;const px=r()*n;x.beginPath();x.moveTo(px,r()*n);x.lineTo(px+(r()-.5)*6,r()*n);x.stroke()}});
  return v3Pat('plaster',(x,n)=>{x.fillStyle='#e8e8e8';x.fillRect(0,0,n,n);const r=mulberry(12);for(let i=0;i<4000;i++){const v=185+Math.floor(r()*70);x.fillStyle=`rgb(${v},${v},${v})`;x.fillRect(r()*n,r()*n,2,2)}x.strokeStyle='rgba(120,120,120,.35)';for(let i=0;i<8;i++){x.beginPath();x.moveTo(0,i*32+.5);x.lineTo(n,i*32+.5);x.stroke()}})}
 
+/* First-person side sway (camera units): the head shifts toward the planted foot once per stride, at half the
+   vertical bob rate, so together they trace a gentle figure-eight instead of a pure up-down pump. Eased so it
+   fades in and out with walking speed; faded while scoped; off with screen shake off or reduced motion. */
+const FP_SWAY={amp:.85,ease:10};
+function fpSideSway(hmo,ads,dt){if(S.set.shake===false||reduceMotion||!hmo){V3.fpSw=0;return 0}
+ const mv=clamp(hmo.spd/220,0,1),tgt=Math.sin(hmo.ph*TAU)*mv*FP_SWAY.amp;
+ V3.fpSw=lerp(V3.fpSw||0,Number.isFinite(tgt)?tgt:0,dt>0?1-Math.exp(-dt*FP_SWAY.ease):1);
+ return V3.fpSw*(1-ads)}
 /* First-person camera roll (radians): smoothed lean from the yaw rate plus a small per-step sway. */
 function fpRoll(yaw,hmo,ads,dt){if(S.set.shake===false||reduceMotion||!(dt>0)){V3.fpRoll=0;V3.fpYaw=yaw;return 0}
  const yr=V3.fpYaw===undefined?0:angDiff(V3.fpYaw,yaw)/dt;V3.fpYaw=yaw;
@@ -10288,7 +10296,7 @@ function v3Frame(g){const T=THREE,r=V3.r;{const nw=performance.now();const raw=V
  const P=g.P,t=g.t,cam=V3.cam,fp=viewMode()==='fp',asp=W/H;cam.aspect=asp;const baseF=asp<1?88:72;const ads=V3.ads=lerp(V3.ads||0,(P.weapon==='sniper'&&!g.snipe&&P.hp>0&&mode==='play')?1:0,1-Math.exp(-DT*9));const spk=V3.hero&&V3.hero.userData.mo?clamp((V3.hero.userData.mo.spd-150)/120,0,1)*3.5:0;const cv76=camera76(g,DT,ads,fp,!reduceMotion&&S.set.shake!==false&&cine62Enabled()&&!KC.on&&!DV.on);
  cam.fov=lerp(cam.fov,(baseF+cv76.zoom+(P.dash>0&&ads<.1?8:0)+spk*(1-ads))/(1+3.5*ads),1-Math.exp(-DT*16));cam.updateProjectionMatrix();
  const yaw=g.yaw||0,pitch=g.pitch||0,hmo=motion67Camera(g,V3.hero&&V3.hero.userData.mo),bob=hmo&&S.set.shake!==false&&!reduceMotion?Math.sin(hmo.ph*TAU*2)*clamp(hmo.spd/220,0,1)*1.4*(1-ads):0;const sh=camShake(g.shake,DT);
- if(g.snipe){v3SnipeCam(g,cam)}else{const sw=ads>.01?adsSway(g):{x:0,y:0};V3.swx=sw.x*ads;const ea=ads*ads*(3-2*ads),yw=yaw+sw.x*ads,pt=pitch+sw.y*ads;const pz=(P.z||0)-(P.crouch||0)*18;if(fp||ea>.97){const fk=fpFlinch(DT),fa=1-ads*.7,ld=fpLand(DT,P).y*(1-ads*.6);V3.ck=(V3.ck||0)*Math.exp(-DT*11);cam.position.set(P.x,46+bob+pz+ld,P.y);cam.rotation.set(pt+V3.ck*(1-ads*.5)+ld*.004+(asp<1?-.13:0)*(1-ads)+sh.y*.004*(1-ads)+fk.p*fa,-yw-Math.PI/2+sh.x*.0025*(1-ads),fpRoll(yaw,hmo,ads,DT)+sh.r*.003*(1-ads)+fk.r*fa)}else{let back=V3.tpBack||104,up=(V3.tpUp||64)+pz*.8+bob*.55,sho=V3.tpSide??42;if(G&&G.L&&G.L.carve){const cc=camClamp(G.L,P,yaw,back,sho,up);back=cc[0];up=cc[1];sho=cc[2]}else if(G&&G.L&&G.L.urb){const cc=urbCam(G.L,P,yaw,back,sho,up);back=cc[0];up=cc[1];sho=cc[2]}const cx0=P.x-Math.cos(yaw)*back-Math.sin(yaw)*sho,cz0=P.y-Math.sin(yaw)*back+Math.cos(yaw)*sho;const hh0=S.set.shake!==false&&!reduceMotion?1:0,hdx=hh0*(Math.sin(t*.71)*1.3+Math.sin(t*1.93+1.7)*.55),hdy=hh0*(Math.sin(t*.53+.4)*.9+Math.sin(t*2.31)*.35);const tx=P.x+Math.cos(yaw)*140-Math.sin(yaw)*(sho*.9+hdx),ty=40+hdy+pitch*-120+pz*.8,tz=P.y+Math.sin(yaw)*140+Math.cos(yaw)*(sho*.9+hdx);const ex=P.x,ey=46+pz,ez=P.y,fx2=ex+Math.cos(yw)*Math.cos(pt)*200,fy2=ey+Math.sin(pt)*200,fz2=ez+Math.sin(yw)*Math.cos(pt)*200;const shx=sh.x*.8;cam.position.set(lerp(cx0-Math.sin(yaw)*shx,ex,ea),lerp(up+sh.y-cv76.drop*2.4,ey,ea),lerp(cz0+Math.cos(yaw)*shx,ez,ea));cam.lookAt(lerp(tx,fx2,ea),lerp(ty,fy2,ea),lerp(tz,fz2,ea));cam.rotateZ((sh.r*.0025+cv76.roll)*(1-ea))}}
+ if(g.snipe){v3SnipeCam(g,cam)}else{const sw=ads>.01?adsSway(g):{x:0,y:0};V3.swx=sw.x*ads;const ea=ads*ads*(3-2*ads),yw=yaw+sw.x*ads,pt=pitch+sw.y*ads;const pz=(P.z||0)-(P.crouch||0)*18;if(fp||ea>.97){const fk=fpFlinch(DT),fa=1-ads*.7,ld=fpLand(DT,P).y*(1-ads*.6);V3.ck=(V3.ck||0)*Math.exp(-DT*11);const sw2=fpSideSway(hmo,ads,DT);cam.position.set(P.x-Math.sin(yaw)*sw2,46+bob+pz+ld,P.y+Math.cos(yaw)*sw2);cam.rotation.set(pt+V3.ck*(1-ads*.5)+ld*.004+(asp<1?-.13:0)*(1-ads)+sh.y*.004*(1-ads)+fk.p*fa,-yw-Math.PI/2+sh.x*.0025*(1-ads),fpRoll(yaw,hmo,ads,DT)+sh.r*.003*(1-ads)+fk.r*fa)}else{let back=V3.tpBack||104,up=(V3.tpUp||64)+pz*.8+bob*.55,sho=V3.tpSide??42;if(G&&G.L&&G.L.carve){const cc=camClamp(G.L,P,yaw,back,sho,up);back=cc[0];up=cc[1];sho=cc[2]}else if(G&&G.L&&G.L.urb){const cc=urbCam(G.L,P,yaw,back,sho,up);back=cc[0];up=cc[1];sho=cc[2]}const cx0=P.x-Math.cos(yaw)*back-Math.sin(yaw)*sho,cz0=P.y-Math.sin(yaw)*back+Math.cos(yaw)*sho;const hh0=S.set.shake!==false&&!reduceMotion?1:0,hdx=hh0*(Math.sin(t*.71)*1.3+Math.sin(t*1.93+1.7)*.55),hdy=hh0*(Math.sin(t*.53+.4)*.9+Math.sin(t*2.31)*.35);const tx=P.x+Math.cos(yaw)*140-Math.sin(yaw)*(sho*.9+hdx),ty=40+hdy+pitch*-120+pz*.8,tz=P.y+Math.sin(yaw)*140+Math.cos(yaw)*(sho*.9+hdx);const ex=P.x,ey=46+pz,ez=P.y,fx2=ex+Math.cos(yw)*Math.cos(pt)*200,fy2=ey+Math.sin(pt)*200,fz2=ez+Math.sin(yw)*Math.cos(pt)*200;const shx=sh.x*.8;cam.position.set(lerp(cx0-Math.sin(yaw)*shx,ex,ea),lerp(up+sh.y-cv76.drop*2.4,ey,ea),lerp(cz0+Math.cos(yaw)*shx,ez,ea));cam.lookAt(lerp(tx,fx2,ea),lerp(ty,fy2,ea),lerp(tz,fz2,ea));cam.rotateZ((sh.r*.0025+cv76.roll)*(1-ea))}}
  if(window.__QA&&window.__camOv){const c=window.__camOv(P);cam.position.set(c[0],c[1],c[2]);cam.lookAt(c[3],c[4],c[5])}
  if(lab78)labCamera78(cam);
  // hero / viewmodel
@@ -10519,7 +10527,7 @@ const DIAG43=(()=>{
   if(!auto){slow=fast=0;return 0}slow=p95>budget*1.65?slow+1:0;fast=p95<budget*1.15?fast+1:0;
   if(slow>=3){slow=fast=0;return -1}if(fast>=12){slow=fast=0;return 1}return 0;
  }
- return {tick,event,reset,snapshot:()=>({version:'154.0.0',atmosphere:typeof report170==='function'?report170():null,performance70:typeof perf70Stats==='function'?perf70Stats():null,frame:latest&&{...latest},events:events.map(e=>({...e})),loadMs:loads.slice(),scriptInitMs:Math.round(boot43),ai:typeof G!=='undefined'&&typeof ai63Stats==='function'?ai63Stats(G):null,audio:typeof A!=='undefined'&&typeof audio69Stats==='function'?audio69Stats(A):null,weapon:typeof G!=='undefined'&&typeof handling68Stats==='function'?handling68Stats(G):null,motion:typeof G!=='undefined'&&typeof motion67Stats==='function'?motion67Stats(G):null,story:typeof G!=='undefined'&&typeof story66Stats==='function'?story66Stats(G):null,physics:typeof G!=='undefined'&&typeof phys65Stats==='function'?phys65Stats(G):null})};
+ return {tick,event,reset,snapshot:()=>({version:'154.0.1',atmosphere:typeof report170==='function'?report170():null,performance70:typeof perf70Stats==='function'?perf70Stats():null,frame:latest&&{...latest},events:events.map(e=>({...e})),loadMs:loads.slice(),scriptInitMs:Math.round(boot43),ai:typeof G!=='undefined'&&typeof ai63Stats==='function'?ai63Stats(G):null,audio:typeof A!=='undefined'&&typeof audio69Stats==='function'?audio69Stats(A):null,weapon:typeof G!=='undefined'&&typeof handling68Stats==='function'?handling68Stats(G):null,motion:typeof G!=='undefined'&&typeof motion67Stats==='function'?motion67Stats(G):null,story:typeof G!=='undefined'&&typeof story66Stats==='function'?story66Stats(G):null,physics:typeof G!=='undefined'&&typeof phys65Stats==='function'?phys65Stats(G):null})};
 })();
 const boot43=performance.now();
 let diagPanel43=null,diagDraw43=0;
@@ -11427,7 +11435,7 @@ function nativeSuspend41(){if(typeof A!=='undefined'&&A.suspend69)A.suspend69('n
 /* 4.7: optional onboarding and user-controlled beta report. */
 function betaReport47(category,comment,includeMetrics){
  const allowed=['Gameplay','Performance','Controls','Visuals','Other'];
- const report={version:'154.0.0',category:allowed.includes(category)?category:'Other',comment:String(comment||'').slice(0,2000)};
+ const report={version:'154.0.1',category:allowed.includes(category)?category:'Other',comment:String(comment||'').slice(0,2000)};
  if(includeMetrics){const s=window.ERABORN_DIAGNOSTICS?.snapshot();if(s)report.metrics={frame:s.frame,loadMs:s.loadMs,events:s.events,performance:s.performance70,display:typeof display90==="function"?display90():undefined};const assets=window.ERABORN_ASSETS?.snapshot();if(assets)report.assets=assets;}
  return JSON.stringify(report,null,2);
 }
@@ -19619,8 +19627,8 @@ function strandMat154(o){const T=THREE,m=new T.MeshStandardMaterial({color:0xfff
 #endif`);person154(sh)};
  m.customProgramCacheKey=()=>'hair154'+(o.root??.5);return m}
 /* Koko: head, cheeks and tail. The picture decides what is fur (orange, cream, near-black ear tips on the head), not cloth */
-/* His two missions (Colosseum, Vostok) are protected levels, so FOX154.on stays false until the owner allows a visible change there */
-const FOX154={on:false};
+/* His two missions (Colosseum, Vostok) are protected levels, the owner allowed his fur there on 2026-12-31 */
+const FOX154={on:true};
 function foxHair154(h){if(!FOX154.on)return;const S0=h&&h.userData.sold;if(!S0||S0.hair154!==undefined)return;S0.hair154=null;const T=THREE;let src=null;h.traverse(o=>{if(o.isSkinnedMesh&&!src&&o.material&&o.material.map&&o.material.map.image)src=o});if(!src)return void(S0.hair154=undefined);
  let G=HAIR154.geo.get(src.geometry);if(G===undefined){const g=src.geometry;g.computeBoundingBox();const b=g.boundingBox,H=b.max.y-b.min.y||1,y0=b.min.y,zc=0,share=MOB||I.touch?.2:1;
   /* bind pose, height 1: the snout looks along +z, the tail hangs behind (-z) below the jacket */
@@ -19630,10 +19638,10 @@ function foxHair154(h){if(!FOX154.on)return;const S0=h&&h.userData.sold;if(!S0||
  if(!G)return;const b=src.geometry.boundingBox,H=b.max.y-b.min.y,m=strandMat154({map:src.material.map,skinning:true,width:H*.00085,wind:.12,rise:.5}),me=new T.SkinnedMesh(G,m);me.name='hair154_fox';me.receiveShadow=true;me.castShadow=false;me.frustumCulled=false;src.parent.add(me);me.position.copy(src.position);me.quaternion.copy(src.quaternion);me.scale.copy(src.scale);me.bind(src.skeleton,src.bindMatrix);S0.hair154=me;HAIR154.all.push(me)}
 /* street people: strands over the hair shape, one more instanced part */
 function crowdHair154(k){const T=THREE,g=crowdGeo153()[k],long=k==='hair2';return strandGeo154(g,{n:MOB||I.touch?600:900,seg:3,seed:long?91:33,pick:(p,n)=>n.y<-.75?0:long?2.6:1.35,comb:(()=>{const v=new T.Vector3();return p=>long?v.set(-.25,-1,p.z*.05):v.set(p.x>1?.9:-.5,-.55,p.z*.12)})()})}
-function hair154Frame(g,cam,B){const A=HAIR154;A.t.value=g.t%1e4;const on=on70('hair154')&&S.set.hq!==false&&!S.set.batt&&A.city?B.hair:0;A.all=A.all.filter(m=>{let p=m;while(p.parent)p=p.parent;if(p!==V3.scene)return m.userData.w154=(m.userData.w154||0)+1,m.userData.w154<600;m.userData.w154=0;
-  const u=m.geometry.userData,u2=m.userData,d=m.isInstancedMesh?Math.min(1e4,...((g.walk90&&g.walk90.list)||[]).map(p=>Math.hypot(p.x-cam.position.x,p.y-cam.position.z))):m.getWorldPosition(A.v||(A.v=new THREE.Vector3())).distanceTo(cam.position),f=clamp(1.35-d/700,0,1),/* a head with few strands looks worse than one without: street people get full hair or none */k=m.isInstancedMesh?(on>0&&gfxLevel()>=2&&f>.45?f:0):on*f;m.visible=k>.02&&(!u2.on||u2.on.visible);m.geometry.setDrawRange(0,Math.floor(u.n*Math.min(1,k))*u.tri);return true})}
+function hair154Frame(g,cam,B){const A=HAIR154;A.t.value=g.t%1e4;const on=on70('hair154')&&S.set.hq!==false&&!S.set.batt?B.hair:0;A.all=A.all.filter(m=>{let p=m;while(p.parent)p=p.parent;if(p!==V3.scene)return m.userData.w154=(m.userData.w154||0)+1,m.userData.w154<600;m.userData.w154=0;
+  const u=m.geometry.userData,u2=m.userData,d=m.isInstancedMesh?Math.min(1e4,...((g.walk90&&g.walk90.list)||[]).map(p=>Math.hypot(p.x-cam.position.x,p.y-cam.position.z))):m.getWorldPosition(A.v||(A.v=new THREE.Vector3())).distanceTo(cam.position),f=clamp(1.35-d/700,0,1),/* a head with few strands looks worse than one without: street people get full hair or none */k=m.isInstancedMesh?(on>0&&A.city&&gfxLevel()>=2&&f>.45?f:0):A.city||FOX154.on?on*f:0;m.visible=k>.02&&(!u2.on||u2.on.visible);m.geometry.setDrawRange(0,Math.floor(u.n*Math.min(1,k))*u.tri);return true})}
 
-function fx154Frame(g,sc,cam){const city=!!fxCity690(g);SKU154.value=city?1:0;HAIR154.city=city||FOX154.on;const B=budget154(gfxLevel(),MOB||I.touch);disp154Frame(g,sc,cam,B);hair154Frame(g,cam,B)}
+function fx154Frame(g,sc,cam){const city=!!fxCity690(g);SKU154.value=city?1:0;HAIR154.city=city;const B=budget154(gfxLevel(),MOB||I.touch);disp154Frame(g,sc,cam,B);hair154Frame(g,cam,B)}
 if(window.__QA)window.__SURF154={DISP154,HAIR154,budget154,disp154Build,ground154,strandGeo154,strandMat154,foxHair154,crowdHair154,sheetGeo154,giSteps154,FOX154,SKU154,kokoAt:(x,y)=>{FOX154.on=true;const o=V3.koko=v3KokoBuild(G,{x,y});V3.scene.add(o)}};
 /* All modules must share this private engine scope. */
 goTitle();requestAnimationFrame(frame);

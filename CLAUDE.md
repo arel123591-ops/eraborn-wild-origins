@@ -80,4 +80,4 @@ ERABORN 152.0.0 Preview (2026-12-30): cars (`99-cars1520.js`) and path-traced li
 
 ERABORN 153.0.0 Preview (2026-12-31): `101-motion1530.js` = planted steps, physical falls, street people, ground-sheet and depth fix, see `MOTION_153.md` (hooks to re-apply when merging owner kits, limits). Visual only: never read hits, aim, AI or timing back from it.
 
-ERABORN 154.0.0 Preview (2026-12-31): `102-surface1540.js` = road displacement, per-channel skin, hair strands, live bounce light, see `SURFACE_154.md` (hooks to re-apply when merging owner kits, limits, two open owner decisions about Koko). In `ao71` the buffer now holds light in rgb and occlusion in alpha.
+ERABORN 154.0.0 Preview (2026-12-31): `102-surface1540.js` = road displacement, per-channel skin, hair strands, live bounce light, see `SURFACE_154.md` (hooks to re-apply when merging owner kits, limits, Koko's fur and picture order). In `ao71` the buffer now holds light in rgb and occlusion in alpha.

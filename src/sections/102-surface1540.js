@@ -118,8 +118,8 @@ function strandMat154(o){const T=THREE,m=new T.MeshStandardMaterial({color:0xfff
 #endif`);person154(sh)};
  m.customProgramCacheKey=()=>'hair154'+(o.root??.5);return m}
 /* Koko: head, cheeks and tail. The picture decides what is fur (orange, cream, near-black ear tips on the head), not cloth */
-/* His two missions (Colosseum, Vostok) are protected levels, so FOX154.on stays false until the owner allows a visible change there */
-const FOX154={on:false};
+/* His two missions (Colosseum, Vostok) are protected levels, the owner allowed his fur there on 2026-12-31 */
+const FOX154={on:true};
 function foxHair154(h){if(!FOX154.on)return;const S0=h&&h.userData.sold;if(!S0||S0.hair154!==undefined)return;S0.hair154=null;const T=THREE;let src=null;h.traverse(o=>{if(o.isSkinnedMesh&&!src&&o.material&&o.material.map&&o.material.map.image)src=o});if(!src)return void(S0.hair154=undefined);
  let G=HAIR154.geo.get(src.geometry);if(G===undefined){const g=src.geometry;g.computeBoundingBox();const b=g.boundingBox,H=b.max.y-b.min.y||1,y0=b.min.y,zc=0,share=MOB||I.touch?.2:1;
   /* bind pose, height 1: the snout looks along +z, the tail hangs behind (-z) below the jacket */
@@ -129,8 +129,8 @@ function foxHair154(h){if(!FOX154.on)return;const S0=h&&h.userData.sold;if(!S0||
  if(!G)return;const b=src.geometry.boundingBox,H=b.max.y-b.min.y,m=strandMat154({map:src.material.map,skinning:true,width:H*.00085,wind:.12,rise:.5}),me=new T.SkinnedMesh(G,m);me.name='hair154_fox';me.receiveShadow=true;me.castShadow=false;me.frustumCulled=false;src.parent.add(me);me.position.copy(src.position);me.quaternion.copy(src.quaternion);me.scale.copy(src.scale);me.bind(src.skeleton,src.bindMatrix);S0.hair154=me;HAIR154.all.push(me)}
 /* street people: strands over the hair shape, one more instanced part */
 function crowdHair154(k){const T=THREE,g=crowdGeo153()[k],long=k==='hair2';return strandGeo154(g,{n:MOB||I.touch?600:900,seg:3,seed:long?91:33,pick:(p,n)=>n.y<-.75?0:long?2.6:1.35,comb:(()=>{const v=new T.Vector3();return p=>long?v.set(-.25,-1,p.z*.05):v.set(p.x>1?.9:-.5,-.55,p.z*.12)})()})}
-function hair154Frame(g,cam,B){const A=HAIR154;A.t.value=g.t%1e4;const on=on70('hair154')&&S.set.hq!==false&&!S.set.batt&&A.city?B.hair:0;A.all=A.all.filter(m=>{let p=m;while(p.parent)p=p.parent;if(p!==V3.scene)return m.userData.w154=(m.userData.w154||0)+1,m.userData.w154<600;m.userData.w154=0;
-  const u=m.geometry.userData,u2=m.userData,d=m.isInstancedMesh?Math.min(1e4,...((g.walk90&&g.walk90.list)||[]).map(p=>Math.hypot(p.x-cam.position.x,p.y-cam.position.z))):m.getWorldPosition(A.v||(A.v=new THREE.Vector3())).distanceTo(cam.position),f=clamp(1.35-d/700,0,1),/* a head with few strands looks worse than one without: street people get full hair or none */k=m.isInstancedMesh?(on>0&&gfxLevel()>=2&&f>.45?f:0):on*f;m.visible=k>.02&&(!u2.on||u2.on.visible);m.geometry.setDrawRange(0,Math.floor(u.n*Math.min(1,k))*u.tri);return true})}
+function hair154Frame(g,cam,B){const A=HAIR154;A.t.value=g.t%1e4;const on=on70('hair154')&&S.set.hq!==false&&!S.set.batt?B.hair:0;A.all=A.all.filter(m=>{let p=m;while(p.parent)p=p.parent;if(p!==V3.scene)return m.userData.w154=(m.userData.w154||0)+1,m.userData.w154<600;m.userData.w154=0;
+  const u=m.geometry.userData,u2=m.userData,d=m.isInstancedMesh?Math.min(1e4,...((g.walk90&&g.walk90.list)||[]).map(p=>Math.hypot(p.x-cam.position.x,p.y-cam.position.z))):m.getWorldPosition(A.v||(A.v=new THREE.Vector3())).distanceTo(cam.position),f=clamp(1.35-d/700,0,1),/* a head with few strands looks worse than one without: street people get full hair or none */k=m.isInstancedMesh?(on>0&&A.city&&gfxLevel()>=2&&f>.45?f:0):A.city||FOX154.on?on*f:0;m.visible=k>.02&&(!u2.on||u2.on.visible);m.geometry.setDrawRange(0,Math.floor(u.n*Math.min(1,k))*u.tri);return true})}
 
-function fx154Frame(g,sc,cam){const city=!!fxCity690(g);SKU154.value=city?1:0;HAIR154.city=city||FOX154.on;const B=budget154(gfxLevel(),MOB||I.touch);disp154Frame(g,sc,cam,B);hair154Frame(g,cam,B)}
+function fx154Frame(g,sc,cam){const city=!!fxCity690(g);SKU154.value=city?1:0;HAIR154.city=city;const B=budget154(gfxLevel(),MOB||I.touch);disp154Frame(g,sc,cam,B);hair154Frame(g,cam,B)}
 if(window.__QA)window.__SURF154={DISP154,HAIR154,budget154,disp154Build,ground154,strandGeo154,strandMat154,foxHair154,crowdHair154,sheetGeo154,giSteps154,FOX154,SKU154,kokoAt:(x,y)=>{FOX154.on=true;const o=V3.koko=v3KokoBuild(G,{x,y});V3.scene.add(o)}};

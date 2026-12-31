@@ -2,6 +2,10 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 154.0.1 Preview (2026-12-31)
+- Ported from the live game: a gentle first-person side sway while walking.
+- Koko is a red fox again: his detailed model bound its pictures in the wrong order and looked purple. His fur is on in the Colosseum and Vostok.
+
 ## 154.0.0 Preview (2026-12-31)
 - Displacement: the road of the paved cities has real shape near the camera. Points sink into cracks, stones shade each other, feet follow the stones.
 - Skin: red light spreads further than blue, and curved parts let more light through. Street people have it too.

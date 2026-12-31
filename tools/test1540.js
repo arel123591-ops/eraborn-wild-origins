@@ -27,7 +27,8 @@ assert.deepEqual(M.budget154(0,false),{cells:0,hair:0,gi:0});let last=M.budget15
 {const sc=V3.scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(),on={visible:false},m=new THREE.InstancedMesh(M.crowdHair154('hair'),new THREE.MeshStandardMaterial(),6);m.userData.on=on;sc.add(m);M.HAIR154.all=[m];st.city={};g.walk90={list:[{x:0,y:0}]};M.fx154Frame(g,sc,cam);assert(!m.visible);on.visible=true;M.fx154Frame(g,sc,cam);assert(m.visible);st.city=null;M.fx154Frame(g,sc,cam);assert(!m.visible,'protected level')}
 /* skin: with uSk154=0 the text reduces to the old formula */
 assert(/mix\(1\.,mix\(\.62,1\.35,cv154\),uSk154\)/.test(M.SKIN154)&&/nl154=mix\(vec3\(nl70\),nl154,uSk154\)/.test(M.SKIN154)&&/-\.12\*uSk154/.test(M.SKIN154));
-assert.equal(M.FOX154.on,false,'Koko lives in protected levels: no fur there without the owner\'s yes');
+assert.equal(M.FOX154.on,true);/* Koko's HD file binds colour, relief and roughness pictures in the right order */
+{const k=JSON.parse(fs.readFileSync(__dirname+'/../assets/era38/m_koko.json','utf8')).materials[0];assert.deepEqual([k.pbrMetallicRoughness.baseColorTexture.index,k.pbrMetallicRoughness.metallicRoughnessTexture.index,k.normalTexture.index],[1,2,0])}
 /* a person reads the traced light once, also when the material already has it */
 {const sh={fragmentShader:'uPt152',vertexShader:'',uniforms:{}};M.person154(sh);assert.equal(sh.fragmentShader,'uPt152')}
 /* hooks and switches */
