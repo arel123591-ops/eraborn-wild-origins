@@ -17,7 +17,7 @@ Main game: `src/sections/103-cityride1550.js`. Open World: `assets/openworld/rid
 
 ## Rules
 - City levels only: everything goes through `fxCity690(g)`. Protected levels get no puddle (`uPu155` = 0), no parts, no cars and no golden hour.
-- The cars are scenery. Hits, collision, aim, AI and routes never read them: bullets pass through a car (they leave sparks and dents), and the hero can walk through a car. Cars stop for people.
+- Up to 155.0 the cars were scenery. Since 156.0 they are solid in the city levels: see `STREETLIFE_160.md`. Cars stop for people.
 - `slow155` is the only thing that reaches the mission clock. It is off with reduced motion and for the QA bot.
 - c2, c6 and c8 have no cars, because their city style says so (`cars:0`: geyser works, frozen town, fortress). The same goes for Istanbul and Hashima. c3 is so full of barricades that only one car fits.
 - Moving cars must never get `userData.depth7`.

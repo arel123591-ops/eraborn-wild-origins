@@ -1744,7 +1744,7 @@ function urbProps(g,sc){const T=THREE,L=g.L,U=L.urb,list={};for(const p of U.pro
     if(k==='ucar'&&g.m.city98)coat108(im,p,i)
    });
    if(k==='ucar'&&g.m.city98)sc.userData.cars108={mesh:im,list:list[k]};
-   im.castShadow=im.receiveShadow=true;sc.add(im)};
+   im.castShadow=im.receiveShadow=true;sc.add(im);if(!(k==='ucar'&&g.m.city98)&&typeof lean158==='function')lean158(g,sc,im)};
   if(UGLBM[k])go(UGLBM[k]);else if(THREE.GLTFLoader)assetLoad44('assets/m_'+k+'.json',gl=>{let mesh=null;gl.scene.traverse(o=>{if(o.isMesh&&!mesh)mesh=o});if(!mesh)return;gl.scene.updateMatrixWorld(true);
    const geo=mesh.geometry.clone();geo.applyMatrix4(mesh.matrixWorld);geo.computeBoundingBox();const bb=geo.boundingBox,sz=new T.Vector3();bb.getSize(sz);if(sz.z>sz.x){geo.rotateY(Math.PI/2);geo.computeBoundingBox();bb.copy(geo.boundingBox);bb.getSize(sz)}
    const s=UGLB[k].L/sz.x;geo.translate(-(bb.min.x+bb.max.x)/2,-bb.min.y,-(bb.min.z+bb.max.z)/2);geo.scale(s,s,s);const mt=mesh.material;if(mt.map)mt.map.encoding=T.sRGBEncoding;mt.envMapIntensity=.5;if(k==='ucar'&&typeof wreck152==='function')wreck152(mt);

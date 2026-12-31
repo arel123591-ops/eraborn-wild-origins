@@ -135,6 +135,9 @@
 /* @include sections/101-motion1530.js */
 /* @include sections/102-surface1540.js */
 /* @include sections/103-cityride1550.js */
+/* @include sections/104-solidcars1560.js */
+/* @include sections/105-streetsound1590.js */
+/* @include sections/106-lean1580.js */
 /* All modules must share this private engine scope. */
 goTitle();requestAnimationFrame(frame);
 })();

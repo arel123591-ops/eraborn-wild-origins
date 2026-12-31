@@ -228,7 +228,7 @@ function crowd153(g,sc){
   const tw=Math.sin(a)*.1*mv,lean=.03*mv+.2*run+dk*.75,sway=Math.sin(a)*.045*mv;
   loc(pr.chest,pr.base,0,hip,Math.sin(a)*.7*mv,sway,tw,-lean);pr.a.copy(pr.chest);O.matrix.makeScale(1+.012*br,1,w.wide);pr.a.multiply(O.matrix);put('coat',pr.a,w.c);
   // head keeps level and looks about when standing
-  const look=(1-mv)*Math.sin(g.t*.43+w.r*3)*.5+(p.alert>g.t?Math.sin(g.t*5+w.r)*.25:0);loc(pr.head,pr.chest,.25+dk*1.2,22.6,0,-sway*.7,look-tw,lean*.72);put('head',pr.head,w.k);put('eyes',pr.head,0x15100d);put(w.long?'hair2':'hair',pr.head,w.h);if(M.s_hair)put(w.long?'s_hair2':'s_hair',pr.head,w.h);
+  const look=(1-mv)*Math.sin(g.t*.43+w.r*3)*.5+(p.alert>g.t?Math.sin(g.t*5+w.r)*.25:0);loc(pr.head,pr.chest,.25+dk*1.2,22.6,0,-sway*.7,look-tw,lean*.72);put('head',pr.head,w.k);put('eyes',pr.head,0x15100d);put(w.long?'hair2':'hair',pr.head,w.h);/* 158: single hairs only where they can be seen */if(M.s_hair&&hyp(p.x-g.P.x,p.y-g.P.y)<(MOB?300:560))put(w.long?'s_hair2':'s_hair',pr.head,w.h);
   for(let i=0;i<2;i++){const sd=i?1:-1,ph=a+i*Math.PI,f=((w.ph+i*.5)%1+1)%1;
    // arms swing against the legs; elbows close when running or frightened
    const sw=Math.sin(ph+Math.PI*.5)*(-.5-.35*run)*mv,el=.14+.1*mv+1.2*run+dk*1.5+Math.max(0,-sw)*.3;

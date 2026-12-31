@@ -41,7 +41,7 @@ function updBullets(dt){const g=G,P=g.P;if(!Number.isFinite(dt)||dt<=0)return;
   const n=Math.max(1,Math.min(512,Math.ceil(Math.max(dist,g.L.urb?.gallery100?Math.abs(bh(1)-bh(0))||0:0)*limit/9)));
   for(let j=1;j<=n;j++){const f=limit*j/n;const obstacle=shotBlock(g,ox+sx*f,oy+sy*f,b.r*.5,bh(f),!!g.m?.city98);if(obstacle){wall=f;wallObj=obstacle;break}}
   const blocker=Math.min(exit,wall);
-  if(wall<=limit){stop=wall;dead=true;impact=true}
+  if(wall<=limit){stop=wall;dead=true;impact=true;/* 156: a car moves, so it takes the hit itself and no mark stays in the air */if(wallObj?.dent&&typeof shot156==='function'){impact=false;b.car156=wallObj;b.ch156=bh(wall)??40}}
   if(b.nest&&oy+sy>g.L.h+10&&wall===Infinity){
    hurtPlayer(b.dmg,b.source);dead=true;stop=limit;
   }else if(b.f){
@@ -90,6 +90,7 @@ function updBullets(dt){const g=G,P=g.P;if(!Number.isFinite(dt)||dt<=0)return;
   if(impact&&wallObj?.panel107&&!b.gren&&b.f)cut107(g,wallObj,b.y,bh(stop)??40);
   if(impact&&g.v3&&!b.gren&&(wallObj?.infill108||wallObj?.car108))fracture108(g,wallObj,b.dmg*(b.f?1:.5));
   if(impact&&wallObj?.glass100)shatter100(g,wallObj);
+  if(b.car156){if(!b.gren&&stop===wall)shot156(g,b.car156,b,b.ch156);b.car156=null}
   if(b.slope100)b.h=bh(stop);
   if(impact){if(!b.gren)A.sfx('wall69',b.x,b.y);if(wallObj&&wallObj.physics65&&!b.gren)phys65Hit(g,wallObj,b.dmg*(b.f?1:.55),ox,oy);burst(g,b.x,b.y,3,b.f?'#ffb25c':'#ff7b98',90,.25,2);}
   if(b.life<=0&&!dead){dead=true;if(b.gnd&&!b.gren)burst(g,b.x,b.y,4,'#c9b48a',80,.3,2)}

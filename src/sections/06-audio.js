@@ -48,14 +48,14 @@ const A={ctx:null,master:null,mus:null,last:{},
    const q=s.scene;audio69Param(this.amb.f.frequency,q.low,now,.45);audio69Param(this.amb.g.gain,q.bed,now,.45);audio69Param(this.air69.f.frequency,q.high,now,.45);audio69Param(this.air69.g.gain,q.air,now,.45);audio69Param(this.reflect69?.gain,q.wet,now,.3)
   }
   const talk=mode==='play'&&g?.radioCur;audio69Param(this.fxBus.gain,active?(talk?.66:.8):0,now,.08,!active);
-  if(!this.trkLive)this.setMusic()
+  if(!this.trkLive)this.setMusic();if(typeof engines159==='function')engines159(this,g,active&&mode==='play')
  },
  radioCue(speaker){if(!audio69Enabled(this))return;audio69SyncWorld(this,typeof G!=='undefined'?G:null);const old=this.priority69;this.priority69=2;try{const f=speaker==='KOKO'?180:speaker==='MERFSHARK'?280:420;this.noise(.08,.035,2200);this.tone(f,.09,'triangle',.035,f*1.2);this.tone(f*1.5,.065,'sine',.016,f,.095)}catch(e){}finally{this.priority69=old}},
  tone(f,d,type,v,f2,delay){if(!audio69CanVoice(this,'fx',this.priority69||0))return;const c=this.ctx,t=c.currentTime+audio69Clamp(delay||0,0,2),dur=audio69Clamp(d,.02,2.5);let entry;try{const o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(Math.max(20,f),t);if(f2)o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(audio69Clamp(v,.0002,.5),t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(this.eventBus||this.fxBus||this.master);entry=audio69TrackVoice(this,o,[o,g]);o.start(t);o.stop(t+dur+.02)}catch(e){entry?.cleanup()}},
  noise(d,v,ff,q){if(!audio69CanVoice(this,'fx',this.priority69||0))return;const c=this.ctx,t=c.currentTime,nk=Math.round(audio69Clamp(d,.02,1.2)*100);this.nb=this.nb||{};let b=this.nb[nk];if(!b){const n=Math.max(1,Math.floor(c.sampleRate*nk/100));b=c.createBuffer(1,n,c.sampleRate);const ch=b.getChannelData(0);for(let i=0;i<n;i++)ch[i]=(audio69Random(this)*2-1)*(1-i/n);if(Object.keys(this.nb).length>=20)delete this.nb[Object.keys(this.nb)[0]];this.nb[nk]=b}let entry;try{const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=ff||1200;f.Q.value=q||1;const g=c.createGain();g.gain.value=audio69Clamp(v,0,.5);s.connect(f);f.connect(g);g.connect(this.eventBus||this.fxBus||this.master);entry=audio69TrackVoice(this,s,[s,f,g]);s.start(t)}catch(e){entry?.cleanup()}},
  sfx(n,x,y,weapon){if(!this.ctx)return;const g=(mode==='play'||mode==='pause')&&typeof G!=='undefined'?G:null;audio69SyncWorld(this,g);
   if(g?.P&&['shoot','eshoot','hit','hurt','kill','boom','snipe','snipeS'].includes(n)&&(!Number.isFinite(x)||!Number.isFinite(y)||Math.hypot(x-g.P.x,y-g.P.y)<1100))this.fightT=performance.now();
-  if(!audio69Enabled(this))return;const now=performance.now(),gap={shoot:55,snipeS:80,hit:40,pick:40,eshoot:70,step67:150,boom:100,blocked69:90,wall69:100,reloadStart69:90,reloadDone69:90,equip69:90,timeCharge69:120,timeSwap69:120}[n]||0;
+  if(!audio69Enabled(this))return;const now=performance.now(),gap={shoot:55,snipeS:80,hit:40,pick:40,eshoot:70,step67:150,boom:100,blocked69:90,wall69:100,metal159:70,horn159:700,skid159:350,splash159:260,reloadStart69:90,reloadDone69:90,equip69:90,timeCharge69:120,timeSwap69:120}[n]||0;
   if(gap&&now-(this.last[n]??-Infinity)<gap)return;
   const old=this.priority69;this.priority69=['hurt','shield','alarm','win','fail','reloadDone69','reloadStart69','equip69','timeCharge69','timeSwap69','timeWarn69','timeDeny69','ui','blocked69'].includes(n)?2:0;
   try{this.eventBus=this.spatialBus(x,y,['shoot','eshoot','hit','blocked69','wall69','step67','snipeS'].includes(n)?.32:1.2);if(!this.eventBus)return;this.last[n]=now;switch(n){
@@ -72,6 +72,10 @@ const A={ctx:null,master:null,mus:null,last:{},
    case'intel':this.tone(660,.1,'square',.06);this.tone(990,.16,'square',.06,null,.1);break;
    case'rescue':[523,659,784].forEach((f,i)=>this.tone(f,.18,'triangle',.1,null,i*.08));break;
    case'dash':this.noise(.22,.2,2400,.6);break;
+   case'metal159':this.noise(.07,.1,2900,1.4);this.tone(1250,.09,'triangle',.05,520);break;
+   case'horn159':{const f=350+(Number(weapon)||0)*110;this.tone(f,.34,'sawtooth',.05);this.tone(f*1.26,.34,'sawtooth',.045);break}
+   case'skid159':this.noise(.36,.09,1500,2.4);break;
+   case'splash159':this.noise(.34,.09,1700,.6);break;
    case'step67':{const k=String(weapon||'earth'),soft=k.startsWith('soft-'),surface=k.replace('soft-',''),f={stone:900,snow:1500,sand:620,wet:440,earth:740}[surface]||740;this.noise(.07,soft?.018:.035,f,.65);break}
    case'sonar':this.tone(1400,.6,'sine',.18,300);this.tone(700,.9,'sine',.08,200,.05);break;
    case'frenzy':[330,440,660].forEach((f,i)=>this.tone(f,.2,'sawtooth',.07,null,i*.06));break;

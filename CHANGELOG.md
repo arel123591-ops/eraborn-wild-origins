@@ -2,6 +2,14 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 160.0.0 Preview (2026-12-31)
+- 156 Solid cars: in the city levels cars stop bullets from both sides and nobody walks through them. Crouch behind one for cover, stand on its roof and ride along. Many hits wreck it. Soldiers and street people walk round.
+- 157 Open World people: shaped bodies with different clothes, hair, hats and bags for each time. They walk round the buggy, cars, ramps and shops.
+- 158 Speed: sandbags, stalls and other heavy props are drawn only where the camera looks and cast their shadow from a light stand-in. About 19% fewer triangles in the test view of the fourth story mission. Far Open World people use a light body.
+- 159 Sound: engines, horns, brakes and spray of the city traffic. The Open World has a buggy engine with gears, wind, tyres, city sound, crashes and a horn (F). Everything is made in code, with no sound files.
+- 160 Race: a checkpoint race for the buggy in the Open World (R, RACE button, or down on the controller's cross), with a countdown, gold/silver/bronze times and a saved best time.
+- Notes, hooks and limits: `STREETLIFE_160.md`. New: `tools/test1560.js`, `tools/test1600.js`.
+
 ## 155.0.0 Preview (2026-12-31)
 City levels (nine ingredients):
 - Traffic paths: cars drive the street grid of the districts that have cars (c1, c3, c4, c5, c7), Washington and the Sniper Ops cities. Lanes bend around barricades and parked cars, tight streets become one-way, one car at a time crosses a junction, and cars stop for people.

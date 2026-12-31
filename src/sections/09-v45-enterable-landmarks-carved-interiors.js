@@ -475,7 +475,7 @@ function rockMeta(L,k){if(k.mt)return k;k.mt=1;if(k.inv||k.water){k.top=1e9;retu
 function coverAt(L,x,y,r,h,detail104=false){if(L.decks)for(const d of L.decks){const t=deckAt(d,x,y,r);if(t>=0&&t>h&&deckBotL(d,deckLoc(d,x,y)[1])<h){if(detail104||d.physics65||d.glass100)return d;DECK_HIT.surface240=typeof material240==='function'?material240(d):0;DECK_HIT.x=x;DECK_HIT.y=y;return DECK_HIT}}for(const k of L.rocks){if(k.water)continue;if(!k.mt)rockMeta(L,k);const R=(k.tree?k.tr:k.cr)+r,dx=k.x-x,dy=k.y-y,d2=dx*dx+dy*dy;if(d2>=R*R)continue;if(k.top>=1e8)return k;if(k.top*Math.sqrt(Math.max(0,1-d2/(R*R)))>h)return k}
  if(L.carve&&!carveOK(L,x,y,Math.min(r,4))){CARVE_HIT.x=x;CARVE_HIT.y=y;return CARVE_HIT}return null}
 /* what stops a projectile at (x,y): 3D uses real heights, the 2D board keeps the classic "rocks are walls" rule */
-function shotBlock(g,x,y,r,h,detail104=false){return g.v3?coverAt(g.L,x,y,r,h??40,detail104):rockHitB(g.L,x,y,r)}
+function shotBlock(g,x,y,r,h,detail104=false){return g.v3?coverAt(g.L,x,y,r,h??40,detail104)||(typeof hit156==='function'?hit156(g,x,y,r,h??40):null):rockHitB(g.L,x,y,r)}
 /* player stance: crouched behind cover = low and hard to see; firing pops you up for a moment (peek) */
 function pStance(P){return!!P.crouchOn&&!(P.peekT>0)&&(P.z||0)<2}
 function shotH(P){return(P.z||0)+(pStance(P)?26:42)}
@@ -484,14 +484,14 @@ function bodyH(P){return(P.z||0)+(pStance(P)?22:40)}
 function pRockSurf(k,d,r){const dn=Math.max(0,d-r*.6);return dn<k.cr?k.top*Math.sqrt(1-(dn/k.cr)**2):0}
 function pHit(g,x,y,r,z){const L=g.L;if(!g.v3)return rockHit(L,x,y,r);z=z||0;for(const k of L.rocks){if(!k.mt)rockMeta(L,k);const R=k.tree?k.tr+r*.5:k.cr+r,d=hyp(x-k.x,y-k.y);if(d>=R)continue;if(k.top>=1e8)return k;if(pRockSurf(k,d,r)>z+12)return k}
  const dk=deckHitZ(L,x,y,r,z);if(dk){DECK_HIT.x=x;DECK_HIT.y=y;return DECK_HIT}
- if(L.carve&&!(L.ring&&ringUp(L,{x,y,z}))&&!carveOK(L,x,y,r)){CARVE_HIT.x=x;CARVE_HIT.y=y;return CARVE_HIT}return null}
-function pPush(g,P,r){const L=g.L;if(!g.v3)return pushOut(L,P,r);let hit=false;if(L.carve&&withRing(L,P,()=>carveFix(L,P,r)))hit=true;const z=P.z||0;if(z<70&&cageFix(P,r))hit=true;if(L.decks&&deckFix(L,P,r,z))hit=true;
+ if(L.carve&&!(L.ring&&ringUp(L,{x,y,z}))&&!carveOK(L,x,y,r)){CARVE_HIT.x=x;CARVE_HIT.y=y;return CARVE_HIT}if(typeof touch156==='function'){const t=touch156(g,x,y,r,z);if(t)return t[0]}return null}
+function pPush(g,P,r){const L=g.L;if(!g.v3)return pushOut(L,P,r);let hit=false;if(L.carve&&withRing(L,P,()=>carveFix(L,P,r)))hit=true;const z=P.z||0;if(z<70&&cageFix(P,r))hit=true;if(typeof push156==='function'&&push156(g,P,r,z))hit=true;if(L.decks&&deckFix(L,P,r,z))hit=true;
  for(const k of L.rocks){if(!k.mt)rockMeta(L,k);const R=k.tree?k.tr+r*.5:k.cr+r,dx=P.x-k.x,dy=P.y-k.y,d=hyp(dx,dy);if(d>=R)continue;if(k.top<1e8&&pRockSurf(k,d,r)<=z+12)continue;
   hit=true;const nx=d>1e-8?dx/d:1,ny=d>1e-8?dy/d:0;P.x=k.x+nx*R;P.y=k.y+ny*R;const vn=P.vx*nx+P.vy*ny;if(vn<0){P.vx-=vn*nx*1.2;P.vy-=vn*ny*1.2}}
  if(P.x<r){P.x=r;P.vx=Math.abs(P.vx)*.3;hit=true}if(P.y<r){P.y=r;P.vy=Math.abs(P.vy)*.3;hit=true}
  if(P.x>L.w-r){P.x=L.w-r;P.vx=-Math.abs(P.vx)*.3;hit=true}if(P.y>L.h-r){P.y=L.h-r;P.vy=-Math.abs(P.vy)*.3;hit=true}return hit}
 /* height of the rock top under the player (0 = ground) */
-function pGround(g,P){if(!g.v3)return 0;const z=P.z||0;let gz=deckFloor(g.L,P.x,P.y,z,(P.r||16)*.3);for(const k of g.L.rocks){if(!k.mt)rockMeta(g.L,k);if(k.tree||!(k.top<1e8))continue;const d=hyp(P.x-k.x,P.y-k.y);if(d>=k.cr)continue;const sf=k.top*Math.sqrt(1-(d/k.cr)**2);if(sf<=z+12&&sf>gz)gz=sf}return gz}
+function pGround(g,P){if(!g.v3)return 0;const z=P.z||0;let gz=deckFloor(g.L,P.x,P.y,z,(P.r||16)*.3);for(const k of g.L.rocks){if(!k.mt)rockMeta(g.L,k);if(k.tree||!(k.top<1e8))continue;const d=hyp(P.x-k.x,P.y-k.y);if(d>=k.cr)continue;const sf=k.top*Math.sqrt(1-(d/k.cr)**2);if(sf<=z+12&&sf>gz)gz=sf}if(typeof floor156==='function')gz=Math.max(gz,floor156(g,P.x,P.y,z,(P.r||16)*.3));return gz}
 /* first entry of segment (x0,y0)+t*(dx,dy), t in [0,1], into a circle; -1 = no hit */
 function segT(x0,y0,dx,dy,cx,cy,R){const fx=x0-cx,fy=y0-cy,c=fx*fx+fy*fy-R*R;if(c<=0)return 0;const a=dx*dx+dy*dy;if(a<1e-9)return-1;const bq=2*(fx*dx+fy*dy),disc=bq*bq-4*a*c;if(disc<0)return-1;const t=(-bq-Math.sqrt(disc))/(2*a);return t>=0&&t<=1?t:-1}
 /* is the line of fire from the player to (tx,ty) open at shot height? */

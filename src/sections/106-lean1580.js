@@ -1,0 +1,19 @@
+/* ================= 158.0 lean drawing: heavy street props are drawn only where the camera looks, and cast shadows from a light stand-in =================
+   City levels only. Sandbags, stalls and cars have 7,000 to 9,000 triangles each and stand all over town; instancing drew every copy three times per frame
+   (picture, depth, shadow), also behind the camera. The picture stays the same: near copies are never dropped, and a shadow edge does not show single sacks. */
+const LEAN158={sc:null,L:[],drawn:0,all:0};
+/* simplify by a grid: all points in one cell become one. Good enough for a shadow, not for a picture */
+function shade158(geo,cells){const T=THREE,p=geo.attributes.position,ix=geo.index,b=new T.Box3().setFromBufferAttribute(p),s=b.getSize(new T.Vector3()),h=Math.max(s.x,s.y,s.z)/cells||1,map=new Map(),sum=[],id=new Uint32Array(p.count);
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=Math.floor((x-b.min.x)/h)+','+Math.floor((y-b.min.y)/h)+','+Math.floor((z-b.min.z)/h);let q=map.get(k);if(q===undefined){q=sum.length;map.set(k,q);sum.push([0,0,0,0])}const a=sum[q];a[0]+=x;a[1]+=y;a[2]+=z;a[3]++;id[i]=q}
+ const out=[],seen=new Set(),n=ix?ix.count:p.count,at=ix?i=>ix.getX(i):i=>i;for(let i=0;i<n;i+=3){const a=id[at(i)],c=id[at(i+1)],d=id[at(i+2)];if(a===c||c===d||a===d)continue;const m=Math.min(a,c,d),k=a===m?a+','+c+','+d:c===m?c+','+d+','+a:d+','+a+','+c;if(seen.has(k))continue;seen.add(k);out.push(a,c,d)}
+ const g=new T.BufferGeometry(),v=new Float32Array(sum.length*3);sum.forEach((a,i)=>{v[i*3]=a[0]/a[3];v[i*3+1]=a[1]/a[3];v[i*3+2]=a[2]/a[3]});g.setAttribute('position',new T.BufferAttribute(v,3));g.setIndex(out);g.computeVertexNormals();g.computeBoundingSphere();return g}
+/* take over one finished instanced prop */
+function lean158(g,sc,im){if(typeof fxCity690!=='function'||!fxCity690(g)||!im.isInstancedMesh||im.count<2)return false;const T=THREE,e=LEAN158,geo=im.geometry;if(e.sc!==sc){e.sc=sc;e.L=[]}if(!geo.boundingSphere)geo.computeBoundingSphere();
+ const n=im.count,q={im,n,m:im.instanceMatrix.array.slice(0,n*16),c:im.instanceColor?im.instanceColor.array.slice(0,n*3):null,r:geo.boundingSphere.radius+30,key:'',tri:(geo.index?geo.index.count:geo.attributes.position.count)/3};
+ if(im.castShadow){geo.userData.shade158=geo.userData.shade158||shade158(geo,14);const m=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false,transparent:true}),s=new T.InstancedMesh(geo.userData.shade158,m,n);s.instanceMatrix.array.set(q.m);s.castShadow=true;s.frustumCulled=false;s.name='shade158';im.castShadow=false;sc.add(s);q.shade=s}
+ im.instanceMatrix.setUsage(T.DynamicDrawUsage);im.frustumCulled=false;e.L.push(q);return true}
+/* which copies the camera can see: everything near, and everything inside the view with a wide margin for quick turns */
+function seen158(m,n,r,cx,cz,fx,fz,half,near){const out=[];for(let i=0;i<n;i++){const dx=m[i*16+12]-cx,dz=m[i*16+14]-cz,d=Math.hypot(dx,dz);if(d<near+r||Math.abs(Math.atan2(dx*fz-dz*fx,dx*fx+dz*fz))<half+Math.asin(Math.min(1,r/d)))out.push(i)}return out}
+function lean158Frame(g,sc,cam){const e=LEAN158;if(e.sc!==sc||!e.L.length)return;const w=cam.matrixWorld.elements,fl=Math.hypot(w[8],w[10]),half=fl<.35?9:Math.atan(Math.tan(cam.fov*Math.PI/360)*Math.max(1,cam.aspect))+.4;/* looking steeply up or down: keep all */e.drawn=e.all=0;
+ for(const q of e.L){const s=seen158(q.m,q.n,q.r,cam.position.x,cam.position.z,-w[8]/(fl||1),-w[10]/(fl||1),half,260),k=s.join();e.all+=q.n*q.tri;e.drawn+=s.length*q.tri;if(k===q.key)continue;q.key=k;const a=q.im.instanceMatrix.array,c=q.c&&q.im.instanceColor.array;s.forEach((i,j)=>{for(let z=0;z<16;z++)a[j*16+z]=q.m[i*16+z];if(c)for(let z=0;z<3;z++)c[j*3+z]=q.c[i*3+z]});q.im.count=s.length;q.im.visible=s.length>0;q.im.instanceMatrix.needsUpdate=true;if(c)q.im.instanceColor.needsUpdate=true}}
+if(window.__QA)window.__LEAN158={LEAN158,shade158,seen158,lean158,lean158Frame};
