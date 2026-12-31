@@ -492,7 +492,7 @@ function street156(m,kind,coastal){
    sh.uniforms.image88=mirror?.tex||{value:null};sh.uniforms.vp88=mirror?.vp||{value:null};sh.uniforms.mix88=mirror?.mix||{value:0};
    sh.uniforms.grid210={value:m.userData.grid210};sh.uniforms.size210={value:m.userData.size210};
    sh.uniforms.paneMap210={value:m.paneMap210};sh.uniforms.blockMap210={value:m.blockMap210};sh.uniforms.street210=AIR170.street;sh.uniforms.drops220=AIR170.front220;
-   sh.fragmentShader='uniform sampler2D image88;uniform mat4 vp88;uniform float mix88;uniform vec4 drops220;uniform vec4 grid210;uniform vec2 size210;uniform vec3 street210;uniform sampler2D blockMap210,paneMap210;\n'+sh.fragmentShader;if(typeof mirU700==='function')mirU700(sh)
+   sh.fragmentShader='uniform sampler2D image88;uniform mat4 vp88;uniform float mix88;uniform vec4 drops220;uniform vec4 grid210;uniform vec2 size210;uniform vec3 street210;uniform sampler2D blockMap210,paneMap210;\n'+sh.fragmentShader;if(typeof mirU700==='function')mirU700(sh);if(typeof pudU155==='function')pudU155(sh)
   }
   sh.vertexShader='varying vec3 streetPos156;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    streetPos156=(modelMatrix*vec4(position,1.)).xyz;`);
@@ -560,7 +560,7 @@ function street156(m,kind,coastal){
    vec2 q=p.xz*vec2(.017,.026);
    float dents=.42*sin(q.x+.64*sin(q.y))+.31*sin(q.y+q.x*.32)+.21*sin(q.y*2.13-q.x*1.8)+.06*sin(q.x*5.+q.y*4.);
    float rain106=surface106.x*surface106.y;
-   dents+=rain106*.12+surface106.y*.055*sin(q.y*6.7+sin(q.x*4.9));
+   dents+=rain106*.12+surface106.y*.055*sin(q.y*6.7+sin(q.x*4.9));${typeof PUDGL155==='string'?PUDGL155:''}
    // Expose aggregate at shallow edges. Use existing road texture and normal.
    float detail151=surface106.y*(1.-smoothstep(130.,530.,length(vViewPosition)));
    float stone151=smoothstep(.045,.39,dot(diffuseColor.rgb,vec3(.21,.72,.07)));
@@ -1431,7 +1431,7 @@ function v3City(g,sc){const T=THREE,L=g.L,U=L.urb,st=U.st,M=urbMats(st),G={},A7=
    if(sd===0){A=[q.x0+e2,1.3,q.y0+e2+d];B2=[q.x1-e2,1.3,q.y0+e2+d];C=[q.x1-e2,h,q.y0+e2];D=[q.x0+e2,h,q.y0+e2]}else if(sd===1){A=[q.x1-e2,1.3,q.y1-e2-d];B2=[q.x0+e2,1.3,q.y1-e2-d];C=[q.x0+e2,h,q.y1-e2];D=[q.x1-e2,h,q.y1-e2]}
    else if(sd===2){A=[q.x0+e2+d,1.3,q.y1-e2];B2=[q.x0+e2+d,1.3,q.y0+e2];C=[q.x0+e2,h,q.y0+e2];D=[q.x0+e2,h,q.y1-e2]}else{A=[q.x1-e2-d,1.3,q.y0+e2];B2=[q.x1-e2-d,1.3,q.y1-e2];C=[q.x1-e2,h,q.y1-e2];D=[q.x1-e2,h,q.y0+e2]}
    const nx=(C[0]-B2[0])||0,nz=(C[2]-B2[2])||0,nl=Math.hypot(nx,d)||1;quad('sand',A,B2,C,D,[-nx/nl*.3,1,-nz/nl*.3],[A[0]/120,A[2]/120],[B2[0]/120,B2[2]/120],[C[0]/120,C[2]/120],[D[0]/120,D[2]/120])}
-  hf('roof',b.x0-e,b.y0-e,b.x1+e,b.y1+e,H,true,300);const tile7=st.roof&&br()<st.roof;if(tile7)roofs.push([b.x0,b.y0,b.x1,b.y1,H]);
+  hf('roof',b.x0-e,b.y0-e,b.x1+e,b.y1+e,H,true,300);const tile7=st.roof&&br()<st.roof;b.tile155=tile7?1:0;if(tile7)roofs.push([b.x0,b.y0,b.x1,b.y1,H]);
   shell(b,fk,tu,H,cxb,czb,U_CEIL,1);if(A7&&tile7)A7.b[A7.b.length-1].tile=1;
   // ground floor walls: exterior facade outside, wallpaper/plaster inside (baked contact shadow at floor and ceiling), skirting boards, door frames and open doors
   const inK=b.shop&&U.st.shop>.5?'in_plaster':'in_wall';

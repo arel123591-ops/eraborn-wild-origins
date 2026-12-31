@@ -211,9 +211,9 @@ function solar142(g,v,act){
  if(s.m!==m){
   s.m=m;s.hemi=v.hemi.color.clone();s.fog=v.scene.fog.color.clone()
  }
- const f=g.demo||g.snipe?0:VIS64.strength.value;
+ const gold=typeof gold155==='function'&&!g.demo?gold155(g,0,0):0,still=g.demo||g.snipe,f0=still?0:VIS64.strength.value,f=gold?Math.max(.9,VIS64.strength.value):f0;
  const h=Math.cos(lightTime170(g)*Math.PI/120),future=g.tf?future260(g.tf,reduceMotion||FXLOW):0;
- const n=(unit77(.5-h)*(1-.68*future)+.62*future)*f,dusk=Math.max(0,1-Math.abs(h)*3)*f*(1-future);
+ const n=(unit77(.5-h)*(1-.68*future)+.62*future)*f0,duskA=Math.max(0,1-Math.abs(h)*3)*f0*(1-future),dusk=gold?Math.max(duskA,gold*f*(1-n)*(1-future)):duskA;
  const phase=m.userData.phase142;
  if(phase){
   phase.set(n,dusk,reduceMotion?0:g.t*.012,f);

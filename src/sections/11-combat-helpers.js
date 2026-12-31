@@ -40,7 +40,7 @@ function killEnemy(e,weapon){const g=G;if(e.dead)return;e.dead=true;if(typeof ef
  if(KILLABLE[e.type]){g.kills++;objEvent('kill')}
  if(e.obj){objEvent('destroy');A.sfx('boom')}if(e.type==='seal'&&g.L.carve){g.L.carve.open[e.seal||'void']=true;g.banner='HIDDEN PASSAGE OPEN';g.bannerT=2}}
 function dropPick(type,x,y){G.pk.push({type,x:x+rnd(-10,10),y:y+rnd(-10,10),vx:rnd(-90,90),vy:rnd(-90,90),t:0,val:type==='scrap'?Math.round(rint(3,5)*(G&&!G.snipe?comboMult(G):1)):22})}
-function explode(x,y,rad,dmg,mine){const g=G;if(typeof record240==='function')record240(g,3,x,4,y,0,0,rad);fxBoom(g,x,y,rad*1.1,'#ffd27a');burst(g,x,y,26,'#ffd84a',340,.7,5);burst(g,x,y,14,'#ff3d6e',200,.5,4);ring(g,x,y,rad,'#ffd84a',.45);bubbles(g,x,y,14,rad*.5);A.sfx('boom',x,y);shake(10);vib(40);
+function explode(x,y,rad,dmg,mine){const g=G;if(typeof record240==='function')record240(g,3,x,4,y,0,0,rad);fxBoom(g,x,y,rad*1.1,'#ffd27a');burst(g,x,y,26,'#ffd84a',340,.7,5);burst(g,x,y,14,'#ff3d6e',200,.5,4);ring(g,x,y,rad,'#ffd84a',.45);bubbles(g,x,y,14,rad*.5);if(typeof boom155==='function')boom155(g,x,y,rad);A.sfx('boom',x,y);shake(10);vib(40);
  phys65Blast(g,x,y,rad,dmg);const P=g.P;if(hyp(P.x-x,P.y-y)<rad+P.r*.5){const hp=P.hp;hurtPlayer(dmg*DIFF[S.set.diff].dmg,{x,y});if(P.hp<hp)phys65Impulse(g,P,x,y,95);}
  for(const e of g.en){if(e.dead||e.boss||e.type==='crown')continue;const dd=hyp(e.x-x,e.y-y);if(dd<rad+e.r&&dd>1){if(e.type==='mine'){if(e.st!=='arm'){e.st='arm';e.stT=.25}}else if(hitEnemy(e,mine?8:3)){if(typeof react240==='function')react240(g,e,e.x-x,e.y-y,mine?8:3);phys65Impulse(g,e,x,y,110)}}}
  for(const e of g.en){if(e.boss&&!e.dead&&hyp(e.x-x,e.y-y)<rad+e.r)hitEnemy(e,mine?6:0)}}

@@ -203,9 +203,9 @@ const PARTS153=[['coat',1,'coat'],['arm',2,'coat'],['fore',2,'coat'],['hand',2,'
 /* 154.0: new skin, tones and strands only in the city levels */
 const city154=()=>typeof fxCity690==='function'&&typeof G!=='undefined'&&!!fxCity690(G);
 function crowdMat153(k){const m=k==='coat'||k==='leg'?(typeof fabMat==='function'?fabMat('#ffffff',k==='leg'?'plain':'plain',[2,2]).clone():v3S('#ffffff',{rough:.86}).clone()):new THREE.MeshStandardMaterial({color:0xffffff,roughness:k==='skin'?.56:k==='hair'?.62:k==='shoe'?.42:k==='eye'?.2:.8,metalness:0,envMapIntensity:k==='skin'?.5:.75});m.vertexColors=false;m.name='crowd153_'+k;if(k!=='eye'&&city154()&&typeof sss70==='function')sss70(m,k==='skin'?'skin':'cloth');return m}
-function crowdMake153(sc){const T=THREE,G0=crowdGeo153(),mats={},b={mesh:{},who:new Map(),o:new T.Object3D(),col:new T.Color(),n:0,t:0};
- for(const[k,c,m]of PARTS153){const me=new T.InstancedMesh(G0[k],mats[m]||(mats[m]=crowdMat153(m)),6*c);me.instanceMatrix.setUsage(T.DynamicDrawUsage);me.setColorAt(0,b.col);me.frustumCulled=false;me.castShadow=k!=='eyes';me.receiveShadow=true;me.name='crowd153_'+k;me.count=0;b.mesh[k]=me;sc.add(me)}
- if(typeof crowdHair154==='function'&&city154()&&typeof document!=='undefined'){try{const m=strandMat154({width:.07,wind:.03,rise:.45,root:.8});for(const k of['hair','hair2']){const G=crowdHair154(k);if(!G)continue;const me=new T.InstancedMesh(G,m,6);me.instanceMatrix.setUsage(T.DynamicDrawUsage);me.setColorAt(0,b.col);me.frustumCulled=false;me.receiveShadow=true;me.name='strands154_'+k;me.count=0;me.userData.on=b.mesh[k];b.mesh['s_'+k]=me;sc.add(me);HAIR154.all.push(me)}}catch(e){reportErr('crowdHair154',e)}}CROWD153.map.set(sc,b);return b}
+function crowdMake153(sc){const T=THREE,cap=city154()?16:6,G0=crowdGeo153(),mats={},b={cap,mesh:{},who:new Map(),o:new T.Object3D(),col:new T.Color(),n:0,t:0};
+ for(const[k,c,m]of PARTS153){const me=new T.InstancedMesh(G0[k],mats[m]||(mats[m]=crowdMat153(m)),cap*c);me.instanceMatrix.setUsage(T.DynamicDrawUsage);me.setColorAt(0,b.col);me.frustumCulled=false;me.castShadow=k!=='eyes';me.receiveShadow=true;me.name='crowd153_'+k;me.count=0;b.mesh[k]=me;sc.add(me)}
+ if(typeof crowdHair154==='function'&&city154()&&typeof document!=='undefined'){try{const m=strandMat154({width:.07,wind:.03,rise:.45,root:.8});for(const k of['hair','hair2']){const G=crowdHair154(k);if(!G)continue;const me=new T.InstancedMesh(G,m,cap);me.instanceMatrix.setUsage(T.DynamicDrawUsage);me.setColorAt(0,b.col);me.frustumCulled=false;me.receiveShadow=true;me.name='strands154_'+k;me.count=0;me.userData.on=b.mesh[k];b.mesh['s_'+k]=me;sc.add(me);HAIR154.all.push(me)}}catch(e){reportErr('crowdHair154',e)}}CROWD153.map.set(sc,b);return b}
 function crowdPose153(w,p,dt,g){
  // smooth speed, heading and crouch from the walker's own travel; the feet use the distance really covered
  const dx=p.x-w.px,dz=p.y-w.pz,d=Math.hypot(dx,dz);w.px=p.x;w.pz=p.y;const jump=d>40;
@@ -220,7 +220,7 @@ function crowd153(g,sc){
  const put=(k,m,c)=>{const i=n[k]++;M[k].setMatrixAt(i,m);if(M[k].userData['c'+i]!==c){M[k].userData['c'+i]=c;M[k].setColorAt(i,C.setHex(c).convertSRGBToLinear());M[k].instanceColor.needsUpdate=true}};
  const loc=(out,par,x,y,z,rx,ry,rz)=>{if(out===par)par=pr.t.copy(par);pr.q.setFromEuler(pr.e.set(rx||0,ry||0,rz||0,'YXZ'));out.compose(pr.v.set(x,y,z),pr.q,pr.s.set(1,1,1)).premultiply(par);return out};
  let w;const R=x=>{x=Math.sin(x*127.1+3.7)*43758.5453;return x-Math.floor(x)};const st=[0,0,0,0];
- for(const p of list.slice(0,6)){
+ for(const p of list.slice(0,b.cap)){
   w=b.who.get(p);if(!w){const r=((p.phase||0)%97)+(p.ox||0)*.01;w={px:p.x,pz:p.y,v:0,yaw:p.angle,duck:0,run:0,mov:0,ph:R(r),s:.95+R(r+1)*.1,c:0,ci:Math.floor(R(r+2)*8),l:CROWD153.leg[Math.floor(R(r+3)*5)],k:(city154()?CROWD153.skin154:CROWD153.skin)[Math.floor(R(r+4)*5)],h:CROWD153.hair[Math.floor(R(r+5)*5)],long:R(r+6)<.45,wide:.93+R(r+7)*.16,r,stride:30};b.who.set(p,w)}
   crowdPose153(w,p,dt,g);w.c=CROWD153.coat[(w.ci+(p.coat||0)*3)%8];
   const s=w.s,a=w.ph*TAU,mv=w.mov,run=w.run,dk=w.duck,th=13.4,sn=13.2,LL=th+sn,hop=run*Math.abs(Math.sin(a+.6))*1.6,hip=30.6-dk*10-mv*(.75+.55*Math.cos(a*2))-run*1.5+hop,br=Math.sin(g.t*1.7+w.r)*(1-mv);
@@ -238,7 +238,7 @@ function crowd153(g,sc){
    const ux=X/D,uy=-dy/D,ca=clamp((th*th+D2*D2-sn*sn)/(2*th*D2),-1,1),A1=Math.acos(ca),dirA=Math.atan2(ux,-uy),ka=Math.acos(clamp((th*th+sn*sn-D2*D2)/(2*th*sn),-1,1));
    const T1=dirA+A1,K=-(Math.PI-ka);loc(pr.a,pr.base,0,Hy,hz,0,0,T1);put('thigh',pr.a,w.l);loc(pr.a,pr.a,0,-th,0,0,0,K);put('shin',pr.a,w.l);loc(pr.a,pr.a,0,-sn,0,0,sd*-.12,-(T1+K)-pit);put('shoe',pr.a,0x2a201a+(Math.floor(R(w.r+8)*3)*0x0a0806))}}
  for(const k in M){M[k].count=n[k];M[k].visible=n[k]>0;M[k].instanceMatrix.needsUpdate=true}
- if(b.who.size>14)for(const p of b.who.keys())if(!list.includes(p))b.who.delete(p);
+ if(b.who.size>b.cap+8)for(const p of b.who.keys())if(!list.includes(p))b.who.delete(p);
  return true}
 /* 24-bit depth for the effect buffers. Three.js r128 asks for 16 bits there, which is too coarse for this game's
    16 000-unit view: thin layers (street markings, ground sheets) fought each other and flickered. */

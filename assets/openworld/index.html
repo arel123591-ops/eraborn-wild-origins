@@ -10,6 +10,7 @@ canvas{display:block}#c{position:fixed;inset:0;width:100%;height:100%}
 #map{left:16px;bottom:16px;width:132px;height:132px;border-radius:50%;border:2px solid #fff3dc88;background:#0007}
 #spd{right:20px;bottom:18px;text-align:right;font-size:46px;line-height:.9}#spd small{display:block;font-size:14px}
 #say{left:50%;top:21%;transform:translateX(-50%);font-size:21px;text-align:center;width:min(90vw,560px);opacity:0;transition:opacity .4s}
+#slo{left:50%;top:14px;height:5px;width:0;margin-left:-45px;border-radius:3px;background:#ffc861;transition:width .1s}
 #keys{left:50%;bottom:14px;transform:translateX(-50%);opacity:.8;white-space:nowrap;font-size:14px}
 #start{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:6vh 6vw;background:linear-gradient(0deg,#140b06ee,#140b0655 60%,#140b0600)}
 #start h1{font-size:clamp(34px,7vw,64px);line-height:1;margin:0 0 10px}#start p{max-width:52ch;margin:0 0 18px;font-size:17px}
@@ -20,10 +21,10 @@ button{font:inherit;color:#1b120c;background:#ffc861;border:0;border-radius:10px
 </style></head><body>
 <canvas id="c"></canvas>
 <div class="hud" id="era"><b>PRESENT</b><span></span></div><div class="hud" id="goal"></div>
-<canvas class="hud" id="map" width="264" height="264"></canvas><div class="hud" id="spd"></div><div class="hud" id="say" role="status"></div>
-<div class="hud" id="keys">WASD move · Shift run · drag to look · E ride · T change era · Space jump · G compare graphics</div>
+<canvas class="hud" id="map" width="264" height="264"></canvas><div class="hud" id="spd"></div><div class="hud" id="slo"></div><div class="hud" id="say" role="status"></div>
+<div class="hud" id="keys">WASD move · Shift run · E ride · Space jump / handbrake · Q slow motion · T change era · H golden hour · G compare graphics</div>
 <div id="stick"><i></i></div>
-<button class="t" id="bE" style="right:96px;bottom:92px">RIDE</button><button class="t" id="bG" style="right:18px;top:112px;width:52px;height:52px">GFX</button><button class="t" id="bT" style="right:18px;bottom:98px;background:#0b6a78cc">ERA</button><button class="t" id="bJ" style="right:18px;bottom:18px">JUMP</button><button class="t" id="bR" style="right:96px;bottom:14px">RUN</button>
-<div id="start"><h1>One city, three eras</h1><p>An endless desert world with no loading screens. Ride through it and shift the whole city between past, present and future. Find the three era shards. Preview: your missions and save are not affected. Esc or the × returns to the game.</p><button id="go" disabled>Loading</button></div>
-<script src="../vendor/three/three.min.js"></script><script src="../vendor/three/loaders/GLTFLoader.js"></script><script src="gfx.js"></script><script src="game.js"></script>
+<button class="t" id="bE" style="right:96px;bottom:92px">RIDE</button><button class="t" id="bG" style="right:18px;top:112px;width:52px;height:52px">GFX</button><button class="t" id="bQ" style="right:174px;bottom:14px">SLOW</button><button class="t" id="bH" style="right:78px;top:112px;width:52px;height:52px">SUN</button><button class="t" id="bT" style="right:18px;bottom:98px;background:#0b6a78cc">ERA</button><button class="t" id="bJ" style="right:18px;bottom:18px">JUMP</button><button class="t" id="bR" style="right:96px;bottom:14px">RUN</button>
+<div id="start"><h1>One city, three eras</h1><p>An endless desert world with no loading screens. Drive through live traffic, crash, drift and jump, and shift the whole city between past, present and future. Find the three era shards. Preview: your missions and save are not affected. Esc or the × returns to the game.</p><button id="go" disabled>Loading</button></div>
+<script src="../vendor/three/three.min.js"></script><script src="../vendor/three/loaders/GLTFLoader.js"></script><script src="gfx.js"></script><script src="ride.js"></script><script src="game.js"></script>
 </body></html>

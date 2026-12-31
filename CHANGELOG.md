@@ -2,6 +2,17 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 155.0.0 Preview (2026-12-31)
+City levels (nine ingredients):
+- Traffic paths: cars drive the street grid of the districts that have cars (c1, c3, c4, c5, c7), Washington and the Sniper Ops cities. Lanes bend around barricades and parked cars, tight streets become one-way, one car at a time crosses a junction, and cars stop for people.
+- Crash rig: explosions and many hits dent a car, throw off sheet metal and a wheel, spin it, and let it smoke and burn. Wrecks push into other cars.
+- Particles, a puddle map (water along kerbs, in wheel tracks and low corners), clearcoat on cars, loose metal and roof machines, and building parts put together from a kit (pipes, meters, canopies, roof machines).
+- Golden hour in the sunny cities. It holds the game's own day cycle near dusk.
+- Crowd: more street people on High and above, some of them in pairs.
+- Slow motion for about half a second after a crash you caused close by. Off with reduced motion.
+Open World (all ten): the same list plus a suspension rig for the buggy with four springs, drift, ramps, damage and repair. See `INGREDIENTS_155.md`.
+- Seven new switches in Graphics effects. New: `tools/test1550.js`.
+
 ## 154.0.1 Preview (2026-12-31)
 - Ported from the live game: a gentle first-person side sway while walking.
 - Koko is a red fox again: his detailed model bound its pictures in the wrong order and looked purple. His fur is on in the Colosseum and Vostok.

@@ -210,7 +210,7 @@ function sidestep148(p,list){
  return clamp(side,-1,1)*.89
 }
 function walk90(g,dt){
- const live=lw60Active(g),n=budget90(S.set.batt,MOB||I.touch,PERF70.pressure);
+ const live=lw60Active(g),b90=budget90(S.set.batt,MOB||I.touch,PERF70.pressure),n=typeof crowd155==='function'&&!PERF70.pressure?crowd155(g,b90):b90;
  if(!live||!n||live.inside||g.P.hp<=0||g.winT>0||g.failT>0){g.walk90=null;return}
  let s=g.walk90;
  if(!s||s.era!==live.era)s=g.walk90={era:live.era,list:[],next:0,seed:lw60Hash(g.m.id+'-'+live.era)%63};
@@ -225,7 +225,7 @@ function walk90(g,dt){
   for(let j=0;j<8&&a.length<n;j++){
    const i=++s.seed,t=i*2.399963,r=345+i%4*91,x=P.x+Math.cos(t)*r,y=P.y+Math.sin(t)*r;
    if(!open90(g,x,y)||a.some(p=>Math.hypot(p.x-x,p.y-y)<126))continue;
-   a.push({x,y,ox:x,oy:y,angle:t+1.57,phase:i,alert:0,turn:g.t+3,duck:0,coat:i%3})
+   a.push({x,y,ox:x,oy:y,angle:t+1.57,phase:i,alert:0,turn:g.t+3,duck:0,coat:i%3});if(typeof mate155==='function')mate155(g,a)
   }
  }
  const firing=P.handling68?.shot>=0&&g.t-P.handling68.shot<.32;
@@ -245,8 +245,8 @@ function walk90(g,dt){
    }
   }
   if(g.street103)pedestrian103(g,p);
-  const panic=p.alert>g.t;
-  if(!panic&&(!g.street103||p.y<g.L.h-230)&&!storm&&d>120&&Math.sin(g.t*.52+p.ox*.013)>.89){
+  const panic=p.alert>g.t;if(typeof walk155==='function')walk155(g,p,a);
+  if(!panic&&!p.mate155&&(!g.street103||p.y<g.L.h-230)&&!storm&&d>120&&Math.sin(g.t*.52+p.ox*.013)>.89){
    p.angle+=Math.sin(g.t)*dt*.36;p.duck*=Math.exp(-dt*7);continue
   }
   if(!panic&&g.t>=p.turn){
@@ -255,7 +255,7 @@ function walk90(g,dt){
   const speed=panic?99:storm?51:28+p.coat*4,step=Math.min(.08,dt)*speed;
   const avoid148=a.length>1&&!PERF70.pressure&&!panic&&(!g.street103||p.y<g.L.h-270);
   const heading148=p.angle+(avoid148?sidestep148(p,a):0);
-  const travel148=step*(avoid148?p.pace148:1);
+  const travel148=step*(avoid148?p.pace148:1)*(p.pace155||1);
   const x=p.x+Math.cos(heading148)*travel148,y=p.y+Math.sin(heading148)*travel148;
   const blocked=!open90(g,x,y);
   if(blocked)p.angle+=1.67;
