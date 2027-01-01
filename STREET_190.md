@@ -25,6 +25,9 @@
 - Garage parts do nothing during a race or in a borrowed car, so race records stay comparable.
 - Save fields: `S.stats.coin189` (0 to 99999, may fall), `gar189` (23 bits, `GARAGE.pack`), `caps190` (12 bits, only ever grows), `quiet184`.
 
+## Saving photos inside Claude
+A page there cannot download by itself. The artifact must declare the capability `downloads` (next to `db` and `user` on the live one); `shoot183` then uses `claude.use('downloads')`. Elsewhere it is an ordinary download, or the share sheet on phones.
+
 ## Limits
 - Traffic lights and hydrants are in the city levels with driving cars, not in the Sniper Ops cities.
 - A capsule's map circle is 42 m wide around a point near it, on purpose.
