@@ -7,6 +7,7 @@ Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*
 - 194 Mission cards: four handicaps in the briefing for up to 120% extra mission reward.
 - Open World: 195 climb the pyramid and stand on roofs. 196 glider and warm air. 197 camels to ride. 198 birds. 199 sky rings with medals.
 - 200 Operation Two Hundred in the Arena tab: five time gates, five bosses, Koko last. New medal.
+- Fixed: the ambient occlusion pass could fail on a mesh without instance colours (seen in two first-person missions of the QA run for 190). Fixed: the static scan counted the SVG name address of the colour help as an outside origin.
 - Notes: `FLIGHT_200.md`. New: `src/sections/112-tools2000.js`, `src/sections/113-operation2000.js`, `assets/openworld/wing.js`, `tools/test2000.js`.
 
 ## 190.0.0 Preview (2027-01-01): photos, kicks, street life, garage and map
