@@ -48,7 +48,7 @@ T.TextureLoader.prototype.load=function(url){let x=new T.Texture();x.name=url;re
 if(process.argv[2]==='--rig'){
  (async()=>{
  global.THREE=T;global.window=global;global.self=global;global.document=c.document;
- require('../assets/vendor/three/loaders/GLTFLoader.js');require('../assets/vendor/three/utils/SkeletonUtils.js');
+ require('../assets/vendor/three/loaders/GLTFLoader.js');require('./unpack182.js')(global.THREE||T);require('../assets/vendor/three/utils/SkeletonUtils.js');
  const key=process.env.RIG26||'m_hero';const j=JSON.parse(fs.readFileSync('assets/'+key+'.json'));j.materials=[{name:'hero'}];
  const gl=await new Promise((ok,no)=>new T.GLTFLoader().parse(JSON.stringify(j),'',ok,no));
  ns.start(ns.M.findIndex(m=>m.id==='eu2'));tick(2);

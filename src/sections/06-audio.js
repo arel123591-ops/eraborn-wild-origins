@@ -48,7 +48,7 @@ const A={ctx:null,master:null,mus:null,last:{},
    const q=s.scene;audio69Param(this.amb.f.frequency,q.low,now,.45);audio69Param(this.amb.g.gain,q.bed,now,.45);audio69Param(this.air69.f.frequency,q.high,now,.45);audio69Param(this.air69.g.gain,q.air,now,.45);audio69Param(this.reflect69?.gain,q.wet,now,.3)
   }
   const talk=mode==='play'&&g?.radioCur;audio69Param(this.fxBus.gain,active?(talk?.66:.8):0,now,.08,!active);
-  if(!this.trkLive)this.setMusic();if(typeof engines159==='function')engines159(this,g,active&&mode==='play')
+  if(!this.trkLive)this.setMusic();if(typeof engines159==='function')engines159(this,g,active&&mode==='play');if(typeof room182==='function')room182(this,active&&mode==='play'?g:null)
  },
  radioCue(speaker){if(!audio69Enabled(this))return;audio69SyncWorld(this,typeof G!=='undefined'?G:null);const old=this.priority69;this.priority69=2;try{const f=speaker==='KOKO'?180:speaker==='MERFSHARK'?280:420;this.noise(.08,.035,2200);this.tone(f,.09,'triangle',.035,f*1.2);this.tone(f*1.5,.065,'sine',.016,f,.095)}catch(e){}finally{this.priority69=old}},
  tone(f,d,type,v,f2,delay){if(!audio69CanVoice(this,'fx',this.priority69||0))return;const c=this.ctx,t=c.currentTime+audio69Clamp(delay||0,0,2),dur=audio69Clamp(d,.02,2.5);let entry;try{const o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(Math.max(20,f),t);if(f2)o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(audio69Clamp(v,.0002,.5),t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(this.eventBus||this.fxBus||this.master);entry=audio69TrackVoice(this,o,[o,g]);o.start(t);o.stop(t+dur+.02)}catch(e){entry?.cleanup()}},

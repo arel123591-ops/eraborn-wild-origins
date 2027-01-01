@@ -303,7 +303,7 @@ function urbMats(st){const T=THREE,M={},S=o=>new T.MeshStandardMaterial(Object.a
  M.fac_brick=S(Object.assign({map:tx('brick'),roughness:.88},nm('brick',.95)));M.fac_plaster=S(Object.assign({map:tx('plaster'),roughness:.82},nm('plaster',.65)));M.fac_concrete=S(Object.assign({map:tx('concrete'),roughness:.89},nm('concrete',.85)));M.fac_marble=S(Object.assign({map:tx('plaster'),color:v3c('#f4f1ea'),roughness:.52,envMapIntensity:.48},nm('plaster',.3)));
  M.tile=S({color:v3c('#b4573a'),roughness:.9,bumpMap:tx('brick'),bumpScale:.28,side:T.DoubleSide});M.neon=new T.MeshStandardMaterial({map:neonTex(),emissiveMap:neonTex(),emissive:v3c('#ffffff'),emissiveIntensity:1.3,roughness:.5,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
  M.trim=S(Object.assign({map:tx('concrete'),color:v3c('#cfcac0')},nm('concrete',.7)));M.roof=S(Object.assign({map:tx('ceiling'),color:v3c('#8a8680')},nm('ceiling',1)));
- M.frame=S({color:v3c('#d9d4c6'),roughness:.7});M.door=S({map:tx('plaster'),color:v3c('#7a5638'),roughness:.72});M.metal=S({color:v3c('#4a4c4e'),roughness:.55,metalness:.6});M.rust=S({map:tx('concrete'),color:v3c('#6a4a36'),roughness:.8,metalness:.3});
+ M.frame=S({color:v3c('#d9d4c6'),roughness:.7});/* 182: made only for the cities, see urbBuild3D */M.mk182=()=>S(Object.assign({map:tx('trim182'),roughness:.74},nm('trim182',.9)));M.door=S({map:tx('plaster'),color:v3c('#7a5638'),roughness:.72});M.metal=S({color:v3c('#4a4c4e'),roughness:.55,metalness:.6});M.rust=S({map:tx('concrete'),color:v3c('#6a4a36'),roughness:.8,metalness:.3});
  const lit=(k,c,ns)=>aoE(S(Object.assign({map:tx(k),emissiveMap:tx(k),emissive:v3c(c||'#3a3a3a')},nm(k,ns||1))));
  M.in_wall=lit('wallpaper','#3a3a3a',.8);M.in_plaster=lit('plaster','#363636');M.floor_parq=lit('parquet','#262626');M.floor_tile=lit('tiles','#282828');M.ceil=lit('ceiling','#6e6a62');M.ceil.color=v3c('#5e5c56');M.wood=lit('plaster','#1c140c',.6);M.wood.color=v3c('#7a583a');M.wood.roughness=.7;
  M.base=aoE(S({map:tx('parquet'),color:v3c('#6a5038'),emissive:v3c('#1a140e'),roughness:.6}));
@@ -1059,10 +1059,12 @@ function v3City(g,sc){const T=THREE,L=g.L,U=L.urb,st=U.st,M=urbMats(st),G={},A7=
   }
  }
  if(st.paved)M.gutter156=new T.MeshBasicMaterial({color:0,transparent:true,opacity:.22,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
+ const city182=typeof fxCity690==='function'&&!!fxCity690(g),sky182=typeof bake182==='function'?bake182(U,rich156?2:gfxLevel(),city182):null;
+ if(city182&&typeof strip182==='function')M.sheet182=M.mk182();delete M.mk182;
  let tint=[1,1,1],aoF=null;/* aoF(y) -> brightness for the vertex at height y (baked contact shadow) */
  const geo=k=>G[k]||(G[k]={p:[],n:[],u:[],c:[],i:[]});
  const quad=(k,a,b,c,d,n,ua,ub,uc,ud)=>{const q=geo(k),o=q.p.length/3;q.p.push(...a,...b,...c,...d);for(let i=0;i<4;i++)q.n.push(...n);q.u.push(...ua,...ub,...uc,...ud);
-  for(const v of[a,b,c,d]){const s=aoF?aoF(v[1],v):1;q.c.push(tint[0]*s,tint[1]*s,tint[2]*s)}q.i.push(o,o+1,o+2,o,o+2,o+3)};
+  for(const v of[a,b,c,d]){const s=(aoF?aoF(v[1],v):1)*(sky182&&SKY182.test(k)?sky182(v,n):1);q.c.push(tint[0]*s,tint[1]*s,tint[2]*s)}q.i.push(o,o+1,o+2,o,o+2,o+3)};
  /* vertical face: line centre (cx,cz) half-length l, outward normal (nx,nz); world-anchored uv unless a rect is given; bands split it horizontally so baked AO has vertices */
  const vf=(k,cx0,cz0,l,y0,y1,nx,nz,tu,tv,rect,bands)=>{const rx=nz,rz=-nx,ax=cx0-rx*l,az=cz0-rz*l,bx=cx0+rx*l,bz=cz0+rz*l;
   if(rect){const[u0,v0,u1,v1]=rect;quad(k,[ax,y0,az],[bx,y0,bz],[bx,y1,bz],[ax,y1,az],[nx,0,nz],[u0,v0],[u1,v0],[u1,v1],[u0,v1]);return}
@@ -1074,7 +1076,7 @@ function v3City(g,sc){const T=THREE,L=g.L,U=L.urb,st=U.st,M=urbMats(st),G={},A7=
   for(let i=0;i<3;i++)for(let j=0;j<3;j++){aoF=(yy,v)=>(v[0]<=x0+.01||v[0]>=x1-.01||v[2]<=z0+.01||v[2]>=z1-.01)?dark:1;hf(k,xs[i],zs[j],xs[i+1],zs[j+1],y,up,tu)}aoF=sv};
  const box=(k,x,z,w,d,y0,y1,tu,noTop)=>{vf(k,x,z-d/2,w/2,y0,y1,0,-1,tu,tu);vf(k,x,z+d/2,w/2,y0,y1,0,1,tu,tu);vf(k,x-w/2,z,d/2,y0,y1,-1,0,tu,tu);vf(k,x+w/2,z,d/2,y0,y1,1,0,tu,tu);if(!noTop)hf(k,x-w/2,z-d/2,x+w/2,z+d/2,y1,true,tu)};
  /* a box on a facade: centred at s along the face, sticking out by dep from the wall plane */
- const fbox=(k,px,pz,nx,nz,s,w,y0,y1,dep,tu)=>{const vx=nx!==0,cx0=vx?px+nx*dep/2:px+s,cz0=vx?pz+s:pz+nz*dep/2;box(k,cx0,cz0,vx?dep:w,vx?w:dep,y0,y1,tu||60)};
+ const fbox=(k,px,pz,nx,nz,s,w,y0,y1,dep,tu)=>{const vx=nx!==0,cx0=vx?px+nx*dep/2:px+s,cz0=vx?pz+s:pz+nz*dep/2;if(M.sheet182&&(k==='frame'||k==='trim')){const sv=tint,c=TRIM182.tint[k],a=vx?dep:w,b=vx?w:dep;tint=[c[0]*sv[0],c[1]*sv[1],c[2]*sv[2]];strip182(quad,k,cx0-a/2,y0,cz0-b/2,cx0+a/2,y1,cz0+b/2);tint=sv;return}box(k,cx0,cz0,vx?dep:w,vx?w:dep,y0,y1,tu||60)};
  const TU={fac_brick:130,fac_plaster:280,fac_concrete:330,fac_marble:280};const wr=mulberry(g.m.seed*5+3);
  const rooms110=new Map(),plan110=mulberry((g.m.seed||1)^11034);
  const WIN=[[.035,.52,.465,.995],[.535,.52,.965,.995],[.035,.02,.465,.5],[.535,.02,.965,.5]];/* atlas quadrants (u0,v0,u1,v1): shutters, broken, boarded, curtain */
@@ -1705,7 +1707,7 @@ function v3City(g,sc){const T=THREE,L=g.L,U=L.urb,st=U.st,M=urbMats(st),G={},A7=
  }
  if(id99&&rich156&&(!V3.r?.capabilities||(V3.r.capabilities.isWebGL2&&V3.r.capabilities.maxTextures>=16))){
   const field=sc.userData.light102=districtLight102(T,L,U,id99);
-  for(const k of ['road','walk','fac_brick','fac_concrete','fac_marble','fac_plaster','in_wall','in_plaster','floor_tile','floor_parq','ceil','metal','trim','letter99'])
+  for(const k of ['road','walk','fac_brick','fac_concrete','fac_marble','fac_plaster','in_wall','in_plaster','floor_tile','floor_parq','ceil','metal','trim','sheet182','letter99'])
    if(k==='road'||G[k])lightMaterial102(M[k],k,field)
  }
  // emit merged meshes, one per material

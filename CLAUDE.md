@@ -90,4 +90,6 @@ ERABORN 170.0.0 Preview (2026-12-31): `107-drive1700.js` (car cover, far shadows
 
 ERABORN 180.0.0 Preview (2027-01-01): `108-pursuit1800.js` (drive-by shooting, camera glide, pursuit car), Open World `more.js` (stunts, day cycle, storm, pause) and street vehicles in `ride.js` (`take`/`undress`). Hooks, rules and limits: `PURSUIT_180.md`.
 
-ERABORN 181.0.0 Preview (2027-01-01): `109-blend1810.js`. The eight `na98_*` cities pass the `fxCity690` gate through `na181`; new street textures from `tools/textures/make_street181.py`; neutral leather for the hero; `box181`/`gem181`. Shader names `X`, `Y`, `r0`, `r1` are macros in three r128: never use them. Hooks, rules, limits: `BLEND_181.md`. Next free section number: 110.
+ERABORN 181.0.0 Preview (2027-01-01): `109-blend1810.js`. The eight `na98_*` cities pass the `fxCity690` gate through `na181`; new street textures from `tools/textures/make_street181.py`; neutral leather for the hero; `box181`/`gem181`. Shader names `X`, `Y`, `r0`, `r1` are macros in three r128: never use them. Hooks, rules, limits: `BLEND_181.md`.
+
+ERABORN 182.0.0 Preview (2027-01-01): `110-speed1820.js`: `speed182` hides groups only between the start of the passes and `free182` (never change game state there); `show182` adds the impostors to the last pass. Models in `assets/m_*.json` are 16-bit packed (`extras.q182`): new or edited models need `python3 tools/quantize182.py`, tests that parse them need `tools/unpack182.js`. Hooks, rules, proof method: `SPEED_182.md`. Next free section number: 111.

@@ -2,6 +2,14 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 182.0.0 Preview (2027-01-01): less work per picture
+- Occlusion culling with the real wall pieces, billboard impostors for small distant groups, level of detail for parts smaller than a pixel. Miami: 947 to 524, 824 to 650 and 687 to 360 draw calls at three places.
+- Mesh quantization: bundled models 37.5 MB to 24.0 MB, unpacked while loading.
+- Trim sheet for window frames, sills and ledges of the cities (`u_trim182`), in one shared draw.
+- Baked sky light in the vertex colours for phones and low settings.
+- Record pooling for bullets, sparks and smoke; a calculated street echo on computers; an unused function removed.
+- Notes: `SPEED_182.md`. New: `tools/test1820.js`, `tools/quantize182.py`, `tools/unpack182.js`, `tools/textures/make_trim182.py`.
+
 ## 181.0.0 Preview (2027-01-01): one picture
 - The eight World Map cities of North America (Seattle, Chicago, Phoenix, Mexico City, Montreal, Toronto, Miami, New York) get every city effect: displacement, hair curves, global illumination, path-traced light, planar reflection, puddle map, volumetric light, soft shadows, occlusion, HDR sky, environment map, clearcoat cars on traffic paths, crash rig, crowd, kit parts, particles, slow motion, golden hour and a colour grade for each city.
 - New asphalt, and new relief for brick, concrete and pavement. The old height maps were picture brightness, so oil stains became holes and dirty bricks became gaps.

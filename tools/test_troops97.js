@@ -4,7 +4,7 @@ const prefix=fs.readFileSync('tools/test_rig26.js','utf8').split("if(process.arg
 new Function('require','process',prefix+`
 (async()=>{
 global.THREE=T;global.window=global;global.self=global;global.document=c.document;
-require('../assets/vendor/three/loaders/GLTFLoader.js');require('../assets/vendor/three/utils/SkeletonUtils.js');
+require('../assets/vendor/three/loaders/GLTFLoader.js');require('./unpack182.js')(global.THREE||T);require('../assets/vendor/three/utils/SkeletonUtils.js');
 async function load97(key){
  const j=JSON.parse(fs.readFileSync('assets/m_'+key+'.json'));j.materials=[{name:key}];
  return (await new Promise((ok,no)=>new T.GLTFLoader().parse(JSON.stringify(j),'',ok,no))).scene;

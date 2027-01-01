@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 global.THREE=require('../assets/vendor/three/three.min.js');
 global.window=global;global.self=global;
-require('../assets/vendor/three/loaders/GLTFLoader.js');
+require('../assets/vendor/three/loaders/GLTFLoader.js');require('./unpack182.js')(THREE);
 (async()=>{
  for(const key of ['m_hero','m_hero2','m_hero3','m_koko']){
   const src=JSON.parse(fs.readFileSync('assets/'+key+'.json'));

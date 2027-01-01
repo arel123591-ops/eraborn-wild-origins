@@ -23,6 +23,8 @@ if __name__=='__main__':
   a=f['accessors'][prim['attributes']['POSITION']];v=f['bufferViews'][a['bufferView']]
   data=base64.b64decode(f['buffers'][v['buffer']]['uri'].split(',')[1])
   assert a['componentType']==5126 and a['type']=='VEC3'
+  q=f.get('extras',{}).get('q182',{}).get(str(a['bufferView']))  # 182: 16-bit packed positions
+  if q:data=b''.join(struct.pack('<3f',*(q['lo'][k]+x[k]*q['k'][k] for k in range(3))) for x in struct.iter_unpack('<3H',data[v['byteOffset']:v['byteOffset']+a['count']*6]));v={}
   counts=[0,0,0];peak=0
   for i in range(a['count']):
    p=struct.unpack_from('<fff',data,v.get('byteOffset',0)+a.get('byteOffset',0)+i*v.get('byteStride',12))

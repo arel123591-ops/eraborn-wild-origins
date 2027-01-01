@@ -21,15 +21,6 @@ function hpTex(kind){if(HPC[kind])return HPC[kind];const t=v3TexCanvas(kind==='l
   x.strokeStyle='rgba(70,45,20,.8)';x.lineWidth=3;for(let l=0;l<7;l++){const y=34+l*30;x.beginPath();let px=40;x.moveTo(px,y);while(px<W-40){const s=8+r()*16;x.moveTo(px,y+(r()-.5)*4);x.lineTo(px+s,y+(r()-.5)*6);px+=s+6+r()*8}x.stroke()}
   x.strokeStyle='rgba(150,40,30,.85)';x.lineWidth=4;x.beginPath();x.arc(W-70,H-60,26,0,TAU);x.stroke();x.beginPath();x.moveTo(W-90,H-60);x.lineTo(W-50,H-60);x.moveTo(W-70,H-80);x.lineTo(W-70,H-40);x.stroke()}});
  t.anisotropy=v3Aniso(8,8);return HPC[kind]=t}
-function v3HistoryPieceOld(secret){const T=THREE,o=new T.Group();const gold=secret?'#b48aff':'#ffd84a';
- const st=new T.Mesh(new T.CylinderGeometry(15,18,22,10),v3S('#8c8474',{rough:.9}));st.position.y=11;st.castShadow=st.receiveShadow=true;o.add(st);
- const sp=new T.Group();sp.position.y=30;sp.rotation.x=-.5;o.add(sp);o.userData.spin=sp;
- const sheet=new T.Mesh(new T.CylinderGeometry(16,16,26,20,1,true,-1.1,2.2),new T.MeshStandardMaterial({map:hpTex('sheet'),roughness:.85,side:T.DoubleSide,emissive:v3c(secret?'#2a1a40':'#3a2a10'),emissiveMap:hpTex('sheet')}));sheet.rotation.z=Math.PI/2;sp.add(sheet);
- for(const s of[-1,1]){const rl=new T.Mesh(new T.CylinderGeometry(3.6,3.6,30,12),v3S('#e8d4a0',{rough:.8}));rl.rotation.z=Math.PI/2;rl.position.set(0,Math.cos(1.1)*16,s*Math.sin(1.1)*16);sp.add(rl);for(const e of[-1,1]){const kn=new T.Mesh(v3Geo('sph'),v3S('#6a4422',{rough:.5}));kn.scale.set(3,3,3);kn.position.set(e*16,rl.position.y,rl.position.z);sp.add(kn)}}
- const lab=new T.Sprite(new T.SpriteMaterial({map:hpTex('label'),transparent:true,depthWrite:false,toneMapped:false}));lab.scale.set(64,20,1);lab.position.y=76;o.add(lab);o.userData.lab=lab;
- const gl=new T.Sprite(new T.SpriteMaterial({map:V3.glowTex,color:new T.Color(gold),transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));gl.scale.set(110,110,1);gl.position.y=34;o.add(gl);
- v3P(o,'cyl',gold,5,420,5,0,210,0,{basic:true,op:.16,add:true});return o}
-
 /* realistic cage: welded steel frame, round bars, mesh roof, straw floor, a hinged door with a padlock */
 /* Boss-arena supply cache (v3): a wooden ammo crate instead of a flat box - plank body with dark seams, corner battens,
    two steel straps and rope handles under the dark lid rim. Same footprint (36x22x26) and the same yellow 'ready' strip

@@ -348,7 +348,7 @@ function buffers77(sc){
    let c=cache.get(h);if(!c){if(cache.size>=96)cache.clear();c=v3c(h);cache.set(h,c)}return c
   }}
  }
- q.lb.length=q.ls.length=q.ll.length=q.ld.length=0;return q
+ q.lb.length=q.ls.length=q.ll.length=q.ld.length=0;if(typeof PT182!=='undefined')PT182.n=0;return q
 }
 function fill77(pts,list){
  const pa=pts.geometry.attributes.position,ca=pts.geometry.attributes.color,n=Math.min(list.length,pa.count,ca.count);
