@@ -2,6 +2,15 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 181.0.0 Preview (2027-01-01): one picture
+- The eight World Map cities of North America (Seattle, Chicago, Phoenix, Mexico City, Montreal, Toronto, Miami, New York) get every city effect: displacement, hair curves, global illumination, path-traced light, planar reflection, puddle map, volumetric light, soft shadows, occlusion, HDR sky, environment map, clearcoat cars on traffic paths, crash rig, crowd, kit parts, particles, slow motion, golden hour and a colour grade for each city.
+- New asphalt, and new relief for brick, concrete and pavement. The old height maps were picture brightness, so oil stains became holes and dirty bricks became gaps.
+- MerfShark wears black leather again. Several painted-on blue lights were brighter than the coat and made him look like teal plastic. This one shows in every level.
+- White balance: shadows in the cities are no longer blue.
+- Crates have boards, frames and nails; blocks are cast concrete; time markers are cut crystals.
+- Fixed: every balcony railing was a solid black box. No more grass on paved city roads, and less sharpening in the cities.
+- Notes, hooks and limits: `BLEND_181.md`. New: `tools/test1810.js`, `tools/textures/make_street181.py`.
+
 ## 180.0.0 Preview (2027-01-01)
 - 171 Shoot while driving a city car: left mouse button or J, the SHOOT button on touch, L1 on the controller. The weapon picks the nearest open target on the side you look at.
 - 172 Moving cars on phones from the second graphics level (level 1) up, so driving works there too. Not with the battery saver.

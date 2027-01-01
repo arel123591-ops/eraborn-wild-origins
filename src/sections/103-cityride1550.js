@@ -116,7 +116,7 @@ function water155(x,y){const p=PUD155;if(!p.d||!p.k.value)return 0;const i=clamp
 function pudU155(sh){if(!PUD155.s.value)PUD155.s.value=new THREE.Vector2(1,1);sh.uniforms.uPu155=PUD155.k;sh.uniforms.tPu155=PUD155.t;sh.uniforms.uPs155=PUD155.s;sh.fragmentShader='uniform float uPu155;uniform sampler2D tPu155;uniform vec2 uPs155;\n'+sh.fragmentShader}
 const PUDGL155='\n   if(uPu155>.0){vec2 u5=p.xz*uPs155;float i5=step(0.,min(min(u5.x,u5.y),min(1.-u5.x,1.-u5.y)));dents+=i5*uPu155*(texture2D(tPu155,u5).r-.40)*.95;}\n';
 /* ---------- golden hour: holds the game's own day cycle (solar142) near dusk in sunny cities; sky, fog, shadows, haze and path light already follow it ---------- */
-const GOLD155={d:{c1:.52,c3:.58,c4:.56,om1:.45},s:{snHavana:.56,snPort:.54,snBazaar:.5,snCairo:.58,snMumbai:.54,snBoca:.5},k:0,sc:null};
+const GOLD155={d:{c1:.52,c3:.58,c4:.56,om1:.45,m1:.40,m3:.58,m4:.52},s:{snHavana:.56,snPort:.54,snBazaar:.5,snCairo:.58,snMumbai:.54,snBoca:.5},k:0,sc:null};
 function goldFit155(g){const st=g&&g.m&&g.L.urb&&g.L.urb.st;if(!st||st.night||!here155(g))return 0;return GOLD155.d[g.m.id]||GOLD155.s[g.L.urb.style]||0}
 /* n = how far the night has come, d = the dusk of the cycle at this moment */
 function gold155(g,n,d){const A=GOLD155,k=S.set.gold155!==false&&S.set.hq!==false&&gfxLevel()>=1?goldFit155(g):0;if(A.sc!==V3.scene){A.sc=V3.scene;A.k=k}else if(A.k!==k){A.k=k;/* the baked path light belongs to the old sun */if(typeof PT152!=='undefined'){PT152.job=null;PT152.done=0}}return k?Math.max(d,k*(1-n)):d}

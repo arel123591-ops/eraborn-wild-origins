@@ -88,10 +88,10 @@ function surface73(m,kind){
   totalEmissiveRadiance+=weight73*rim73*(.3+.7*rim73)*vec3(.105,.044,.029)*skin73;`,
   shark:`roughnessFactor=mix(roughnessFactor,.48-.18*wet73,weight73);
   float sheen112=smoothstep(.52,.98,rim73);
-  totalEmissiveRadiance+=weight73*sheen112*vec3(.012,.026,.043);
+  /* 181: neutral leather. The old blue glow was brighter than the black coat itself and made him look like teal plastic */totalEmissiveRadiance+=weight73*sheen112*vec3(.0045,.0045,.0048);
   float leather102=1.-smoothstep(.03,.23,dot(diffuseColor.rgb,vec3(.21,.72,.07)));
-  roughnessFactor=mix(roughnessFactor,.34-.08*wet73,leather102*weight73);
-  totalEmissiveRadiance+=weight73*rim73*rim73*vec3(.037,.068,.087)*(1.+.44*leather102);`,
+  roughnessFactor=mix(roughnessFactor,.50-.16*wet73,leather102*weight73);
+  totalEmissiveRadiance+=weight73*rim73*rim73*rim73*vec3(.011,.0112,.012);`,
   gun:`float steel74=smoothstep(.03,.26,dot(diffuseColor.rgb,vec3(.21,.72,.07)));
   float wear103=0.;
   #ifdef USE_MAP
@@ -130,13 +130,13 @@ function surface73(m,kind){
    float nl98=dot(normal,light98);
    float wrap98=max(0.,(nl98+.38)/1.38)-max(0.,nl98);
    float forward98=pow(max(0.,dot(-light98,normalize(vViewPosition))),4.);
-   totalEmissiveRadiance+=mix200*tissue98*(wrap98+.65*forward98*rim73)*${kind==='shark'?'vec3(.053,.113,.127)':'vec3(.24,.07,.038)'};
+   totalEmissiveRadiance+=mix200*tissue98*(wrap98+.65*forward98*rim73)*${kind==='shark'?'vec3(.075,.085,.088)':'vec3(.24,.07,.038)'};
    `:''}
-   vec3 glint200=gold200*band200+vec3(.13,.22,.34)*sky200*rim73;
+   vec3 glint200=gold200*band200+${kind==='shark'?'vec3(.15,.155,.17)':'vec3(.13,.22,.34)'}*sky200*rim73;
    // Gentle opposing bounce and a softer grazing highlight on wet surfaces.
    float back41=max(0.,-dot(world200,key200.xyz));
    float fade41=mix200*rim73*back41;
-   totalEmissiveRadiance+=fade41*vec3(.027,.068,.109)*(.46+sky200+.35*wet73);
+   totalEmissiveRadiance+=fade41*${kind==='shark'?'vec3(.030,.031,.033)':'vec3(.027,.068,.109)'}*(.46+sky200+.35*wet73);
    ${kind==='fur'?'roughnessFactor+=.055*mix200*(fiber92-.5);':kind==='shark'?'roughnessFactor=mix(roughnessFactor,max(.26,roughnessFactor*.83),fade41*leather102);':''}
    ${kind==='skin'? 'totalEmissiveRadiance+=mix200*glint200*(.02+.045*skin73+.024*wet73);':
      kind==='fur'? 'totalEmissiveRadiance+=mix200*glint200*(.035+.14*guard102+.065*wet73)*vec3(1.,.83,.66);':
@@ -416,11 +416,11 @@ function face73Material(m,id){
     vec3 N320=n44;
     float side320=smoothstep(-.54,.65,dot(N320,key200.xyz));
     float edge320=edge44;
-    vec3 fill320=mix(vec3(.51,.65,.83),vec3(1.08,.99,.88),side320);
+    vec3 fill320=mix(${control.fox?'vec3(.51,.65,.83)':'vec3(.72,.74,.78)'},vec3(1.08,.99,.88),side320);
     // Keep dark clothing distinct from the brighter muzzle and neck.
     float lift44=.66+.26*relief310.w+.08*side320;
     vec3 diffuse320=gl_FragColor.rgb*fill320*lift44;
-    vec3 rim320=${control.fox?'vec3(.47,.19,.055)':'vec3(.045,.19,.28)'};
+    vec3 rim320=${control.fox?'vec3(.47,.19,.055)':'vec3(.060,.062,.066)'/* 181: was blue (.045,.19,.28) */};
     diffuse320+=rim320*edge320*edge320*(.28+.72*side320)*(1.-relief310.x);
     vec3 high320=max(diffuse320-vec3(.55),vec3(0.));
     vec3 roll320=min(diffuse320,vec3(.55))+high320/(1.+1.85*high320);
@@ -469,7 +469,7 @@ function face73Material(m,id){
    diffuseColor.rgb*=mix(vec3(1.),vec3(.68,.87,1.04),skin44*close310*(.84-.38*sky44));
    roughnessFactor=mix(roughnessFactor,.48-.22*rain44,.78*leather44*close310);
    roughnessFactor=mix(roughnessFactor,.56-.25*rain44,.56*skin44*close310);
-   totalEmissiveRadiance+=shade44*loft44*vec3(.032,.12,.18)*(.38+.62*sky44)*(1.+.42*rain44);
+   totalEmissiveRadiance+=shade44*loft44*vec3(.040,.041,.044)*(.38+.62*sky44)*(1.+.42*rain44);
    totalEmissiveRadiance*=1.-.34*shadow44*close310;`}
    // Stable in rest space. Suppress fine frequencies as a pixel spans a fibre.
    float range62=1.-smoothstep(72.,208.,length(vViewPosition));
@@ -506,14 +506,14 @@ function face73Material(m,id){
     float felt96=crown96*(1.-ribbon96);
     float muzzle96=smoothstep(.076,.123,rest62.z)*smoothstep(.846,.88,rest62.y)*(1.-crown96);
     float w96=close310*range62;
-    diffuseColor.rgb*=mix(vec3(1.),vec3(.52,.61,.70),w96*crown96);
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.60,.60,.60),w96*crown96);
     diffuseColor.rgb*=1.-.32*ribbon96*w96;
     roughnessFactor=mix(roughnessFactor,.85-.19*rain44,w96*felt96);
     totalEmissiveRadiance*=1.-w96*.58*felt96;
-    diffuseColor.rgb*=mix(vec3(1.),vec3(.74,.88,.99),w96*muzzle96);
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.88,.91,.95),w96*muzzle96);
     float leather96=cloth44*(1.-smoothstep(.74,.84,rest62.y));
     roughnessFactor=mix(roughnessFactor,.49-.16*rain44+.1*hide62,w96*leather96);
-    diffuseColor.rgb*=mix(vec3(1.),vec3(.74,.78,.86),w96*leather96);
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.80,.79,.78),w96*leather96);
     `:''}
     `}
     // Small corneal glint over the socket, occluded during a blink.

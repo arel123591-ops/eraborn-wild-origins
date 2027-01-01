@@ -142,10 +142,10 @@ function tf61Draw2D(g){
 function tf61Render3D(g,get,t){
  const T=g.tf;if(!T.s.regional||!T.revolution)return;
  for(const d of T.s.era[T.era]){if(!d.tf61)continue;
-  const o=get(d,()=>{const m=new THREE.Mesh(v3Geo('box'),v3Mat(d.k==='relay61'?'#62e6ff':'#b5a18a',{basic:d.k==='relay61'}));m.scale.set(d.hw*2,66,d.hd*2);m.rotation.y=-Math.atan2(d.s,d.c);return m});o.position.set(d.x,33,d.y)
+  const o=get(d,()=>{const m=new THREE.Mesh(v3Geo('box'),d.k!=='relay61'&&typeof stone181==='function'?stone181():v3Mat(d.k==='relay61'?'#62e6ff':'#b5a18a',{basic:d.k==='relay61'}));m.scale.set(d.hw*2,66,d.hd*2);m.rotation.y=-Math.atan2(d.s,d.c);return m});o.position.set(d.x,33,d.y)
  }
- const p=tf61MapPoint(g);if(p){const o=get(p,()=>{const root=new THREE.Group(),mat=v3Mat('#d7a2ff',{basic:true}),m=new THREE.Mesh(v3Geo('box'),mat);
-  m.scale.set(18,18,18);m.rotation.z=Math.PI/4;m.position.y=44;root.add(m);
+ const p=tf61MapPoint(g);if(p){const o=get(p,()=>{const root=new THREE.Group(),mat=v3Mat('#d7a2ff',{basic:true}),m=typeof gem181==='function'?gem181('#d7a2ff',16):new THREE.Mesh(v3Geo('box'),mat);
+  m.position.y=46;root.add(m);
   const pad=new THREE.Mesh(v3Geo('pad101'),mat);pad.scale.setScalar(TF61_R);pad.rotation.x=-Math.PI/2;pad.position.y=2;root.add(pad);if(typeof prop400==='function')prop400(root,'scarab',[13,13,5],[0,44,11]);return root});
   o.position.set(p.x,0,p.y);o.children[0].rotation.y=reduceMotion?0:t*.6;
   o.children[1].visible=!S.set.batt;if(typeof dial190==='function')dial190(o,T,t)}

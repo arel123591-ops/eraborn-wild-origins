@@ -81,7 +81,7 @@ const MIR7_GLSL=`if(uMir7>.01){vec4 c7=mMir7*vec4(p,1.);vec3 up7=normalize(mat3(
 function mirU700(sh){sh.uniforms.uMir7=MIR7.on;sh.uniforms.uRip7=MIR7.rip;sh.uniforms.tMir7=MIR7.tex;sh.uniforms.mMir7=MIR7.mat;if(!MIR7.mat.value)MIR7.mat.value=new THREE.Matrix4();sh.fragmentShader='uniform float uMir7,uRip7;uniform sampler2D tMir7;uniform mat4 mMir7;\n'+sh.fragmentShader}
 /* ---------- per frame ---------- */
 function fx700Frame(g,sc,cam,q){const D=fxCity690(g),on=!!D,b=V3.bloom,phone=MOB||I.touch;let k=V3.k7||0;
- if(!on){if(V3.vol7)V3.vol7.comp.enabled=false;MIR7.on.value=0;if(V3.sharp&&V3.sharp.uniforms.uGA7)V3.sharp.uniforms.uGA7.value.w=0;if(V3.b7&&b){b.strength=.30;b.radius=.40;b.threshold=.99;V3.b7=0}V3.k7=0;return}
+ if(typeof soft181==='function')soft181(on);if(!on){if(V3.vol7)V3.vol7.comp.enabled=false;MIR7.on.value=0;if(V3.sharp&&V3.sharp.uniforms.uGA7)V3.sharp.uniforms.uGA7.value.w=0;if(V3.b7&&b){b.strength=.30;b.radius=.40;b.threshold=.99;V3.b7=0}V3.k7=0;return}
  const lv=gfxLevel(),B=budget700(lv,phone),inside=!g.snipe&&lw60Inside(g),dt=V3.dts||.016;V3.k7=k=Math.min(1,k+dt*1.2);V3.in7=lerp(V3.in7||0,inside?1:0,1-Math.exp(-dt*3));
  VIS64.wet.value=Math.max(VIS64.wet.value,D.wet*VIS64.strength.value);
  if(V3.sharp&&V3.sharp.uniforms.uGA7){const U=V3.sharp.uniforms,s=S.set.grade700===false?0:k*(1-.35*V3.in7);U.uGA7.value.set(D.lift[0],D.lift[1],D.lift[2],s);U.uGB7.value.set(...D.gamma);U.uGC7.value.set(D.gain[0],D.gain[1],D.gain[2],D.con);U.uGS7.value=D.sat;const t7=D.split||(ACTS[g.m.act].dark?[-.006,.000,.012]:[-.014,.002,.012]);U.uGT7.value.set(...t7)}

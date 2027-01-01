@@ -227,6 +227,7 @@ function solar142(g,v,act){
  SUNFOG.col.x=s.scatter.x*k;SUNFOG.col.y=s.scatter.y*k*(1-.45*dusk);SUNFOG.col.z=s.scatter.z*k*(1-.72*dusk);
  const b=s.hemi;
  v.hemi.color.setRGB(b.r*(1-.64*n)+.12*dusk,b.g*(1-.50*n),b.b*(1-.27*n-.20*dusk));
+ if(typeof white181==='function')white181(g,v.hemi.color);
  s.n=n;s.dusk=dusk
 }
 function bounce142(v){

@@ -39,7 +39,7 @@ const CITY690={
  P('capital',{});P('kolman',{roof:.9});for(const m of SM)if(m.id==='s6'){m.sky='storm';m.base=3}})();
 function city690(st){if(!st||st.d7||S.set.city690===false)return null;for(const k in CITY690)if(URB_ST[k]===st)return CITY690[k];return null}
 /* graphics profile of the place the player is in: a district (68) or a real city (69); null everywhere else */
-function fxCity690(g){if(!g||!g.m||g.demo||g.mini||g.arena||!g.L||!g.L.urb)return null;const st=g.L.urb.st;if(st.d7)return urban700(g)?D700[st.d7].grade:null;const c=city690(st);return c?c.fx:null}
+function fxCity690(g){if(!g||!g.m||g.demo||g.mini||g.arena||!g.L||!g.L.urb)return null;const st=g.L.urb.st;if(st.d7)return urban700(g)?D700[st.d7].grade:null;const c=city690(st);return c?c.fx:typeof na181==='function'?na181(g):null}
 /* recorder handed to v3City: it reports every window and building instead of drawing the generic ones */
 function arch690(g,st){const c=city690(st);return c?{c,w:[],b:[]}:null}
 

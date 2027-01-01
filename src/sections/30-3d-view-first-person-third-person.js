@@ -225,7 +225,7 @@ function v3Build(g){const T=THREE,L=g.L,act=ACTS[g.m.act];try{if(V3.scene&&V3.sc
   }else{const BH=v3Batch();v3Horizon(sc,g,act,BH);BH.build(hg)}
   sc.add(hg);V3.horizonG=hg}
  B.build(sc);V3.procTrees=BT.build(sc);phys65Frame3D(g,sc);
- V3.grass=(V3_GRASS[g.m.act]&&!L.river&&!g.m.paved&&S.set.hq!==false)?v3Grass(sc,g,act,V3_GRASS[g.m.act]):null;if(typeof cl68Build==="function")guard("clutter68",()=>cl68Build(g,sc));if(typeof sheet153==='function')guard('sheet153',()=>sheet153(g,sc));if(typeof disp154Build==='function')guard('disp154',()=>disp154Build(g,sc));if(typeof build155==='function')guard('build155',()=>build155(g,sc));
+ V3.grass=(V3_GRASS[g.m.act]&&!L.river&&!g.m.paved&&!(typeof na181==='function'&&na181(g))&&S.set.hq!==false)?v3Grass(sc,g,act,V3_GRASS[g.m.act]):null;if(typeof cl68Build==="function")guard("clutter68",()=>cl68Build(g,sc));if(typeof sheet153==='function')guard('sheet153',()=>sheet153(g,sc));if(typeof disp154Build==='function')guard('disp154',()=>disp154Build(g,sc));if(typeof build155==='function')guard('build155',()=>build155(g,sc));
  V3.w=0;
  // dynamic pools
  const mkPts=(size,add)=>{const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(new Float32Array(3*900),3));geo.setAttribute('color',new T.BufferAttribute(new Float32Array(3*900),3));const p=new T.Points(geo,new T.PointsMaterial({size,map:V3.glowTex,vertexColors:true,transparent:true,depthWrite:false,blending:add?T.AdditiveBlending:T.NormalBlending,sizeAttenuation:true,opacity:add?1:.55,toneMapped:!add}));p.frustumCulled=false;sc.add(p);return p};

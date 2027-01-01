@@ -88,4 +88,6 @@ ERABORN 160.0.0 Preview (2026-12-31): `104-solidcars1560.js` = city cars stop bu
 
 ERABORN 170.0.0 Preview (2026-12-31): `107-drive1700.js` (car cover, far shadows, dodging, driving a city car), Open World `life.js` (courier, night, weather, boost) and three races with a ghost in `race.js`. Hooks, rules and limits: `DRIVE_170.md`.
 
-ERABORN 180.0.0 Preview (2027-01-01): `108-pursuit1800.js` (drive-by shooting, camera glide, pursuit car), Open World `more.js` (stunts, day cycle, storm, pause) and street vehicles in `ride.js` (`take`/`undress`). Hooks, rules and limits: `PURSUIT_180.md`. Next free section number: 109.
+ERABORN 180.0.0 Preview (2027-01-01): `108-pursuit1800.js` (drive-by shooting, camera glide, pursuit car), Open World `more.js` (stunts, day cycle, storm, pause) and street vehicles in `ride.js` (`take`/`undress`). Hooks, rules and limits: `PURSUIT_180.md`.
+
+ERABORN 181.0.0 Preview (2027-01-01): `109-blend1810.js`. The eight `na98_*` cities pass the `fxCity690` gate through `na181`; new street textures from `tools/textures/make_street181.py`; neutral leather for the hero; `box181`/`gem181`. Shader names `X`, `Y`, `r0`, `r1` are macros in three r128: never use them. Hooks, rules, limits: `BLEND_181.md`. Next free section number: 110.

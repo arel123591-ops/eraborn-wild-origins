@@ -173,7 +173,7 @@ function phys65Draw2D(g,q,vis){
 function phys65Build3D(g,sc){
  const s=(g.physics65||g.rooms190);if(!s)return null;
  const T=THREE,geo=new T.BoxGeometry(1,1,1),mat=new T.MeshStandardMaterial({roughness:.87,metalness:0,envMapIntensity:.38});
- if(typeof visual64WrapMaterial==='function')visual64WrapMaterial(mat,.16,.65);
+ if(typeof visual64WrapMaterial==='function')visual64WrapMaterial(mat,.16,.65);if(typeof box181==='function'&&typeof SKU154!=='undefined')box181(mat);
  const blocks=new T.InstancedMesh(geo,mat,g.rooms190?s.props.length*40:PHYS65_MAX*18),debris=new T.InstancedMesh(geo,mat,PHYS65_FRAG+(g.rooms190?3:0));
  // Three r128 allocates instanceColor using the current draw count on first write.
  for(const mesh of [blocks,debris]){mesh.setColorAt(0,new T.Color(0xffffff));mesh.instanceColor.setUsage(T.DynamicDrawUsage)}
