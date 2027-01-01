@@ -86,4 +86,6 @@ ERABORN 155.0.0 Preview (2026-12-31): `103-cityride1550.js` = city traffic, cras
 
 ERABORN 160.0.0 Preview (2026-12-31): `104-solidcars1560.js` = city cars stop bullets and people, `105-streetsound1590.js` = traffic voices, `106-lean1580.js` = heavy props drawn only in view with light shadow stand-ins; Open World `ride.js` people, `sound.js`, `race.js` (best time comes back by message into `S.stats.race160`). See `STREETLIFE_160.md` (hooks to re-apply when merging owner kits, rules, limits). Solid cars exist only behind `solid156(g)`; routes and the Sniper Ops shots never read them. The next free section number is 107.
 
-ERABORN 170.0.0 Preview (2026-12-31): `107-drive1700.js` (car cover, far shadows, dodging, driving a city car), Open World `life.js` (courier, night, weather, boost) and three races with a ghost in `race.js`. Hooks, rules and limits: `DRIVE_170.md`. Next free section number: 108.
+ERABORN 170.0.0 Preview (2026-12-31): `107-drive1700.js` (car cover, far shadows, dodging, driving a city car), Open World `life.js` (courier, night, weather, boost) and three races with a ghost in `race.js`. Hooks, rules and limits: `DRIVE_170.md`.
+
+ERABORN 180.0.0 Preview (2027-01-01): `108-pursuit1800.js` (drive-by shooting, camera glide, pursuit car), Open World `more.js` (stunts, day cycle, storm, pause) and street vehicles in `ride.js` (`take`/`undress`). Hooks, rules and limits: `PURSUIT_180.md`. Next free section number: 109.

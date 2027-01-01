@@ -4,14 +4,14 @@ const S=p=>R('src/sections/'+fs.readdirSync(path.join(root,'src/sections')).find
 global.THREE=require(path.join(root,'assets/vendor/three/three.min.js'));
 const{RACE160}=require(path.join(root,'assets/openworld/race.js')),{LIFE}=require(path.join(root,'assets/openworld/life.js'));
 /* 161 routes: closed, gates apart, on the streets; the rally keeps off cities and pyramids */
-assert.equal(RACE160.COURSE.length,3);for(const c of RACE160.COURSE)assert(c.m[0]<c.m[1]&&c.m[1]<c.m[2]);
+assert.equal(RACE160.COURSE.length,4);for(const c of RACE160.COURSE)assert(c.m[0]<c.m[1]&&c.m[1]<c.m[2]);
 {const w=RACE160.sprint().way,G=w.filter(p=>p[2]);assert.deepEqual(w[0].slice(0,2),w[w.length-1].slice(0,2));for(let i=1;i<w.length;i++){assert(w[i][0]===w[i-1][0]||w[i][1]===w[i-1][1],'along a street');assert((w[i][0]===w[i-1][0]?w[i][0]:w[i][1])%60===0)}for(let i=1;i<G.length;i++)assert(Math.hypot(G[i][0]-G[i-1][0],G[i][1]-G[i-1][1])>40)}
 {const hash=(i,j,k)=>{const x=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;return x-Math.floor(x)},near=(x,z)=>{const cx=Math.round(x/1500)*1500,cz=Math.round(z/1500)*1500;return{x:cx,z:cz,d:Math.hypot(x-cx,z-cz)}},pyr=c=>({x:c.x+300,z:c.z+200}),r=RACE160.rally(near,pyr,hash),w=r.way;assert(near(...r.c).d>=640);assert.equal(w[0][0].toFixed(4),w[w.length-1][0].toFixed(4));for(const p of w)assert(near(p[0],p[1]).d>640-175);assert.equal(w.filter(p=>p[2]).length,11)}
 /* 163 pay goes down but never below the floor */
 {let p=1e9;for(let n=0;n<40;n++){const v=LIFE.pay(300,n);assert(v<=p&&v>10);p=v}assert(LIFE.pay(600,0)>LIFE.pay(100,0))}
 /* records that come back into the save */
 {const src=S('88-'),c={S:{stats:{}},n:0,persist(){c.n++}};vm.createContext(c);vm.runInContext(src.slice(src.indexOf('function ow160Best'),src.indexOf('function ow680Show'))+';this.f=ow160Best',c);const f=c.f,s=c.S.stats;
- for(const q of['eraborn-world-best3:7000','eraborn-world-jobs:0','eraborn-world-jobs:501','eraborn-world-best1:100','eraborn-world-best1:100000','eraborn-world-cash:500','eraborn-world-jobs:-4','eraborn-world-jobs:4;x'])assert.equal(f(q),false,q);
+ for(const q of['eraborn-world-best4:7000','eraborn-world-jobs:0','eraborn-world-jobs:501','eraborn-world-best1:100','eraborn-world-best1:100000','eraborn-world-cash:500','eraborn-world-jobs:-4','eraborn-world-jobs:4;x'])assert.equal(f(q),false,q);
  assert(f('eraborn-world-best1:6600')&&f('eraborn-world-best2:4900')&&f('eraborn-world-jobs:7'));assert.deepEqual(Object.assign({},s),{race160_1:6600,race160_2:4900,jobs163:7});assert(!f('eraborn-world-jobs:6')&&!f('eraborn-world-best1:6601')&&f('eraborn-world-jobs:8')&&c.n===4)}
 /* ---------- city: driving, on the real car boxes of 156 ---------- */
 const marks=[],wall={x:1e9},btn={},ctx={Math,console,mode:'play',DSTEP:14,DBODY:50,clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),lerp:(a,b,t)=>a+(b-a)*t,angDiff:(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),A:{sfx(){}},sw155:()=>true,rn155:()=>0,burst155(){},emit155(){},smash155(g,c){c.w={t:0};marks.push(c)},shake(){},vib(){},spawn155(g,c){c.spawned=1;return true},

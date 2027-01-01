@@ -21,7 +21,7 @@ globalThis.__labRun=(ns,c,tick,assert)=>{
  g.P.mags[got]=0;g.P.res[got]=0;tick(2);assert.equal(g.P.weapon,'fists');
  assert(step(()=>g.stage>=2,600)<600);assert(g.L.carve.open.lab1);assert.equal(g.en.filter(e=>e.lab151&&!e.dead).length,3);
  // knocked out: back at the last door, weapons kept
- const w=[...g.lab.have].join();{g.P.inv=0;L.hurt(9999);tick(60);assert.equal(ns.G,g);assert(g.P.hp>0);assert.equal(g.lab.lives,1);assert.equal([...g.lab.have].join(),w)}
+ const w=[...g.lab.have].join();{g.P.inv=0;g.P.pw=null;/* a dropped bubble shield would take the blow */L.hurt(9999);tick(60);assert.equal(ns.G,g);assert(g.P.hp>0);assert.equal(g.lab.lives,1);assert.equal([...g.lab.have].join(),w)}
  assert(step(()=>g.stage>=4,3000)<3000);assert(g.L.carve.open.lab2);assert.equal(ns.mode,'play');
  assert(step(()=>ns.G!==g,900)<900);const o=g;g=ns.G;
  // the city: the unchanged mission with the whole arsenal

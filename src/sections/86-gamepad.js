@@ -58,7 +58,7 @@ function padPlay(st){const g=G,P=g.P,{down,up,L,R,c,dt}=st;padMoveStick(L);padHo
  if(down[1])padCall(()=>{if(typeof diveOK!=='function'||diveOK(g))doDive();else doDash()}); /* Circle: dodge roll (shootdodge, or a dash where a dive is not possible) */
  if(down[2])padCall(()=>{const f=document.getElementById('field152');if(f&&!f.hidden&&f.target153&&typeof take152==='function')take152(true);else doReload()}); /* Square: pick up / reload */
  if(down[3])padCall(()=>{const w=PAD.lastW;if(w&&w!==P.weapon&&wpnHave(w)){const was=P.weapon;selectWeapon(w);if(P.weapon===w)PAD.lastW=was}else{const was=P.weapon;cycleWeapon(1);if(P.weapon!==was)PAD.lastW=was}}); /* Triangle: swap to the last weapon */
- if(down[4])padCall(()=>{if(g.tf)tfActivate(g,false);else doHook()});   /* L1: time watch, or the grapple where the mission has no time watch */
+ if(down[4]&&!g.car170)padCall(()=>{if(g.tf)tfActivate(g,false);else doHook()});   /* L1: time watch, or the grapple where the mission has no time watch */
  if(down[5])padCall(()=>{if(P.weapon==='launcher'){const b=PAD.lastW&&PAD.lastW!=='launcher'&&wpnHave(PAD.lastW)?PAD.lastW:'darts';selectWeapon(b)}else if(wpnHave('launcher')){PAD.lastW=P.weapon;selectWeapon('launcher')}}); /* R1: grenade launcher in / out */
  if(down[10])padCall(doDash);                                             /* L3: sprint burst */
  if(down[11])padCall(()=>{if(g.car170)horn170(g);else doFrenzy()});                                           /* R3: frenzy (close-range bite attack) */

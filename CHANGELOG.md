@@ -2,6 +2,19 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 180.0.0 Preview (2027-01-01)
+- 171 Shoot while driving a city car: left mouse button or J, the SHOOT button on touch, L1 on the controller. The weapon picks the nearest open target on the side you look at.
+- 172 Moving cars on phones from the second graphics level (level 1) up, so driving works there too. Not with the battery saver.
+- 173 The camera glides in and out of the car instead of jumping (not with reduced motion).
+- 174 Soldiers who know about you send a dark car with a red light after you while you drive. It finds the shortest way through the streets, shoots when it sees you and gives up after a while. Wrecking it pays 60 scrap, three times per mission at most.
+- 175 Fourth Open World race, Through time: gates change the era.
+- 176 Stunt points for drifts, jumps and near misses; different tricks multiply, a crash loses them, points fill the boost. The best chain is saved.
+- 177 Dusk, night and day follow each other by themselves. H still changes them at once.
+- 178 Lightning and thunder in heavy rain, and rings where the drops land. No flashes with Reduce flashing or reduced motion.
+- 179 Pause (P, Esc, HELP, Options) with every control and your records.
+- 180 Take any vehicle from the street in the Open World (E beside it). It is a car in the present, an ox cart in the past and a hover pod in the future, each with its own speed.
+- Notes, hooks and limits: `PURSUIT_180.md`. New: `tools/test1800.js`.
+
 ## 170.0.0 Preview (2026-12-31)
 - 161 Three Open World races: City and desert, City sprint, Desert rally. Press R again during the countdown for the next one. Each has its own medals and saved best time.
 - 162 Ghost: a see-through buggy drives your best run. It is kept in this browser only.

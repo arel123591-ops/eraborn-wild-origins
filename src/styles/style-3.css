@@ -599,3 +599,5 @@ body.padOn #touch,body.padOn #snipeTouch,body.padOn #stickZone{display:none!impo
 /* 170 driving: one button, and no crosshair, weapon or walking buttons while at the wheel */
 #car170{position:absolute;left:50%;bottom:calc(158px + var(--sab));transform:translateX(-50%);min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(10,16,24,.82);color:#fff;font:600 15px/1.2 inherit;font-family:inherit;white-space:pre;pointer-events:auto;cursor:pointer;z-index:6}#car170[hidden]{display:none}
 body.drive170 #xhair,body.drive170 #wbar,body.drive170 #xhair,body.drive170 #tDash,body.drive170 #tHide,body.drive170 #tHook,body.drive170 #tDive,body.drive170 #tReload,body.drive170 #tSnipe,body.drive170 #tFrenzy{display:none!important}
+#shoot180{width:62px;height:62px;right:calc(128px + var(--sar));bottom:calc(20px + var(--sab))}#shoot180[hidden]{display:none}
+body.lefty #shoot180{right:auto;left:calc(128px + var(--sal))}

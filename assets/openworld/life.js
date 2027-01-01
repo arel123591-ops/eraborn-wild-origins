@@ -6,7 +6,7 @@ const LIFE={
  NIGHT:{sky:['#060b1c','#1d2c4a'],fog:'#121a2c',sun:'#9db8ff',si:.42,hemi:.13,el:.62,den:.0035,vc:'#5a78c8',bl:.34,ex:1.12,lift:[.0,.002,.012],gam:[.98,1,1.04],gain:[.97,1,1.06],sat:.98,con:1.06}};
 function makeLife(X){
  const{T,S,P,car,RD,RACE,U,say,height,cityMask,hash,hear,TOUCH,K,I,cam,CH,FAR}=X,SP=RD.SP,TAU=Math.PI*2,$=id=>document.getElementById(id),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t;
- const M={J:{on:false,t:0,n:0,best:X.jobs||0,q:null,load:false,hp:1,leg:0},W:{mode:0,rain:0,sand:0,t:70},B:{e:.5,on:false,k:0},look:0,night:0};
+ const M={J:{on:false,t:0,n:0,best:X.jobs||0,q:null,load:false,hp:1,leg:0},W:{mode:0,rain:0,sand:0,t:70},B:{e:.5,on:false,k:0},look:0,night:0,rate:1.5};
  /* ---------- 163 courier: fetch, bring, before the clock runs out ---------- */
  const J=M.J,beam=new T.Group(),bm=new T.MeshBasicMaterial({color:'#38e07a',transparent:true,opacity:.2,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,fog:false}),ring=new T.Mesh(new T.TorusGeometry(5.5,.14,8,40),new T.MeshBasicMaterial({color:'#38e07a'})),col=new T.Mesh(new T.CylinderGeometry(5.5,5.5,26,28,1,true),bm);ring.rotation.x=Math.PI/2;ring.position.y=.12;col.position.y=13;beam.add(ring,col);
  const pg=()=>X.merge([[X.bx(.72,.52,.6,0,0,0),'#b98a52'],[X.bx(.74,.54,.1,0,0,0),'#e8dcc0'],[X.bx(.1,.54,.62,0,0,0),'#e8dcc0']]),box=new T.Mesh(pg(),X.vc()),cargo=new T.Mesh(box.geometry,box.material);box.position.y=1.3;box.scale.setScalar(1.6);beam.add(box);cargo.position.set(0,1.62,-1.35);cargo.castShadow=true;cargo.visible=false;car.add(cargo);beam.visible=false;S.add(beam);
@@ -32,7 +32,7 @@ function makeLife(X){
  M.nextLook=()=>{M.look=(M.look+1)%3;say(LIFE.LOOKS[M.look],1.4);return M.look};
  /* called after the era and the golden hour have set the light */
  const tv=new T.Vector3(),tc=new T.Color(),to=(c,h,q)=>c.lerp(tc.set(h).convertSRGBToLinear(),q);
- M.light=(dt,su,m,v,sun,hemi,aim)=>{M.night+=((M.look===1?1:0)-M.night)*(1-Math.exp(-dt*1.5));const q=M.night,E=LIFE.NIGHT,F=S.fog;U.uN.value=q;
+ M.light=(dt,su,m,v,sun,hemi,aim)=>{M.night+=((M.look===1?1:0)-M.night)*(1-Math.exp(-dt*M.rate));const q=M.night,E=LIFE.NIGHT,F=S.fog;U.uN.value=q;
   if(q>.002){to(su.a.value,E.sky[0],q);to(su.b.value,E.sky[1],q);to(su.f.value,E.fog,q);to(sun.color,E.sun,q);sun.intensity=lerp(sun.intensity,E.si,q);hemi.intensity=lerp(hemi.intensity,E.hemi*(X.GFX.on?1:3),q);aim(q);for(const k of['bl','ex','sat','con'])m[k].value=lerp(m[k].value,E[k],q);for(const k of['lift','gam','gain'])m[k].value.lerp(tv.fromArray(E[k]),q);v.den.value=lerp(v.den.value,E.den,q);to(v.col.value,E.vc,q)}
   const r=W.rain,s=W.sand,dk=lerp(1,.16,q);if(r>.002||s>.002){const c=r>s?'#7e868e':'#b67c46',k=Math.max(r,s),f=k*(r>s?.72:.9);for(const x of['a','b','f']){su[x].value.lerp(tc.set(c).convertSRGBToLinear().multiplyScalar(dk*(x==='a'?.75:1)),f)}sun.intensity*=1-(r>s?.72:.6)*k;hemi.intensity*=1+.9*k*(1-q);v.den.value*=1-.75*k;m.sat.value*=1-.14*r;m.ex.value*=1+.08*k}
   F.color.copy(su.f.value);F.near=FAR*lerp(lerp(.28,.12,r),.02,s);F.far=FAR*lerp(lerp(.97,.72,r),.3,s);lamps()};
