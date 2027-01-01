@@ -49,7 +49,11 @@ function drawLmPreview(cv){const kd=Math.min((devicePixelRatio||1)*(resMode()===
  const v=x.createRadialGradient(W2/2,H2/2,H2*.3,W2/2,H2/2,W2*.65);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=v;x.fillRect(0,0,W2,H2)}
 
 function showOnly(id){for(const s of screens)$(s).hidden=s!==id;if(id)for(const k of ['tfw','tfFocus531']){const el=document.getElementById(k);if(el)el.hidden=true}}
-let hubTab='missions';
-function nextIdx(){for(let i=0;i<SN;i++)if(!S.cleared[M[i].id])return i;return -1}
+let hubTab='world';
+/* 222: the story is the eight North America missions and opens with the escape from Koko's lab (m1). The first SN entries of M
+   (c1 to c8), which have no place on the World Map, are the Training Camp. nextIdx gives a place in M, storyPos counts 0 to 7 */
+const STORY222=NA_CLASSIC.map(m=>m.id),storyPos=i=>M[i]?STORY222.indexOf(M[i].id):-1;
+function nextIdx(){const id=STORY222.find(k=>!S.cleared[k]);return id?M.findIndex(m=>m.id===id):-1}
+function nextDrill222(){for(let i=0;i<SN;i++)if(!S.cleared[M[i].id])return i;return -1}
 function unlocked(i){if(i<SN)return i===0||!!S.cleared[M[i-1].id];const m=M[i];if(!contOpen(m.cont))return false;const ms=contMissions(m.cont),k=ms.indexOf(i);return k===0||!!S.cleared[M[ms[k-1]].id]}
 

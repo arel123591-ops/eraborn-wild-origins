@@ -852,8 +852,8 @@ body.cine #cine62FX,body.kcon #cine62FX,body.dive #cine62FX,body.downed #cine62F
     <p class="op">WILD ORIGINS</p>
     </div>
 <div id="launch152"><div id="chapter152"></div><button id="playBtn">Start story</button></div>
-<nav aria-label="Main destinations"><button data-enter="missions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1v6m0 10v6M1 12h6m10 0h6M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 12h.1"/></svg>Missions</button><button data-enter="armory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 10h6V8h10v2h6m-6 0v3h-4l2 5-3 1-2-6H8l-1 5H5l1-5-5 2z"/></svg>Armory</button><button data-enter="skins"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3Q12 9 16 3L23 7 20 12 17 10V22H7V10L4 12 1 7Z"/></svg>Skins</button><button data-enter="store"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3h3l3 13h12l3-10H5M9 20h.2M18 20h.2"/></svg>Store</button></nav></div>
-<div hidden id="extras152"><button class="btn" id="owBtn">Open World <small>Preview</small></button><button class="btn" id="worldBtn">World Map</button><button class="btn" id="sniperBtn">Sniper Ops</button><button class="btn" id="arenaBtn">Arena</button><button class="btn ghost" id="diffBtn">Difficulty</button><button class="btn ghost" id="betaOpen47">Quick start / Beta feedback</button><button class="btn ghost" id="open380">Film archive</button><div id="saveNote"></div></div>
+<nav aria-label="Main destinations"><button data-enter="world"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1v6m0 10v6M1 12h6m10 0h6M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 12h.1"/></svg>Missions</button><button data-enter="armory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 10h6V8h10v2h6m-6 0v3h-4l2 5-3 1-2-6H8l-1 5H5l1-5-5 2z"/></svg>Armory</button><button data-enter="skins"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3Q12 9 16 3L23 7 20 12 17 10V22H7V10L4 12 1 7Z"/></svg>Skins</button><button data-enter="store"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3h3l3 13h12l3-10H5M9 20h.2M18 20h.2"/></svg>Store</button></nav></div>
+<div hidden id="extras152"><button class="btn" id="owBtn">Open World <small>Preview</small></button><button class="btn" id="trainBtn" data-enter="missions">Training Camp</button><button class="btn" id="worldBtn">World Map</button><button class="btn" id="sniperBtn">Sniper Ops</button><button class="btn" id="arenaBtn">Arena</button><button class="btn ghost" id="diffBtn">Difficulty</button><button class="btn ghost" id="betaOpen47">Quick start / Beta feedback</button><button class="btn ghost" id="open380">Film archive</button><div id="saveNote"></div></div>
   </section>
 
   <section id="hub" class="screen" aria-label="Mission hub" hidden></section>
@@ -868,7 +868,7 @@ body.cine #cine62FX,body.kcon #cine62FX,body.dive #cine62FX,body.downed #cine62F
 <dialog id="world680" aria-label="Open World preview"><button id="world680Close" aria-label="Close Open World">×</button></dialog>
 <dialog id="museum380" style="width:96vw;height:90dvh;max-width:1200px;padding:0;border:1px solid #796746;background:#09131c;border-radius:16px;margin:auto"><button aria-label="Close archive" style="position:absolute;right:12px;top:10px;z-index:2;width:40px;height:40px;background:#21303e;color:white;border-radius:22px;border:0;font-size:26px">×</button></dialog>
 <dialog id="beta47" aria-labelledby="betaHeading47" style="color:#eaf5fa;background:#14232e;border:1px solid #64899c;border-radius:12px;width:min(90vw,520px);max-height:85dvh;overflow:auto;padding:18px">
-<h2 id="betaHeading47">Welcome to ERABORN · 221.0 preview</h2><p>New player? Choose Recruit difficulty, review Controls, then Start story. Follow mission objectives and use cover. Your progress is saved locally.</p>
+<h2 id="betaHeading47">Welcome to ERABORN · 222.0 preview</h2><p>New player? Choose Recruit difficulty, review Controls, then Start story. Follow mission objectives and use cover. Your progress is saved locally.</p>
 <button class="btn" id="betaControls47">Review controls</button><hr><h3>Beta feedback</h3><p>Describe the issue and steps to reproduce it. Do not include personal information. Nothing is sent automatically; copy the generated report and share it with your beta coordinator.</p>
 <label for="betaCategory47">Category</label><select id="betaCategory47"><option>Gameplay</option><option>Performance</option><option>Controls</option><option>Visuals</option><option>Other</option></select><br>
 <label for="betaComment47">Feedback</label><textarea id="betaComment47" maxlength="2000" rows="3" style="width:100%;box-sizing:border-box"></textarea><br>
@@ -4029,7 +4029,7 @@ function showHuntBrief(i){const z=HZ[i];showOnly('#brief');const sp=Object.keys(
  <div class="row mono" style="font-size:.8rem;color:var(--muted)"><span>Time: ${fmtT(z.time+20*gl('time'))}</span><span>Rounds: ${z.ammo+3*gl('mag')}</span><span>Best: ${money(S.hbest[z.id]||0)}</span></div>
  <div class="actions"><button class="btn ghost" data-act="hub-hunt">Back</button><button class="btn primary" data-hstart="${i}">Start hunt</button></div></div>`;
  setTimeout(()=>{const b=$('#brief [data-hstart]');b&&b.focus({preventScroll:true})},50)}
-function huntTab(){if(!hasRifle())return`<div class="card"><h4>Hunting Grounds are locked</h4><p>Reach open water first: clear campaign Mission 4 or sniper mission S1 to get the rifle and a hunting license.</p><div class="row"><button class="btn sm primary" data-act="hub-sniper">Go to Sniper Ops</button></div></div>`;
+function huntTab(){if(!hasRifle())return`<div class="card"><h4>Hunting Grounds are locked</h4><p>Reach open water first: clear story Mission 2 or sniper mission S1 to get the rifle and a hunting license.</p><div class="row"><button class="btn sm primary" data-act="hub-sniper">Go to Sniper Ops</button></div></div>`;
  const cash=S.cash||0;
  return`<div class="cashbar"><span class="cash">${money(cash)}</span><span>Hunting cash. Spend it on rifle gear and new hunting grounds.</span></div>
  <h3 class="sect">Hunting grounds</h3><div class="grid2">${HZ.map((z,i)=>{const own=!z.permit||S.permits[z.id];const top=Object.keys(z.mix).sort((a,b)=>PREY[b].value-PREY[a].value).slice(0,3);
@@ -4312,8 +4312,8 @@ function updCut(dt){CUT.t+=dt;CUT.shotT+=dt;if(CUT.card>0){CUT.card-=dt;if(CUT.c
  const ln=curLine();if(CUT.chars<ln[1].length){const before=Math.floor(CUT.chars);CUT.chars=Math.min(ln[1].length,CUT.chars+dt*46);const now=Math.floor(CUT.chars);if(now!==before){$('#cutText').textContent=ln[1].slice(0,now);CUT.blip-=now-before;const sp=SPK[ln[0]];if(CUT.blip<=0&&sp.pitch&&A.ctx&&S.set.sound){CUT.blip=3;try{A.tone(sp.pitch*(1+Math.random()*.15),.04,'square',.025)}catch(e){}}}}}
 function renderCut(){const c=CUTS[CUT.keys[CUT.ki]];const sh=c.shots[Math.min(CUT.shot,c.shots.length-1)];drawScene(sh,CUT.shotT);
  if(CUT.card<=0){const ln=curLine();drawPortrait(pctx(),ln[0],CUT.chars<ln[1].length,CUT.t)}else{const k=clamp(CUT.card/2.6,0,1);cx.fillStyle=`rgba(0,0,0,${Math.max(0,k-.6)*1.5})`;cx.fillRect(0,0,W,H)}}
-function storyKeysFor(i){return['post'+(i-1),'pre'+i].filter(k=>CUTS[k]&&!S.seen[k])}
-function storyGo(i){if(i>=SN){playCut(['post'+(SN-1)],()=>goHub('world'));return}playCut(storyKeysFor(i),()=>showBrief(i))}
+function storyKeysFor(i){const k=storyPos(i);if(k<0)return[];return['post'+(k-1),'pre'+k].filter(k=>CUTS[k]&&!S.seen[k])}
+function storyGo(i){if(i<0){playCut(['post'+(STORY222.length-1)],()=>goHub('world'));return}playCut(storyKeysFor(i),()=>showBrief(i))}
 /* v46: choose a difficulty the first time you start playing (and any time from the title) */
 function pickDiff(next,force){if(S.seen.diffPick&&!force){next();return}const old=document.getElementById('diffPick');if(old)old.remove();
  const wrap=document.createElement('section');wrap.id='diffPick';wrap.className='screen modal';wrap.style.zIndex='20';
@@ -4324,9 +4324,9 @@ function pickDiff(next,force){if(S.seen.diffPick&&!force){next();return}const ol
   b.addEventListener('click',()=>{S.set.diff=i;S.seen.diffPick=1;persist();A.sfx('ui');wrap.remove();next()});sh.appendChild(b)});
  document.getElementById('app').appendChild(wrap);const f=sh.querySelector('button[aria-pressed="true"]')||sh.querySelector('button');if(f)f.focus()}
 function storyStart(){const i=nextIdx();if(i===-1){goHub('story');return}storyGo(i)}
-function storyTab(){const nx=nextIdx();return`<div class="card story-hero"><div class="row"><h4>${nx===-1?'Story complete':'Continue the story'}</h4><span class="tagpill ${nx===-1?'on':''}">${nx===-1?'All chapters':'Next: Mission '+(nx+1)}</span></div>
+function storyTab(){const nx=nextIdx();return`<div class="card story-hero"><div class="row"><h4>${nx===-1?'Story complete':'Continue the story'}</h4><span class="tagpill ${nx===-1?'on':''}">${nx===-1?'All chapters':'Next: Mission '+(storyPos(nx)+1)}</span></div>
  <p>Built as a weapon in Koko the Fox's secret lab, MerfShark escaped with the help of Dr. Lena Navon. Now the walking shark commando must stop Koko's Thunderhead storm machine and bring Lena home.</p>
- <div class="row"><span></span>${nx===-1?'<button class="btn primary" data-cut="post7">Watch the ending</button>':'<button class="btn primary" data-story="1">'+(nx===0?'Start story':'Continue story')+'</button>'}</div></div>
+ <div class="row"><span></span>${nx===-1?'<button class="btn primary" data-cut="post7">Watch the ending</button>':'<button class="btn primary" data-story="1">'+(storyPos(nx)===0?'Start story':'Continue story')+'</button>'}</div></div>
  ${STORY_ORDER.map(([ch,keys])=>`<div class="act"><h3>${esc(ch)}</h3><div class="mgrid">${keys.map(k=>{const seen=!!S.seen[k];return`<button class="mcard scene ${seen?'done':''}" data-cut="${k}" ${seen?'':'disabled'}><span class="num">▶</span><span class="nm">${seen?esc(CUT_NAMES[k]):'Locked scene'}</span><span class="st">${seen?'Watch again':'Keep playing to unlock'}</span></button>`}).join('')}</div></div>`).join('')}`}
 
 /* ================= land missions ================= */
@@ -4603,8 +4603,12 @@ function drawLmPreview(cv){const kd=Math.min((devicePixelRatio||1)*(resMode()===
  const v=x.createRadialGradient(W2/2,H2/2,H2*.3,W2/2,H2/2,W2*.65);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=v;x.fillRect(0,0,W2,H2)}
 
 function showOnly(id){for(const s of screens)$(s).hidden=s!==id;if(id)for(const k of ['tfw','tfFocus531']){const el=document.getElementById(k);if(el)el.hidden=true}}
-let hubTab='missions';
-function nextIdx(){for(let i=0;i<SN;i++)if(!S.cleared[M[i].id])return i;return -1}
+let hubTab='world';
+/* 222: the story is the eight North America missions and opens with the escape from Koko's lab (m1). The first SN entries of M
+   (c1 to c8), which have no place on the World Map, are the Training Camp. nextIdx gives a place in M, storyPos counts 0 to 7 */
+const STORY222=NA_CLASSIC.map(m=>m.id),storyPos=i=>M[i]?STORY222.indexOf(M[i].id):-1;
+function nextIdx(){const id=STORY222.find(k=>!S.cleared[k]);return id?M.findIndex(m=>m.id===id):-1}
+function nextDrill222(){for(let i=0;i<SN;i++)if(!S.cleared[M[i].id])return i;return -1}
 function unlocked(i){if(i<SN)return i===0||!!S.cleared[M[i-1].id];const m=M[i];if(!contOpen(m.cont))return false;const ms=contMissions(m.cont),k=ms.indexOf(i);return k===0||!!S.cleared[M[ms[k-1]].id]}
 
 /* ================= v51 cinematic title scene (2D canvas, painted once into layers, animated at 30 fps while the title is open) ================= */
@@ -4791,15 +4795,15 @@ document.addEventListener('visibilitychange',()=>{const t=document.getElementByI
 function goTitle(){try{thermClear()}catch(_){}setTimeout(introStart,0);mode='menu';G=null;csMaybeAdopt58();$('#hud').hidden=true;$('#touch').hidden=true;$('#snipeTouch').hidden=true;showOnly('#title');{const nx=nextIdx();const profile=retClean(S.retention);
  $('#level152').innerHTML='LVL '+retLevel(profile)+'<progress max="200" value="'+(profile.xp%200)+'"></progress>';
  $('#balance152').textContent=S.scrap.toLocaleString();
- $('#chapter152').textContent=nx<0?'Campaign complete':nx===0?'Iron Fang Valley · 2089':'Chapter '+(1+Math.floor(nx/2))+' · '+M[nx].name;
- $('#playBtn').textContent=nx===0?'Start story':nx===-1?'Story mode':'Continue'}$('#saveNote').textContent=Object.keys(S.cleared).length?`Progress saved${CS.ref?'':' on this device'} · ${Object.keys(S.cleared).length} of ${M.length} missions cleared`:'Best with sound on · Plays on phone or desktop'}
+ $('#chapter152').textContent=nx<0?'Campaign complete':'Chapter '+(1+Math.floor(storyPos(nx)/2))+' · '+M[nx].name;
+ $('#playBtn').textContent=nx===-1?'Story mode':storyPos(nx)===0?'Start story':'Continue'}$('#saveNote').textContent=Object.keys(S.cleared).length?`Progress saved${CS.ref?'':' on this device'} · ${Object.keys(S.cleared).length} of ${M.length} missions cleared`:'Best with sound on · Plays on phone or desktop'}
 function goHub(tab){$('#hub').scrollTop=0;if(tab)hubTab=tab;mode='menu';G=null;csMaybeAdopt58();$('#hud').hidden=true;$('#touch').hidden=true;$('#snipeTouch').hidden=true;$('#mg').hidden=true;showOnly('#hub');renderHub()}
 function renderHub(){const el=$('#hub');
- const tabs=[['world','World Map'],['story','Story'],['missions','Missions'],['sniper','Sniper Ops'],['hunt','Hunting'],['arena','Arena'],['armory','Armory'],['skins','Skins'],['store','Store'],['squad','Squad'],['sanc','Sanctuary'],['intel','Intel'],['medals','Medals'],['chronicle','Chronicle'],['settings','Settings']];
+ const tabs=[['world','World Map'],['story','Story'],['missions','Training Camp'],['sniper','Sniper Ops'],['hunt','Hunting'],['arena','Arena'],['armory','Armory'],['skins','Skins'],['store','Store'],['squad','Squad'],['sanc','Sanctuary'],['intel','Intel'],['medals','Medals'],['chronicle','Chronicle'],['settings','Settings']];
  let body='';
- if(hubTab==='missions'){const nx=nextIdx();
-  body=ACTS.slice(0,4).map((a,ai)=>`<div class="act"><h3><span>ACT ${['I','II','III','IV'][ai]}</span>${esc(a.name)}</h3><div class="mgrid">${M.map((m,i)=>((m.chap??m.act)!==ai||i>=SN)?'':`<button class="mcard ${m.kind==='Boss'?'boss':''} ${S.cleared[m.id]?'done':''} ${i===nx?'next':''}" data-m="${i}" ${unlocked(i)?'':'disabled'}><span class="num">${i+1}</span><span class="nm">${esc(m.name)}</span><span class="st">${!unlocked(i)?'Locked':S.cleared[m.id]?'Cleared · best '+fmtT(S.best[m.id]||0):(m.kind==='Boss'?'Boss · ':'')+'Ready'}</span></button>`).join('')}</div></div>`).join('');
-  if(nx===-1)body=`<div class="card"><h4>Campaign complete</h4><p>The Thunderhead is silent. Open the World Map to take MerfShark across every continent, or replay missions for more scrap and missing intel.</p></div>`+body}
+ if(hubTab==='missions'){const nx=nextDrill222();
+  body=ACTS.slice(0,4).map((a,ai)=>`<div class="act"><h3><span>LEVEL ${['I','II','III','IV'][ai]}</span>${esc(a.name)}</h3><div class="mgrid">${M.map((m,i)=>((m.chap??m.act)!==ai||i>=SN)?'':`<button class="mcard ${m.kind==='Boss'?'boss':''} ${S.cleared[m.id]?'done':''} ${i===nx?'next':''}" data-m="${i}" ${unlocked(i)?'':'disabled'}><span class="num">${i+1}</span><span class="nm">${esc(m.name)}</span><span class="st">${!unlocked(i)?'Locked':S.cleared[m.id]?'Cleared · best '+fmtT(S.best[m.id]||0):(m.kind==='Boss'?'Boss · ':'')+'Ready'}</span></button>`).join('')}</div></div>`).join('');
+  body=`<div class="card"><h4>${nx===-1?'Every drill cleared':'Ranger simulator'}</h4><p>Mira's simulator rebuilds Iron Fang strongholds for practice. Scrap, allies and abilities you earn here are yours to keep. The story and all other missions are on the World Map.</p></div>`+body}
  else if(hubTab==='chronicle'){body=retTab()}
  else if(hubTab==='world'){body=worldTab()}
  else if(hubTab==='sniper'){body=sniperTab()}
@@ -4811,12 +4815,12 @@ function renderHub(){const el=$('#hub');
  else if(hubTab==='store'||hubTab==='armory'){
   body=`<div class="grid2">${UPG.map(u=>{const l=u?(S.up[u.id]||0):0,locked=u.req&&!S.cleared[u.req]&&!(u.req==='m2'&&hasSonar()),max=l>=u.max,c=upCost(u,l);return`<div class="card"><div class="row"><h4>${esc(u.name)}</h4><div class="pips">${Array.from({length:u.max},(_,k)=>`<i class="${k<l?'on':''}"></i>`).join('')}</div></div><p>${esc(u.desc)}</p><div class="row"><span class="scrap"><i></i>${max?'MAX':c}</span>${locked?'<span class="tagpill lock">Unlocks after Mission 2</span>':`<button class="btn sm ${!max&&S.scrap>=c?'primary':''}" data-up="${u.id}" ${max||S.scrap<c?'disabled':''}>${max?'Maxed':'Upgrade'}</button>`}</div></div>`}).join('')}</div>
   <div class="grid2" style="margin-top:4px"><div class="card"><div class="row"><h4>Shock Pulse</h4><span class="tagpill ${hasSonar()?'on':'lock'}">${hasSonar()?'Online':'Clear Mission 2'}</span></div><p>Stuns every enemy in range, deals damage, and wipes enemy shots out of the air.</p></div>
-  <div class="card"><div class="row"><h4>Frenzy Mode</h4><span class="tagpill ${hasFrenzy()?'on':'lock'}">${hasFrenzy()?'Online':'Clear Mission 5'}</span></div><p>Land hits to charge the meter. Then fire 2.4× faster with piercing darts for six seconds.</p></div></div>`;if(hubTab==='armory'){body+=workshopHTML();if(typeof masteryHTML205==='function')body+=masteryHTML205()}else body='<div class="eyebrow">Upgrade store · Spend scrap earned in missions</div>'+body}
+  <div class="card"><div class="row"><h4>Frenzy Mode</h4><span class="tagpill ${hasFrenzy()?'on':'lock'}">${hasFrenzy()?'Online':'Clear Mission 4'}</span></div><p>Land hits to charge the meter. Then fire 2.4× faster with piercing darts for six seconds.</p></div></div>`;if(hubTab==='armory'){body+=workshopHTML();if(typeof masteryHTML205==='function')body+=masteryHTML205()}else body='<div class="eyebrow">Upgrade store · Spend scrap earned in missions</div>'+body}
  else if(hubTab==='sanc'){body=sanctuaryTab()}
  else if(hubTab==='squad'){
-  body=`<p style="margin:0;color:var(--muted)">Animals and machines you free can join you. Bring one on each mission.</p><div class="grid2">${ALLIES.map(a=>{const have=S.allies.includes(a.id),eq=S.equip===a.id;const src=M.findIndex(m=>m.id===a.from);return`<div class="card ally"><canvas data-ally="${a.id}" width="168" height="168" ${have?'':'style="filter:brightness(0) opacity(.5)"'}></canvas><div class="info"><div class="row"><h4>${have?esc(a.name):'Unknown'}</h4><span class="tagpill ${eq?'on':have?'':'lock'}">${eq?'Equipped':have?esc(a.species):'Mission '+(src+1)}</span></div><p><b style="color:var(--foam)">${esc(a.perk)}.</b> ${esc(a.desc)}</p>${have?`<button class="btn sm ${eq?'':'primary'}" data-eq="${a.id}">${eq?'Unequip':'Equip'}</button>`:''}</div></div>`}).join('')}</div>`}
+  body=`<p style="margin:0;color:var(--muted)">Animals and machines you free can join you. Bring one on each mission.</p><div class="grid2">${ALLIES.map(a=>{const have=S.allies.includes(a.id),eq=S.equip===a.id;const src=M.findIndex(m=>m.id===a.from);/* training c1 gives the same ally as story mission 1 */return`<div class="card ally"><canvas data-ally="${a.id}" width="168" height="168" ${have?'':'style="filter:brightness(0) opacity(.5)"'}></canvas><div class="info"><div class="row"><h4>${have?esc(a.name):'Unknown'}</h4><span class="tagpill ${eq?'on':have?'':'lock'}">${eq?'Equipped':have?esc(a.species):'Mission '+(src+1)}</span></div><p><b style="color:var(--foam)">${esc(a.perk)}.</b> ${esc(a.desc)}</p>${have?`<button class="btn sm ${eq?'':'primary'}" data-eq="${a.id}">${eq?'Unequip':'Equip'}</button>`:''}</div></div>`}).join('')}</div>`}
  else if(hubTab==='intel'){
-  const ids=Object.keys(INTEL),card=id=>{const it=INTEL[id],have=S.intel.includes(id),mi=M.findIndex(m=>m.id===it.m),mm=M[mi],where=mi<SN?'Mission '+(mi+1)+': '+mm.name:CONT[mm.cont].name+' · '+mm.name;return have?`<div class="card intel ${it.hist?'hist':''}"><span class="ttl">${esc(it.t)}</span><blockquote>${esc(it.b)}</blockquote></div>`:`<div class="card intel locked"><span class="ttl">${it.hist?'Sealed history file':'Encrypted file'}</span><p>${it.secret?'Hidden somewhere in':'Recovered during'} ${esc(where)}.</p></div>`};
+  const ids=Object.keys(INTEL),card=id=>{const it=INTEL[id],have=S.intel.includes(id),mi=M.findIndex(m=>m.id===it.m),mm=M[mi],where=mi<SN?'Training '+(mi+1)+': '+mm.name:CONT[mm.cont].name+' · '+mm.name;return have?`<div class="card intel ${it.hist?'hist':''}"><span class="ttl">${esc(it.t)}</span><blockquote>${esc(it.b)}</blockquote></div>`:`<div class="card intel locked"><span class="ttl">${it.hist?'Sealed history file':'Encrypted file'}</span><p>${it.secret?'Hidden somewhere in':'Recovered during'} ${esc(where)}.</p></div>`};
   const st=ids.filter(k=>!INTEL[k].hist),hs=ids.filter(k=>INTEL[k].hist);
   body=`<p style="margin:0;color:var(--muted)">${S.intel.length} of ${ids.length} files recovered. Violet pods are hidden off the main route.</p><div class="act"><h3><span>STORY</span>Iron Fang files · ${st.filter(k=>S.intel.includes(k)).length}/${st.length}</h3><div class="grid2">${st.map(card).join('')}</div></div><div class="act"><h3><span>WORLD</span>History files · ${hs.filter(k=>S.intel.includes(k)).length}/${hs.length}</h3><div class="grid2">${hs.map(card).join('')}</div></div>`+lw60ArchiveHTML()+tf61ArchiveHTML()+archive190()+story66ArchiveHTML()}
  else{const st=S.set;const tg=(k,t,d)=>`<button class="toggle" role="switch" aria-checked="${!!st[k]}" data-set="${k}"><span><b>${t}</b><small>${d}</small></span><span class="sw"></span></button>`;
@@ -4856,9 +4860,9 @@ Questions: [SUPPORT EMAIL]. Full policy: privacy.html on the game's website.</pr
  const strip=el.querySelector('.tabs'),active=strip.querySelector('[aria-selected="true"]');
  if(active)strip.scrollLeft=active.offsetLeft-strip.offsetLeft-(strip.clientWidth-active.offsetWidth)/2;
  if(switched)el.scrollTop=0;
- if(hubTab==='settings'||hubTab==='missions'){
+ if(hubTab==='settings'||hubTab==='missions'||hubTab==='world'){
    const extra=document.createElement('div');extra.className='row quick152';
-   for(const id of hubTab==='settings'?['diffBtn','betaOpen47','open380']:['owBtn','worldBtn','sniperBtn','arenaBtn']){
+   for(const id of hubTab==='settings'?['diffBtn','betaOpen47','open380']:['owBtn',hubTab==='world'?'trainBtn':'worldBtn','sniperBtn','arenaBtn']){
      const item=document.getElementById(id);
      if(item)extra.append(item);
    }
@@ -4869,7 +4873,7 @@ Questions: [SUPPORT EMAIL]. Full policy: privacy.html on the game's website.</pr
 let resetArmed=false;
 function ctrlHelp(){return I.touch?'Left thumb: drag to move<br>FIRE: hold to shoot, auto-aims at the nearest threat<br>DASH: quick burst, dodges all damage<br>JUMP: hop onto and over low rocks<br>HIDE: crouch behind cover; enemies lose track of you, firing peeks up<br>PULSE / FRENZY: special abilities<br>TOOLS: scout drone, whistle, torch, smoke, supply drop, trip mine, decoy':'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows: move<br>Mouse: aim · Hold click or <kbd>J</kbd>: fire<br><kbd>Space</kbd>: jump · <kbd>C</kbd>: crouch / hide · <kbd>Shift</kbd>: dash · <kbd>E</kbd>: shock pulse · <kbd>Q</kbd>: frenzy<br><kbd>L</kbd>: torch · <kbd>U</kbd>: scout drone · <kbd>K</kbd>: whistle · <kbd>O</kbd>: smoke · <kbd>I</kbd>: supply drop · <kbd>0</kbd>: trip mine · <kbd>.</kbd>: decoy · <kbd>Esc</kbd>: pause'}
 function showBrief(i){const m=M[i];showOnly('#brief');try{phPreload(m.act)}catch(e){}const wd=i>=SN;
- $('#brief').innerHTML=`<div class="sheet"><div class="eyebrow">${wd?esc(CONT[m.cont].name)+' · '+esc(m.site||ACTS[m.act].name):'Act '+['I','II','III','IV'][m.chap??m.act]+' · '+esc(ACTS[m.act].name)+' · Mission '+(i+1)}</div><h2>${esc(m.name)}</h2>${wd&&m.hist?histCard(m):''}<p>${esc(m.brief)}</p>
+ $('#brief').innerHTML=`<div class="sheet"><div class="eyebrow">${wd?(storyPos(i)>=0?'Story · Mission '+(storyPos(i)+1)+' · ':'')+esc(CONT[m.cont].name)+' · '+esc(m.site||ACTS[m.act].name):'Training Camp · Drill '+(i+1)+' · '+esc(ACTS[m.act].name)}</div><h2>${esc(m.name)}</h2>${wd&&m.hist?histCard(m):''}${m.id==='m1'?"<p>You wake up in a glass tank in Koko's secret lab, with no weapon. Break the glass, beat the guards with your bare hands, take their weapons and get out to the city.</p>":''}<p>${wd?'':'Simulation. '}${esc(m.brief)}</p>
  <ul class="objlist">${m.stages.map((st,si)=>(m.stages.length>1?`<li class="stg">PHASE ${si+1}</li>`:'')+st.map(o=>`<li>${esc(o.label)}${o.t==='survive'?' ('+o.n+' s)':o.n>1?' ×'+o.n:''}</li>`).join('')).join('')}</ul>
  <div class="ctrlhelp">${ctrlHelp()}</div>
  ${typeof cardHTML194==='function'?cardHTML194(m):''}<div class="row mono" style="font-size:.8rem;color:var(--muted)"><span>Difficulty: ${DIFF[S.set.diff].name}</span><span>Ally: ${S.equip?esc(ALLIES.find(a=>a.id===S.equip).name):'None'}</span><span>Reward: ${S.cleared[m.id]?Math.round(m.reward*.4)+' (replay)':m.reward} scrap</span>${typeof gradeTag204==='function'?gradeTag204(m):''}</div>
@@ -4895,7 +4899,7 @@ function endMission(win){if(!G||G.resultPosted)return;G.resultPosted=true;if(G.s
   if(m.ally&&!S.allies.includes(m.ally)){S.allies.push(m.ally);if(!S.equip)S.equip=m.ally;const a=ALLIES.find(x=>x.id===m.ally);unl.push(`New ally: ${a.name} the ${a.species.toLowerCase()} · ${a.perk}`)}
   if(first&&m.unlock==='sonar')unl.push('New ability: Sonar Pulse');if(first&&m.unlock==='frenzy')unl.push('New ability: Frenzy Mode');
   if(first)try{window.__askReview&&window.__askReview()}catch(_){}
-  if(first&&idx+1<SN)unl.push(`Unlocked: Mission ${idx+2} · ${M[idx+1].name}`);
+  if(first&&idx+1<SN)unl.push(`Unlocked: Training ${idx+2} · ${M[idx+1].name}`);
   if(first&&idx>=SN){const ms=contMissions(m.cont),k=ms.indexOf(idx);if(k+1<ms.length)unl.push(`Unlocked: ${M[ms[k+1]].name} · ${M[ms[k+1]].site}`)}
   for(const c of CORD)if(contOpen(c)&&!openBefore.includes(c))unl.push(`New continent unlocked: ${CONT[c].name}`);
   if(first&&m.secret===undefined&&false){}
@@ -4904,12 +4908,12 @@ function endMission(win){if(!G||G.resultPosted)return;G.resultPosted=true;if(G.s
  }else{S.scrap+=col;lines=[['Scrap recovered (half)',col]]}
  story66Commit(g,win);g.story66Saved=persist();
  $('#hud').hidden=true;$('#touch').hidden=true;$('#snipeTouch').hidden=true;showOnly('#debrief');
- const fin=win&&m.final,wfin=win&&m.worldFinal;const wNext=idx>=SN?(()=>{const ms=contMissions(m.cont),k=ms.indexOf(idx);return k+1<ms.length?ms[k+1]:-1})():-1;
- $('#debrief').innerHTML=`<div class="sheet"><div class="eyebrow">${esc(m.name)} · ${fmtT(g.t)}</div><h2 class="${win?'good':'bad'}">${fin?'The storm is over':wfin?'The world is safe':win?'Mission complete':'Signal lost'}</h2>
+ const fin=win&&storyPos(idx)===STORY222.length-1,wfin=win&&m.worldFinal;const wNext=idx>=SN?(()=>{const ms=contMissions(m.cont),k=ms.indexOf(idx);return k+1<ms.length?ms[k+1]:-1})():-1;
+ $('#debrief').innerHTML=`<div class="sheet"><div class="eyebrow">${esc(m.name)} · ${fmtT(g.t)}</div><h2 class="${win?'good':'bad'}">${fin?'The storm is over':wfin?'The world is safe':win?(idx<SN?'Training complete':'Mission complete'):'Signal lost'}</h2>
  ${fin?`<div class="dialog"><div><b style="color:#ffd27a">LENA</b>Shutdown code accepted. The Thunderhead is offline.</div><div><b style="color:#3ff0ff">MERFSHARK</b>Lena... we did it.</div><div style="color:var(--muted)">Commander Vex is in custody, but Koko the Fox got away. Iron Fang's teams are looting history on every continent. The World Map is open.</div></div>`:wfin?`<div class="dialog"><div><b style="color:#ffd27a">LENA</b>Every continent is safe, Fang. And now you know their history too.</div><div><b style="color:#6fd18a">MIRA</b>World tour complete. Come home, hero.</div></div>`:win?'':`<p>MerfShark's armor gave out. Upgrade at the Armory, bring an ally, or try Recruit difficulty in Settings.</p>`}
  ${typeof grade204==='function'?grade204(g,win):''}${story66Debrief(g,win)}<div class="ledger">${lines.map(([k,v],i)=>`<span class="${i===lines.length-1&&win?'tot':''}">${esc(k)}</span><span class="v ${i===lines.length-1&&win?'tot':''}">+${v}</span>`).join('')}<span>Intel found</span><span class="v">${g.intelFound.length}</span><span>Hostiles neutralized</span><span class="v">${g.kills}</span></div>
  ${unl.map(u=>`<div class="unlock">${esc(u)}</div>`).join('')}
- <div class="actions">${win?(idx>=SN?(wNext>=0?`<button class="btn" data-act="world">World map</button><button class="btn primary" data-next="${wNext}">Next mission</button>`:`<button class="btn primary" data-act="world">World map</button>`):idx+1<SN?`<button class="btn" data-act="hub">Base</button><button class="btn primary" data-next="${idx+1}">Next mission</button>`:`<button class="btn" data-act="world">World map</button><button class="btn primary" data-ending="1">Watch the ending</button>`):`<button class="btn" data-act="hub">Base</button><button class="btn primary" data-start="${idx}">Retry</button>`}</div></div>`;
+ <div class="actions">${win?(fin?`<button class="btn" data-act="world">World map</button><button class="btn primary" data-ending="1">Watch the ending</button>`:idx>=SN?(wNext>=0?`<button class="btn" data-act="world">World map</button><button class="btn primary" data-next="${wNext}">Next mission</button>`:`<button class="btn primary" data-act="world">World map</button>`):idx+1<SN?`<button class="btn" data-act="hub">Training Camp</button><button class="btn primary" data-next="${idx+1}">Next drill</button>`:`<button class="btn" data-act="hub">Training Camp</button><button class="btn primary" data-act="world">World map</button>`):`<button class="btn" data-act="${idx<SN?'hub':'world'}">${idx<SN?'Training Camp':'World map'}</button><button class="btn primary" data-start="${idx}">Retry</button>`}</div></div>`;
  setTimeout(()=>{const b=$('#debrief .btn.primary');b&&b.focus({preventScroll:true})},50)}
 
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;A.init();A.resume();
@@ -4921,10 +4925,10 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(d.sys!==undefined){sysPress(+d.sys);return}
  if(d.mk)return;
  if(d.enter){A.sfx('ui');goHub(d.enter);return}
- if(b.id==='baseBtn'){A.sfx('ui');goHub('missions');return}
+ if(b.id==='baseBtn'){A.sfx('ui');goHub('world');return}
  if(d.story){storyStart();return}
  if(d.cut){playCut([d.cut],()=>goHub('story'));return}
- if(d.ending){storyGo(SN);return}
+ if(d.ending){storyGo(-1);return}
  if(d.sens!==undefined){S.set.sens=clamp(+d.sens||0,0,3);persist();A.sfx('ui');renderHub();return}if(d.mvol!==undefined){S.set.mvol=clamp(Math.round(+d.mvol||0),0,3);persist();A.trkT=0;A.applySettings69();A.sfx('ui');renderHub();return}
  if(d.profile80!==undefined){profile80(+d.profile80);A.sfx('ui');renderHub();return}
  if(d.lab){if(d.lab==='open')labOpen78();else if(d.lab==='clock')cycle170();else if(d.lab==='back')labClose78();else labSelect78(+d.lab);return}
@@ -4949,7 +4953,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(d.tab){hubTab=d.tab;A.sfx('ui');renderHub();return}
  if(d.m!==undefined){A.sfx('ui');showBrief(+d.m);return}
  if(d.start!==undefined){const si=+d.start;flyThen(si,()=>launchMission151(si));return}
- if(d.next!==undefined){if(+d.next>=SN)showBrief(+d.next);else storyGo(+d.next);return}
+ if(d.next!==undefined){if(storyPos(+d.next)>=0)storyGo(+d.next);else showBrief(+d.next);return}
  if(wmClick(d))return;
  if(d.up){const u=UPG.find(x=>x.id===d.up),l=u?(S.up[u.id]||0):0,c=u?upCost(u,l):Infinity;if(u&&l<u.max&&S.scrap>=c){S.scrap-=c;S.up[u.id]=l+1;persist();A.sfx('buy')}renderHub();return}
  if(d.eq){S.equip=S.equip===d.eq?null:d.eq;persist();A.sfx('ui');renderHub();return}
@@ -4973,7 +4977,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(d.snext!==undefined){showSnipeBrief(+d.snext);return}
  if(d.act==='resume'){resume();return}
  if(d.act==='restart'){if(G.op200)startOp200();else if(G.lad214)startLadder214();else if(G.arena)startArena();else if(G.hunt)startHunt(G.idx);else if(G.snipe)startSnipe(G.idx);else launchMission151(G.idx);return}
- if(d.act==='abort'){goHub('missions');return}
+ if(d.act==='abort'){const g=G;goHub(!g?'world':g.arena?'arena':g.snipe?'sniper':g.hunt?'hunt':g.idx<SN?'missions':'world');return}
 });
 
 /* 5.8: bounded decode queue and abandoned work. GLTFLoader r128 cannot be aborted
@@ -7028,7 +7032,7 @@ function sancS(){return S.sanc||(S.sanc={})}
 function sancAdd(sp){if(!sp)return;const s=sancS();s[sp]=(s[sp]||0)+1}
 function sancList(){const out=[];for(const m of M){const has=(m.stages||[]).some(st=>(st||[]).some(o=>o&&o.t==='rescue'));if(!has)continue;const sp=m.sp||SPECIES[m.id]||'fish';if(sp==='scoutdrone')continue;if(!out.includes(sp))out.push(sp)}return out}
 function sanctuaryTab(){const L=sancList(),s=sancS(),got=L.filter(k=>s[k]),tot=Object.values(s).reduce((a,b)=>a+b,0),cl=S.sancClaim||[];
- const where=sp=>{const i=M.findIndex(m=>(m.sp||SPECIES[m.id])===sp);return i<0?'':i<SN?'Mission '+(i+1):(CONT[M[i].cont]?CONT[M[i].cont].name:'World')};
+ const where=sp=>{const i=M.findIndex(m=>(m.sp||SPECIES[m.id])===sp);return i<0?'':i<SN?'Training '+(i+1):(CONT[M[i].cont]?CONT[M[i].cont].name:'World')};
  const goals=SANC_GOALS.filter(q=>q.n<=L.length).map((q,i)=>{const ok=got.length>=q.n,done=cl.includes(i);return`<div class="sgoal ${ok?'ok':''}"><b>${q.n} species</b><span class="scrap"><i></i>${q.scrap}</span>${done?'<span class="tagpill on">Claimed</span>':`<button class="btn sm ${ok?'primary':''}" data-sclaim="${i}" ${ok?'':'disabled'}>${ok?'Claim':got.length+'/'+q.n}</button>`}</div>`}).join('');
  return`<p style="margin:0;color:var(--muted)">Every animal you free is cared for at the ranger sanctuary. ${got.length} of ${L.length} species · ${tot} animals rescued.</p>
  <div class="sbar"><i style="width:${L.length?Math.round(got.length/L.length*100):0}%"></i></div><div class="sgoals">${goals}</div>
@@ -10629,7 +10633,7 @@ const DIAG43=(()=>{
   if(!auto){slow=fast=0;return 0}slow=p95>budget*1.65?slow+1:0;fast=p95<budget*1.15?fast+1:0;
   if(slow>=3){slow=fast=0;return -1}if(fast>=12){slow=fast=0;return 1}return 0;
  }
- return {tick,event,reset,snapshot:()=>({version:'221.0.0',atmosphere:typeof report170==='function'?report170():null,performance70:typeof perf70Stats==='function'?perf70Stats():null,frame:latest&&{...latest},events:events.map(e=>({...e})),loadMs:loads.slice(),scriptInitMs:Math.round(boot43),ai:typeof G!=='undefined'&&typeof ai63Stats==='function'?ai63Stats(G):null,audio:typeof A!=='undefined'&&typeof audio69Stats==='function'?audio69Stats(A):null,weapon:typeof G!=='undefined'&&typeof handling68Stats==='function'?handling68Stats(G):null,motion:typeof G!=='undefined'&&typeof motion67Stats==='function'?motion67Stats(G):null,story:typeof G!=='undefined'&&typeof story66Stats==='function'?story66Stats(G):null,physics:typeof G!=='undefined'&&typeof phys65Stats==='function'?phys65Stats(G):null})};
+ return {tick,event,reset,snapshot:()=>({version:'222.0.0',atmosphere:typeof report170==='function'?report170():null,performance70:typeof perf70Stats==='function'?perf70Stats():null,frame:latest&&{...latest},events:events.map(e=>({...e})),loadMs:loads.slice(),scriptInitMs:Math.round(boot43),ai:typeof G!=='undefined'&&typeof ai63Stats==='function'?ai63Stats(G):null,audio:typeof A!=='undefined'&&typeof audio69Stats==='function'?audio69Stats(A):null,weapon:typeof G!=='undefined'&&typeof handling68Stats==='function'?handling68Stats(G):null,motion:typeof G!=='undefined'&&typeof motion67Stats==='function'?motion67Stats(G):null,story:typeof G!=='undefined'&&typeof story66Stats==='function'?story66Stats(G):null,physics:typeof G!=='undefined'&&typeof phys65Stats==='function'?phys65Stats(G):null})};
 })();
 const boot43=performance.now();
 let diagPanel43=null,diagDraw43=0;
@@ -10637,7 +10641,7 @@ function diagToggle43(){if(!diagPanel43){const p=document.createElement('pre');p
 function diagFrame43(now,iv,js){const active=mode==='play'&&!!G&&!G.mini&&!document.hidden,holding=!!(active&&gateEl&&!gateEl.hidden),auto=active&&G.v3&&gfxAuto()&&resMode()===0&&!window.__noAutoFx;const budget=1000/Math.min(60,REFRESH,gfxCap()||REFRESH);const action=DIAG43.tick(now,iv,js,holding,active,budget,auto);
  // Existing controller owns recovery; tail latency only adds a conservative reduction.
  if(action<0&&auto)DIAG43.event('quality-pressure'); // main frame controller is the sole resolution writer
- if(diagPanel43&&!diagPanel43.hidden&&now-diagDraw43>=1000){diagDraw43=now;const s=DIAG43.snapshot(),m=V3.r&&V3.r.info.memory;diagPanel43.textContent=`ERABORN 221.0 | ${mode}\n${s.frame?`${s.frame.fps} FPS | p95 ${s.frame.p95Ms} ms\nHeap ${s.frame.heapMB??'n/a'} MB`:'Waiting for gameplay'}\nResolution ${Math.round((V3.drs||1)*100)}% | GPU objects ${m?m.geometries+'/'+m.textures:'n/a'}${s.atmosphere&&G?.v3?'\nHaze '+s.atmosphere.haze.toFixed(2)+' | Lamps '+s.atmosphere.light.toFixed(2)+' | EV gain '+s.atmosphere.adapt.toFixed(2):''}\nLoads ${s.loadMs.length} | Events ${s.events.length}${s.ai?'\nAI sight '+s.ai.used+'/'+s.ai.limit+' | peak '+s.ai.peak+' | deferred '+s.ai.deferred:''}${s.audio?'\nAudio '+s.audio.track+' | '+s.audio.scene+' | voices '+s.audio.voices+' | dropped '+s.audio.dropped:''}${s.weapon?'\nWeapon '+s.weapon.weapon+' | shots '+s.weapon.shots+' | reload '+s.weapon.progress+'%':''}${s.motion?'\nMotion '+s.motion.state+' | speed '+s.motion.speed+' | steps '+s.motion.steps:''}${s.physics?'\nCover '+s.physics.cover+' | broken '+s.physics.broken+' | fragments '+s.physics.fragments+'/'+s.physics.peak:''}`}
+ if(diagPanel43&&!diagPanel43.hidden&&now-diagDraw43>=1000){diagDraw43=now;const s=DIAG43.snapshot(),m=V3.r&&V3.r.info.memory;diagPanel43.textContent=`ERABORN 222.0 | ${mode}\n${s.frame?`${s.frame.fps} FPS | p95 ${s.frame.p95Ms} ms\nHeap ${s.frame.heapMB??'n/a'} MB`:'Waiting for gameplay'}\nResolution ${Math.round((V3.drs||1)*100)}% | GPU objects ${m?m.geometries+'/'+m.textures:'n/a'}${s.atmosphere&&G?.v3?'\nHaze '+s.atmosphere.haze.toFixed(2)+' | Lamps '+s.atmosphere.light.toFixed(2)+' | EV gain '+s.atmosphere.adapt.toFixed(2):''}\nLoads ${s.loadMs.length} | Events ${s.events.length}${s.ai?'\nAI sight '+s.ai.used+'/'+s.ai.limit+' | peak '+s.ai.peak+' | deferred '+s.ai.deferred:''}${s.audio?'\nAudio '+s.audio.track+' | '+s.audio.scene+' | voices '+s.audio.voices+' | dropped '+s.audio.dropped:''}${s.weapon?'\nWeapon '+s.weapon.weapon+' | shots '+s.weapon.shots+' | reload '+s.weapon.progress+'%':''}${s.motion?'\nMotion '+s.motion.state+' | speed '+s.motion.speed+' | steps '+s.motion.steps:''}${s.physics?'\nCover '+s.physics.cover+' | broken '+s.physics.broken+' | fragments '+s.physics.fragments+'/'+s.physics.peak:''}`}
 }
 window.addEventListener('keydown',e=>{if(e.code==='F8'&&!e.repeat){e.preventDefault();diagToggle43()}});
 document.addEventListener('visibilitychange',()=>{DIAG43.reset();DIAG43.event(document.hidden?'background':'foreground')});
@@ -11537,7 +11541,7 @@ function nativeSuspend41(){if(typeof A!=='undefined'&&A.suspend69)A.suspend69('n
 /* 4.7: optional onboarding and user-controlled beta report. */
 function betaReport47(category,comment,includeMetrics){
  const allowed=['Gameplay','Performance','Controls','Visuals','Other'];
- const report={version:'221.0.0',category:allowed.includes(category)?category:'Other',comment:String(comment||'').slice(0,2000)};
+ const report={version:'222.0.0',category:allowed.includes(category)?category:'Other',comment:String(comment||'').slice(0,2000)};
  if(includeMetrics){const s=window.ERABORN_DIAGNOSTICS?.snapshot();if(s)report.metrics={frame:s.frame,loadMs:s.loadMs,events:s.events,performance:s.performance70,display:typeof display90==="function"?display90():undefined};const assets=window.ERABORN_ASSETS?.snapshot();if(assets)report.assets=assets;}
  return JSON.stringify(report,null,2);
 }

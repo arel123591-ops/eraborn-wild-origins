@@ -28,7 +28,7 @@ with sync_playwright() as p:
         assert all(r<=X or R<=x or d<=Y or D<=y for i,(x,y,r,d) in enumerate(bounds) for X,Y,R,D in bounds[i+1:])
     for w,h in [(390,844),(844,390)]:
         size(w,h)
-        for action,target in [('missions','#worldBtn'),('armory','.wshop'),('skins','[data-hskin]'),('store','[data-up]'),('settings','#diffBtn')]:
+        for action,target in [('world','#trainBtn'),('armory','.wshop'),('skins','[data-hskin]'),('store','[data-up]'),('settings','#diffBtn')]:
             page.locator('#howBtn' if action=='settings' else f'nav [data-enter="{action}"]').click()
             page.wait_for_selector('#hub '+target,state='attached')
             if os.getenv('SHOTS'):page.screenshot(path=f'/tmp/{action}{w}.jpg')

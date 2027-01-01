@@ -71,7 +71,7 @@ function showHuntBrief(i){const z=HZ[i];showOnly('#brief');const sp=Object.keys(
  <div class="row mono" style="font-size:.8rem;color:var(--muted)"><span>Time: ${fmtT(z.time+20*gl('time'))}</span><span>Rounds: ${z.ammo+3*gl('mag')}</span><span>Best: ${money(S.hbest[z.id]||0)}</span></div>
  <div class="actions"><button class="btn ghost" data-act="hub-hunt">Back</button><button class="btn primary" data-hstart="${i}">Start hunt</button></div></div>`;
  setTimeout(()=>{const b=$('#brief [data-hstart]');b&&b.focus({preventScroll:true})},50)}
-function huntTab(){if(!hasRifle())return`<div class="card"><h4>Hunting Grounds are locked</h4><p>Reach open water first: clear campaign Mission 4 or sniper mission S1 to get the rifle and a hunting license.</p><div class="row"><button class="btn sm primary" data-act="hub-sniper">Go to Sniper Ops</button></div></div>`;
+function huntTab(){if(!hasRifle())return`<div class="card"><h4>Hunting Grounds are locked</h4><p>Reach open water first: clear story Mission 2 or sniper mission S1 to get the rifle and a hunting license.</p><div class="row"><button class="btn sm primary" data-act="hub-sniper">Go to Sniper Ops</button></div></div>`;
  const cash=S.cash||0;
  return`<div class="cashbar"><span class="cash">${money(cash)}</span><span>Hunting cash. Spend it on rifle gear and new hunting grounds.</span></div>
  <h3 class="sect">Hunting grounds</h3><div class="grid2">${HZ.map((z,i)=>{const own=!z.permit||S.permits[z.id];const top=Object.keys(z.mix).sort((a,b)=>PREY[b].value-PREY[a].value).slice(0,3);

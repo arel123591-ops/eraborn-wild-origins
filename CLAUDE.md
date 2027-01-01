@@ -103,3 +103,5 @@ ERABORN 210.0.0 Preview (2027-01-01): `114-field2100.js` (smoke, supply drop, tr
 ERABORN 220.0.0 Preview (2027-01-01): `115-arsenal2200.js` (decoy, barrels, streak rewards, Weapon Ladder, contracts) and `assets/openworld/wild.js` (dust devils, oasis, camera, camel race, Explorer ranks). Hooks, rules, limits: `ARSENAL_220.md`. Next free section number: 116.
 
 ERABORN 221.0.0 Preview (2027-01-01): owner home screen kit (151 to 152) merged onto 220.0.0: `deck152.css`, `#deck152`, `#extras152`, Skins and Store tabs. Hooks: `HOME_221.md`. Also run `python3 tools/test_layout152.py`.
+
+ERABORN 222.0.0 Preview (2027-01-01): the story is the North America missions (m1 to m9, from the lab escape on), c1 to c8 are the Training Camp; this replaces the v81 split above. Use `storyPos(i)`, never `i<SN`, to ask whether a mission belongs to the story. See `STORY_222.md`; run `python3 tools/test_story222.py`.

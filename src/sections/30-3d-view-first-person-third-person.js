@@ -1914,7 +1914,7 @@ function sancS(){return S.sanc||(S.sanc={})}
 function sancAdd(sp){if(!sp)return;const s=sancS();s[sp]=(s[sp]||0)+1}
 function sancList(){const out=[];for(const m of M){const has=(m.stages||[]).some(st=>(st||[]).some(o=>o&&o.t==='rescue'));if(!has)continue;const sp=m.sp||SPECIES[m.id]||'fish';if(sp==='scoutdrone')continue;if(!out.includes(sp))out.push(sp)}return out}
 function sanctuaryTab(){const L=sancList(),s=sancS(),got=L.filter(k=>s[k]),tot=Object.values(s).reduce((a,b)=>a+b,0),cl=S.sancClaim||[];
- const where=sp=>{const i=M.findIndex(m=>(m.sp||SPECIES[m.id])===sp);return i<0?'':i<SN?'Mission '+(i+1):(CONT[M[i].cont]?CONT[M[i].cont].name:'World')};
+ const where=sp=>{const i=M.findIndex(m=>(m.sp||SPECIES[m.id])===sp);return i<0?'':i<SN?'Training '+(i+1):(CONT[M[i].cont]?CONT[M[i].cont].name:'World')};
  const goals=SANC_GOALS.filter(q=>q.n<=L.length).map((q,i)=>{const ok=got.length>=q.n,done=cl.includes(i);return`<div class="sgoal ${ok?'ok':''}"><b>${q.n} species</b><span class="scrap"><i></i>${q.scrap}</span>${done?'<span class="tagpill on">Claimed</span>':`<button class="btn sm ${ok?'primary':''}" data-sclaim="${i}" ${ok?'':'disabled'}>${ok?'Claim':got.length+'/'+q.n}</button>`}</div>`}).join('');
  return`<p style="margin:0;color:var(--muted)">Every animal you free is cared for at the ranger sanctuary. ${got.length} of ${L.length} species · ${tot} animals rescued.</p>
  <div class="sbar"><i style="width:${L.length?Math.round(got.length/L.length*100):0}%"></i></div><div class="sgoals">${goals}</div>

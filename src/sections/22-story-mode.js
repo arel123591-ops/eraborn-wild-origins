@@ -204,8 +204,8 @@ function updCut(dt){CUT.t+=dt;CUT.shotT+=dt;if(CUT.card>0){CUT.card-=dt;if(CUT.c
  const ln=curLine();if(CUT.chars<ln[1].length){const before=Math.floor(CUT.chars);CUT.chars=Math.min(ln[1].length,CUT.chars+dt*46);const now=Math.floor(CUT.chars);if(now!==before){$('#cutText').textContent=ln[1].slice(0,now);CUT.blip-=now-before;const sp=SPK[ln[0]];if(CUT.blip<=0&&sp.pitch&&A.ctx&&S.set.sound){CUT.blip=3;try{A.tone(sp.pitch*(1+Math.random()*.15),.04,'square',.025)}catch(e){}}}}}
 function renderCut(){const c=CUTS[CUT.keys[CUT.ki]];const sh=c.shots[Math.min(CUT.shot,c.shots.length-1)];drawScene(sh,CUT.shotT);
  if(CUT.card<=0){const ln=curLine();drawPortrait(pctx(),ln[0],CUT.chars<ln[1].length,CUT.t)}else{const k=clamp(CUT.card/2.6,0,1);cx.fillStyle=`rgba(0,0,0,${Math.max(0,k-.6)*1.5})`;cx.fillRect(0,0,W,H)}}
-function storyKeysFor(i){return['post'+(i-1),'pre'+i].filter(k=>CUTS[k]&&!S.seen[k])}
-function storyGo(i){if(i>=SN){playCut(['post'+(SN-1)],()=>goHub('world'));return}playCut(storyKeysFor(i),()=>showBrief(i))}
+function storyKeysFor(i){const k=storyPos(i);if(k<0)return[];return['post'+(k-1),'pre'+k].filter(k=>CUTS[k]&&!S.seen[k])}
+function storyGo(i){if(i<0){playCut(['post'+(STORY222.length-1)],()=>goHub('world'));return}playCut(storyKeysFor(i),()=>showBrief(i))}
 /* v46: choose a difficulty the first time you start playing (and any time from the title) */
 function pickDiff(next,force){if(S.seen.diffPick&&!force){next();return}const old=document.getElementById('diffPick');if(old)old.remove();
  const wrap=document.createElement('section');wrap.id='diffPick';wrap.className='screen modal';wrap.style.zIndex='20';
@@ -216,8 +216,8 @@ function pickDiff(next,force){if(S.seen.diffPick&&!force){next();return}const ol
   b.addEventListener('click',()=>{S.set.diff=i;S.seen.diffPick=1;persist();A.sfx('ui');wrap.remove();next()});sh.appendChild(b)});
  document.getElementById('app').appendChild(wrap);const f=sh.querySelector('button[aria-pressed="true"]')||sh.querySelector('button');if(f)f.focus()}
 function storyStart(){const i=nextIdx();if(i===-1){goHub('story');return}storyGo(i)}
-function storyTab(){const nx=nextIdx();return`<div class="card story-hero"><div class="row"><h4>${nx===-1?'Story complete':'Continue the story'}</h4><span class="tagpill ${nx===-1?'on':''}">${nx===-1?'All chapters':'Next: Mission '+(nx+1)}</span></div>
+function storyTab(){const nx=nextIdx();return`<div class="card story-hero"><div class="row"><h4>${nx===-1?'Story complete':'Continue the story'}</h4><span class="tagpill ${nx===-1?'on':''}">${nx===-1?'All chapters':'Next: Mission '+(storyPos(nx)+1)}</span></div>
  <p>Built as a weapon in Koko the Fox's secret lab, MerfShark escaped with the help of Dr. Lena Navon. Now the walking shark commando must stop Koko's Thunderhead storm machine and bring Lena home.</p>
- <div class="row"><span></span>${nx===-1?'<button class="btn primary" data-cut="post7">Watch the ending</button>':'<button class="btn primary" data-story="1">'+(nx===0?'Start story':'Continue story')+'</button>'}</div></div>
+ <div class="row"><span></span>${nx===-1?'<button class="btn primary" data-cut="post7">Watch the ending</button>':'<button class="btn primary" data-story="1">'+(storyPos(nx)===0?'Start story':'Continue story')+'</button>'}</div></div>
  ${STORY_ORDER.map(([ch,keys])=>`<div class="act"><h3>${esc(ch)}</h3><div class="mgrid">${keys.map(k=>{const seen=!!S.seen[k];return`<button class="mcard scene ${seen?'done':''}" data-cut="${k}" ${seen?'':'disabled'}><span class="num">▶</span><span class="nm">${seen?esc(CUT_NAMES[k]):'Locked scene'}</span><span class="st">${seen?'Watch again':'Keep playing to unlock'}</span></button>`}).join('')}</div></div>`).join('')}`}
 

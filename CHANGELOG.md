@@ -2,6 +2,9 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 222.0.0 Preview (2027-01-01): the story starts in Koko's lab, Training Camp
+- The story is now the eight North America missions and opens with the escape from the lab. The eight missions that are not on the World Map (c1 to c8) are the Training Camp. Notes: `STORY_222.md`.
+
 ## 221.0.0 Preview (2027-01-01): new home screen
 - Owner kit 151 to 152 merged onto 220.0.0: new home screen, Skins and Store tabs, layouts for upright and sideways phones. Open World is now in Missions. Notes: `HOME_221.md`.
 
