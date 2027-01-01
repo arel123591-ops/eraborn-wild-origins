@@ -26,4 +26,6 @@ vm.createContext(c);vm.runInContext(S('112-'),c);vm.runInContext(S('113-'),c);co
  const r=WING.rings(p,o);assert.equal(r.length,8);for(let i=0;i<8;i++){assert(r[i].y>6+Math.max(0,WING.slope(p,r[i].x,r[i].z)),'ring '+i+' is free');if(i){const d=Math.hypot(r[i].x-r[i-1].x,r[i].z-r[i-1].z);assert(r[i].y<r[i-1].y&&d/(r[i-1].y-r[i].y)>3.4,'a glider can reach it')}}
  assert(WING.pay(20,1)>WING.pay(30,1)&&WING.pay(30,1)>WING.pay(99,1)&&WING.pay(99,0)>0);assert.equal(WING.medal(27),'Gold');for(const w of WING.warm(o,p,hash))assert(Math.hypot(w.x,w.z)>330);
  const G=R('assets/openworld/game.js'),H=R('assets/openworld/index.html');assert(H.indexOf('wing.js')<H.indexOf('game.js'));assert(G.includes('WG=makeWing('));assert(!/https?:/.test(R('assets/openworld/wing.js')));const s88=S('88-');assert(s88.includes("'sky199'")&&s88.includes("['i','sky199']"))}
+/* the static scan of qa_kit.py counts every web address, also a name address that loads nothing */
+assert(!/https?:\/\/(?!cdn\.jsdelivr\.net\/npm\/three@0\.128\.0\/|cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/r128\/)[A-Za-z0-9.-]+/.test(R('index.html')),'no web address in the game');
 console.log('191 to 200 OK');
