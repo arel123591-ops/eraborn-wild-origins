@@ -108,12 +108,12 @@ Questions: [SUPPORT EMAIL]. Full policy: privacy.html on the game's website.</pr
  if(hubTab==='world')requestAnimationFrame(()=>worldMapFrame(performance.now()/1000));
  drawTrophies(el);try{sancDraw(el)}catch(_){}el.querySelectorAll('canvas[data-ally]').forEach(c=>{const x=hdCanvas(c,true);const a=c.dataset.ally;drawCreature(x,{kip:'turtle',ink:'panther',volt:'falcon',echo:'scoutdrone'}[a],84,84,2.6,1,0)})}
 let resetArmed=false;
-function ctrlHelp(){return I.touch?'Left thumb: drag to move<br>FIRE: hold to shoot, auto-aims at the nearest threat<br>DASH: quick burst, dodges all damage<br>JUMP: hop onto and over low rocks<br>HIDE: crouch behind cover; enemies lose track of you, firing peeks up<br>PULSE / FRENZY: special abilities':'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows: move<br>Mouse: aim · Hold click or <kbd>J</kbd>: fire<br><kbd>Space</kbd>: jump · <kbd>C</kbd>: crouch / hide · <kbd>Shift</kbd>: dash · <kbd>E</kbd>: shock pulse · <kbd>Q</kbd>: frenzy<br><kbd>Esc</kbd>: pause'}
+function ctrlHelp(){return I.touch?'Left thumb: drag to move<br>FIRE: hold to shoot, auto-aims at the nearest threat<br>DASH: quick burst, dodges all damage<br>JUMP: hop onto and over low rocks<br>HIDE: crouch behind cover; enemies lose track of you, firing peeks up<br>PULSE / FRENZY: special abilities<br>TOOLS: scout drone, whistle, torch':'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows: move<br>Mouse: aim · Hold click or <kbd>J</kbd>: fire<br><kbd>Space</kbd>: jump · <kbd>C</kbd>: crouch / hide · <kbd>Shift</kbd>: dash · <kbd>E</kbd>: shock pulse · <kbd>Q</kbd>: frenzy<br><kbd>L</kbd>: torch · <kbd>U</kbd>: scout drone · <kbd>K</kbd>: whistle · <kbd>Esc</kbd>: pause'}
 function showBrief(i){const m=M[i];showOnly('#brief');try{phPreload(m.act)}catch(e){}const wd=i>=SN;
  $('#brief').innerHTML=`<div class="sheet"><div class="eyebrow">${wd?esc(CONT[m.cont].name)+' · '+esc(m.site||ACTS[m.act].name):'Act '+['I','II','III','IV'][m.chap??m.act]+' · '+esc(ACTS[m.act].name)+' · Mission '+(i+1)}</div><h2>${esc(m.name)}</h2>${wd&&m.hist?histCard(m):''}<p>${esc(m.brief)}</p>
  <ul class="objlist">${m.stages.map((st,si)=>(m.stages.length>1?`<li class="stg">PHASE ${si+1}</li>`:'')+st.map(o=>`<li>${esc(o.label)}${o.t==='survive'?' ('+o.n+' s)':o.n>1?' ×'+o.n:''}</li>`).join('')).join('')}</ul>
  <div class="ctrlhelp">${ctrlHelp()}</div>
- <div class="row mono" style="font-size:.8rem;color:var(--muted)"><span>Difficulty: ${DIFF[S.set.diff].name}</span><span>Ally: ${S.equip?esc(ALLIES.find(a=>a.id===S.equip).name):'None'}</span><span>Reward: ${S.cleared[m.id]?Math.round(m.reward*.4)+' (replay)':m.reward} scrap</span></div>
+ ${typeof cardHTML194==='function'?cardHTML194(m):''}<div class="row mono" style="font-size:.8rem;color:var(--muted)"><span>Difficulty: ${DIFF[S.set.diff].name}</span><span>Ally: ${S.equip?esc(ALLIES.find(a=>a.id===S.equip).name):'None'}</span><span>Reward: ${S.cleared[m.id]?Math.round(m.reward*.4)+' (replay)':m.reward} scrap</span></div>
  <div class="actions"><button class="btn ghost" data-act="${wd?'world':'hub'}">Back</button><button class="btn primary" data-start="${i}">Deploy</button></div></div>`;
  $('#brief').querySelectorAll('canvas.lmprev').forEach(drawLmPreview);if(typeof briefFilm400==='function')briefFilm400(m);
  setTimeout(()=>{const b=$('#brief [data-start]');b&&b.focus({preventScroll:true})},50)}
@@ -131,7 +131,7 @@ function endMission(win){if(!G||G.resultPosted)return;G.resultPosted=true;if(G.s
  retResult(g,win,first);const diff=DIFF[S.set.diff];let lines=[],unl=[];
  const col=rewardAmount(g.scrap,diff.scrap*(win?(first?1:ECON.replayCollected):ECON.failCollected));
  if(win){const rew=Math.round((first?m.reward:m.reward*ECON.replayReward)*diff.scrap);lines=[['Mission reward'+(first?'':' (replay)'),rew],[first?'Scrap collected':'Scrap collected (replay, half)',col]];
-  const tot=rew+col;S.scrap+=tot;lines.push(['Total',tot]);
+  const cb194=typeof cardPay194==='function'?cardPay194(g,rew):0;if(cb194)lines.push(['Mission cards (+'+cardBonus194(g.cards194)+'%)',cb194]);const tot=rew+col+cb194;S.scrap+=tot;lines.push(['Total',tot]);
   S.cleared[m.id]=true;const tm=Math.round(g.t);if(!S.best[m.id]||tm<S.best[m.id])S.best[m.id]=tm;
   if(m.ally&&!S.allies.includes(m.ally)){S.allies.push(m.ally);if(!S.equip)S.equip=m.ally;const a=ALLIES.find(x=>x.id===m.ally);unl.push(`New ally: ${a.name} the ${a.species.toLowerCase()} · ${a.perk}`)}
   if(first&&m.unlock==='sonar')unl.push('New ability: Sonar Pulse');if(first&&m.unlock==='frenzy')unl.push('New ability: Frenzy Mode');
@@ -202,7 +202,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(d.act==='hub-sniper'){goHub('sniper');return}
  if(d.act==='hub-hunt'){goHub('hunt');return}
  if(d.act==='hub-arena'){goHub('arena');return}
- if(d.arena){startArena();return}
+ if(d.arena){if(d.arena==='200')startOp200();else startArena();return}
  if(d.hz!==undefined){A.sfx('ui');showHuntBrief(+d.hz);return}
  if(d.hstart!==undefined){startHunt(+d.hstart);return}
  if(d.permit!==undefined){const z=HZ[+d.permit];if(z&&(S.cash||0)>=z.permit&&!S.permits[z.id]){S.cash-=z.permit;S.permits[z.id]=true;persist();A.sfx('buy')}renderHub();return}
@@ -212,7 +212,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(d.sstart!==undefined){startSnipe(+d.sstart);return}
  if(d.snext!==undefined){showSnipeBrief(+d.snext);return}
  if(d.act==='resume'){resume();return}
- if(d.act==='restart'){if(G.arena)startArena();else if(G.hunt)startHunt(G.idx);else if(G.snipe)startSnipe(G.idx);else launchMission151(G.idx);return}
+ if(d.act==='restart'){if(G.op200)startOp200();else if(G.arena)startArena();else if(G.hunt)startHunt(G.idx);else if(G.snipe)startSnipe(G.idx);else launchMission151(G.idx);return}
  if(d.act==='abort'){goHub('missions');return}
 });
 

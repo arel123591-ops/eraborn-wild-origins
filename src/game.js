@@ -143,6 +143,8 @@
 /* @include sections/109-blend1810.js */
 /* @include sections/110-speed1820.js */
 /* @include sections/111-street1900.js */
+/* @include sections/112-tools2000.js */
+/* @include sections/113-operation2000.js */
 /* All modules must share this private engine scope. */
 goTitle();requestAnimationFrame(frame);
 })();

@@ -2,6 +2,13 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 200.0.0 Preview (2027-01-01): tools, mission cards, sky, camels, Operation Two Hundred
+- 191 Torch (L). 192 Scout drone that marks soldiers (U). 193 Whistle that lures soldiers on patrol (K). Controller and touch included.
+- 194 Mission cards: four handicaps in the briefing for up to 120% extra mission reward.
+- Open World: 195 climb the pyramid and stand on roofs. 196 glider and warm air. 197 camels to ride. 198 birds. 199 sky rings with medals.
+- 200 Operation Two Hundred in the Arena tab: five time gates, five bosses, Koko last. New medal.
+- Notes: `FLIGHT_200.md`. New: `src/sections/112-tools2000.js`, `src/sections/113-operation2000.js`, `assets/openworld/wing.js`, `tools/test2000.js`.
+
 ## 190.0.0 Preview (2027-01-01): photos, kicks, street life, garage and map
 - 183 Photo mode in the pause menu: free camera, lens, tilt, six looks, save as a picture.
 - 184 Front kick in every mission, silent takedown from behind.
