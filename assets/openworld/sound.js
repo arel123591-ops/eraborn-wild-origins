@@ -26,6 +26,8 @@ function makeSound(X){const{P,RD,U,car,cam,cityMask,opts}=X,M={on:false,n:0};let
   else if(n==='thump'){tone(o,70,.2,.4*k,'sine',34);hiss(o,260,.14,.22*k,'lowpass')}
   else if(n==='horn'){if(e===0){tone(o,330,.18,.1,'triangle',260);tone(o,300,.24,.09,'triangle',210,.2)}else if(e===2){tone(o,880,.3,.09,'sine',1180);tone(o,1320,.3,.05,'sine',1760)}else{const f=350+(k*97%1)*110;for(const q of[1,1.26])tone(o,f*q,.38,.085,'sawtooth')}}
   else if(n==='beep')tone(o,k>=1&&X.go?.()?988:660,.22,.16,'triangle');
+  else if(n==='burn'){hiss(o,900,.5,.16*k,'lowpass',.5);hiss(o,240,.5,.14*k,'lowpass')}
+  else if(n==='boom'){tone(o,74,.5,.34*k,'sine',34);hiss(o,420,.7,.2*k,'lowpass');hiss(o,3600,.9,.035*k,'highpass',.7,.3)}
   else if(n==='gate'){tone(o,784,.14,.14,'triangle');tone(o,1175,.24,.14,'triangle',null,.08)}
   else if(n==='win')[523,659,784,1047].forEach((f,i)=>tone(o,f,.34,.15,'triangle',null,i*.12))};
  M.step=(dt,gas)=>{if(!M.on)return;const slow=RD.SL.k,sl=.55+.45*slow,cityK=cityMask(P.x,P.z);to(lp.frequency,slow>.9?18000:900+slow*2600,.12);

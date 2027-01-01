@@ -20,7 +20,7 @@ function update(dt){const g=G;if(g.mini){updMini(dt);return}if(g.snipe){updSnipe
  if(surviving){g.waveT-=dt;if(g.waveT<=0){g.waveT=2.3;const alive=g.en.filter(e=>!e.stat).length;if(alive<14){const types=['drone','drone','trooper','eel'];spawnAround(types[rint(0,3)],2,560)}}}
  const killObj=g.objs.find(o=>o.t==='kill'&&o.have<o.n);
  if(killObj){g.reinf-=dt;if(g.reinf<=0){g.reinf=2.5;const alive=g.en.filter(e=>KILLABLE[e.type]&&!e.stat).length;if(alive<Math.min(4,killObj.n-killObj.have))spawnAround(Math.random()<.75?'drone':'trooper',1,600)}}
- guard('stage',checkStage);guard('living60',()=>livingTick60(g,dt));guard('time61',()=>tf61Tick(g,dt));guard('story66',()=>story66Tick(g,dt));guard('herd60',()=>lw60HerdTick(g,dt));if(g.m.city98)guard('street103',()=>streetTick103(g,dt));guard('walkers90',()=>walk90(g,dt));if(typeof tick155==='function')guard('city155',()=>tick155(g,dt));if(typeof street1900==='function')guard('street1900',()=>street1900(g,dt));if(typeof tools2000==='function')guard('tools2000',()=>tools2000(g,dt));if(g.L.urb)guard('district121',()=>district121(g,dt));if(g.rooms190)caseTick190(g,dt);
+ guard('stage',checkStage);guard('living60',()=>livingTick60(g,dt));guard('time61',()=>tf61Tick(g,dt));guard('story66',()=>story66Tick(g,dt));guard('herd60',()=>lw60HerdTick(g,dt));if(g.m.city98)guard('street103',()=>streetTick103(g,dt));guard('walkers90',()=>walk90(g,dt));if(typeof tick155==='function')guard('city155',()=>tick155(g,dt));if(typeof street1900==='function')guard('street1900',()=>street1900(g,dt));if(typeof tools2000==='function')guard('tools2000',()=>tools2000(g,dt));if(typeof field2100==='function')guard('field2100',()=>field2100(g,dt));if(g.L.urb)guard('district121',()=>district121(g,dt));if(g.rooms190)caseTick190(g,dt);
  guard('parts',()=>updParts(dt));guard('amb',()=>updAmbient(g,dt));guard('cam',()=>updCam(dt));guard('radio',()=>updRadio(dt));
  if(g.bannerT>0)g.bannerT-=dt;if(g.hintT>0)g.hintT-=dt;
  g.pingT-=dt;if(g.pingT<=0){g.pingT=g.boss&&!g.boss.dead?1.6:5.5;A.ping(g.boss&&!g.boss.dead)}
@@ -62,7 +62,7 @@ function updBullets(dt){const g=G,P=g.P;if(!Number.isFinite(dt)||dt<=0)return;
     if(he){const e=he;let hd=false,damaged=false;
      const vilH=!!(e.boss&&V3.dyn&&V3.dyn.get(e)&&V3.dyn.get(e).userData.vil);
      try{hd=!!(g.v3&&(!e.boss||vilH)&&!b.gren&&hsIsHead(e,h3?bh(ht):b.hv1))}catch(_){}
-     const prev=curRifle;try{curRifle=!!b.rifle;damaged=hitEnemy(e,b.dmg*(hd?(e.boss?1.5:2):1),b.weapon)===true}finally{curRifle=prev}
+     const prev=curRifle;try{curRifle=!!b.rifle;damaged=hitEnemy(e,b.dmg*(hd?(e.boss?1.5:2):1),b.weapon)===true;if(hd&&e.dead)g.hs204=(g.hs204||0)+1}finally{curRifle=prev}
      if(g.v3&&typeof react240==='function'){
       if(damaged)react240(g,e,b.vx,b.vy,b.dmg,hd,b.gren?null:(h3?bh(ht):b.hv1));
       else if(!b.gren)record240(g,2,x,bh(ht)??40,y,b.vx,b.vy,1)

@@ -15,3 +15,4 @@ AuthKey_*
 .env
 android/local.properties
 android/app/build/
+__pycache__/

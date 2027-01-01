@@ -2,6 +2,13 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 210.0.0 Preview (2027-01-01): smoke, supply drop, trip mines, grades, mastery, balloon, treasure, taxi, fireworks, Grand Tour
+- 201 Smoke grenade (O). 202 Supply drop (I). 203 Trip mine (0). Controller and touch included.
+- 204 A grade from C to S after every mission. 205 Weapon mastery with up to 10% more damage.
+- Open World: 206 hot air balloon. 207 buried treasure with a detector. 208 taxi (X). 209 fireworks at night. 210 Grand Tour (N).
+- Fixed: headlight pools and street lamp cones in the Open World were never drawn.
+- Notes: `FIELD_210.md`.
+
 ## 200.0.0 Preview (2027-01-01): tools, mission cards, sky, camels, Operation Two Hundred
 - 191 Torch (L). 192 Scout drone that marks soldiers (U). 193 Whistle that lures soldiers on patrol (K). Controller and touch included.
 - 194 Mission cards: four handicaps in the briefing for up to 120% extra mission reward.
