@@ -2,6 +2,10 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 230.0.0 Preview (2027-01-02): Training Camp exercises, story board, sand board, fire, falcon
+- 223 shooting range, 224 agility run, 225 sparring, 226 drill stars, 227 story board.
+- Open World: 228 sand board, 229 storytellers' fire, 230 falcon. Notes: `CAMP_230.md`.
+
 ## 222.0.0 Preview (2027-01-01): the story starts in Koko's lab, Training Camp
 - The story is now the eight North America missions and opens with the escape from the lab. The eight missions that are not on the World Map (c1 to c8) are the Training Camp. Notes: `STORY_222.md`.
 

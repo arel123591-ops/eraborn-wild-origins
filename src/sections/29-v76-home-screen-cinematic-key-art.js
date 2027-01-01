@@ -59,8 +59,8 @@ function renderHub(){const el=$('#hub');
  const tabs=[['world','World Map'],['story','Story'],['missions','Training Camp'],['sniper','Sniper Ops'],['hunt','Hunting'],['arena','Arena'],['armory','Armory'],['skins','Skins'],['store','Store'],['squad','Squad'],['sanc','Sanctuary'],['intel','Intel'],['medals','Medals'],['chronicle','Chronicle'],['settings','Settings']];
  let body='';
  if(hubTab==='missions'){const nx=nextDrill222();
-  body=ACTS.slice(0,4).map((a,ai)=>`<div class="act"><h3><span>LEVEL ${['I','II','III','IV'][ai]}</span>${esc(a.name)}</h3><div class="mgrid">${M.map((m,i)=>((m.chap??m.act)!==ai||i>=SN)?'':`<button class="mcard ${m.kind==='Boss'?'boss':''} ${S.cleared[m.id]?'done':''} ${i===nx?'next':''}" data-m="${i}" ${unlocked(i)?'':'disabled'}><span class="num">${i+1}</span><span class="nm">${esc(m.name)}</span><span class="st">${!unlocked(i)?'Locked':S.cleared[m.id]?'Cleared · best '+fmtT(S.best[m.id]||0):(m.kind==='Boss'?'Boss · ':'')+'Ready'}</span></button>`).join('')}</div></div>`).join('');
-  body=`<div class="card"><h4>${nx===-1?'Every drill cleared':'Ranger simulator'}</h4><p>Mira's simulator rebuilds Iron Fang strongholds for practice. Scrap, allies and abilities you earn here are yours to keep. The story and all other missions are on the World Map.</p></div>`+body}
+  body=ACTS.slice(0,4).map((a,ai)=>`<div class="act"><h3><span>LEVEL ${['I','II','III','IV'][ai]}</span>${esc(a.name)}</h3><div class="mgrid">${M.map((m,i)=>((m.chap??m.act)!==ai||i>=SN)?'':`<button class="mcard ${m.kind==='Boss'?'boss':''} ${S.cleared[m.id]?'done':''} ${i===nx?'next':''}" data-m="${i}" ${unlocked(i)?'':'disabled'}><span class="num">${i+1}</span><span class="nm">${esc(m.name)}</span><span class="st">${!unlocked(i)?'Locked':S.cleared[m.id]?'Cleared · best '+fmtT(S.best[m.id]||0):(m.kind==='Boss'?'Boss · ':'')+'Ready'}</span>${typeof starRow226==='function'?starRow226(m):''}</button>`).join('')}</div></div>`).join('');
+  body=`<div class="card"><h4>${nx===-1?'Every drill cleared':'Ranger simulator'}</h4><p>Mira's simulator rebuilds Iron Fang strongholds for practice. Scrap, allies and abilities you earn here are yours to keep. The story and all other missions are on the World Map.</p></div>`+(typeof campHTML223==='function'?campHTML223():'')+body}
  else if(hubTab==='chronicle'){body=retTab()}
  else if(hubTab==='world'){body=worldTab()}
  else if(hubTab==='sniper'){body=sniperTab()}
@@ -233,7 +233,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(d.sstart!==undefined){startSnipe(+d.sstart);return}
  if(d.snext!==undefined){showSnipeBrief(+d.snext);return}
  if(d.act==='resume'){resume();return}
- if(d.act==='restart'){if(G.op200)startOp200();else if(G.lad214)startLadder214();else if(G.arena)startArena();else if(G.hunt)startHunt(G.idx);else if(G.snipe)startSnipe(G.idx);else launchMission151(G.idx);return}
- if(d.act==='abort'){const g=G;goHub(!g?'world':g.arena?'arena':g.snipe?'sniper':g.hunt?'hunt':g.idx<SN?'missions':'world');return}
+ if(d.act==='restart'){if(G.camp){restart223();return}if(G.op200)startOp200();else if(G.lad214)startLadder214();else if(G.arena)startArena();else if(G.hunt)startHunt(G.idx);else if(G.snipe)startSnipe(G.idx);else launchMission151(G.idx);return}
+ if(d.act==='abort'){const g=G;goHub(!g?'world':g.camp?'missions':g.arena?'arena':g.snipe?'sniper':g.hunt?'hunt':g.idx<SN?'missions':'world');return}
 });
 

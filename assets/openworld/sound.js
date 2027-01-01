@@ -28,6 +28,7 @@ function makeSound(X){const{P,RD,U,car,cam,cityMask,opts}=X,M={on:false,n:0};let
   else if(n==='beep')tone(o,k>=1&&X.go?.()?988:660,.22,.16,'triangle');
   else if(n==='burn'){hiss(o,900,.5,.16*k,'lowpass',.5);hiss(o,240,.5,.14*k,'lowpass')}
   else if(n==='boom'){tone(o,74,.5,.34*k,'sine',34);hiss(o,420,.7,.2*k,'lowpass');hiss(o,3600,.9,.035*k,'highpass',.7,.3)}
+  else if(n==='cry'){/* a falcon: a few short, falling calls */for(let i=0;i<4;i++){tone(o,2950-i*90,.16,.07*k,'sawtooth',2300-i*70,i*.19);tone(o,2960-i*90,.15,.06*k,'triangle',2320-i*70,i*.19)}}
   else if(n==='gate'){tone(o,784,.14,.14,'triangle');tone(o,1175,.24,.14,'triangle',null,.08)}
   else if(n==='win')[523,659,784,1047].forEach((f,i)=>tone(o,f,.34,.15,'triangle',null,i*.12))};
  M.step=(dt,gas)=>{if(!M.on)return;const slow=RD.SL.k,sl=.55+.45*slow,cityK=cityMask(P.x,P.z);to(lp.frequency,slow>.9?18000:900+slow*2600,.12);

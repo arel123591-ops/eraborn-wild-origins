@@ -147,6 +147,7 @@
 /* @include sections/113-operation2000.js */
 /* @include sections/114-field2100.js */
 /* @include sections/115-arsenal2200.js */
+/* @include sections/116-camp2300.js */
 /* All modules must share this private engine scope. */
 goTitle();requestAnimationFrame(frame);
 })();

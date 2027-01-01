@@ -105,3 +105,5 @@ ERABORN 220.0.0 Preview (2027-01-01): `115-arsenal2200.js` (decoy, barrels, stre
 ERABORN 221.0.0 Preview (2027-01-01): owner home screen kit (151 to 152) merged onto 220.0.0: `deck152.css`, `#deck152`, `#extras152`, Skins and Store tabs. Hooks: `HOME_221.md`. Also run `python3 tools/test_layout152.py`.
 
 ERABORN 222.0.0 Preview (2027-01-01): the story is the North America missions (m1 to m9, from the lab escape on), c1 to c8 are the Training Camp; this replaces the v81 split above. Use `storyPos(i)`, never `i<SN`, to ask whether a mission belongs to the story. See `STORY_222.md`; run `python3 tools/test_story222.py`.
+
+ERABORN 230.0.0 Preview (2027-01-02): Training Camp exercises (`116-camp2300.js`), drill stars, story board, and the Open World module `assets/openworld/trail.js`. See `CAMP_230.md` (hooks, saved keys); run `python3 tools/test_camp230.py`.
