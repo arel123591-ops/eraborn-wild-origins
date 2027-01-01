@@ -2,6 +2,9 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 221.0.0 Preview (2027-01-01): new home screen
+- Owner kit 151 to 152 merged onto 220.0.0: new home screen, Skins and Store tabs, layouts for upright and sideways phones. Open World is now in Missions. Notes: `HOME_221.md`.
+
 ## 220.0.0 Preview (2027-01-01): decoy, barrels, streaks, Weapon Ladder, contracts, oasis, camera, camel race, Explorer ranks
 - 211 Hologram decoy (full stop key). 212 Explosive barrels in the cities. 213 Rewards for 5, 10 and 15 soldiers in a row.
 - 214 Weapon Ladder in the Arena tab. 215 Three open contracts in the Chronicle tab.

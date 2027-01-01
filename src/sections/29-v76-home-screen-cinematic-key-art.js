@@ -49,10 +49,14 @@ addEventListener('resize',()=>{clearTimeout(INTRO.rz);INTRO.rz=setTimeout(()=>{I
 addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;INTRO.mx=(e.clientX/innerWidth-.5);INTRO.my=(e.clientY/innerHeight-.5)});
 document.addEventListener('visibilitychange',()=>{const t=document.getElementById('title');if(!document.hidden&&t&&!t.hidden)introStart()});
 
-function goTitle(){try{thermClear()}catch(_){}setTimeout(introStart,0);mode='menu';G=null;csMaybeAdopt58();$('#hud').hidden=true;$('#touch').hidden=true;$('#snipeTouch').hidden=true;showOnly('#title');{const nx=nextIdx();$('#playBtn').textContent=nx===0?'Start story':nx===-1?'Story mode':'Continue story · Chapter '+(['1','1','2','2','3','3','4','4'][nx])}$('#saveNote').textContent=Object.keys(S.cleared).length?`Progress saved${CS.ref?'':' on this device'} · ${Object.keys(S.cleared).length} of ${M.length} missions cleared`:'Best with sound on · Plays on phone or desktop'}
-function goHub(tab){if(tab)hubTab=tab;mode='menu';G=null;csMaybeAdopt58();$('#hud').hidden=true;$('#touch').hidden=true;$('#snipeTouch').hidden=true;$('#mg').hidden=true;showOnly('#hub');renderHub()}
+function goTitle(){try{thermClear()}catch(_){}setTimeout(introStart,0);mode='menu';G=null;csMaybeAdopt58();$('#hud').hidden=true;$('#touch').hidden=true;$('#snipeTouch').hidden=true;showOnly('#title');{const nx=nextIdx();const profile=retClean(S.retention);
+ $('#level152').innerHTML='LVL '+retLevel(profile)+'<progress max="200" value="'+(profile.xp%200)+'"></progress>';
+ $('#balance152').textContent=S.scrap.toLocaleString();
+ $('#chapter152').textContent=nx<0?'Campaign complete':nx===0?'Iron Fang Valley · 2089':'Chapter '+(1+Math.floor(nx/2))+' · '+M[nx].name;
+ $('#playBtn').textContent=nx===0?'Start story':nx===-1?'Story mode':'Continue'}$('#saveNote').textContent=Object.keys(S.cleared).length?`Progress saved${CS.ref?'':' on this device'} · ${Object.keys(S.cleared).length} of ${M.length} missions cleared`:'Best with sound on · Plays on phone or desktop'}
+function goHub(tab){$('#hub').scrollTop=0;if(tab)hubTab=tab;mode='menu';G=null;csMaybeAdopt58();$('#hud').hidden=true;$('#touch').hidden=true;$('#snipeTouch').hidden=true;$('#mg').hidden=true;showOnly('#hub');renderHub()}
 function renderHub(){const el=$('#hub');
- const tabs=[['world','World Map'],['story','Story'],['missions','Missions'],['sniper','Sniper Ops'],['hunt','Hunting'],['arena','Arena'],['armory','Armory'],['squad','Squad'],['sanc','Sanctuary'],['intel','Intel'],['medals','Medals'],['chronicle','Chronicle'],['settings','Settings']];
+ const tabs=[['world','World Map'],['story','Story'],['missions','Missions'],['sniper','Sniper Ops'],['hunt','Hunting'],['arena','Arena'],['armory','Armory'],['skins','Skins'],['store','Store'],['squad','Squad'],['sanc','Sanctuary'],['intel','Intel'],['medals','Medals'],['chronicle','Chronicle'],['settings','Settings']];
  let body='';
  if(hubTab==='missions'){const nx=nextIdx();
   body=ACTS.slice(0,4).map((a,ai)=>`<div class="act"><h3><span>ACT ${['I','II','III','IV'][ai]}</span>${esc(a.name)}</h3><div class="mgrid">${M.map((m,i)=>((m.chap??m.act)!==ai||i>=SN)?'':`<button class="mcard ${m.kind==='Boss'?'boss':''} ${S.cleared[m.id]?'done':''} ${i===nx?'next':''}" data-m="${i}" ${unlocked(i)?'':'disabled'}><span class="num">${i+1}</span><span class="nm">${esc(m.name)}</span><span class="st">${!unlocked(i)?'Locked':S.cleared[m.id]?'Cleared · best '+fmtT(S.best[m.id]||0):(m.kind==='Boss'?'Boss · ':'')+'Ready'}</span></button>`).join('')}</div></div>`).join('');
@@ -64,10 +68,11 @@ function renderHub(){const el=$('#hub');
  else if(hubTab==='story'){body=storyTab()}
  else if(hubTab==='arena'){body=arenaTab()}
  else if(hubTab==='medals'){body=medalsTab()}
- else if(hubTab==='armory'){
+ else if(hubTab==='skins'){body=workshopHTML('skins')}
+ else if(hubTab==='store'||hubTab==='armory'){
   body=`<div class="grid2">${UPG.map(u=>{const l=u?(S.up[u.id]||0):0,locked=u.req&&!S.cleared[u.req]&&!(u.req==='m2'&&hasSonar()),max=l>=u.max,c=upCost(u,l);return`<div class="card"><div class="row"><h4>${esc(u.name)}</h4><div class="pips">${Array.from({length:u.max},(_,k)=>`<i class="${k<l?'on':''}"></i>`).join('')}</div></div><p>${esc(u.desc)}</p><div class="row"><span class="scrap"><i></i>${max?'MAX':c}</span>${locked?'<span class="tagpill lock">Unlocks after Mission 2</span>':`<button class="btn sm ${!max&&S.scrap>=c?'primary':''}" data-up="${u.id}" ${max||S.scrap<c?'disabled':''}>${max?'Maxed':'Upgrade'}</button>`}</div></div>`}).join('')}</div>
   <div class="grid2" style="margin-top:4px"><div class="card"><div class="row"><h4>Shock Pulse</h4><span class="tagpill ${hasSonar()?'on':'lock'}">${hasSonar()?'Online':'Clear Mission 2'}</span></div><p>Stuns every enemy in range, deals damage, and wipes enemy shots out of the air.</p></div>
-  <div class="card"><div class="row"><h4>Frenzy Mode</h4><span class="tagpill ${hasFrenzy()?'on':'lock'}">${hasFrenzy()?'Online':'Clear Mission 5'}</span></div><p>Land hits to charge the meter. Then fire 2.4× faster with piercing darts for six seconds.</p></div></div>`;body+=workshopHTML();if(typeof masteryHTML205==='function')body+=masteryHTML205()}
+  <div class="card"><div class="row"><h4>Frenzy Mode</h4><span class="tagpill ${hasFrenzy()?'on':'lock'}">${hasFrenzy()?'Online':'Clear Mission 5'}</span></div><p>Land hits to charge the meter. Then fire 2.4× faster with piercing darts for six seconds.</p></div></div>`;if(hubTab==='armory'){body+=workshopHTML();if(typeof masteryHTML205==='function')body+=masteryHTML205()}else body='<div class="eyebrow">Upgrade store · Spend scrap earned in missions</div>'+body}
  else if(hubTab==='sanc'){body=sanctuaryTab()}
  else if(hubTab==='squad'){
   body=`<p style="margin:0;color:var(--muted)">Animals and machines you free can join you. Bring one on each mission.</p><div class="grid2">${ALLIES.map(a=>{const have=S.allies.includes(a.id),eq=S.equip===a.id;const src=M.findIndex(m=>m.id===a.from);return`<div class="card ally"><canvas data-ally="${a.id}" width="168" height="168" ${have?'':'style="filter:brightness(0) opacity(.5)"'}></canvas><div class="info"><div class="row"><h4>${have?esc(a.name):'Unknown'}</h4><span class="tagpill ${eq?'on':have?'':'lock'}">${eq?'Equipped':have?esc(a.species):'Mission '+(src+1)}</span></div><p><b style="color:var(--foam)">${esc(a.perk)}.</b> ${esc(a.desc)}</p>${have?`<button class="btn sm ${eq?'':'primary'}" data-eq="${a.id}">${eq?'Unequip':'Equip'}</button>`:''}</div></div>`}).join('')}</div>`}
@@ -103,8 +108,23 @@ No device permissions are requested (camera, microphone, location, contacts, pho
 
 Questions: [SUPPORT EMAIL]. Full policy: privacy.html on the game's website.</pre></details></div>
    <div class="card"><h4>Reset progress</h4><p>Erases missions, scrap, upgrades, allies and intel on this device.</p><div class="row"><button class="btn sm" id="resetBtn">${resetArmed?'Tap again to erase':'Reset progress'}</button></div></div></div>`}
- el.innerHTML=`<div class="hubtop"><div><div class="eyebrow">Ranger Base · Year 2089</div><h2>Operations</h2></div><div class="row"><span class="scrap"><i></i>${S.scrap} scrap</span>${hasRifle()?`<span class="cash">${money(S.cash||0)}</span>`:''}<button class="btn sm ghost" data-act="title">Title</button></div></div>
+ const extras=document.getElementById('extras152');
+ for(const item of el.querySelectorAll('.quick152 button'))extras.append(item);
+ const switched=el.dataset.page!==hubTab;
+ el.dataset.page=hubTab;
+ el.innerHTML=`<div class="hubtop"><div><div class="eyebrow">Ranger Base · Year 2089</div><h2>${(tabs.find(x=>x[0]===hubTab)||['','Operations'])[1]}</h2></div><div class="row"><span class="scrap"><i></i>${S.scrap} scrap</span>${hasRifle()?`<span class="cash">${money(S.cash||0)}</span>`:''}<button class="btn sm ghost" data-act="title">Home</button></div></div>
   <div class="tabs" role="tablist">${tabs.map(([k,n])=>`<button class="tab" role="tab" aria-selected="${hubTab===k}" data-tab="${k}">${n}</button>`).join('')}</div>${body}`;
+ const strip=el.querySelector('.tabs'),active=strip.querySelector('[aria-selected="true"]');
+ if(active)strip.scrollLeft=active.offsetLeft-strip.offsetLeft-(strip.clientWidth-active.offsetWidth)/2;
+ if(switched)el.scrollTop=0;
+ if(hubTab==='settings'||hubTab==='missions'){
+   const extra=document.createElement('div');extra.className='row quick152';
+   for(const id of hubTab==='settings'?['diffBtn','betaOpen47','open380']:['owBtn','worldBtn','sniperBtn','arenaBtn']){
+     const item=document.getElementById(id);
+     if(item)extra.append(item);
+   }
+   strip.after(extra);
+ }
  if(hubTab==='world')requestAnimationFrame(()=>worldMapFrame(performance.now()/1000));
  drawTrophies(el);try{sancDraw(el)}catch(_){}el.querySelectorAll('canvas[data-ally]').forEach(c=>{const x=hdCanvas(c,true);const a=c.dataset.ally;drawCreature(x,{kip:'turtle',ink:'panther',volt:'falcon',echo:'scoutdrone'}[a],84,84,2.6,1,0)})}
 let resetArmed=false;
@@ -161,6 +181,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(d.part&&G&&G.mini==='build'){G.sel=G.sel===d.part?null:d.part;A.sfx('ui');renderTray();mgMsg(G.sel?'Now tap the glowing '+PARTS.find(p=>p.id===G.sel).name.toLowerCase()+' slot.':'Pick a part from the tray.',3);return}
  if(d.sys!==undefined){sysPress(+d.sys);return}
  if(d.mk)return;
+ if(d.enter){A.sfx('ui');goHub(d.enter);return}
  if(b.id==='baseBtn'){A.sfx('ui');goHub('missions');return}
  if(d.story){storyStart();return}
  if(d.cut){playCut([d.cut],()=>goHub('story'));return}

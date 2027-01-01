@@ -101,3 +101,5 @@ ERABORN 200.0.0 Preview (2027-01-01): `112-tools2000.js` (torch, scout drone, wh
 ERABORN 210.0.0 Preview (2027-01-01): `114-field2100.js` (smoke, supply drop, trip mines, mission grades, weapon mastery) and `assets/openworld/town.js` (balloon, treasure, taxi, fireworks, Grand Tour). Hooks, rules, limits: `FIELD_210.md`. Next free section number: 115.
 
 ERABORN 220.0.0 Preview (2027-01-01): `115-arsenal2200.js` (decoy, barrels, streak rewards, Weapon Ladder, contracts) and `assets/openworld/wild.js` (dust devils, oasis, camera, camel race, Explorer ranks). Hooks, rules, limits: `ARSENAL_220.md`. Next free section number: 116.
+
+ERABORN 221.0.0 Preview (2027-01-01): owner home screen kit (151 to 152) merged onto 220.0.0: `deck152.css`, `#deck152`, `#extras152`, Skins and Store tabs. Hooks: `HOME_221.md`. Also run `python3 tools/test_layout152.py`.
