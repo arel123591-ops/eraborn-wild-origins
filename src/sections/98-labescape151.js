@@ -110,6 +110,10 @@ function labShut(g,n){const L=g.lab;if(L.shut<=0||g.stage!==4)return;L.shut-=n;L
 function labTarget(g){const L=g.lab,P=g.P;if(!L.open)return null;const near=l=>{let b=null,d=1e9;for(const q of l){const k=hyp(q.x-P.x,q.y-P.y);if(k<d){d=k;b=q}}return b&&[b.x,b.y]};
  return P.weapon==='fists'&&L.drops.length&&near(L.drops)||near(g.en.filter(e=>e.lab151&&!e.dead))||(g.stage===4?[LAB151.shutX,750]:null)}
 
+/* also used by the kick of 184. v: the scratch vectors of heroIK, inv: world to hero */
+function kickLeg151(h,S0,r,v,inv){const d=S0.dirs,ch=r>0&&d&&d[3]&&{ua:d[2][0],fa:d[3][0],ha:d[3][1]};if(ch&&ch.ha){const s=v.s.setFromMatrixPosition(ch.ua.matrixWorld).applyMatrix4(inv),f=v.h.setFromMatrixPosition(ch.ha.matrixWorld).applyMatrix4(inv),B=s.distanceTo(f),k=r*r*(3-2*r);
+  const x=lerp(f.x,s.x+B*.9,k),y=lerp(f.y,s.y+B*.05,k)+Math.sin(k*Math.PI)*B*.12,z=lerp(f.z,s.z*.4,k);hikArm(ch,v.x.set(x,y,z).applyMatrix4(h.matrixWorld),v.y.set(.6,1,.1).applyQuaternion(h.getWorldQuaternion(v.q5)).normalize())}}
+
 /* ---------- hands in 3D ---------- */
 /* v 0..1..0 over a blow: fast out, slower back; a kick is held out a little longer */
 function labReach(g){const F=g.P.fist;if(!F)return 0;const p=(g.t-F.t0)/F.dur;return p<0||p>=1?0:F.kick&&p>=.3&&p<.48?1:p<.32?Math.sin(p/.32*Math.PI/2):Math.cos((p-.32)/.68*Math.PI/2)}
@@ -120,8 +124,7 @@ function labReach(g){const F=g.P.fist;if(!F)return 0;const p=(g.t-F.t0)/F.dur;re
   const x=s.x+A*(.44+.5*q),y=s.y+A*(-.06+up*q)+br,z=s.z-sd*A*(.16+.12*q);
   hikArm(ch,v.x.set(x,y,z).applyMatrix4(h.matrixWorld),v.y.set(-.25,-1,sd*(.55+.5*q)).applyQuaternion(hq).normalize())}
  /* front kick: the right leg swings through a bent knee to hip height */
- const d=S0.dirs,ch=F&&F.kick&&r>0&&d&&d[3]&&{ua:d[2][0],fa:d[3][0],ha:d[3][1]};if(ch&&ch.ha){const s=v.s.setFromMatrixPosition(ch.ua.matrixWorld).applyMatrix4(inv),f=v.h.setFromMatrixPosition(ch.ha.matrixWorld).applyMatrix4(inv),B=s.distanceTo(f),k=r*r*(3-2*r);
-  const x=lerp(f.x,s.x+B*.9,k),y=lerp(f.y,s.y+B*.05,k)+Math.sin(k*Math.PI)*B*.12,z=lerp(f.z,s.z*.4,k);hikArm(ch,v.x.set(x,y,z).applyMatrix4(h.matrixWorld),v.y.set(.6,1,.1).applyQuaternion(hq).normalize())}}}
+ if(F&&F.kick)kickLeg151(h,S0,r,v,inv)}}
 {const _fr=fpwReady;fpwReady=function(P){return labFists(G)||_fr(P)};
  const _pf=pvmFrame;pvmFrame=function(g,dt,ads){const on=labFists(g)&&viewMode()==='fp'&&g.P.hp>0&&V3.cam;if(!on){if(V3.fists151)V3.fists151.visible=false;return _pf(g,dt,ads)}
   PVM.on=false;V3.fpMuzzle=null;if(PVM.g)PVM.g.visible=false;if(V3.mlight)V3.mlight.intensity=0;labFpHands(g,dt)}}

@@ -2,6 +2,14 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 190.0.0 Preview (2027-01-01): photos, kicks, street life, garage and map
+- 183 Photo mode in the pause menu: free camera, lens, tilt, six looks, save as a picture.
+- 184 Front kick in every mission, silent takedown from behind.
+- 185 Colour help for colour-blind players and sound captions with a direction (Settings, off at first).
+- 186 Street people open umbrellas in the rain. 187 Working traffic lights, cars wait at red. 188 Fire hydrants burst.
+- 189 Open World: coins and a garage with paint, rims and three parts. 190 Open World: big map, way point, twelve time capsules.
+- Notes: `STREET_190.md`. New: `src/sections/111-street1900.js`, `assets/openworld/garage.js`, `assets/openworld/atlas.js`, `tools/test1900.js`.
+
 ## 182.0.0 Preview (2027-01-01): less work per picture
 - Occlusion culling with the real wall pieces, billboard impostors for small distant groups, level of detail for parts smaller than a pixel. Miami: 947 to 524, 824 to 650 and 687 to 360 draw calls at three places.
 - Mesh quantization: bundled models 37.5 MB to 24.0 MB, unpacked while loading.

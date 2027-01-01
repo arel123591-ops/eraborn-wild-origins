@@ -56,7 +56,7 @@ function padPlay(st){const g=G,P=g.P,{down,up,L,R,c,dt}=st;padMoveStick(L);padHo
  else{I.padA=R.m>.35?Math.atan2(R.y,R.x):null}
  if(down[0])padCall(doJump);                                              /* Cross: jump */
  if(down[1])padCall(()=>{if(typeof diveOK!=='function'||diveOK(g))doDive();else doDash()}); /* Circle: dodge roll (shootdodge, or a dash where a dive is not possible) */
- if(down[2])padCall(()=>{const f=document.getElementById('field152');if(f&&!f.hidden&&f.target153&&typeof take152==='function')take152(true);else doReload()}); /* Square: pick up / reload */
+ if(down[2])padCall(()=>{const f=document.getElementById('field152');if(f&&!f.hidden&&f.target153&&typeof take152==='function')take152(true);else if(!(typeof kick184==='function'&&free184(g)&&near184(g,aim184(g),KICK184.reach)&&kick184()))doReload()}); /* Square: pick up / reload */
  if(down[3])padCall(()=>{const w=PAD.lastW;if(w&&w!==P.weapon&&wpnHave(w)){const was=P.weapon;selectWeapon(w);if(P.weapon===w)PAD.lastW=was}else{const was=P.weapon;cycleWeapon(1);if(P.weapon!==was)PAD.lastW=was}}); /* Triangle: swap to the last weapon */
  if(down[4]&&!g.car170)padCall(()=>{if(g.tf)tfActivate(g,false);else doHook()});   /* L1: time watch, or the grapple where the mission has no time watch */
  if(down[5])padCall(()=>{if(P.weapon==='launcher'){const b=PAD.lastW&&PAD.lastW!=='launcher'&&wpnHave(PAD.lastW)?PAD.lastW:'darts';selectWeapon(b)}else if(wpnHave('launcher')){PAD.lastW=P.weapon;selectWeapon('launcher')}}); /* R1: grenade launcher in / out */
@@ -85,7 +85,7 @@ function padSnipe(st){const g=G,{down,up,L,R,c,dt}=st;padReleaseStickOnly();padH
  if(!g.snipeFeel){g.snipeFeel=1;PAD.hp=null}const hp=g.P&&g.P.hp;if(PAD.hp!=null&&hp<PAD.hp-.5)padRumble(st.p,.75,.45,170);PAD.hp=hp;if(down[7])padRumble(st.p,.35,.6,90)}
 function padReleaseStickOnly(){const s=I.stick;if(PAD.ownStick&&s.id===-2){s.on=false;s.id=null;s.x=s.bx;s.y=s.by}PAD.ownStick=false;I.padA=null}
 /* menus, pause, briefing, debrief, tactical screen and story cards: D-pad / left stick move focus, Cross confirms, Circle goes back */
-function padMenu(st){const {down,up,L}=st;if(up[9]&&PAD.mapFired){PAD.mapFired=false;return}
+function padMenu(st){const {down,up,L}=st;if(typeof PH183!=='undefined'&&PH183.on){photoPad183(down,up);return}if(up[9]&&PAD.mapFired){PAD.mapFired=false;return}
  if(mode==='cut'){if(down[0]||down[2])padCall(cutAdvance);if(up[9]||down[1])padCall(skipCut);return}
  if(mode==='pause'&&(up[9]||down[1]||down[17])){padCall(resume);return}
  let dir='';if(PAD.held[12]||L.y<-.6)dir='u';else if(PAD.held[13]||L.y>.6)dir='d';else if(PAD.held[14]||L.x<-.6)dir='l';else if(PAD.held[15]||L.x>.6)dir='r';
@@ -116,6 +116,6 @@ function padSettingsHTML(){const s=S.set||{},seg=(k,names,def)=>`<div class="seg
   <h4 style="margin-top:10px">Aim assist</h4>${seg('padAssist',['Off','Light','Standard'],1)}<p>Slows the camera slightly over an enemy and adds a gentle pull. Never locks on.</p>
   <div class="ctrlhelp">${padHelp()}</div></div>
   ${sw('padInv','Invert camera Y','Push the right stick up to look down.')}${sw('padNoAccel','Aim acceleration','The camera speeds up when you hold the right stick all the way.',true)}${sw('padNoVib','Controller vibration','Rumble when you fire, take hits and near explosions (where the browser supports it).',true)}`}
-function padHelp(){return'<b>Play:</b> L stick move · R stick camera / aim · R2 fire · L2 steady aim · ✕ jump · ○ dodge roll · □ pick up / reload · △ last weapon · L1 time watch (grapple when there is none) · R1 grenade launcher · L3 sprint burst · R3 frenzy bite · D-pad ↑ shock pulse · ↓ crouch · ←/→ cycle weapons · Create camera view · touchpad or hold Options map · Options pause<br><b>Sniper Ops:</b> sticks move the scope · R2 shoot · L2 hold breath · □ CAMO SCAN<br><b>Menus:</b> D-pad or L stick move · ✕ select · ○ back'}
+function padHelp(){return'<b>Play:</b> L stick move · R stick camera / aim · R2 fire · L2 steady aim · ✕ jump · ○ dodge roll · □ kick a near enemy / pick up / reload · △ last weapon · L1 time watch (grapple when there is none) · R1 grenade launcher · L3 sprint burst · R3 frenzy bite · D-pad ↑ shock pulse · ↓ crouch · ←/→ cycle weapons · Create camera view · touchpad or hold Options map · Options pause<br><b>Sniper Ops:</b> sticks move the scope · R2 shoot · L2 hold breath · □ CAMO SCAN<br><b>Menus:</b> D-pad or L stick move · ✕ select · ○ back'}
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-padset]');if(!b)return;const [k,v]=String(b.dataset.padset).split(':');if(!['padSens','padDz','padAssist'].includes(k))return;const n=Math.round(+v);if(!Number.isFinite(n))return;S.set[k]=clamp(n,0,k==='padSens'?3:2);persist();try{A.sfx('ui')}catch(_){}try{renderHub()}catch(_){}});
 if(window.__QA)window.__PAD={tick:padTick,cfg:padCfg,stick:padStick,kind:padKind,state:PAD,connect:padConnect,lost:padLost,html:padSettingsHTML};

@@ -601,3 +601,13 @@ body.padOn #touch,body.padOn #snipeTouch,body.padOn #stickZone{display:none!impo
 body.drive170 #xhair,body.drive170 #wbar,body.drive170 #xhair,body.drive170 #tDash,body.drive170 #tHide,body.drive170 #tHook,body.drive170 #tDive,body.drive170 #tReload,body.drive170 #tSnipe,body.drive170 #tFrenzy{display:none!important}
 #shoot180{width:62px;height:62px;right:calc(128px + var(--sar));bottom:calc(20px + var(--sab))}#shoot180[hidden]{display:none}
 body.lefty #shoot180{right:auto;left:calc(128px + var(--sal))}
+
+/* 183 to 185 */
+body.photo183 #hud,body.photo183 #touch{visibility:hidden!important}body.photo183 #cv{opacity:0}#fx183{pointer-events:none}
+#photo183{position:absolute;z-index:60;left:calc(14px + var(--sal,0px));bottom:calc(14px + var(--sab,0px));width:min(330px,calc(100vw - 28px));padding:12px 14px;border-radius:12px;background:rgba(9,17,23,.84);color:#eaf5fa;display:grid;gap:9px;max-height:calc(100dvh - 28px);overflow:auto}#photo183[hidden]{display:none}
+#photo183 .ph183t{font-weight:700;font-size:1.1rem}#photo183 label{display:grid;grid-template-columns:48px 1fr;align-items:center;gap:10px}#photo183 input{width:100%;min-height:28px}#photo183 .seg{display:flex;flex-wrap:wrap}#photo183 .row{display:flex;flex-wrap:wrap;gap:8px}#photo183 p{margin:0;font-size:.85rem;color:#b9cbd6}#photo183 img{display:block;width:100%;border-radius:8px}
+@media (max-height:480px){#photo183{width:270px;gap:6px;padding:9px 11px}}
+body.see185 #v3,body.see185 #cv,body.see185 #hud{filter:url(#cb185)}
+#tKick184{width:62px;height:62px;right:calc(32px + var(--sar));bottom:calc(206px + var(--sab));color:#ffd84a;font-size:.72rem}@media (max-height:440px) and (min-aspect-ratio:4/3){#tKick184{right:calc(266px + var(--sar));bottom:calc(92px + var(--sab))}}
+#cap185{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);white-space:pre;text-align:center;font-weight:600;font-size:1rem;line-height:1.5;color:#fff;background:rgba(0,0,0,.66);border-radius:8px;padding:4px 14px;pointer-events:none}#cap185[hidden]{display:none}
+body.lefty #tKick184{right:auto;left:calc(32px + var(--sal))}

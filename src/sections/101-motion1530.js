@@ -205,6 +205,7 @@ const city154=()=>typeof fxCity690==='function'&&typeof G!=='undefined'&&!!fxCit
 function crowdMat153(k){const m=k==='coat'||k==='leg'?(typeof fabMat==='function'?fabMat('#ffffff',k==='leg'?'plain':'plain',[2,2]).clone():v3S('#ffffff',{rough:.86}).clone()):new THREE.MeshStandardMaterial({color:0xffffff,roughness:k==='skin'?.56:k==='hair'?.62:k==='shoe'?.42:k==='eye'?.2:.8,metalness:0,envMapIntensity:k==='skin'?.5:.75});m.vertexColors=false;m.name='crowd153_'+k;if(k!=='eye'&&city154()&&typeof sss70==='function')sss70(m,k==='skin'?'skin':'cloth');return m}
 function crowdMake153(sc){const T=THREE,cap=city154()?16:6,G0=crowdGeo153(),mats={},b={cap,mesh:{},who:new Map(),o:new T.Object3D(),col:new T.Color(),n:0,t:0};
  for(const[k,c,m]of PARTS153){const me=new T.InstancedMesh(G0[k],mats[m]||(mats[m]=crowdMat153(m)),cap*c);me.instanceMatrix.setUsage(T.DynamicDrawUsage);me.setColorAt(0,b.col);me.frustumCulled=false;me.castShadow=k!=='eyes';me.receiveShadow=true;me.name='crowd153_'+k;me.count=0;b.mesh[k]=me;sc.add(me)}
+ if(typeof brollyMesh186==='function'&&city154()&&typeof document!=='undefined'){try{b.mesh.brolly=brollyMesh186(sc,cap)}catch(e){reportErr('brolly186',e)}}
  if(typeof crowdHair154==='function'&&city154()&&typeof document!=='undefined'){try{const m=strandMat154({width:.07,wind:.03,rise:.45,root:.8});for(const k of['hair','hair2']){const G=crowdHair154(k);if(!G)continue;const me=new T.InstancedMesh(G,m,cap);me.instanceMatrix.setUsage(T.DynamicDrawUsage);me.setColorAt(0,b.col);me.frustumCulled=false;me.receiveShadow=true;me.name='strands154_'+k;me.count=0;me.userData.on=b.mesh[k];b.mesh['s_'+k]=me;sc.add(me);HAIR154.all.push(me)}}catch(e){reportErr('crowdHair154',e)}}CROWD153.map.set(sc,b);return b}
 function crowdPose153(w,p,dt,g){
  // smooth speed, heading and crouch from the walker's own travel; the feet use the distance really covered
@@ -219,7 +220,7 @@ function crowd153(g,sc){
  const T=THREE,t=tmp153(),M=b.mesh,O=b.o,C=b.col,pr=b.pr||(b.pr={base:new T.Matrix4(),chest:new T.Matrix4(),head:new T.Matrix4(),a:new T.Matrix4(),t:new T.Matrix4(),e:new T.Euler(),q:new T.Quaternion(),s:new T.Vector3(1,1,1),v:new T.Vector3()}),n={};for(const k in M)n[k]=0;
  const put=(k,m,c)=>{const i=n[k]++;M[k].setMatrixAt(i,m);if(M[k].userData['c'+i]!==c){M[k].userData['c'+i]=c;M[k].setColorAt(i,C.setHex(c).convertSRGBToLinear());M[k].instanceColor.needsUpdate=true}};
  const loc=(out,par,x,y,z,rx,ry,rz)=>{if(out===par)par=pr.t.copy(par);pr.q.setFromEuler(pr.e.set(rx||0,ry||0,rz||0,'YXZ'));out.compose(pr.v.set(x,y,z),pr.q,pr.s.set(1,1,1)).premultiply(par);return out};
- let w;const R=x=>{x=Math.sin(x*127.1+3.7)*43758.5453;return x-Math.floor(x)};const st=[0,0,0,0];
+ let w;const R=x=>{x=Math.sin(x*127.1+3.7)*43758.5453;return x-Math.floor(x)};const st=[0,0,0,0],wet=M.brolly?rain186(g,sc):0;
  for(const p of list.slice(0,b.cap)){
   w=b.who.get(p);if(!w){const r=((p.phase||0)%97)+(p.ox||0)*.01;w={px:p.x,pz:p.y,v:0,yaw:p.angle,duck:0,run:0,mov:0,ph:R(r),s:.95+R(r+1)*.1,c:0,ci:Math.floor(R(r+2)*8),l:CROWD153.leg[Math.floor(R(r+3)*5)],k:(city154()?CROWD153.skin154:CROWD153.skin)[Math.floor(R(r+4)*5)],h:CROWD153.hair[Math.floor(R(r+5)*5)],long:R(r+6)<.45,wide:.93+R(r+7)*.16,r,stride:30};b.who.set(p,w)}
   crowdPose153(w,p,dt,g);w.c=CROWD153.coat[(w.ci+(p.coat||0)*3)%8];
@@ -229,10 +230,11 @@ function crowd153(g,sc){
   loc(pr.chest,pr.base,0,hip,Math.sin(a)*.7*mv,sway,tw,-lean);pr.a.copy(pr.chest);O.matrix.makeScale(1+.012*br,1,w.wide);pr.a.multiply(O.matrix);put('coat',pr.a,w.c);
   // head keeps level and looks about when standing
   const look=(1-mv)*Math.sin(g.t*.43+w.r*3)*.5+(p.alert>g.t?Math.sin(g.t*5+w.r)*.25:0);loc(pr.head,pr.chest,.25+dk*1.2,22.6,0,-sway*.7,look-tw,lean*.72);put('head',pr.head,w.k);put('eyes',pr.head,0x15100d);put(w.long?'hair2':'hair',pr.head,w.h);/* 158: single hairs only where they can be seen */if(M.s_hair&&hyp(p.x-g.P.x,p.y-g.P.y)<(MOB?300:560))put(w.long?'s_hair2':'s_hair',pr.head,w.h);
+  /* 186: seven of ten people own an umbrella; nobody runs with one */w.um=clamp((w.um||0)+((wet&&R(w.r+9)<.72&&run<.35&&dk<.3?1:0)-(w.um||0))*Math.min(1,dt*5),0,1);if(M.brolly&&w.um>.02){loc(pr.a,pr.chest,8.7,12.9,6.1*w.wide,-.1,0,lean-.06);O.matrix.makeScale(lerp(.16,1,w.um),1,lerp(.16,1,w.um));pr.a.multiply(O.matrix);put('brolly',pr.a,HUE186[Math.floor(R(w.r+10)*8)])}
   for(let i=0;i<2;i++){const sd=i?1:-1,ph=a+i*Math.PI,f=((w.ph+i*.5)%1+1)%1;
    // arms swing against the legs; elbows close when running or frightened
    const sw=Math.sin(ph+Math.PI*.5)*(-.5-.35*run)*mv,el=.14+.1*mv+1.2*run+dk*1.5+Math.max(0,-sw)*.3;
-   loc(pr.a,pr.chest,-.1,15.6,sd*6.6*w.wide,sd*(-.1-.05*br*.3),0,sw+.04+dk*.9+run*.12);put('arm',pr.a,w.c);loc(pr.a,pr.a,0,-11,0,sd*.06,0,el);put('fore',pr.a,w.c);loc(pr.a,pr.a,0,-9.6,0,0,sd*.25,.12);put('hand',pr.a,w.k);
+   const u=sd===1?w.um:0;loc(pr.a,pr.chest,-.1,15.6,sd*6.6*w.wide,sd*(-.1-.05*br*.3)*(1-u),0,lerp(sw+.04+dk*.9+run*.12,.28,u));put('arm',pr.a,w.c);loc(pr.a,pr.a,0,-11,0,sd*.06,0,lerp(el,2.2,u));put('fore',pr.a,w.c);loc(pr.a,pr.a,0,-9.6,0,0,sd*.25,.12);put('hand',pr.a,w.k);
    // legs: two-bone reach to the planted step
    step153(f,Math.max(12,w.stride/s),LL,run,st);const wob=(1-mv)*(i?-1.1:1.1),X=st[0]*mv+wob,Y=2.9+st[1]*mv,pit=st[2]*mv,hz=sd*3.1,Hy=hip-1.6;let dy=Hy-Y,D=Math.hypot(X,dy);const mx=LL*.995;let D2=Math.min(D,mx);
    const ux=X/D,uy=-dy/D,ca=clamp((th*th+D2*D2-sn*sn)/(2*th*D2),-1,1),A1=Math.acos(ca),dirA=Math.atan2(ux,-uy),ka=Math.acos(clamp((th*th+sn*sn-D2*D2)/(2*th*sn),-1,1));

@@ -34,7 +34,7 @@ function makeRace(X){
   else{while(rec.length/4<=M.t*10&&rec.length<16e3)rec.push(Math.round(c.x*100),Math.round(c.y*100),Math.round(c.z*100),Math.round(P.cyaw*1e3));M.t+=dt;const q=way[M.i],d=Math.hypot(q[0]-c.x,q[1]-c.z);if(d<(q[2]?7.6:15)){M.i++;if(q[2]){hear('gate',c.x,c.z,1);if(q[3]!==undefined)X.era?.(q[3]);if(M.i>=way.length)return finish();nextGates()}}
    /* a driver who found another way to the next gate is not sent back to a corner */else if(!q[2]){const g=way[M.i+1];if(g&&g[2]&&Math.hypot(g[0]-c.x,g[1]-c.z)<30)M.i++}}
   const g=M.ghost(M.c,M.t);GH.visible=!!g&&!g[4];if(GH.visible){GH.position.set(g[0],g[1],g[2]);GH.rotation.y=g[3]}M.aim(way[M.i])};
- const finish=()=>{const t=M.t,i=M.c,m=RACE160.medal(t,i),rec1=!M.best||t<M.best;M.n++;M.done=t;if(rec1){M.bests[i]=t;ghosts[i]={t,d:rec};try{localStorage.setItem(key(i),JSON.stringify(ghosts[i]))}catch(_){}X.post(t,i)}hear('win',P.x,P.z,1);M.stop();say(`${RACE160.fmt(t)}${m?' · '+m:''}${rec1?' · New best time':' · Best '+RACE160.fmt(M.best)}`,6)};
+ const finish=()=>{const t=M.t,i=M.c,m=RACE160.medal(t,i),rec1=!M.best||t<M.best;M.n++;M.done=t;if(rec1){M.bests[i]=t;ghosts[i]={t,d:rec};try{localStorage.setItem(key(i),JSON.stringify(ghosts[i]))}catch(_){}X.post(t,i)}X.won?.(m,rec1);hear('win',P.x,P.z,1);M.stop();say(`${RACE160.fmt(t)}${m?' · '+m:''}${rec1?' · New best time':' · Best '+RACE160.fmt(M.best)}`,6)};
  M.hud=()=>{if(M.on)el.textContent=`Gate ${M.gates.filter(i=>i<M.i).length+1} of ${M.gates.length}   ${RACE160.fmt(M.t)}${M.best?'   Best '+RACE160.fmt(M.best):''}`};
  M.gate=()=>{const k=M.gates.find(i=>i>=M.i);return M.on&&k!==undefined?M.way[k]:null};
  return M}
