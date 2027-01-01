@@ -2,6 +2,12 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 220.0.0 Preview (2027-01-01): decoy, barrels, streaks, Weapon Ladder, contracts, oasis, camera, camel race, Explorer ranks
+- 211 Hologram decoy (full stop key). 212 Explosive barrels in the cities. 213 Rewards for 5, 10 and 15 soldiers in a row.
+- 214 Weapon Ladder in the Arena tab. 215 Three open contracts in the Chronicle tab.
+- Open World: 216 dust devils. 217 oasis with fishing. 218 camera (V). 219 camel race (Z). 220 Explorer ranks and a golden buggy.
+- Notes: `ARSENAL_220.md`.
+
 ## 210.0.0 Preview (2027-01-01): smoke, supply drop, trip mines, grades, mastery, balloon, treasure, taxi, fireworks, Grand Tour
 - 201 Smoke grenade (O). 202 Supply drop (I). 203 Trip mine (0). Controller and touch included.
 - 204 A grade from C to S after every mission. 205 Weapon mastery with up to 10% more damage.

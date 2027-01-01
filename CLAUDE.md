@@ -99,3 +99,5 @@ ERABORN 190.0.0 Preview (2027-01-01): `111-street1900.js` (photo mode, kicks, co
 ERABORN 200.0.0 Preview (2027-01-01): `112-tools2000.js` (torch, scout drone, whistle, mission cards), `113-operation2000.js` (five-boss operation in the Arena tab) and `assets/openworld/wing.js` (pyramid, roofs, glider, camels, birds, sky rings). Hooks, rules, limits: `FLIGHT_200.md`. Next free section number: 114.
 
 ERABORN 210.0.0 Preview (2027-01-01): `114-field2100.js` (smoke, supply drop, trip mines, mission grades, weapon mastery) and `assets/openworld/town.js` (balloon, treasure, taxi, fireworks, Grand Tour). Hooks, rules, limits: `FIELD_210.md`. Next free section number: 115.
+
+ERABORN 220.0.0 Preview (2027-01-01): `115-arsenal2200.js` (decoy, barrels, streak rewards, Weapon Ladder, contracts) and `assets/openworld/wild.js` (dust devils, oasis, camera, camel race, Explorer ranks). Hooks, rules, limits: `ARSENAL_220.md`. Next free section number: 116.

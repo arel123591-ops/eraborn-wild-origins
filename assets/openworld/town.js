@@ -57,6 +57,8 @@ function makeTown(X){
  const F=M.F={t:3,i:0,n:0,bang:[],show:0},FC=[['#ffb347','#ffe0a0','#ff7a3a'],['#ff4d5e','#4dd2ff','#ffe14d','#6dff8a','#ff7af0'],['#7a5cff','#3affea','#ff3ac0','#aef0ff']];
  function works(dt){const n=X.night();fu.t.value+=dt;fu.h.value=X.R.domElement.height;fu.k.value=O.calm?.55:1;const near=M.c&&Math.hypot(M.c.x-P.x,M.c.z-P.z)<620;FW.visible=n>.5&&near;if(!FW.visible)return;F.t-=dt;if(F.t<=0){/* a show of twenty shells, then a pause */F.show=(F.show+1)%24;F.t=F.show>19?6:O.calm?rnd(2.4,4):rnd(.35,1.5);const q=fu.s.value[F.i],col=FC[X.era()],a=rnd(0,TAU),r=rnd(20,150);q.set(M.c.x+Math.cos(a)*r,rnd(78,128),M.c.z+Math.sin(a)*r,fu.t.value+1.3);const k=new T.Color(col[Math.floor(Math.random()*col.length)]).convertSRGBToLinear();fu.c.value[F.i].set(k.r,k.g,k.b);F.bang.push([fu.t.value+1.3+Math.hypot(q.x-P.x,q.z-P.z)/340,clamp(1-Math.hypot(q.x-P.x,q.z-P.z)/520,.1,1)]);F.i=(F.i+1)%NF;F.n++}
   for(let i=F.bang.length-1;i>=0;i--)if(fu.t.value>F.bang[i][0]){const b=F.bang.splice(i,1)[0];hear('boom',P.x,P.z,b[1])}}
+ /* shells that are open right now, for the camera */
+ M.shells=()=>FW.visible?fu.s.value.filter(q=>{const a=fu.t.value-q.w;return a>.1&&a<1.9}):[];
  /* ---------- 210 the Grand Tour: six things in any order against the clock ---------- */
  const G=M.G={on:false,t:0,got:new Set(),cam:0,gl:0};
  M.tour=()=>{if(G.on){G.on=false;RACE.aim(null);return say('Grand Tour stopped',1.8)}RACE.stop();Object.assign(G,{on:true,t:0,cam:0,gl:0});G.got.clear();say('Grand Tour: six things in ten minutes, in any order. The arrow shows the nearest one',4.5)};
