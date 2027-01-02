@@ -2,6 +2,11 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 280.0.0 Preview (2027-01-02): perfect reload, marksmen, safes, One Bullet, skills, the Long Road, a stone game, a kite, hide and seek and thieves
+- 271 perfect reload, 272 marksmen with a red line, 273 Koko's safes with twelve pages, 274 One Bullet in the Arena tab, 275 eight skills in the Chronicle tab.
+- Open World: 276 the stone game against three players, 277 a kite on two lines, 278 hide and seek in the ruins, 279 thieves in the streets.
+- 280 the Long Road: four missions in a row with one armour and a gift after each. Notes: `ROAD_280.md`.
+
 ## 270.0.0 Preview (2027-01-02): perfect dodge, radio operators, veteran stars, challenge codes, archery, a fox, a caravan and drums
 - 261 perfect dodge, 262 radio operators who call for help, 263 payback for whoever stopped you, 264 Arsenal Run in the Arena tab, 265 veteran missions with gold stars.
 - Open World: 266 archery range, 267 a desert fox that becomes a friend, 268 a caravan to guard against raiders, 269 drums with three songs.

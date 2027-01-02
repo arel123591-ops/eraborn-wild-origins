@@ -56,7 +56,7 @@ function kickBtn184(){const b=KICK184.btn=document.createElement('button');b.cla
 function tick184(g){const P=g.P,F=P.fist;if(F&&F.k184){if(!F.hit&&g.t-F.t0>=.15){F.hit=true;strike184(g,F)}if(g.t-F.t0>F.dur)P.fist=null}
  if(!(g.t>=KICK184.hint)&&KICK184.g===g)return;KICK184.g=g;KICK184.hint=g.t+.12;const e=free184(g)&&near184(g,aim184(g),KICK184.reach+30),q=e&&behind184(g,e);if(e&&g.v3&&viewMode()==='fp'&&!FP151)labFpLoad();
  if(q){g.placeHint=(I.touch?'KICK':PAD.on?'Square':'F')+': silent takedown';g.placeHintT=.4;KICK184.said=true}else if(KICK184.said){KICK184.said=false;g.placeHintT=0}
- let b=KICK184.btn;if(I.touch&&e&&!b){b=kickBtn184()}if(b&&b.hidden!==!e)b.hidden=!e}
+ let b=KICK184.btn;const on=!!(e||typeof near273==='function'&&near273(g)&&free184(g));if(I.touch&&on&&!b){b=kickBtn184()}if(b&&b.hidden!==!on)b.hidden=!on}
 {const _ik=heroIK;heroIK=function(h,S0){_ik(h,S0);const g=G;if(!g||h!==V3.hero||!g.P.fist||!g.P.fist.k184||!_hik.a)return;kickLeg151(h,S0,labReach(g),_hik,(S0.labInv||(S0.labInv=new THREE.Matrix4())).copy(h.matrixWorld).invert())};
  const _pf=pvmFrame;pvmFrame=function(g,dt,ads){_pf(g,dt,ads);guard('boot184',()=>boot184(g))}}
 function boot184(g){const F=g.P.fist,on=F&&F.k184&&viewMode()==='fp'&&g.P.hp>0&&V3.cam&&FP151&&FP151.geo;let B=V3.boot184;if(!on){if(B)B.visible=false;return}if(!B||B.parent!==V3.cam){B=V3.boot184=new THREE.Mesh(FP151.geo.boot,labFpMat());B.rotation.order='YXZ';B.frustumCulled=false;B.renderOrder=10;V3.cam.add(B)}

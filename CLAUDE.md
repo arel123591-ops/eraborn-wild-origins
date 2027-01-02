@@ -117,3 +117,5 @@ ERABORN 240.1.0 Preview (2027-01-02): `120-skyline2410.js` = far skyline of the 
 ERABORN 260.0.0 Preview (2027-01-02): partner orders, engineers, Second Wind, Time Core, order of the day and the hero card (`121-frontier2600.js`), and the Open World module `assets/openworld/home.js` (house, sand yacht, star figures, tracks). See `FRONTIER_260.md` (hooks, saved keys); run `python3 tools/test_frontier260.py`.
 
 ERABORN 270.0.0 Preview (2027-01-02): perfect dodge, radio operators, payback, Arsenal Run, veteran gold stars and challenge codes (`122-rivals2700.js`), and the Open World module `assets/openworld/fair.js` (archery, desert fox, caravan, drums). See `RIVALS_270.md` (hooks, saved keys); run `python3 tools/test_rivals270.py`. Next free section number: 123. A challenge code holds the place of a mission in `M`: add missions at the end.
+
+ERABORN 280.0.0 Preview (2027-01-02): `123-road2800.js` and `assets/openworld/games.js`, see `ROAD_280.md` (table, saved keys, hooks to re-apply). Next free section number: 124.

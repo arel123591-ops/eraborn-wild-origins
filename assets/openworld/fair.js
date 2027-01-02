@@ -131,5 +131,5 @@ function makeFair(X){
  M.spots=()=>M.c?[{n:'Archery',x:R.x,z:R.z},{n:'Drums',x:glo(0,4)[0],z:glo(0,4)[1]},{n:'Caravan',x:M.RT[0].x,z:M.RT[0].z}]:[];
  M.records=()=>[['Archery',M.bow?`${M.bow} points${FAIR.medal(M.bow)?' · '+FAIR.medal(M.bow):''}`:`Gold: ${FAIR.MEDAL[0]} points`],['Desert fox',M.fox>2?'Comes with you':M.fox?`${M.fox} of 3 meetings`:'Look for a den in the desert'],['Caravan',M.car?`${M.car} of ${NC} loads`:'Not guarded yet'],['Drums',M.drum.some(v=>v)?M.drum.map(v=>v?v+'%':'–').join(' · '):'Three songs by the fire']];
  $('loose270').onclick=()=>M.loose();for(const[i,h]of[['dL270',0],['dR270',1]])$(i).addEventListener('pointerdown',e=>{e.preventDefault();M.strike(h)});
- M.R=R;M.Q=Q;M.glo=glo;M.g2=g2;M.tx=tx;M.ty=ty;M.raider=raider;M.down=down;M.loads=loads;M.foxDen=foxDen;M.spotC=spotC;return M}
+ M.point=point;M.R=R;M.Q=Q;M.glo=glo;M.g2=g2;M.tx=tx;M.ty=ty;M.raider=raider;M.down=down;M.loads=loads;M.foxDen=foxDen;M.spotC=spotC;return M}
 if(typeof module!=='undefined')module.exports={FAIR};
