@@ -8941,7 +8941,7 @@ function v3City(g,sc){const T=THREE,L=g.L,U=L.urb,st=U.st,M=urbMats(st),G={},A7=
   im.count=k;im.castShadow=im.receiveShadow=true;sc.add(im)}
  // distant skyline (Pripyat): a ring backdrop that fades into the sky
  if(st.lm){guard('lm',()=>cityLandmark(g,sc,st));guard('sprawl',()=>citySprawl(g,sc,st));guard('trees',()=>cityTrees(g,sc,st))}else if(st.trees)guard('trees',()=>cityTrees(g,sc,st));
- if(st.skyline&&!st.lm){const R=Math.max(L.w,L.h)*.5+2600,Hs=R*.42,c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#000');gr.addColorStop(.42,'#000');gr.addColorStop(.62,'#fff');gr.addColorStop(1,'#fff');x.fillStyle=gr;x.fillRect(0,0,4,256);
+ if(st.skyline&&!st.lm&&!(typeof skyline241==='function'&&skyline241(g,sc,T))){const R=Math.max(L.w,L.h)*.5+2600,Hs=R*.42,c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#000');gr.addColorStop(.42,'#000');gr.addColorStop(.62,'#fff');gr.addColorStop(1,'#fff');x.fillStyle=gr;x.fillRect(0,0,4,256);
   const tx=urbTex('skyline');const m=new T.MeshBasicMaterial({map:tx,alphaMap:new T.CanvasTexture(c),transparent:true,side:T.BackSide,fog:false,depthWrite:false,toneMapped:false,color:v3c('#b8b0a4')});tx.repeat.set(3,1);
   const cy=new T.Mesh(new T.CylinderGeometry(R,R,Hs,64,1,true),m);cy.position.set(L.w/2,Hs/2-60,L.h/2);cy.renderOrder=-4;sc.add(cy)}
  if(A7)guard('city690',()=>build690(g,sc,A7,M,st));if(st.d7)guard('d700',()=>build700(g,sc,M,st));routeFrames121(g,sc);urbProps(g,sc)}
@@ -18985,10 +18985,17 @@ function labReach(g){const F=g.P.fist;if(!F)return 0;const p=(g.t-F.t0)/F.dur;re
 /* the fist and the boot are sculpted meshes (tools/sculpt_fists151.py -> assets/fp151.json): the usual black tactical glove,
    a muscular forearm, a combat boot. Leather, armour, weave and skin get their fine relief in the shader. */
 let FP151=null;
-function labFpLoad(){if(FP151){if(FP151.make&&window.THREE){const f=FP151.make;FP151.make=null;f()}return FP151}FP151={geo:null};fetch('assets/fp151.json').then(r=>{if(!r.ok)throw new Error('fp151 '+r.status);return r.json()}).then(D=>{FP151.make=()=>{const T=THREE,u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-  const mk=(d,z0,ext)=>{const g=new T.BufferGeometry(),q=new Uint16Array(u8(d.p).buffer),c=u8(d.c),P=new Float32Array(d.n*3),C=new Float32Array(d.n*3),A=new Float32Array(d.n);for(let i=0;i<d.n;i++){for(let k=0;k<3;k++){P[i*3+k]=d.lo[k]+q[i*3+k]/65535*(d.hi[k]-d.lo[k]);C[i*3+k]=(c[i*4+k]/255)**2}A[i]=c[i*4+3];if(P[i*3+2]>z0)P[i*3+2]+=(P[i*3+2]-z0)*ext/* the sleeve runs on behind the camera */}
-   g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(u8(d.nn).buffer),3,true));g.setAttribute('color',new T.BufferAttribute(C,3));g.setAttribute('aM',new T.BufferAttribute(A,1));g.setIndex(new T.BufferAttribute(new Uint16Array(u8(d.i).buffer),1));return g};
-  FP151.geo={fist:mk(D.fist,.23,3.4),boot:mk(D.boot,.24,4)}}}).catch(e=>{FP151.fail=1;reportErr('fp151',e)});return FP151}
+function labFpLoad(){if(FP151){if(FP151.make&&window.THREE){const f=FP151.make;FP151.make=null;f()}return FP151}FP151={geo:null};fetch('assets/fp151.json').then(r=>{if(!r.ok)throw new Error('fp151 '+r.status);return r.json()}).then(D=>{if(!D||!fp151PartOk(D.fist)||!fp151PartOk(D.boot))throw new Error('fp151: bad data');FP151.make=()=>{try{const T=THREE,u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  const mk=(d,z0,ext)=>{const g=new T.BufferGeometry(),q=new Uint16Array(u8(d.p).buffer),c=u8(d.c),nrm=new Int8Array(u8(d.nn).buffer),idx=new Uint16Array(u8(d.i).buffer),P=new Float32Array(d.n*3),C=new Float32Array(d.n*3),A=new Float32Array(d.n);
+   /* the decoded buffers must match the vertex count, or the mesh would get NaN positions / out-of-range indices */
+   if(q.length<d.n*3||c.length<d.n*4||nrm.length<d.n*3||!idx.length||idx.length%3)throw new Error('fp151: buffer size');for(let i=0;i<idx.length;i++)if(idx[i]>=d.n)throw new Error('fp151: index range');for(let i=0;i<d.n;i++){for(let k=0;k<3;k++){P[i*3+k]=d.lo[k]+q[i*3+k]/65535*(d.hi[k]-d.lo[k]);C[i*3+k]=(c[i*4+k]/255)**2}A[i]=c[i*4+3];if(P[i*3+2]>z0)P[i*3+2]+=(P[i*3+2]-z0)*ext/* the sleeve runs on behind the camera */}
+   g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(nrm,3,true));g.setAttribute('color',new T.BufferAttribute(C,3));g.setAttribute('aM',new T.BufferAttribute(A,1));g.setIndex(new T.BufferAttribute(idx,1));return g};
+  FP151.geo={fist:mk(D.fist,.23,3.4),boot:mk(D.boot,.24,4)}}
+  /* a corrupt file must not throw out of the frame loop: keep the plain fallback and let the next lab start fetch it again */
+  catch(e){FP151.geo=null;FP151.fail=1;reportErr('fp151',e)}}}).catch(e=>{FP151.fail=1;reportErr('fp151',e)});return FP151}
+/* fp151.json part: vertex count, bounds and base64 buffers (checked before any decoding) */
+function fp151PartOk(d){const b64=v=>typeof v==='string'&&v.length>0&&v.length<4e6&&/^[A-Za-z0-9+/]+=*$/.test(v),v3=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite);
+ return !!d&&typeof d==='object'&&Number.isInteger(d.n)&&d.n>=3&&d.n<=65535&&v3(d.lo)&&v3(d.hi)&&b64(d.p)&&b64(d.c)&&b64(d.nn)&&b64(d.i)}
 function labFpMat(){const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:0,envMapIntensity:.85,fog:false});m.extensions={derivatives:true};m.userData.keep=true;
  m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aM;varying float vM;varying vec3 vO;').replace('#include <begin_vertex>','#include <begin_vertex>\nvM=aM;vO=position*1000.;');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
@@ -20974,6 +20981,49 @@ function alliance2500(g,dt){surTick250(g,dt);if(roles240(g)){for(const e of g.en
  /* told once, on a long run */const P=g.P;if(!S.stats.slide245&&!g.arena&&!g.lab&&!g.camp&&Math.hypot(P.vx,P.vy)>P.st.spd*.8){g.run245=(g.run245||0)+dt;if(g.run245>7&&!g.said245&&!(g.placeHintT>0)){g.said245=true;fieldSay201(g,(I.touch?'HIDE':PAD.on?'Crouch':'C')+' while running: slide',3)}}flagsHud244(g)}
 function flagsHud244(g){const f=g.flags244;if(!f||mode!=='play')return;if(!CAMPHUD)campHud223({camp:{kind:'range'},objs:[{label:''}]});const t=`You ${Math.floor(f.me)} · Them ${Math.floor(f.them)} ${f.z.map(z=>`<b style="color:${COL244(z.own)};margin-left:.4em">${z.n}${z.fight?'!':z.own>0?'✓':''}</b>`).join('')}`;CAMPHUD.hidden=false;CAMPHUD.classList.add('low233');if(CAMPHUD.t244!==t){CAMPHUD.t244=t;CAMPHUD.innerHTML=t}}
 if(window.__QA)window.__T250={ALLY2500,LEGEND250,giveUp250,arrest250,throw250,live250,kickBack250,pos250,kick:()=>kick184(),fighter250,free250,friendOf250,slide:()=>toggleCrouch(),slide250,startFlags244,cap244,places244,legParts250,legPct250,legRank250,legHTML250,legClaim250,hit:(e,d,w)=>hitEnemy(e,d,w),get G(){return G},get mode(){return mode}};
+/* 240.1: the far skyline of the eight North America cities.
+   The ring behind them showed the Pripyat dusk photo. They now get a skyline of their own, drawn once per level in grey
+   and tinted by the haze colour of the sky, so it follows the sky photo, dusk, night and weather. Pripyat keeps its photo. */
+const SKY241={ /* top: tallest tower (share of the picture), n: buildings per layer, mark: landmark silhouette */
+ m1:{top:.36,n:74,mark:'needle'},m2:{top:.46,n:86,mark:'twin'},m3:{top:.20,n:52},m4:{top:.26,n:74},
+ m6:{top:.28,n:70},m7:{top:.42,n:82,mark:'mast'},m8:{top:.32,n:62},m9:{top:.50,n:96,mark:'spire'}};
+/* Plan in units of the picture (0..1, y up from the bottom), far layer first. Own random stream: nothing else moves. */
+function plan241(id,seed){
+ const c=SKY241[id];if(!c)return null;const r=mulberry((seed||0)^0x241a7),base=.10,layers=[];
+ for(let k=0;k<3;k++){const near=k/2,boxes=[],n=c.n+k*8;
+  for(let i=0;i<n;i++){const core=.5+.5*Math.cos(((i+.5)/n-.5)*Math.PI*2),tall=Math.pow(r(),1.7)*(.35+.65*core);
+   const w=(.0055+r()*.0085)*(1+near*.35),h=c.top*(1-near*.45)*(.16+.84*tall),x=(i+r()*.7)/n;
+   boxes.push([x,w,h]);if(tall>.42&&r()<.6)boxes.push([x+w*.2,w*.6,h*(1.07+r()*.08)]);if(tall>.55&&r()<.4)boxes.push([x+w*.48,w*.05,h*(1.2+r()*.12)])}
+  layers.push({tone:.86-.17*k,alpha:.55+.2*k,base,boxes})}
+ const t=c.top,m=[];
+ if(c.mark==='needle')m.push([.4945,.011,t*.34],[.4972,.0056,t*.95],[.4935,.013,t*.95,t*.90],[.4955,.009,t*.99,t*.95],[.4991,.0018,t*1.16]);
+ else if(c.mark==='mast')m.push([.4955,.009,t*.45],[.4968,.0064,t*1.05],[.4945,.011,t*.92,t*.83],[.4962,.0076,t*.96,t*.92],[.4990,.0020,t*1.42]);
+ else if(c.mark==='twin')m.push([.491,.018,t*.74],[.4935,.013,t*1.02],[.4955,.0014,t*1.24],[.5025,.0014,t*1.2]);
+ else if(c.mark==='spire')m.push([.4895,.021,t*.62],[.4925,.015,t*.96],[.4955,.009,t*1.05],[.4992,.0016,t*1.3]);
+ layers[1].boxes.push(...m);return layers}
+/* Colour and coverage are two pictures: one picture with see-through edges would get dark outlines when filtered. */
+function paint241(layers,W,H){
+ const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return[c,c.getContext('2d')]},[c0,tone]=mk(),[c1,mask]=mk();
+ const g255=v=>{const n=Math.round(clamp(v,0,1)*255);return`rgb(${n},${n},${n})`};
+ tone.fillStyle=g255(layers[0].tone);tone.fillRect(0,0,W,H);mask.fillStyle='#000';mask.fillRect(0,0,W,H);
+ for(const l of layers){
+  tone.fillStyle=g255(l.tone);mask.fillStyle=`rgba(255,255,255,${l.alpha})`;mask.beginPath();
+  for(const [x,w,h,lo=0] of l.boxes)for(const wrap of[-1,0,1]){const px=(x+wrap)*W,pw=Math.max(1,w*W);if(px>W||px+pw<0)continue;
+   const y=H*(1-l.base-h),hh=H*(h-lo);tone.fillRect(px,y,pw,hh+(lo?0:l.base*H));mask.rect(px,y,pw,hh+(lo?0:l.base*H))}
+  mask.fill()}
+ /* haze over the feet of the towers, solid at the bottom */
+ const y0=H*.80,a=tone.createLinearGradient(0,y0,0,H*.92),b=mask.createLinearGradient(0,y0,0,H*.92);
+ a.addColorStop(0,'rgba(235,235,235,0)');a.addColorStop(1,'rgba(235,235,235,1)');b.addColorStop(0,'rgba(255,255,255,0)');b.addColorStop(1,'rgba(255,255,255,1)');
+ tone.fillStyle=a;tone.fillRect(0,y0,W,H-y0);mask.fillStyle=b;mask.fillRect(0,y0,W,H-y0);return[c0,c1]}
+function skyline241(g,sc,T){
+ const layers=g.m.city98&&plan241(g.m.id,g.m.seed);if(!layers)return false;
+ const L=g.L,R=Math.max(L.w,L.h)*.5+2600,Hs=R*.42,W=MOB?2048:4096;
+ const [map,alphaMap]=paint241(layers,W,W/8).map(c=>{const t=new T.CanvasTexture(c);t.wrapS=T.RepeatWrapping;t.repeat.set(2,1);t.anisotropy=MOB?1:4;return t});
+ const m=new T.MeshBasicMaterial({map,alphaMap,transparent:true,side:T.BackSide,fog:false,depthWrite:false,toneMapped:false});
+ const ring=new T.Mesh(new T.CylinderGeometry(R,R,Hs,64,1,true),m);ring.name='Skyline 241';ring.position.set(L.w/2,Hs/2-60,L.h/2);ring.renderOrder=-4;
+ /* the haze colour, pulled towards a cool grey: towers are glass and stone, not the green of the fields under the sky */
+ ring.onBeforeRender=(r,s)=>{if(!s.fog)return;const f=s.fog.color,l=.3*f.r+.55*f.g+.15*f.b;m.color.setRGB(.4*f.r+.6*l*.94,.4*f.g+.6*l,.4*f.b+.6*l*1.1)};sc.add(ring);return true}
+if(window.__QA)window.__S241={plan:plan241,paint:paint241,SKY:SKY241};
 /* All modules must share this private engine scope. */
 goTitle();requestAnimationFrame(frame);
 })();

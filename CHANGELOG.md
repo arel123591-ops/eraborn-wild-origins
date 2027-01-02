@@ -7,6 +7,10 @@ Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*
 - Open World: 246 traders in three eras, 247 Museum of the Three Ages, 248 falling stars, 249 clearer and livelier hero.
 - 250 Legend page in the Chronicle tab. Notes: `ALLIANCE_250.md`.
 
+## 240.1.0 Preview (2027-01-02)
+- The eight North America cities have a far skyline of their own (`120-skyline2410.js`) instead of the Pripyat dusk photo.
+- The live page's check of `assets/fp151.json` is now in `src/`.
+
 ## 240.0.0 Preview (2027-01-02): front line, high line, mirrors, sand worm
 - 231 shield bearers, 232 medics, 233 Hold the Line in the Arena tab, 234 field choices between waves, 235 twelve wanted captains with an album.
 - People: detailed soldiers in every mission on computers, camouflage for each land, clearer cloth and light for the hero and soldiers, hands on the real grips, the stock rifle the right way round, and living poses with hand signals.
