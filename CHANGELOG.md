@@ -2,6 +2,11 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 260.0.0 Preview (2027-01-02): orders, engineers, Second Wind, Time Core, a house and a sand yacht
+- 251 orders for the partner, 252 engineers whose gun can be kicked round, 253 Second Wind once in a mission, 254 Time Core in the Arena tab, 255 order of the day on the World Map.
+- Open World: 256 your own house, 257 sand yacht and regatta, 258 eight star figures, 259 tracks, lizards and people who wave.
+- 260 a hero card to save as a picture. Notes: `FRONTIER_260.md`.
+
 ## 250.0.0 Preview (2027-01-02): arrests, grenadiers, a partner, Three Flags, museum
 - 241 surrender and arrests, 242 grenadiers whose grenades can be kicked back, 243 a fighter to set free who fights beside you, 244 Three Flags in the Arena tab, 245 a slide out of the run.
 - Open World: 246 traders in three eras, 247 Museum of the Three Ages, 248 falling stars, 249 clearer and livelier hero.
