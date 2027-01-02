@@ -2,6 +2,11 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 250.0.0 Preview (2027-01-02): arrests, grenadiers, a partner, Three Flags, museum
+- 241 surrender and arrests, 242 grenadiers whose grenades can be kicked back, 243 a fighter to set free who fights beside you, 244 Three Flags in the Arena tab, 245 a slide out of the run.
+- Open World: 246 traders in three eras, 247 Museum of the Three Ages, 248 falling stars, 249 clearer and livelier hero.
+- 250 Legend page in the Chronicle tab. Notes: `ALLIANCE_250.md`.
+
 ## 240.0.0 Preview (2027-01-02): front line, high line, mirrors, sand worm
 - 231 shield bearers, 232 medics, 233 Hold the Line in the Arena tab, 234 field choices between waves, 235 twelve wanted captains with an album.
 - People: detailed soldiers in every mission on computers, camouflage for each land, clearer cloth and light for the hero and soldiers, hands on the real grips, the stock rifle the right way round, and living poses with hand signals.

@@ -48,7 +48,7 @@ const figScan240=()=>fig240Level()>=.8&&!MOB&&!I.touch&&!S.set.batt&&!(V3.drs<.7
  /* a crowd keeps the light soldier after the tenth, so a big fight stays smooth */const _m=mercAttach;mercAttach=function(h,e){const g=typeof G!=='undefined'&&G;if(g&&g.en&&!_o()){let n=0;for(const q of SOLD.list)if(q.userData.sold&&q.userData.sold.merc&&q.userData.sold.e&&!q.userData.sold.e.dead)n++;if(n>=(gfxLevel()<2?6:10))return false}return _m(h,e)}}
 
 /* ---------- life: weight from one leg to the other, breath, eyes on the street, hand signals, and a wounded soldier looks wounded. Only pictures; nothing here changes aim, speed or health ---------- */
-const GEST240={radio:2.4,point:1.15,wave:1.25};
+const GEST240={radio:2.4,point:1.15,wave:1.25,throw:.95};
 const ease240=x=>{x=x<0?0:x>1?1:x;return x*x*(3-2*x)};
 /* up in .22 s, down in .3 s */const env240=(t,T)=>ease240(t/.22)*ease240((T-t)/.3);
 function gesture240(g,e,k){const S0=e.life240;if(!S0||S0.k&&g.t-S0.at<GEST240[S0.k])return false;S0.k=k;S0.at=g.t;return true}
@@ -68,6 +68,7 @@ function life240(g,e,yaw,hum){if(e.type!=='trooper'||e.dead||reduceMotion||!hum|
  const _s=soldHands;soldHands=function(S0){_s(S0);const e=S0.e,q=e&&e.life240;if(!q||!q.w||!q.k||S0.hsw===undefined||e.dead)return;const A=S0.hsw?{a:S0.B.rua,f:S0.B.rfa,h:S0.B.rha}:{a:S0.B.lua,f:S0.B.lfa,h:S0.B.lha},T=THREE,v=q.v||(q.v=[0,1,2,3].map(()=>new T.Vector3()));if(!A.a||!A.f||!A.h)return;const[a,h,d,c]=v;A.a.getWorldPosition(a);A.h.getWorldPosition(h);const P=G.P,n=Math.hypot(P.x-e.x,P.y-e.y)||1,L=a.distanceTo(A.f.getWorldPosition(c))+c.distanceTo(h);d.set((P.x-e.x)/n,0,(P.y-e.y)/n);
   if(q.k==='radio'){if(!S0.B.head)return;S0.B.head.getWorldPosition(c);/* beside the ear, on the side of this arm */c.y+=1.5;d.subVectors(a,c);d.y=0;d.normalize();c.addScaledVector(d,5.2)}
   else if(q.k==='point'){c.copy(a).addScaledVector(d,Math.min(L,a.distanceTo(c)*2)*.96);c.y+=2}
+  else if(q.k==='throw'){/* back behind the ear, then over and through */const p=clamp((G.t-q.at-.3)/.2,0,1);c.copy(a).addScaledVector(d,-8+22*p);c.y+=13-7*p}
   else{/* the whole arm beckons twice */const w=Math.sin((G.t-q.at)*10);c.copy(a).addScaledVector(d,6+4*w);c.y+=15+3*w}
   c.sub(h).multiplyScalar(q.w).add(h);ikArm(A.a,A.f,A.h,c)};
  /* the hero breathes and shifts weight too, a little, and never while aiming through the sight */

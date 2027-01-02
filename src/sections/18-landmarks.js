@@ -472,7 +472,7 @@ function rIcon(q,k,x,y,s,a){q.save();q.translate(x,y);q.lineJoin='round';const o
 function enemyIcon(e){return e.boss?'boss':e.type==='mine'?'mine':e.type==='drone'?'drone':e.type==='turret'?'turret':e.obj?'destroy':'enemy'}
 function radarItems(g){const out=[];
  if(g.rooms190)for(const f of g.rooms190.files)if(!f.got)out.push({k:f.d.dead65?'trace190':'case190',x:f.d.x,y:f.d.y});
- for(const e of g.en){if(e.dead||e.cloak)continue;if(e.obj){continue}out.push({k:enemyIcon(e),x:e.x,y:e.y,a:typeof e.ang==='number'?e.ang:null,ping:true})}
+ for(const e of g.en){if(e.dead||e.cloak||e.friend&&e.type==='trooper')continue;if(e.obj){continue}out.push({k:e.ally?'ally':enemyIcon(e),x:e.x,y:e.y,a:typeof e.ang==='number'?e.ang:null,ping:true})}
  for(const o of objTargets(g))if(!o.small)out.push({k:o.k||'obj',x:o.x,y:o.y});for(const p of lw60Points(g))if(!p.done&&!p.blocked)out.push({k:'survey',x:p.x,y:p.y});const tp=tf61MapPoint(g);if(tp)out.push({k:'time61',x:tp.x,y:tp.y});for(const {p,k} of story66Markers(g))out.push({k,x:p.x,y:p.y});return out}
 function drawRadar(g){if(!document.body.classList.contains('tacOn')){document.body.classList.add('tacOn');if(!S.seen.tacHint&&!g.demo){S.seen.tacHint=1;persist();setTimeout(()=>toast('Map','Tap the radar (or press M) for objectives, weapon upgrades and skins.'),2500)}}radarT-=1/60;if(!radarPos||radarT<=0){radarT=.5;const b=$('#pauseBtn').getBoundingClientRect();radarPos={x:b.right-52,y:b.bottom+66};radarBtnPlace()}
  const R=g.v3?60:52,cxr=radarPos.x-(g.v3?8:0),cyr=radarPos.y+(g.v3?10:0),P=g.P,rng=900,t=g.t,k=R/rng,rot=g.v3?-(g.yaw||0)-Math.PI/2:0;if(cxr<R||cyr+R>H)return;radarPos.cx=cxr;radarPos.cy=cyr;radarPos.R=R;
@@ -536,12 +536,12 @@ function objTargets(g){const out=[];for(const o of g.objs){if(o.have>=o.n)contin
  if(o.t==='destroy')g.en.forEach(e=>{if(e.obj&&!e.dead)out.push({x:e.x,y:e.y,col:'#ff3dd2',k:'destroy'})});
  if(o.t==='extract'&&g.ext)out.push({x:g.ext.x,y:g.ext.y,col:'#3ff0ff',k:'extract'});
  if(o.t==='escort')(g.civs||[]).forEach(c=>{if(c.escort&&!c.safe)out.push({x:c.x,y:c.y,col:'#5cf2a0',k:'ally'})});
- if(o.t==='wave'){if(g.boss&&!g.boss.dead&&!g.boss.cloak)out.push({x:g.boss.x,y:g.boss.y,col:'#ff3d6e'});let n=0;for(const e of g.en){if(KILLABLE[e.type]&&n<4){out.push({x:e.x,y:e.y,col:'#ff8a1f',small:true});n++}}}
+ if(o.t==='wave'){if(g.boss&&!g.boss.dead&&!g.boss.cloak)out.push({x:g.boss.x,y:g.boss.y,col:'#ff3d6e'});let n=0;for(const e of g.en){if(KILLABLE[e.type]&&!e.friend&&!e.ally&&n<4){out.push({x:e.x,y:e.y,col:'#ff8a1f',small:true});n++}}}
  if(o.t==='hunt')(g.prey||[]).forEach(p=>{if(!p.dead&&(gl('spot')||p.def.value>=150000))out.push({x:p.x,y:p.y,col:p.def.value>=150000?'#ffd84a':'#5cf2a0'})});
  if(o.t==='engines')g.en.forEach(e=>{if(e.type==='node'&&!e.dead)out.push({x:e.x,y:e.y,col:'#ff3dd2',k:'destroy'})});
  if(o.t==='destroy'&&g.snipe)0;
  if(o.t==='boss'&&g.boss&&!g.boss.dead&&!g.boss.cloak)out.push({x:g.boss.x,y:g.boss.y,col:'#ff3d6e',k:'boss'});}
- if(g.objs.some(o=>o.t==='kill'&&o.have<o.n)){let n=0;for(const e of g.en){if(KILLABLE[e.type]&&n<3){out.push({x:e.x,y:e.y,col:'#ff8a1f',small:true});n++}}}
+ if(g.objs.some(o=>o.t==='kill'&&o.have<o.n)){let n=0;for(const e of g.en){if(KILLABLE[e.type]&&!e.friend&&!e.ally&&n<3){out.push({x:e.x,y:e.y,col:'#ff8a1f',small:true});n++}}}
  return out}
 function drawIndicators(g){const tg=objTargets(g);const top=I.touch?120:110,bot=I.touch?200:60;
  for(const o of tg){const sx=(o.x-g.cam.x)*VS+W/2,sy=(o.y-g.cam.y)*VS+H/2;if(sx>20&&sx<W-20&&sy>20&&sy<H-20)continue;

@@ -15,6 +15,7 @@ function makeGarage(X){
  M.look=()=>{M.hex=s.g?'#e3a21c':GARAGE.PAINT[s.p][1];dye(body.geometry,vb,M.hex);dye(wg,vr,GARAGE.RIM[s.r][1])};M.n=[vb.length,vr.length];
  const k=i=>X.racing()||X.taken()?0:s.u[i];M.acc=()=>1+k(0)*.09;M.top=()=>1+k(0)*.045;M.grip=()=>1+k(1)*.07;M.tank=()=>1/(1+k(2)*.35);
  M.earn=n=>{n=Math.max(0,Math.round(n));if(!n)return;M.coins=Math.min(99999,M.coins+n);X.post('coin',M.coins);M.flash=n;M.ft=2.4};
+ M.pay=n=>{if(M.coins<n)return false;M.coins-=n;X.post('coin',M.coins);return true};
  const buy=(own,price,set)=>{if(!own){if(M.coins<price){M.note=`You need ${price-M.coins} more coins.`;return draw()}M.coins-=price;X.post('coin',M.coins);X.hear('gate',P.x,P.z,1)}M.note='';set();M.look();X.post('gar',GARAGE.pack(s));draw()};
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  function draw(){const was=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.g:null,sw=(l,cur,own,t)=>l.map(([n,hex,pr],i)=>`<button class="sw" data-g="${t}${i}" aria-pressed="${cur===i}"><i style="background:${hex}"></i><span>${esc(n)}<small>${cur===i?'On the buggy':own>>i&1?'Yours':pr+' coins'}</small></span></button>`).join('');
