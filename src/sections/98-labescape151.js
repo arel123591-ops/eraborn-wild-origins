@@ -131,10 +131,17 @@ function labReach(g){const F=g.P.fist;if(!F)return 0;const p=(g.t-F.t0)/F.dur;re
 /* the fist and the boot are sculpted meshes (tools/sculpt_fists151.py -> assets/fp151.json): the usual black tactical glove,
    a muscular forearm, a combat boot. Leather, armour, weave and skin get their fine relief in the shader. */
 let FP151=null;
-function labFpLoad(){if(FP151){if(FP151.make&&window.THREE){const f=FP151.make;FP151.make=null;f()}return FP151}FP151={geo:null};fetch('assets/fp151.json').then(r=>{if(!r.ok)throw new Error('fp151 '+r.status);return r.json()}).then(D=>{FP151.make=()=>{const T=THREE,u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-  const mk=(d,z0,ext)=>{const g=new T.BufferGeometry(),q=new Uint16Array(u8(d.p).buffer),c=u8(d.c),P=new Float32Array(d.n*3),C=new Float32Array(d.n*3),A=new Float32Array(d.n);for(let i=0;i<d.n;i++){for(let k=0;k<3;k++){P[i*3+k]=d.lo[k]+q[i*3+k]/65535*(d.hi[k]-d.lo[k]);C[i*3+k]=(c[i*4+k]/255)**2}A[i]=c[i*4+3];if(P[i*3+2]>z0)P[i*3+2]+=(P[i*3+2]-z0)*ext/* the sleeve runs on behind the camera */}
-   g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(u8(d.nn).buffer),3,true));g.setAttribute('color',new T.BufferAttribute(C,3));g.setAttribute('aM',new T.BufferAttribute(A,1));g.setIndex(new T.BufferAttribute(new Uint16Array(u8(d.i).buffer),1));return g};
-  FP151.geo={fist:mk(D.fist,.23,3.4),boot:mk(D.boot,.24,4)}}}).catch(e=>{FP151.fail=1;reportErr('fp151',e)});return FP151}
+function labFpLoad(){if(FP151){if(FP151.make&&window.THREE){const f=FP151.make;FP151.make=null;f()}return FP151}FP151={geo:null};fetch('assets/fp151.json').then(r=>{if(!r.ok)throw new Error('fp151 '+r.status);return r.json()}).then(D=>{if(!D||!fp151PartOk(D.fist)||!fp151PartOk(D.boot))throw new Error('fp151: bad data');FP151.make=()=>{try{const T=THREE,u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  const mk=(d,z0,ext)=>{const g=new T.BufferGeometry(),q=new Uint16Array(u8(d.p).buffer),c=u8(d.c),nrm=new Int8Array(u8(d.nn).buffer),idx=new Uint16Array(u8(d.i).buffer),P=new Float32Array(d.n*3),C=new Float32Array(d.n*3),A=new Float32Array(d.n);
+   /* the decoded buffers must match the vertex count, or the mesh would get NaN positions / out-of-range indices */
+   if(q.length<d.n*3||c.length<d.n*4||nrm.length<d.n*3||!idx.length||idx.length%3)throw new Error('fp151: buffer size');for(let i=0;i<idx.length;i++)if(idx[i]>=d.n)throw new Error('fp151: index range');for(let i=0;i<d.n;i++){for(let k=0;k<3;k++){P[i*3+k]=d.lo[k]+q[i*3+k]/65535*(d.hi[k]-d.lo[k]);C[i*3+k]=(c[i*4+k]/255)**2}A[i]=c[i*4+3];if(P[i*3+2]>z0)P[i*3+2]+=(P[i*3+2]-z0)*ext/* the sleeve runs on behind the camera */}
+   g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(nrm,3,true));g.setAttribute('color',new T.BufferAttribute(C,3));g.setAttribute('aM',new T.BufferAttribute(A,1));g.setIndex(new T.BufferAttribute(idx,1));return g};
+  FP151.geo={fist:mk(D.fist,.23,3.4),boot:mk(D.boot,.24,4)}}
+  /* a corrupt file must not throw out of the frame loop: keep the plain fallback and let the next lab start fetch it again */
+  catch(e){FP151.geo=null;FP151.fail=1;reportErr('fp151',e)}}}).catch(e=>{FP151.fail=1;reportErr('fp151',e)});return FP151}
+/* fp151.json part: vertex count, bounds and base64 buffers (checked before any decoding) */
+function fp151PartOk(d){const b64=v=>typeof v==='string'&&v.length>0&&v.length<4e6&&/^[A-Za-z0-9+/]+=*$/.test(v),v3=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite);
+ return !!d&&typeof d==='object'&&Number.isInteger(d.n)&&d.n>=3&&d.n<=65535&&v3(d.lo)&&v3(d.hi)&&b64(d.p)&&b64(d.c)&&b64(d.nn)&&b64(d.i)}
 function labFpMat(){const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:0,envMapIntensity:.85,fog:false});m.extensions={derivatives:true};m.userData.keep=true;
  m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aM;varying float vM;varying vec3 vO;').replace('#include <begin_vertex>','#include <begin_vertex>\nvM=aM;vO=position*1000.;');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>

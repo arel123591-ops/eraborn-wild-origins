@@ -1734,7 +1734,7 @@ function v3City(g,sc){const T=THREE,L=g.L,U=L.urb,st=U.st,M=urbMats(st),G={},A7=
   im.count=k;im.castShadow=im.receiveShadow=true;sc.add(im)}
  // distant skyline (Pripyat): a ring backdrop that fades into the sky
  if(st.lm){guard('lm',()=>cityLandmark(g,sc,st));guard('sprawl',()=>citySprawl(g,sc,st));guard('trees',()=>cityTrees(g,sc,st))}else if(st.trees)guard('trees',()=>cityTrees(g,sc,st));
- if(st.skyline&&!st.lm){const R=Math.max(L.w,L.h)*.5+2600,Hs=R*.42,c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#000');gr.addColorStop(.42,'#000');gr.addColorStop(.62,'#fff');gr.addColorStop(1,'#fff');x.fillStyle=gr;x.fillRect(0,0,4,256);
+ if(st.skyline&&!st.lm&&!(typeof skyline241==='function'&&skyline241(g,sc,T))){const R=Math.max(L.w,L.h)*.5+2600,Hs=R*.42,c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#000');gr.addColorStop(.42,'#000');gr.addColorStop(.62,'#fff');gr.addColorStop(1,'#fff');x.fillStyle=gr;x.fillRect(0,0,4,256);
   const tx=urbTex('skyline');const m=new T.MeshBasicMaterial({map:tx,alphaMap:new T.CanvasTexture(c),transparent:true,side:T.BackSide,fog:false,depthWrite:false,toneMapped:false,color:v3c('#b8b0a4')});tx.repeat.set(3,1);
   const cy=new T.Mesh(new T.CylinderGeometry(R,R,Hs,64,1,true),m);cy.position.set(L.w/2,Hs/2-60,L.h/2);cy.renderOrder=-4;sc.add(cy)}
  if(A7)guard('city690',()=>build690(g,sc,A7,M,st));if(st.d7)guard('d700',()=>build700(g,sc,M,st));routeFrames121(g,sc);urbProps(g,sc)}

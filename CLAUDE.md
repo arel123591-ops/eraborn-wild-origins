@@ -109,3 +109,5 @@ ERABORN 222.0.0 Preview (2027-01-01): the story is the North America missions (m
 ERABORN 230.0.0 Preview (2027-01-02): Training Camp exercises (`116-camp2300.js`), drill stars, story board, and the Open World module `assets/openworld/trail.js`. See `CAMP_230.md` (hooks, saved keys); run `python3 tools/test_camp230.py`.
 
 ERABORN 240.0.0 Preview (2027-01-02): shield bearers, medics, wanted captains and Hold the Line (`117-frontline2400.js`), and the Open World module `assets/openworld/ages.js`. See `FRONT_240.md` (hooks, saved keys); run `python3 tools/test_front240.py`. People: `118-figures2400.js` (detailed soldiers, camouflage shader, weapon grips, living poses).
+
+ERABORN 240.1.0 Preview (2027-01-02): `120-skyline2410.js` = far skyline of the `city98` levels, hook in section 33 (`skyline241` before the Pripyat ring). 119 is used by 250.0 (branch `claude/intelligent-cerf-j12rfg`); next free section number: 121.
