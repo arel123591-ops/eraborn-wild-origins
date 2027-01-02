@@ -66,7 +66,7 @@ function makeWing(X){
  M.step=dt=>{M.place();if(P.ride){if(M.air)M.close();if(M.camel)M.camel=null}for(const p of WP){const d=Math.hypot(p.position.x-P.x,p.position.z-P.z);p.visible=d<X.FAR&&GFX.on;p.material.uniforms.h.value=X.R.domElement.height;p.material.uniforms.n.value=X.night()}
   if(M.lift&&!M.air&&P.vy<9){M.lift=0;M.open();P.vy=8}camels(dt);birds(dt);course(dt);
   if(M.air){wing.visible=true;wing.rotation.order='YXZ';wing.rotation.set(M.pitch+.05,P.yaw,M.roll);wing.position.set(P.x,P.y+2.05,P.z)}
-  if(!P.ride&&X.playing()){if(!M.air&&!M.camel&&P.y-height(P.x,P.z)>8&&M.steep()<1)once('climb',TOUCH?'Climb to the top. JUMP off, then JUMP again for the glider':'Climb to the top. Jump off, then press Space again for the glider',4);else if(!M.air&&inWarm(P.x,P.z)>0)once('warm','Warm air: jump here to take off',3);else if(M.near())once('camel',TOUCH?'RIDE: climb on the camel':'E: climb on the camel',2.4)}};
+  if(!P.ride&&X.playing()){if(!M.air&&!M.camel&&P.y-height(P.x,P.z)>8&&M.steep()<1)once('climb',TOUCH?'Climb to the top. JUMP off, then JUMP again for the glider':'Climb to the top. Jump off, then press Space again for the glider',4);else if(!M.air&&!X.seated()&&inWarm(P.x,P.z)>0)once('warm','Warm air: jump here to take off',3);else if(M.near())once('camel',TOUCH?'RIDE: climb on the camel':'E: climb on the camel',2.4)}};
  M.hud=()=>{const t=M.air?(M.n>0?`Ring ${M.n+1} of 8 · ${M.t.toFixed(1)} s`:`${Math.max(0,Math.round(M.high()))} m high`):'';if(t!==shown){shown=t;el.textContent=t}};
  M.pose=()=>{if(!M.air)return null;return{p:M.pitch+.62,r:M.roll}};
  M.reach=()=>M.air?8.5:M.camel?6.6:0;

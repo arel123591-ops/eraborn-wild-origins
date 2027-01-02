@@ -8,7 +8,7 @@ const medalUp223=(v,a)=>{const i=a.findIndex(x=>v>=x);return i<0?'':CAMP_NAME[i]
 /* one camp exercise: the arena without its waves */
 function camp223(kind,name,obj,radio){startArena();const g=G;g.camp={kind,done:false,end:0};Object.assign(g.m,{name});g.objs=[obj];g.waveBreak=0;g.toSpawn=[];g.radioQ=[];g.radioT=0;g.radioCur=null;queueRadio([['MIRA',radio]]);g.banner='GET READY';g.bannerT=2;return g}
 /* points, clock and multiplier stay on the screen: the list of objectives lives on the map */
-let CAMPHUD=null;function campHud223(g){if(!g||!g.camp||mode!=='play'){if(CAMPHUD&&!CAMPHUD.hidden)CAMPHUD.hidden=true;return}if(!CAMPHUD){CAMPHUD=document.createElement('div');CAMPHUD.id='campHud';CAMPHUD.setAttribute('role','timer');$('#hud').appendChild(CAMPHUD)}CAMPHUD.hidden=false;const o=g.objs[0],t=g.camp.kind==='run'?o.label.replace('Gate','Gate '+Math.min(o.n,g.camp.i+1)+' of '+o.n):o.label;if(CAMPHUD.textContent!==t)CAMPHUD.textContent=t}
+let CAMPHUD=null;function campHud223(g){if(!g||!g.camp||mode!=='play'){if(CAMPHUD&&!CAMPHUD.hidden)CAMPHUD.hidden=true;return}if(CAMPHUD)CAMPHUD.classList.remove('low233');if(!CAMPHUD){CAMPHUD=document.createElement('div');CAMPHUD.id='campHud';CAMPHUD.setAttribute('role','timer');$('#hud').appendChild(CAMPHUD)}CAMPHUD.hidden=false;const o=g.objs[0],t=g.camp.kind==='run'?o.label.replace('Gate','Gate '+Math.min(o.n,g.camp.i+1)+' of '+o.n):o.label;if(CAMPHUD.textContent!==t)CAMPHUD.textContent=t}
 const campOn223=k=>typeof G!=='undefined'&&G&&G.camp&&(!k||G.camp.kind===k);
 function campWin223(g){const c=g.camp;if(c.done)return;c.done=true;c.end=g.t;g.objs[0].have=g.objs[0].n}
 /* a place with room round it, not too near to (x, y) */

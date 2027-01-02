@@ -294,7 +294,7 @@ function carry152(g,e,o){
  const k=kit152(g,e);if(!k)return;
  const scan=gun.userData.scan,model=HW.m[k.key];
  if(scan?.isMesh&&model){
-  scan.geometry=model.g;scan.material=model.m;
+  scan.geometry=model.g;scan.material=model.m;scan.userData.key240=k.key;
   scan.scale.x*=({darts:.76,smg:.89,shotgun:1.08,launcher:1})[k.key];
   scan.scale.y*=.78
  }else if(!scan){

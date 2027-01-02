@@ -2,6 +2,11 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 240.0.0 Preview (2027-01-02): front line, high line, mirrors, sand worm
+- 231 shield bearers, 232 medics, 233 Hold the Line in the Arena tab, 234 field choices between waves, 235 twelve wanted captains with an album.
+- People: detailed soldiers in every mission on computers, camouflage for each land, clearer cloth and light for the hero and soldiers, hands on the real grips, the stock rifle the right way round, and living poses with hand signals.
+- Open World: 236 high line (boat, train or pod), 237 sun mirrors, 238 sand worm (J), 239 three tasks a day, 240 obelisk of the three ages. Notes: `FRONT_240.md`.
+
 ## 230.0.0 Preview (2027-01-02): Training Camp exercises, story board, sand board, fire, falcon
 - 223 shooting range, 224 agility run, 225 sparring, 226 drill stars, 227 story board.
 - Open World: 228 sand board, 229 storytellers' fire, 230 falcon. Notes: `CAMP_230.md`.

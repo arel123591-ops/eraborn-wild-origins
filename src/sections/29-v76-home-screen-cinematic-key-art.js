@@ -223,7 +223,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(d.act==='hub-sniper'){goHub('sniper');return}
  if(d.act==='hub-hunt'){goHub('hunt');return}
  if(d.act==='hub-arena'){goHub('arena');return}
- if(d.arena){if(d.arena==='200')startOp200();else if(d.arena==='ladder')startLadder214();else startArena();return}
+ if(d.arena){if(d.arena==='200')startOp200();else if(d.arena==='ladder')startLadder214();else if(d.arena==='hold')startHold233();else startArena();return}
  if(d.hz!==undefined){A.sfx('ui');showHuntBrief(+d.hz);return}
  if(d.hstart!==undefined){startHunt(+d.hstart);return}
  if(d.permit!==undefined){const z=HZ[+d.permit];if(z&&(S.cash||0)>=z.permit&&!S.permits[z.id]){S.cash-=z.permit;S.permits[z.id]=true;persist();A.sfx('buy')}renderHub();return}
@@ -233,7 +233,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(d.sstart!==undefined){startSnipe(+d.sstart);return}
  if(d.snext!==undefined){showSnipeBrief(+d.snext);return}
  if(d.act==='resume'){resume();return}
- if(d.act==='restart'){if(G.camp){restart223();return}if(G.op200)startOp200();else if(G.lad214)startLadder214();else if(G.arena)startArena();else if(G.hunt)startHunt(G.idx);else if(G.snipe)startSnipe(G.idx);else launchMission151(G.idx);return}
+ if(d.act==='restart'){if(G.camp){restart223();return}if(G.op200)startOp200();else if(G.lad214)startLadder214();else if(G.hold233)startHold233();else if(G.arena)startArena();else if(G.hunt)startHunt(G.idx);else if(G.snipe)startSnipe(G.idx);else launchMission151(G.idx);return}
  if(d.act==='abort'){const g=G;goHub(!g?'world':g.camp?'missions':g.arena?'arena':g.snipe?'sniper':g.hunt?'hunt':g.idx<SN?'missions':'world');return}
 });
 

@@ -120,7 +120,7 @@ function makeRide(X){
  /* ---------- suspension rig: four independent springs carry the buggy; everything it does follows from their forces ---------- */
  const W4=[[-1,1.15],[1,1.15],[-1,-1.15],[1,-1.15]],SP={l:[0,0,0,0],on:[1,1,1,1],vy:0,rx:0,rz:0,wx:0,wz:0,yr:0,vx:0,vz:0,air:0,hit:0},K4=34,C4=2.5,G0=15,DROP=.27,BUMP=-.24,arms=[];
  /* wooden jump ramps in the desert, one in every third chunk. Only something already on the ramp or in front of it is carried */
- const rampOf=(i,j)=>{if(hash(i,j,301)>.34)return null;const x=i*CH+30,z=j*CH+30;if(cityMask(x,z)>.05)return null;return{x,z,a:hash(i,j,302)*TAU,h:height(x,z)}};
+ const rampOf=(i,j)=>{if(hash(i,j,301)>.34)return null;const x=i*CH+30,z=j*CH+30;if(cityMask(x,z)>.05||X.keep?.(x,z,6))return null;return{x,z,a:hash(i,j,302)*TAU,h:height(x,z)}};
  function rampAt(x,z,y){const q=rampOf(Math.floor(x/CH),Math.floor(z/CH));if(!q)return 0;const s=Math.sin(q.a),o=Math.cos(q.a),dx=x-q.x,dz=z-q.z,l=dx*s+dz*o,w=dx*o-dz*s;if(Math.abs(w)>2.2||l<-4||l>4)return 0;const h=q.h+(l+4)/8*2.1-height(x,z);return h>0&&h<y-height(x,z)+.8?h:0}
  const rampK=kit([...Array.from({length:9},(_,i)=>[bx(4.4,.07,.84,0,.0+(i+.5)/9*2.1,-4+(i+.5)*8/9,-Math.atan2(2.1,8)),i%2?'#8a6a45':'#7a5c3b']),...[-1.9,1.9].flatMap(x=>[[bx(.14,.14,8.2,x,.98,0,-Math.atan2(2.1,8)),'#4d3a28'],[bx(.14,2.1,.14,x,1.0,3.8),'#4d3a28'],[bx(.14,1.2,.14,x,.5,.6),'#4d3a28']]),[bx(4.1,.12,.12,0,1.9,3.85),'#b5442e'],[bx(4.1,.12,.12,0,.9,3.85),'#4d3a28']],160,[1,1,1],{rough:.95});
  const ramp=(i,j)=>{const q=rampOf(i,j);if(q)rampK.put(q.x,q.h,q.z,q.a,1,1,1,q.x,q.z,0,0)};
