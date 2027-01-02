@@ -153,6 +153,7 @@
 /* @include sections/119-alliance2500.js */
 /* @include sections/120-skyline2410.js */
 /* @include sections/121-frontier2600.js */
+/* @include sections/122-rivals2700.js */
 /* All modules must share this private engine scope. */
 goTitle();requestAnimationFrame(frame);
 })();

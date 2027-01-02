@@ -2,6 +2,11 @@
 
 Detailed notes for each earlier release are in the root `RELEASE_*.md` and `QA_*.md` files. This file starts with 6.7.x.
 
+## 270.0.0 Preview (2027-01-02): perfect dodge, radio operators, veteran stars, challenge codes, archery, a fox, a caravan and drums
+- 261 perfect dodge, 262 radio operators who call for help, 263 payback for whoever stopped you, 264 Arsenal Run in the Arena tab, 265 veteran missions with gold stars.
+- Open World: 266 archery range, 267 a desert fox that becomes a friend, 268 a caravan to guard against raiders, 269 drums with three songs.
+- 270 challenge codes: beat a friend's time in the same mission with the same rules. Notes: `RIVALS_270.md`.
+
 ## 260.0.0 Preview (2027-01-02): orders, engineers, Second Wind, Time Core, a house and a sand yacht
 - 251 orders for the partner, 252 engineers whose gun can be kicked round, 253 Second Wind once in a mission, 254 Time Core in the Arena tab, 255 order of the day on the World Map.
 - Open World: 256 your own house, 257 sand yacht and regatta, 258 eight star figures, 259 tracks, lizards and people who wave.

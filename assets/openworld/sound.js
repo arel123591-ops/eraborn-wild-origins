@@ -19,12 +19,18 @@ function makeSound(X){const{P,RD,U,car,cam,cityMask,opts}=X,M={on:false,n:0};let
  const env=(g,v,d,t0)=>{g.gain.setValueAtTime(.0001,t0);g.gain.linearRampToValueAtTime(v,t0+.006);g.gain.exponentialRampToValueAtTime(.0001,t0+d)},shot=(x,z,v)=>{const g=c.createGain();if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=pan(x,z);g.connect(p);p.connect(lp)}else g.connect(lp);g.gain.value=v;return g};
  const hiss=(o,f,d,v,type='bandpass',q=.8,w=0)=>{const t=c.currentTime+w,s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=noise;b.type=type;b.frequency.value=f;b.Q.value=q;env(g,v,d,t);s.connect(b);b.connect(g);g.connect(o);s.start(t,Math.random()*1.4,d+.05)},tone=(o,f,d,v,type='sine',f2,w=0)=>{const t=c.currentTime+w,s=c.createOscillator(),g=c.createGain();s.type=type;s.frequency.setValueAtTime(f,t);if(f2)s.frequency.exponentialRampToValueAtTime(f2,t+d);env(g,v,d,t);s.connect(g);g.connect(o);s.start(t);s.stop(t+d+.05)};
  /* short events; k is how strong */
- M.hear=(n,x,z,k=1)=>{if(!M.on||document.hidden)return;const now=c.currentTime,gap={crash:.07,splash:.12,thump:.16,horn:.5}[n]||0;if(gap&&now<(cool[n]||0))return;cool[n]=now+gap;const d=Math.hypot(x-P.x,z-P.z),v=n==='beep'||n==='gate'||n==='win'||n==='thunder'?1:SND.near(d,n==='horn'?95:80);if(v<.01)return;M.n++;const o=shot(x,z,v),e=eraAt(x,z);k=Math.min(1,k);
+ M.hear=(n,x,z,k=1)=>{if(!M.on||document.hidden)return;const now=c.currentTime,gap={crash:.07,splash:.12,thump:.16,horn:.5}[n]||0;if(gap&&now<(cool[n]||0))return;cool[n]=now+gap;const d=Math.hypot(x-P.x,z-P.z),v=n==='beep'||n==='gate'||n==='win'||n==='drumL'||n==='drumR'||n==='drumB'||n==='arrow'||n==='thock'||n==='thunder'?1:SND.near(d,n==='horn'?95:80);if(v<.01)return;M.n++;const o=shot(x,z,v),e=eraAt(x,z);k=Math.min(1,k);
   if(n==='crash'){hiss(o,520,.34,.5*k,'lowpass');tone(o,96,.3,.42*k,'sine',38);if(e){hiss(o,3400,.5,.2*k,'highpass',.7,.03);for(let i=0;i<4;i++)tone(o,900+Math.random()*2400,.18,.05*k,'triangle',500,.02+i*.05*Math.random()*2)}else{tone(o,210,.12,.2*k,'square',90);hiss(o,1200,.2,.2*k)}}
   else if(n==='thunder'){/* a crack, then a long roll */if(k>.8)hiss(o,2100,.35,.16*k,'bandpass',.4);for(const[f,d,v,w]of[[170,1.6,.5,0],[95,2.9,.6,.25],[130,2.2,.3,1.1],[70,3.2,.34,1.7]])hiss(o,f*(.85+Math.random()*.3),d,v*k,'lowpass',.5,w)}
   else if(n==='splash'){hiss(o,1700,.42,.24*k,'bandpass',.5);hiss(o,600,.3,.16*k,'lowpass')}
   else if(n==='thump'){tone(o,70,.2,.4*k,'sine',34);hiss(o,260,.14,.22*k,'lowpass')}
   else if(n==='horn'){if(e===0){tone(o,330,.18,.1,'triangle',260);tone(o,300,.24,.09,'triangle',210,.2)}else if(e===2){tone(o,880,.3,.09,'sine',1180);tone(o,1320,.3,.05,'sine',1760)}else{const f=350+(k*97%1)*110;for(const q of[1,1.26])tone(o,f*q,.38,.085,'sawtooth')}}
+  else if(n==='drumL'){tone(o,138,.34,.42*k,'sine',62);hiss(o,300,.06,.16*k,'lowpass')}
+  else if(n==='drumR'){tone(o,330,.15,.24*k,'sine',190);hiss(o,1900,.07,.2*k)}
+  else if(n==='drumB'){tone(o,92,.24,.3*k,'sine',52);hiss(o,200,.05,.1*k,'lowpass')}
+  else if(n==='arrow'){tone(o,210,.16,.16,'triangle',120);hiss(o,2600,.26,.08,'bandpass',.6,.02)}
+  else if(n==='thock'){tone(o,240,.08,.24*k,'triangle',120);hiss(o,900,.06,.2*k)}
+  else if(n==='yip'){tone(o,980,.09,.1,'triangle',1500);tone(o,1100,.1,.1,'triangle',1650,.14)}
   else if(n==='beep')tone(o,k>=1&&X.go?.()?988:660,.22,.16,'triangle');
   else if(n==='burn'){hiss(o,900,.5,.16*k,'lowpass',.5);hiss(o,240,.5,.14*k,'lowpass')}
   else if(n==='boom'){tone(o,74,.5,.34*k,'sine',34);hiss(o,420,.7,.2*k,'lowpass');hiss(o,3600,.9,.035*k,'highpass',.7,.3)}
